@@ -76,6 +76,17 @@ def execute(job):
                 catalog.update(source_url=url, extraction_url=info['horizonte_extraction_url'])
             emit('catalog', catalog=catalog)
         return
+    if job['action'] == 'queued_download':
+        from .playlists import select_playlist_format
+        with YoutubeDL(dict(options, extract_flat='in_playlist', lazy_playlist=True)) as ydl:
+            info = extract(ydl, url)
+        check_cancelled()
+        if not info or info.get('_type') in ('playlist', 'multi_video') or info.get('entries') is not None:
+            raise ValueError('Adicione vídeos individuais à fila. Para playlists, use a análise de playlist.')
+        catalog = summarize(info)
+        selected, plan = select_playlist_format(catalog, job['kind'], job['container'], job.get('height'))
+        job = dict(job, plan=plan, selected_has_video=selected['has_video'])
+        emit('queue_metadata', title=catalog['title'])
     from yt_dlp.postprocessor import PostProcessor
     ffmpeg, ffprobe = media_tools()
     destination = Path(job['destination']).resolve()

@@ -15,6 +15,7 @@ from .catalog import validate_url
 from .presentation import duration_label,human_bytes
 from .transcription import task_directory,cleanup_media,atomic_json
 from .interface import button,label
+from .segmented import SourceSwitch
 
 
 class TranscriptionPage(QScrollArea):
@@ -27,9 +28,8 @@ class TranscriptionPage(QScrollArea):
         box.addWidget(label(tr('Transcrever'),'pageTitle'))
         subtitle=label(tr('Whisper Turbo local · áudio temporário · TXT e SRT'),'pageSubtitle');subtitle.setWordWrap(True);box.addWidget(subtitle)
         panel=QFrame();panel.setObjectName('panel');form=QVBoxLayout(panel);form.setContentsMargins(22,22,22,22);form.setSpacing(12)
-        form.addWidget(label(tr('Origem do conteúdo'),'fieldLabel'))
-        self.source=QComboBox();self.source.addItem(tr('Link de vídeo'),'url');self.source.addItem(tr('Arquivo local'),'local');self.source.setMinimumHeight(44);form.addWidget(self.source)
-        self.input_label=label(tr('Link do vídeo'),'fieldLabel');form.addWidget(self.input_label)
+        self.source=SourceSwitch();form.addWidget(self.source,0,Qt.AlignmentFlag.AlignLeft)
+        self.input_label=label('','fieldLabel');self.input_label.hide()
         self.url=QLineEdit();self.url.setPlaceholderText(tr('Cole o link de um vídeo individual'));self.url.setMinimumHeight(50);self.url_row=QHBoxLayout();self.url_row.addWidget(self.url,1)
         self.analyze_button=button(tr('Analisar link'),'search',lambda:self.start('analyze'))
         self.local_file=QLineEdit();self.local_file.setReadOnly(True);self.local_file.setPlaceholderText(tr('Nenhum arquivo selecionado'));self.local_file.setMinimumHeight(50);self.url_row.addWidget(self.local_file,1)
@@ -86,6 +86,7 @@ class TranscriptionPage(QScrollArea):
 
     def update_layout_size(self,*args):
         if not hasattr(self,'controls_row'):return
+        self.source.update_size()
         widths=[widget.fontMetrics().horizontalAdvance(widget.currentText())+72 for widget in (self.language,self.device,self.output)]
         available=max(0,self.viewport().width()-104)
         vertical=sum(widths)+24>available

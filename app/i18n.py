@@ -85,6 +85,7 @@ def retranslate_tree(root,old_locale):
             for row in range(widget.rowCount()):
                 for column in range(widget.columnCount()):
                     item=widget.item(row,column)
+                    if column in (widget.property('i18n_external_columns') or []):continue
                     if item and item.text() in (CATALOG if old_locale=='pt_BR' else {v[old_locale] for v in CATALOG.values()}):
                         # Playlist/video titles are application-independent data.
                         if widget.columnCount()==4 and column==2:continue

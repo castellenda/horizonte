@@ -71,3 +71,12 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: none; }
 QToolTip { background: #26384b; color: #f2f7fc; border: 1px solid #527087; padding: 5px; }
 '''
+
+# Scoped styling: compact transcription selector only.
+STYLE += """
+QFrame#sourceSwitch { background:#0e1721; border:1px solid #35495c; border-radius:9px; }
+QPushButton#sourceSegment { background:transparent; color:#b2c3d7; border:none; border-radius:6px; padding:4px 10px; font-size:14px; }
+QPushButton#sourceSegment:checked { background:#203e36; color:#62e9ad; }
+QPushButton#sourceSegment:hover { background:#263b40; }
+QPushButton#sourceSegment:disabled { color:#74879a; }
+"""

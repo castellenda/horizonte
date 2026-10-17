@@ -79,7 +79,7 @@ class Window(QMainWindow):
         self.preview_token = 0
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader 0.7')
+        self.setWindowTitle('Horizonte Downloader 0.8')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -112,6 +112,7 @@ class Window(QMainWindow):
         self._layout_mode=None;self.apply_layout_size()
         self.transcription_page.update_layout_size()
         self.transcription_page.render_metadata()
+        self.download_queue.refresh()
 
     def busy(self):
         return self.process is not None
@@ -181,7 +182,7 @@ class Window(QMainWindow):
         metadata.setdefault('platform', platform_name(metadata['source_url']))
         metadata.setdefault('content_type', self.active_job.get('kind') or self.kind.currentData())
         metadata.setdefault('height', item['verification'].get('height'))
-        if self.catalog:
+        if self.catalog and self.catalog_url == metadata['source_url']:
             if not metadata.get('thumbnail_url'): metadata['thumbnail_url'] = self.catalog.get('thumbnail')
             if not metadata.get('author'): metadata['author'] = self.catalog.get('author')
         key = self.operation_key + ':' + os.path.normcase(str(Path(item['path']).resolve()))
@@ -274,6 +275,7 @@ class Window(QMainWindow):
             else: button.setFixedWidth(width)
         if compact: self.remove_current_button.setFixedWidth(44)
         from PySide6.QtWidgets import QBoxLayout
+        self.settings_destination_row.setDirection(QBoxLayout.Direction.TopToBottom if self.settings_scroll.viewport().width()<640 else QBoxLayout.Direction.LeftToRight)
         self.controls_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 950 else QBoxLayout.Direction.LeftToRight)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)
         self.actions_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.download_scroll.viewport().width() < 900 else QBoxLayout.Direction.LeftToRight)
@@ -489,6 +491,7 @@ class Window(QMainWindow):
 
     def update_download_state(self):
         if not hasattr(self, 'selection_summary') or not hasattr(self, 'manual'): return
+        self.enqueue_button.setEnabled(False)
         if self.playlist:
             count = len(self.selected_playlist_indices())
             self.playlist_count.setText(message(f"{count}{tr(' selecionados de ')}{self.playlist['count']}{tr(' itens')}"))
@@ -519,6 +522,7 @@ class Window(QMainWindow):
             self.selection_summary.setText(message(str(exc) if self.catalog else ''))
             self.technical_selection.setText(message(''))
         self.download_button.setEnabled(ready and not self.busy())
+        self.enqueue_button.setEnabled(ready and not self.busy() and self.download_queue.model is not None)
         if hasattr(self, 'validation'):
             self.validation.setText(message(self.selection_summary.text()))
             self.validation.setVisible(bool(self.catalog) and not ready)
@@ -613,6 +617,7 @@ class Window(QMainWindow):
             self.handle_event(event)
 
     def handle_event(self, item):
+        self.download_queue.observe(item)
         event = item['event']
         if event == 'playlist':
             self.received_result = True; self.catalog = None
@@ -718,6 +723,7 @@ class Window(QMainWindow):
         if self.cancelled: self.operation_state = 'cancelled'
         elif not self.received_result: self.operation_state = 'error'
         self.sync_operation_view()
+        self.download_queue.worker_finished(code,self.cancelled)
 
     def cancel(self):
         if not self.process: return

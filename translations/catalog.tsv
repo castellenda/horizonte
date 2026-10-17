@@ -282,3 +282,23 @@ Arquivo local não encontrado ou inacessível.¦Local file not found or inaccess
 O arquivo local não contém uma faixa de áudio utilizável.¦The local file has no usable audio track.¦El archivo local no contiene una pista de audio utilizable.¦Die lokale Datei enthält keine nutzbare Audiospur.
 O arquivo original foi alterado. Inicie uma nova tarefa.¦The original file changed. Start a new task.¦El archivo original cambió. Inicia una tarea nueva.¦Die Originaldatei wurde geändert. Neue Aufgabe starten.
 Arquivo inválido ou corrompido. Não foi possível ler a mídia.¦Invalid or corrupt file. Could not read the media.¦Archivo no válido o dañado. No se pudo leer el medio.¦Ungültige oder beschädigte Datei. Medium konnte nicht gelesen werden.
+VERSÃO 0.8¦VERSION 0.8¦VERSIÓN 0.8¦VERSION 0.8
+Fila de downloads¦Download queue¦Cola de descargas¦Download-Warteschlange
+1 download por vez¦1 download at a time¦1 descarga a la vez¦1 Download gleichzeitig
+Adicionar links¦Add links¦Añadir enlaces¦Links hinzufügen
+Adicionar à fila¦Add to queue¦Añadir a la cola¦Zur Warteschlange hinzufügen
+Cole um ou vários links, um por linha.¦Paste one or more links, one per line.¦Pega uno o varios enlaces, uno por línea.¦Einen oder mehrere Links einfügen, einen pro Zeile.
+As opções atuais de conteúdo, resolução, formato e pasta serão guardadas para cada item.¦Current content, resolution, format and folder settings are saved for each item.¦Las opciones actuales de contenido, resolución, formato y carpeta se guardan para cada elemento.¦Die aktuellen Einstellungen für Inhalt, Auflösung, Format und Ordner werden pro Eintrag gespeichert.
+Iniciar fila¦Start queue¦Iniciar cola¦Warteschlange starten
+Pausar fila¦Pause queue¦Pausar cola¦Warteschlange pausieren
+Remover aguardando¦Remove waiting item¦Quitar elemento pendiente¦Wartenden Eintrag entfernen
+Limpar finalizados¦Clear finished¦Limpiar finalizados¦Abgeschlossene entfernen
+Aguardando¦Waiting¦En espera¦Wartend
+Concluído¦Completed¦Completado¦Abgeschlossen
+Falhou¦Failed¦Falló¦Fehlgeschlagen
+Cancelado¦Cancelled¦Cancelado¦Abgebrochen
+Processo encerrado sem resultado.¦Process ended without a result.¦El proceso terminó sin resultado.¦Prozess ohne Ergebnis beendet.
+Adicione de 1 a 100 links, um por linha.¦Add 1 to 100 links, one per line.¦Añade entre 1 y 100 enlaces, uno por línea.¦1 bis 100 Links hinzufügen, einen pro Zeile.
+A fila atingiu o limite de 500 itens. Limpe os finalizados.¦The queue has reached 500 items. Clear finished items.¦La cola alcanzó 500 elementos. Limpia los finalizados.¦Die Warteschlange enthält 500 Einträge. Abgeschlossene entfernen.
+Adicione vídeos individuais à fila. Para playlists, use a análise de playlist.¦Add individual videos to the queue. For playlists, use playlist analysis.¦Añade vídeos individuales a la cola. Para listas, usa el análisis de playlist.¦Einzelne Videos hinzufügen. Für Playlists die Playlist-Analyse verwenden.
+Título¦Title¦Título¦Titel
