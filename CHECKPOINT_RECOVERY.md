@@ -1,7 +1,7 @@
-# Recuperação Git local
+# Recuperação Git — 0.8 candidata
 
-Pasta externa ao repositório (mesmo disco; não substitui backup em outro disco):
+Pasta: `C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\backups\Git-checkpoint-0.8-20261017-155926`
 
-`C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\backups\Git-checkpoint-0.7-20261017-132409`
+Bundle novo: `HorizonteDownloader-0.8.bundle`. O relatório `RECOVERY_VALIDATION.json` registra commit, tag, SHA e teste de clone. Bundle é pequeno, não contém modelos/venv/DLLs/instaladores/dados e fica no mesmo C: até ser copiado independentemente. O bundle da 0.7 foi preservado.
 
-Bundle: `HorizonteDownloader-0.7.bundle`. Relatório da restauração: `RECOVERY_VALIDATION.json`. Cópias pequenas de .gitignore e AGENTS do workspace anteriores à configuração estão nessa pasta. Procedimento de clone/verificação e recursos externos: PROJECT_STATE.md.
+Procedimento: PROJECT_STATE.md. Use pasta nova e confira a tag v0.8-candidate; não sobreponha fontes/dados atuais. Para usar/compilar, recursos externos precisam ser restaurados/verificados separadamente.

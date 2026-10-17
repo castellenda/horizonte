@@ -1,27 +1,23 @@
-# Horizonte Downloader 0.7
+# Horizonte Downloader 0.8
 
-Atualização incremental da versão 0.6: transcrição de URL ou arquivo local, interface em português brasileiro, inglês, espanhol e alemão e ajustes de responsividade. Downloader, playlists e modelo Whisper Large-v3 Turbo preservados. Não há separação Core/AI nesta versão.
+Atualização incremental da 0.7: Transcrever com origem segmentada compacta, Configurações com idioma proporcional e fila sequencial de links independentes dentro de Baixar. Tema, sidebar, modelo e dependências preservados.
 
-## Executar
+## Usar a fila
 
-Abra `dist/HorizonteDownloader-0.7/HorizonteDownloader-0.7.exe`, mantendo toda a pasta `_internal` ao lado. Python, Qt, yt-dlp, FFmpeg/FFprobe, modelo e bibliotecas GPU estão incluídos. Não depende de Python externo nem do disco E. NVIDIA é opcional; CPU é alternativa.
+Após analisar um vídeo e escolher as opções, use Adicionar à fila. Para vários vídeos, abra Adicionar links no painel da fila e cole um por linha. As opções atuais são copiadas para cada item; links ainda não analisados usam a melhor resolução compatível até o limite escolhido, sem aumentar a resolução da fonte. Formatos específicos selecionados no modo avançado são preservados ao enfileirar o vídeo analisado.
 
-## Transcrever
+Você pode acrescentar links durante uma transferência. Remover aguardando tira somente o item ainda não iniciado. Cancelar interrompe o atual e a fila segue. Pausar fila impede o próximo início; cancele também o atual se quiser encerrar a operação imediatamente. Limpar finalizados remove registros da fila, sem apagar downloads ou histórico. Pendentes/interrompidos ficam salvos e exigem Iniciar fila ao reabrir. Até 100 links por inclusão e 500 registros. Para playlists, use a análise de playlist existente.
 
-Selecione URL ou arquivo local. Para arquivo local, use Escolher arquivo, confira nome/duração, idioma, processamento e destino. MP4, MKV, MOV, WEBM, AVI, MP3, WAV, M4A, FLAC e Opus são aceitos quando contêm áudio decodificável. O original não é modificado nem copiado integralmente; apenas blocos temporários são preparados. Não usa yt-dlp para abrir arquivos locais. O modelo é fornecido no pacote e funciona offline com arquivos locais.
+## Executar e instalar
 
-O pipeline existente mantém blocos de 300 segundos, checkpoints, cancelamento, retomada e exportação TXT/SRT. A retomada exige a mesma origem e configuração; se o arquivo local mudou, a retomada é recusada. O bloco não confirmado pode ser refeito. TXT/SRT são completos; a prévia é limitada a 250.000 caracteres. Nenhuma promessa de precisão perfeita ou velocidade fixa.
+EXE: dist/HorizonteDownloader-0.8/HorizonteDownloader-0.8.exe, mantendo toda a pasta _internal ao lado.
 
-## Idioma e dados
+Setup: distribuicao-0.8/HorizonteDownloader_Setup_0.8.exe e os DOIS .bin da mesma pasta. Não misture partes de outra compilação. Inclui Python, Qt, yt-dlp, FFmpeg/FFprobe, modelo Whisper Turbo e bibliotecas GPU. CPU é alternativa; GPU requer driver NVIDIA compatível.
 
-Configurações permite alternar imediatamente entre quatro idiomas. A seleção é persistida. Títulos externos, caminhos e transcrições não são traduzidos. A pasta de dados continua usando o nome legado `%LOCALAPPDATA%/Horizonte Downloader 0.6`, intencionalmente, para aproveitar histórico, preferências e checkpoints existentes. O instalador 0.7 tem registro e atalhos separados e não substitui a 0.6 durante a validação.
+Transcrição continua por URL/arquivo local, com TXT/SRT, cancelamento/retomada, GPU/CPU e arquivos originais preservados. Idiomas PT-BR/EN/ES/DE aplicados imediatamente. Dados mantêm o nome legado AppData/Horizonte Downloader 0.6 para compatibilidade. O repositório mantém o nome físico 4k-downloader-0.7, com branch update/0.8; a distribuição 0.7 permanece preservada.
 
-## Instalador
+Consulte RELEASE-0.8.md para resultados e limitações reais. Pacote candidato, sem assinatura digital; ciclo completo do instalador em Windows limpo e revisão de fontes para redistribuição pública pendentes.
 
-Mantenha `HorizonteDownloader_Setup_0.7.exe` e **todos os arquivos .bin** juntos. O executável pequeno inicia a instalação; o conteúdo está nos arquivos .bin. Instalação por usuário, sem exigir administrador. Downloads e AppData não são removidos pelo desinstalador.
+## Desenvolvimento
 
-Consulte RELEASE-0.7.md e release-report-0.7.json para resultados e limitações efetivamente observados. Pacote sem assinatura digital. A revisão de fontes correspondentes para redistribuição de componentes de terceiros continua pendente; o pacote é candidato para validação local.
-
-## Reproduzir a compilação
-
-Use o ambiente isolado Python 3.12 e `requirements.lock.txt`. `tools/compile_translations.py` gera os catálogos Qt. `tools/build_exe.py` coleta uma distribuição completa; `tools/build_code_update.py` recompila o código com os recursos já auditados e preservados. `tools/build_installer.py --candidate` verifica hashes do código/executável e empacota diretamente a distribuição canônica usando Inno Setup 6. Não reutiliza uma pasta de payload antiga. Não altera o Python global.
+Antes de alterar: ler AGENTS.md, PROJECT_STATE.md, BUILD.md e TESTS.md; verificar Git e tools/check_checkpoint.py. Checkpoint atual v0.8-candidate, base aprovada v0.7-approved preservada. Use testes proporcionais e commits; não copie novamente modelos/venv ou redescubra toda a arquitetura por rotina. Procedimento e recuperação nos documentos.

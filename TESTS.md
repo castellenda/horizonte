@@ -1,8 +1,8 @@
-# Testes proporcionais e evidências
+# Testes e evidências — 0.8
 
-Base 0.7: 117 testes, 116 aprovados e um ignorado por versão de CPython não afetada. A configuração Git/documental não modifica o aplicativo: hashes das entradas compiladas serão conferidos e a recuperação Git testada; não repetir inferência de duas horas nem compilar novamente por isso.
+Suíte final: **128 testes, 127 aprovados, um ignorado** (compatibilidade exclusiva de versões antigas do CPython). Versão 0.7 e evidências históricas em checkpoints/v0.7 e no Git. Não repetir todo o histórico de validação por mudança documental.
 
-## Comando unitário (PowerShell, raiz)
+## Início e execução proporcional
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
@@ -14,46 +14,42 @@ $env:QT_QPA_FONTDIR='C:/Windows/Fonts'
 .venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Para foco, use `-p test_v07.py` ou outro arquivo da matriz, sem repetir toda a suíte a cada edição. Confira o código de saída; a linha OK sozinha em log antigo não comprova o estado atual.
+Usar `-p test_v08.py` para estado/controlador da fila; ampliar conforme o risco. Alteração só documental requer checkpoint, diff, exclusões e recuperação, não inferência/instalador. Testes de integração podem depender de fixtures locais em data, excluídas do Git; ler apenas a ferramenta relevante antes de executar.
 
-| Alteração | Verificação inicial | Quando ampliar |
-|---|---|---|
-| Docs/Git/exclusões | check_checkpoint.py, git diff --check, staged diff, exclusões e restauração do bundle | divergência de código/configuração, arquivo necessário fora do Git |
-| Layout/navegação/idioma | test_ui_v02.py, test_v05.py, test_v07.py; tools/validate_v07_ui.py | três escalas e executável congelado se mudou layout/catálogos |
-| Seleção de formato/worker | test_planning.py, test_v02.py, test_v03.py; tools/validate_v02.py | download local real, merge/decode e cenários públicos autorizados |
-| Playlist/fila | test_playlists.py, test_playlist_ui.py; tools/validate_playlists.py | cancelamento/retomada e mistura de resoluções/indisponíveis |
-| Histórico/destino | test_v05.py, test_distribution.py | SQLite real isolado, reinício e ações de caminho final |
-| Transcrição/arquivo local | test_v06.py, test_v07.py; tools/validate_v07_local_ui.py | pipeline real nos formatos afetados, cancelamento/retomada; GPU/CPU se runtime mudou |
-| yt-dlp/provedores | test_v03.py, test_v04.py e teste público do provedor afetado | não confundir fixtures com internet/autenticação real |
-| Dependência/PyInstaller/Inno | test_build_compat.py, test_distribution.py; tools/check_distribution.py | executável compilado, recursos, instalação/reinstalação/desinstalação e máquina limpa quando disponível |
+| Alteração | Testes pertinentes |
+|---|---|
+| Fila independente | test_v08.py; tools/validate_v08_queue.py (HTTP/HLS próprios, QProcess e verificação reais) |
+| Layout/origem/idioma | tools/validate_v08_ui.py, validate_v08_queue_ui.py, validate_v08_frozen_ui.py; test_v07.py |
+| Transcrição | test_v06.py/test_v07.py; tools/validate_v08_local_ui.py e validate_v08_transcription_url.py |
+| Download/formatos | test_planning.py/test_v02.py/test_v03.py; tools/validate_v08_downloads.py |
+| Playlists | test_playlists.py/test_playlist_ui.py; tools/validate_v08_playlists.py |
+| Histórico/destino | test_v05.py/test_distribution.py e histórico gerado pela fila real |
+| Pacote | tools/check_distribution.py; tools/verify_v08_installer_content.py; teste instalado se ambiente permitir |
 
-## UI/DPI e executável
+Exemplos, após compilar a versão correta:
 
 ```powershell
-$env:QT_SCALE_FACTOR='1'  # repetir 1.25 e 1.5 quando layout mudar
-.venv\Scripts\python.exe tools/validate_v07_ui.py
-.venv\Scripts\python.exe tools/validate_v07_frozen_ui.py
-.venv\Scripts\python.exe tools/validate_v07_local_ui.py --frozen "$PWD\dist\HorizonteDownloader-0.7\HorizonteDownloader-0.7.exe"
+.venv\Scripts\python.exe tools/validate_v08_queue.py --frozen "$PWD\dist\HorizonteDownloader-0.8\HorizonteDownloader-0.8.exe"
+$env:QT_SCALE_FACTOR='1'  # repetir 1.25 e 1.5 se layout mudar
+.venv\Scripts\python.exe tools/validate_v08_ui.py
+.venv\Scripts\python.exe tools/validate_v08_queue_ui.py
+.venv\Scripts\python.exe tools/validate_v08_frozen_ui.py
 .venv\Scripts\python.exe tools/check_distribution.py
 ```
 
-As ferramentas têm nomes/caminhos de versão 0.7 e precondições específicas; leia apenas a ferramenta pertinente antes de executá-la. Vários integradores dependem de fixtures externas em data e não funcionam só com um clone Git. Não baixar/criar dados pesados para uma mudança não relacionada. Documentar fixture/procedência necessária quando ampliar esses testes.
+## O que foi efetivamente executado
 
-## Evidência da base e limites
+- Fila de 2/3/4 URLs com extração yt-dlp nativa de HLS local e áudio/vídeo em 720p/1080p. Adicionar durante operação, remover aguardando pelo botão, cancelar pelo botão, continuar após cancelamento/HTTP 404, pausar/continuar, enfileirar após análise, MP4/MKV/MP3 e histórico. EXE final: 21 workers sem sobreposição, 17 registros verificados e milhares de eventos de heartbeat.
+- Persistência atômica, snapshot das opções, corrupção preservada, recuperação de interrompidos, limpeza sem apagar downloads, limite de lotes, metadados de playlist limitados e pausa sem loop em falha de armazenamento: testes específicos.
+- UI real Qt em quatro idiomas × três tamanhos × cinco páginas e escalas 100/125/150%; fila preenchida em mais 36 combinações, botões segmentados clicados, títulos externos preservados. Fonte e GUI congelada comparadas por pixels.
+- Regressões locais reais: individual, playlists, 4K/1080p/720p, áudio, seleção manual, FFmpeg e decodificação. Backend de playlist preservado por hash.
+- Transcrição local e URL via worker congelado com inferência real, TXT/SRT, arquivo original preservado, navegação e idioma durante operação, cancelamento/retomada sem repetir bloco confirmado. Backend/modelo não mudaram; não houve nova execução de várias horas.
+- Pacote com PATH sem Python/FFmpeg externos, ferramentas incluídas e 38 alvos de impersonação. Conteúdo do setup extraído: hashes do EXE/catálogos e GUI comparada nos quatro idiomas a 100/150%.
 
-Resumo versionado: checkpoints/v0.7/validation.json. Relatório completo local (não versionado): release-report-0.7.json. Logs/capturas ficam fora do Git em data/qa e *.log.
+## Limites e registro futuro
 
-- Real: dez formatos de arquivo local; GPU FP16/CPU int8/alternativa automática; corrupção/sem áudio; identidade do original; cancelamento/retomada; TXT/SRT e UTF-8; tarefa longa de 7200 s, fixture de fala repetida (~131 s nesta RTX 4090).
-- Real: quatro idiomas × três tamanhos × cinco páginas; escalas Qt 100/125/150%; pixels fonte/congelado; worker QProcess e navegação/troca de idioma durante trabalho.
-- Real: download e playlists com HTTP local, FFmpeg encode/merge/probe/decode, hashes de pacotes, histórico, runtime incluído sem Python/FFmpeg no PATH e 38 alvos de impersonação.
-- Real: EXE e catálogos extraídos do setup final, hashes e UI em quatro idiomas a 100/150%. Extração reutilizou recursos da distribuição canônica; não equivale a instalação integral aprovada.
-- Bloqueado: instalação real extraiu os recursos mas reverteu por Erro 5 nos atalhos/HKCU deste ambiente. Não aprovados reinstalação/desinstalação, atalhos via Explorer ou Windows limpo. Não enfraquecer segurança para fazer teste passar.
-- Não executado: novos downloads públicos de cada provedor na 0.7, RTX 2060, avaliação perceptual/manual de reprodução e WER formal. Escolha nativa de arquivo teve seleção simulada; abertura de pasta teve despacho simulado.
+Não foram reexecutados downloads públicos de todos os provedores; fixtures não comprovam internet/autenticação. Sem Windows limpo, reprodução audiovisual manual, RTX 2060 ou WER formal. DPI é emulação Qt. Escolha nativa de arquivo/Explorer tiveram seleção ou despacho simulado. Instalação/reinstalação/desinstalação completas da 0.8 não executadas: sandbox bloqueia atalhos/HKCU e o espaço restante não comporta outra instalação. Não alterar segurança para obter sucesso.
 
-## Registrar nova validação
+Relatório completo local: release-report-0.8.json; resumo versionado: checkpoints/v0.8/validation.json. Registre comando, ambiente, data, resultado, limitações e vínculo ao commit/artefato. Mudança posterior invalida apenas resultados afetados. Não promova um teste não executado nem um candidato a aprovado.
 
-Após teste relevante, registrar comando, data, ambiente, resultado e limitações; associar evidência ao commit/artefato efetivamente testado. Mudanças posteriores podem invalidar somente os resultados afetados. Não mover uma tag aprovada para um build diferente. Criar evidência compacta nova para cada checkpoint; não sobrescrever o resumo histórico da 0.7.
-
-## Importação inicial no Git
-
-O diff inicial inclui avisos de whitespace já existentes em módulos e avisos de licença da base (linhas vazias finais e espaços finais). Eles foram registrados em data/git-initial-whitespace.log; não se formatou código nem textos de licença para ocultá-los. Os arquivos novos de continuidade passam em diff --check. `.gitattributes` preserva bytes exatos (inclusive CRLF), evitando que um clone altere fontes/catálogos e invalide os hashes. Nas próximas alterações, conferir somente o diff incremental.
+No primeiro commit foram preservados avisos preexistentes de whitespace das fontes/licenças. .gitattributes preserva bytes/CRLF. Conferir o diff incremental; não formatar o projeto inteiro para ocultar avisos históricos.

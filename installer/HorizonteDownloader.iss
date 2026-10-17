@@ -1,17 +1,17 @@
 #define AppName "Horizonte Downloader"
-#define AppVersion "0.7"
-#define ExeName "HorizonteDownloader-0.7.exe"
+#define AppVersion "0.8"
+#define ExeName "HorizonteDownloader-0.8.exe"
 
 [Setup]
-AppId={{F80E9F07-3C51-49C6-9FD7-02406A7EE2E1}
+AppId={{4392167C-3C3C-4EBD-B4F5-6090716C00A8}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=Horizonte Downloader
-DefaultDirName={localappdata}\Programs\Horizonte Downloader 0.7
+DefaultDirName={localappdata}\Programs\Horizonte Downloader 0.8
 UsePreviousAppDir=no
 UsePreviousGroup=no
-DefaultGroupName=Horizonte Downloader 0.7
+DefaultGroupName=Horizonte Downloader 0.8
 DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -19,7 +19,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19045
 OutputDir=..\installer-output
-OutputBaseFilename=HorizonteDownloader_Setup_0.7
+OutputBaseFilename=HorizonteDownloader_Setup_0.8
 SetupIconFile=..\assets\horizonte.ico
 UninstallDisplayIcon={app}\{#ExeName}
 UninstallDisplayName={#AppName}
@@ -32,7 +32,7 @@ SlicesPerDisk=1
 SetupLogging=yes
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=0.7.0.0
+VersionInfoVersion=0.8.0.0
 VersionInfoProductName={#AppName}
 VersionInfoDescription=Instalador do Horizonte Downloader
 InfoBeforeFile=installer-info.txt
@@ -44,13 +44,13 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "desktopicon"; Description: "Criar um atalho na área de trabalho"; GroupDescription: "Atalhos:"; Flags: unchecked
 
 [Files]
-Source: "..\dist\HorizonteDownloader-0.7\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\HorizonteDownloader-0.8\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\THIRD-PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Horizonte Downloader"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#ExeName}"
-Name: "{autodesktop}\Horizonte Downloader 0.7"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#ExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\Horizonte Downloader 0.8"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#ExeName}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#ExeName}"; Description: "Abrir o Horizonte Downloader"; Flags: nowait postinstall skipifsilent

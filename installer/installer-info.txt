@@ -1,4 +1,4 @@
-Horizonte Downloader 0.7
+Horizonte Downloader 0.8
 
 Instalação para o usuário atual, sem solicitar privilégios de administrador.
 Inclui Python, PySide6/Qt, yt-dlp, FFmpeg e FFprobe.
@@ -9,4 +9,4 @@ Reinstalar ou desinstalar não apaga downloads ou dados do usuário.
 
 Consulte THIRD-PARTY.md e a pasta de licenças da instalação para os avisos dos componentes externos.
 
-Whisper Turbo local incluído, com bibliotecas de CPU e GPU NVIDIA. Não exige a pasta experimental nem Python externo. Instalação e dados da versão 0.7 são separados da 0.5 durante o desenvolvimento.
+Whisper Turbo local incluído, com bibliotecas de CPU e GPU NVIDIA. Não exige a pasta experimental nem Python externo. Instalação e dados da versão 0.8 são separados da 0.5 durante o desenvolvimento.

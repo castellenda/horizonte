@@ -1,0 +1,206 @@
+{
+  "version": "0.8",
+  "status": "candidate for user validation",
+  "created_utc": "2026-10-17T18:58:38.637657+00:00",
+  "base_tag": "v0.7-approved",
+  "unit_tests": {
+    "total": 128,
+    "passed": 127,
+    "skipped": 1
+  },
+  "changes": [
+    "Compact segmented transcription source selector",
+    "Proportional settings language selector",
+    "Independent persistent sequential download queue with immutable per-item options",
+    "Existing worker, format selection, FFmpeg verification and history reused"
+  ],
+  "main_files": [
+    "app/segmented.py",
+    "app/transcription_view.py",
+    "app/interface.py",
+    "app/download_queue.py",
+    "app/queue_view.py",
+    "app/ui.py",
+    "app/worker.py",
+    "app/i18n.py",
+    "app/theme.py",
+    "translations/",
+    "tests/test_v08.py",
+    "installer/HorizonteDownloader.iss",
+    "tools/build_code_update.py",
+    "tools/build_installer.py"
+  ],
+  "fixed_during_validation": [
+    "External queue titles excluded from localization",
+    "Active item automatically shown in queue",
+    "Queue pauses on persistence failure instead of an immediate retry loop",
+    "Previous playlist progress hidden when an independent item starts",
+    "Current history metadata only falls back to a matching analyzed URL"
+  ],
+  "dependencies_changed": false,
+  "unchanged_core_files": [
+    "app/transcription.py",
+    "app/catalog.py",
+    "app/playlists.py",
+    "app/playlist_queue.py",
+    "app/runtime.py",
+    "app/verification.py",
+    "app/storage.py",
+    "app/paths.py",
+    "app/desktop.py",
+    "app/history_view.py",
+    "app/visuals.py",
+    "requirements.lock.txt",
+    "models/model-manifest.json",
+    "gpu-runtime/provenance.json"
+  ],
+  "previous_07_executable_and_installer_preserved": true,
+  "limitations": [
+    "Tests used owned media and loopback HTTP/HLS; public provider downloads were not re-executed. Native yt-dlp extraction was used for the independent-queue HLS cases.",
+    "DPI validation used Qt scaling at 100/125/150 percent; Windows global display settings were not changed.",
+    "No clean Windows machine was available. Full 0.8 installation/reinstallation/uninstallation were not executed: the restricted environment already blocks shortcuts/HKCU, and only about 2 GB remained after preserving both distributions.",
+    "Installer EXE and catalogs were actually extracted and rendered; this reused canonical bundled resources and does not equal a full installed-environment test.",
+    "Local-file chooser selection and Explorer dispatch were automated/mocked. No manual audiovisual playback, formal WER test, or new multi-hour inference run was performed.",
+    "The package is unsigned and candidate-only; inherited FFmpeg/Qt corresponding-source review for public redistribution is still pending.",
+    "Raw queue input accepts individual videos; playlist-only or multi-video containers use the existing playlist analysis. Interrupted pending work requires explicitly starting the queue after reopening."
+  ],
+  "evidence_origins": [
+    "validation-v08-queue-source.json",
+    "validation-v08-queue-frozen.json",
+    "data/validation-0.8/report.json",
+    "data/playlist-validation-0.8/report.json",
+    "data/v08-local-ui-frozen/report.json",
+    "transcription-ui-v08-frozen.json",
+    "data/installer-package-check-0.8/result.json",
+    "data/final-installer-content-0.8/report.json",
+    "qa/0.8/ui/report-1.json",
+    "qa/0.8/queue-ui/report-1.json",
+    "qa/0.8/frozen-ui/report-1.json",
+    "qa/0.8/ui/report-1.25.json",
+    "qa/0.8/queue-ui/report-1.25.json",
+    "qa/0.8/frozen-ui/report-1.25.json",
+    "qa/0.8/ui/report-1.5.json",
+    "qa/0.8/queue-ui/report-1.5.json",
+    "qa/0.8/frozen-ui/report-1.5.json"
+  ],
+  "queue_validation": {
+    "passed": true,
+    "frozen_worker": true,
+    "cases": [
+      {
+        "case": "individual",
+        "passed": true
+      },
+      {
+        "case": "queue-2",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 2
+      },
+      {
+        "case": "queue-3",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 3
+      },
+      {
+        "case": "queue-4",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 4
+      },
+      {
+        "case": "append-remove-cancel-continue",
+        "passed": true,
+        "navigation_and_live_language": true
+      },
+      {
+        "case": "HTTP-error-continues",
+        "passed": true
+      },
+      {
+        "case": "pause-and-continue",
+        "passed": true
+      },
+      {
+        "case": "analyzed-enqueue-MKV",
+        "passed": true
+      },
+      {
+        "case": "audio-queue-MP3",
+        "passed": true
+      }
+    ],
+    "workers_started": 21,
+    "no_overlapping_worker_starts": true,
+    "heartbeat_events": 4285,
+    "history_records": 17,
+    "capture": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\qa\\0.8\\queue-frozen.png",
+    "public_provider_tests": false,
+    "fixture": "Owned HLS video+audio at 720p/1080p over loopback; native yt-dlp extraction."
+  },
+  "installer_content": {
+    "passed": true,
+    "executable_sha256": "9fe6f84a19f621f448c89d8a85f55db6a8b17e77ad476cc4f8a1688dd415a89a",
+    "translation_catalogs_match": [
+      "horizonte_de.qm",
+      "horizonte_en.qm",
+      "horizonte_es.qm",
+      "qtbase_de.qm",
+      "qtbase_es.qm",
+      "qtbase_pt_BR.qm"
+    ],
+    "results": [
+      {
+        "language": "pt_BR",
+        "scale": "1",
+        "actual_installer_executable_rendered": true,
+        "pixels_match_final_build": true
+      },
+      {
+        "language": "en",
+        "scale": "1",
+        "actual_installer_executable_rendered": true,
+        "pixels_match_final_build": true
+      },
+      {
+        "language": "es",
+        "scale": "1",
+        "actual_installer_executable_rendered": true,
+        "pixels_match_final_build": true
+      },
+      {
+        "language": "de",
+        "scale": "1",
+        "actual_installer_executable_rendered": true,
+        "pixels_match_final_build": true
+      },
+      {
+        "language": "pt_BR",
+        "scale": "1.5",
+        "actual_installer_executable_rendered": true,
+        "pixels_match_final_build": true
+      },
+      {
+        "language": "en",
+        "scale": "1.5",
+        "actual_installer_executable_rendered": true,
+        "pixels_match_final_build": true
+      },
+      {
+        "language": "es",
+        "scale": "1.5",
+        "actual_installer_executable_rendered": true,
+        "pixels_match_final_build": true
+      },
+      {
+        "language": "de",
+        "scale": "1.5",
+        "actual_installer_executable_rendered": true,
+        "pixels_match_final_build": true
+      }
+    ],
+    "complete_installation_test": false,
+    "resources_reused_from_canonical_distribution": true
+  }
+}

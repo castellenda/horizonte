@@ -1,6 +1,6 @@
 # Compilação e dependências
 
-Base 0.7: Windows x64, Python **3.12.14** em `.venv`; versões exatas em `requirements.lock.txt`. Não atualizar pacotes automaticamente ao retomar o projeto.
+Entrega 0.8 candidata, derivada da base 0.7: Windows x64, Python **3.12.14** em `.venv`; versões exatas em `requirements.lock.txt`. Não atualizar pacotes automaticamente ao retomar o projeto.
 
 Principais: PySide6/Qt 6.12.0; yt-dlp 2026.8.19 e yt-dlp-ejs 0.8.0; curl_cffi 0.16.3; faster-whisper 1.2.1; CTranslate2 4.8.3; PyAV **17.1.0** (19 incompatível com esta API de decode); NumPy 2.5.4; PyInstaller 6.22.3. FFmpeg/FFprobe N-127564-g3c92f003c7-20261015; Node 24.19.0; Inno Setup 6.7.3.
 
@@ -22,7 +22,7 @@ Antes de build: checkpoint coerente, testes proporcionais aprovados, espaço liv
 .venv\Scripts\python.exe tools/build_code_update.py
 ```
 
-O build incremental usa PyInstaller a partir do código, atualiza EXE/catálogos em `dist/HorizonteDownloader-0.7` e gera `build-source-manifest.json`. Não é patch binário. Requer a distribuição já auditada; se ela não existir, a ferramenta atual tenta recursos da base 0.6 indicada em BASELINE-0.6.json. Não assumir que isso funciona em outro computador. O `.spec` aprovado possui caminhos absolutos do ambiente atual: após migração, **regere** pelo build completo em vez de usar caminhos antigos.
+O build incremental usa PyInstaller a partir do código, atualiza EXE/catálogos em `dist/HorizonteDownloader-0.8` e gera `build-source-manifest.json`. Não é patch binário. Requer a distribuição já auditada; se ela não existir, a ferramenta atual copia somente os recursos da distribuição 0.7 preservada em dist/HorizonteDownloader-0.7/_internal. Não faz um backup integral nem modifica os recursos da 0.7. Não assumir que isso funciona em outro computador. O `.spec` gerado possui caminhos absolutos do ambiente atual: após migração, **regere** pelo build completo em vez de usar caminhos antigos.
 
 Build completo (mudança de dependência/recursos ou máquina nova):
 
@@ -41,7 +41,7 @@ Inno atual: `C:\Users\phcbr\AppData\Local\Programs\Inno Setup 6\ISCC.exe`; desco
 .venv\Scripts\python.exe tools/build_installer.py --candidate --output-dir distribuicao-candidato-novo
 ```
 
-Use pasta nova: a ferramenta recusa sobrescrever setup existente. A configuração installer/HorizonteDownloader.iss instala por usuário, PrivilegesRequired=lowest, LocalAppData/Programs/Horizonte Downloader 0.7, registro/AppId próprio, menu Iniciar, atalho opcional e desinstalador sem UninstallDelete. Não apaga downloads ou AppData.
+A saída padrão desta versão é `distribuicao-0.8`. Use pasta nova: a ferramenta recusa sobrescrever setup existente. A configuração installer/HorizonteDownloader.iss instala por usuário, PrivilegesRequired=lowest, LocalAppData/Programs/Horizonte Downloader 0.8, registro/AppId próprio, menu Iniciar, atalho opcional e desinstalador sem UninstallDelete. Não apaga downloads ou AppData.
 
 `--candidate` indica apenas teste local: revisão de fontes correspondentes pendente. Não remover a barreira de auditoria de licenças. O pacote tem EXE de aproximadamente 2,29 MB e dois .bin, cerca de 2,99 GB no total. Todos precisam permanecer juntos. EXE portátil exige `_internal` inteiro ao lado. Nenhuma dependência externa obrigatória para o usuário final, exceto driver NVIDIA para GPU opcional.
 
@@ -50,3 +50,5 @@ Confira manifesto de código/EXE, payload e setup; para validar o conteúdo real
 ## Integridade sem recompilar
 
 `python tools/check_checkpoint.py` confere apenas fontes/configuração pequena e estado Git. `python tools/check_checkpoint.py --artifacts` também calcula SHA-256 do EXE e das três partes do instalador (leitura de ~3 GB); use após cópia/restauração ou suspeita, não a cada edição. Para DLLs/modelos externos, compare o payload/proveniência apenas quando necessário.
+
+O repositório mantém o nome físico `4k-downloader-0.7`; a branch atual é update/0.8. O EXE 0.7 e seu instalador não foram substituídos. Cuidado: helpers históricos com nomes v06/v07 ou prepare_delivery podem apontar a releases anteriores; não os use como comandos de entrega da 0.8.

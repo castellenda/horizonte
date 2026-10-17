@@ -60,7 +60,8 @@ def main():
     if args.artifacts:
         manifest = json.loads((ROOT / recorded['artifacts_manifest']).read_text(encoding='utf-8'))
         paths = [(recorded['executable'], recorded['executable_sha256'])]
-        paths += [('distribuicao/' + row['file'], row['sha256']) for row in manifest['parts']]
+        paths += [(recorded.get('installer_directory', 'distribuicao') + '/' + row['file'], row['sha256'])
+                  for row in manifest['parts']]
         for name, digest in paths:
             path = within(name)
             if not path.is_file() or sha(path) != digest:

@@ -87,3 +87,6 @@ Thumbs.db
 .DS_Store
 .vscode/
 .idea/
+
+/distribuicao-*/
+!/HorizonteDownloader-0.8.spec

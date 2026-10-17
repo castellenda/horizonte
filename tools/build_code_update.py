@@ -12,23 +12,25 @@ def inputs():
     files+=list((ROOT/'app').glob('*.py'))+list((ROOT/'translations').glob('*'))+list((ROOT/'assets').glob('*'))
     return {p.relative_to(ROOT).as_posix():digest(p) for p in files if p.is_file()}
 before=inputs()
-distribution=ROOT/'dist/HorizonteDownloader-0.7';distribution.mkdir(parents=True,exist_ok=True)
+distribution=ROOT/'dist/HorizonteDownloader-0.8';distribution.mkdir(parents=True,exist_ok=True)
 if not (distribution/'_internal/python312.dll').is_file():
-    baseline=json.loads((ROOT/'BASELINE-0.6.json').read_text(encoding='utf-8'))
-    resource=Path(baseline['source'])/'dist/HorizonteDownloader-0.6/_internal'
+    resource=ROOT/'dist/HorizonteDownloader-0.7/_internal'
     if not resource.is_dir():raise RuntimeError('Run build_exe.py to collect a fresh dependency bundle.')
+    required=sum(p.stat().st_size for p in resource.rglob('*') if p.is_file())
+    if shutil.disk_usage(ROOT).free < required + 3500*1024*1024:
+        raise RuntimeError('Espaço insuficiente para preservar a 0.7 e gerar a distribuição 0.8.')
     shutil.copytree(resource,distribution/'_internal',dirs_exist_ok=True)
 windows=Path(os.environ.get('SystemRoot','C:/Windows'))
 os.environ['PATH']=os.pathsep.join(map(str,[Path(sys.executable).parent,Path(sys.base_prefix),Path(sys.base_prefix)/'DLLs',windows/'System32',windows]))
-spec=ROOT/'HorizonteDownloader-0.7.spec'
-if not spec.is_file():spec=ROOT.parent/'HorizonteDownloader-0.7.spec'
+spec=ROOT/'HorizonteDownloader-0.8.spec'
+if not spec.is_file():spec=ROOT.parent/'HorizonteDownloader-0.8.spec'
 source=spec.read_text(encoding='utf-8')
 assert 'exclude_binaries=True' in source
 source=source[:source.index('coll = COLLECT(')]
 target=ROOT/'transcription-code-only.spec';target.write_text(source,encoding='utf-8')
 from PyInstaller.__main__ import run
 run(['--noconfirm','--workpath',str(ROOT/'build-code'),'--distpath',str(ROOT/'code-build'),str(target)])
-output=ROOT/'build-code/transcription-code-only/HorizonteDownloader-0.7.exe'
+output=ROOT/'build-code/transcription-code-only/HorizonteDownloader-0.8.exe'
 assert output.is_file()
 assert inputs()==before,'Source changed during compilation; rebuild before packaging.'
 shutil.copy2(output,distribution/output.name)

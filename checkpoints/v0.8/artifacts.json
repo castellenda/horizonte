@@ -1,0 +1,23 @@
+{
+  "version": "0.8",
+  "candidate_only": true,
+  "compiled_exe_sha256": "9fe6f84a19f621f448c89d8a85f55db6a8b17e77ad476cc4f8a1688dd415a89a",
+  "parts": [
+    {
+      "file": "HorizonteDownloader_Setup_0.8-1.bin",
+      "bytes": 1797713920,
+      "sha256": "f23cd738a94beb8d317d135982f7140d1fa9527bbdc9bb63801b79d695a36895"
+    },
+    {
+      "file": "HorizonteDownloader_Setup_0.8-2.bin",
+      "bytes": 1192957859,
+      "sha256": "a9d44087807fe1cfe6f79a28c9c4c254924c4908078a02e58660a6a74b37bf19"
+    },
+    {
+      "file": "HorizonteDownloader_Setup_0.8.exe",
+      "bytes": 2285782,
+      "sha256": "28e599e1ea592b2b5eb4bf899212c75c5a658124b38f111169ef2f8975ca3bd5"
+    }
+  ],
+  "total_bytes": 2992957561
+}
