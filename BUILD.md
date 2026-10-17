@@ -58,3 +58,11 @@ A 0.8.1 usa AppId e pasta de instalação próprios; preserva a distribuição 0
 Revisão r2: a distribuição é obtida do caminho registrado no build-source-manifest.json e passada explicitamente ao Inno. EXE e setup da primeira entrega 0.8.1 foram preservados. A versão binária continua 0.8.1.0; não misturar as partes dos dois instaladores.
 
 O build completo também aponta sua saída para dist/HorizonteDownloader-0.8.1-r2; não foi necessário executá-lo nesta revisão. A entrega foi compilada pelo procedimento incremental.
+
+## Candidata de diagnóstico YouTube
+
+`tools/build_code_update.py --output-dir dist/HorizonteDownloader-0.8.1-youtube-test` gerou o EXE incremental preservando dependências e distribuições anteriores. `tools/build_installer.py --candidate --output-dir distribuicao-0.8.1-youtube-test` usa esse EXE pelo manifesto. O empacotador agora executa --runtime-check no artefato real, com PATH sem ferramentas de desenvolvimento, e compara as versões importadas yt-dlp/EJS com o lock. Verifica scripts EJS e execução Node offline. Isso confirma dependências do pacote, não acesso público ao YouTube.
+
+Permanecem yt-dlp 2026.8.19, EJS 0.8.0 e Node 24.19.0; a consulta oficial não encontrou estável posterior. Não houve reinstalação de pacotes nem alteração de runtime/modelo. O novo BUILD.json inclui o diagnóstico do executável e hashes das partes. Não misturar instaladores. Relatório: YOUTUBE-DIAGNOSTIC-0.8.1.md. Não instalar automaticamente; instalação limpa e licenças de redistribuição permanecem pendentes.
+
+Os 2.009 recursos imutáveis da nova distribuição foram comparados por tamanho e hash com a r2 e ligados via NTFS; 4.403.349.739 bytes de cópias duplicadas foram liberados. Catálogos permanecem independentes. O instalador gerado tem 2.992.980.315 bytes em três partes; EXE portátil SHA-256 1d9538cd4077e274599e740c59b697ea7f3d207050123163f28ae58554039741. Detalhes em checkpoints/v0.8.1-youtube-test/artifacts.json.

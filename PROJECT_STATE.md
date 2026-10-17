@@ -85,3 +85,11 @@ python tools/check_checkpoint.py
 5. Commit da alteração e documentação. Se houver nova entrega aprovada, atualizar versão/tag e manifestos com evidência real. Usar nova tag anotada, por exemplo `v0.9-approved`, sem mover `v0.7-approved`.
 6. Criar bundle novo com `git bundle create 'DESTINO_NOVO.bundle' --all`; executar `git bundle verify`, clonar em pasta temporária nova, comparar commit/tag e validar arquivos. Não substituir o bundle anterior antes da validação.
 7. Informar commit/tag, testes executados, limites e caminhos. Não recompilar nem rodar inferência quando a alteração é apenas documental. Conferências pesadas somente ao mudar recursos, migrar máquina, restaurar payload ou detectar inconsistência.
+
+## Diagnóstico YouTube — 17/10/2026
+
+Continuidade atual: branch `fix/0.8.1-youtube`, candidata de teste sobre fe1463e / v0.8.1-r2-candidate. Consulte `YOUTUBE-DIAGNOSTIC-0.8.1.md` antes de retomar. O erro foi reproduzido no portátil r2 e no 0.7 preservado: LOGIN_REQUIRED imposto pelo YouTube neste ambiente, sem evidência de falta de Node/EJS ou regressão de opções na revisão visual. Não declarar downloads/transcrição YouTube restabelecidos. Somente a instalação padrão 0.6 foi localizada; a identificação efetiva de dependências corresponde ao portátil r2 entregue aqui.
+
+Alteração limitada: mensagem específica compartilhada nos workers, análise preserva essa explicação; diagnóstico offline de código yt-dlp/EJS, hashes dos scripts e Node; empacotador verifica o EXE real contra o lock. Nenhuma mudança de dependência, cookie, credencial, layout ou modelo. Testes reais do novo EXE: fila/playlist HTTP própria, MP3, transcrição local e HTTP com retomada passaram. YouTube individual/fila/áudio/transcrição e transferência de playlist continuam bloqueados. Interface comparada por pixels em quatro idiomas a 100%. Detalhes e limites no relatório.
+
+Artefatos novos em dist/HorizonteDownloader-0.8.1-youtube-test e distribuicao-0.8.1-youtube-test, sem substituir entregas anteriores. Executável e instalador candidatos para diagnóstico/teste, não solução validada para o acesso YouTube. Não criar backups integrais; Git e manifestos protegem as alterações pequenas.

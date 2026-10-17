@@ -11,6 +11,7 @@ import time
 import uuid
 from pathlib import Path
 from .paths import data_dir, root, media_tools
+from .runtime import extraction_message
 
 BLOCK_SECONDS = 300
 _dll_handles = []
@@ -157,7 +158,7 @@ def extract_audio(job, media, emit, check):
     class Logger:
         def debug(self,message): pass
         def warning(self,message): emit('log',message=str(message))
-        def error(self,message): emit('log',message=str(message))
+        def error(self,message): emit('log',message=extraction_message(message))
     class Capture(PostProcessor):
         def run(self,info): paths.append(info['filepath']); return [],info
     class SpeechFormats(PostProcessor):
@@ -313,5 +314,6 @@ def main(job_file):
         emit('cancelled',message='Transcrição cancelada. Blocos concluídos foram preservados para retomada.'); return 2
     except Exception as exc:
         import traceback
-        emit('log',message=traceback.format_exc())
-        emit('error',message=str(exc) or 'Não foi possível concluir a transcrição.'); return 1
+        message=extraction_message(exc)
+        emit('log',message=message if message!=str(exc) else traceback.format_exc())
+        emit('error',message=message or 'Não foi possível concluir a transcrição.'); return 1

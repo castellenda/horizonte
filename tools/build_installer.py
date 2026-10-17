@@ -33,6 +33,19 @@ def main():
     exe=Path(build['executable']).resolve();distribution=exe.parent
     if not distribution.is_relative_to((ROOT/'dist').resolve()):raise RuntimeError('Distribuição fora do projeto.')
     if sha(exe)!=build['exe_sha256']:raise RuntimeError('Executável divergente da compilação registrada.')
+    # Test the exact artifact to be packaged, without development tools on PATH.
+    runtime_path=ROOT/'data/installer-runtime-check.json';runtime_path.parent.mkdir(exist_ok=True)
+    runtime_path.unlink(missing_ok=True)
+    env=dict(os.environ,PATH=str(Path(os.environ.get('SystemRoot','C:/Windows'))/'System32'))
+    for key in ('PYTHONHOME','PYTHONPATH'):env.pop(key,None)
+    subprocess.run([str(exe),'--runtime-check',str(runtime_path)],env=env,capture_output=True,timeout=90,check=True)
+    runtime=json.loads(runtime_path.read_text(encoding='utf-8'))
+    if not runtime.get('frozen') or not runtime.get('javascript',{}).get('permission_probe_passed') or not all(runtime.get('ejs_scripts_match',{}).values()):
+        raise RuntimeError('Diagnóstico das dependências do executável não aprovado.')
+    from packaging.version import Version
+    lock=dict(line.strip().split('==',1) for line in (ROOT/'requirements.lock.txt').read_text(encoding='utf-8').splitlines() if '==' in line and not line.startswith('#'))
+    for package,actual in (('yt-dlp',runtime['yt_dlp_code_version']),('yt-dlp-ejs',runtime['ejs_code_version'])):
+        if Version(actual)!=Version(lock[package]):raise RuntimeError('Dependência embutida divergente do lock: '+package)
     output=(ROOT/args.output_dir).resolve()
     if output==ROOT.resolve() or not output.is_relative_to(ROOT.resolve()):raise RuntimeError('Pasta de saída fora do projeto.')
     if any(output.glob('HorizonteDownloader_Setup_0.8.1*')):raise RuntimeError('Preserve a compilação anterior e escolha outra pasta de saída.')
@@ -49,6 +62,6 @@ def main():
     for name,digest in build['source_files'].items():assert sha(ROOT/name)==digest,'Source changed during packaging: '+name
     assert sha(exe)==build['exe_sha256']
     parts=[dict(file=path.name,bytes=path.stat().st_size,sha256=sha(path)) for path in sorted(output.glob('HorizonteDownloader_Setup_0.8.1*')) if path.suffix in ('.exe','.bin')]
-    report=dict(version='0.8.1',candidate_only=args.candidate,compiled_exe_sha256=build['exe_sha256'],parts=parts,total_bytes=sum(p['bytes'] for p in parts))
+    report=dict(version='0.8.1',candidate_only=args.candidate,compiled_exe_sha256=build['exe_sha256'],parts=parts,total_bytes=sum(p['bytes'] for p in parts),packaged_runtime=runtime)
     (output/'BUILD.json').write_text(json.dumps(report,indent=2),encoding='utf-8');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

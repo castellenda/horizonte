@@ -7,7 +7,7 @@ from .catalog import validate_url, summarize
 from .paths import media_tools
 from .verification import verify
 from .progress import TransferProgress
-from .runtime import extraction_options, select_entry
+from .runtime import extraction_options, select_entry, extraction_message
 from .vimeo import is_vimeo, metadata_options, extract_metadata
 
 
@@ -17,6 +17,7 @@ def emit(event, **values):
 
 
 class Logger:
+    last_error = None
     def debug(self, message):
         pass
 
@@ -24,7 +25,9 @@ class Logger:
         emit('log', message=str(message))
 
     def error(self, message):
-        emit('log', message=str(message))
+        mapped = extraction_message(message)
+        if mapped != str(message): self.last_error = mapped
+        emit('log', message=mapped)
 
 
 def execute(job):
@@ -65,7 +68,7 @@ def execute(job):
         if is_vimeo(url): discovery['ignoreerrors'] = False
         with YoutubeDL(discovery) as ydl:
             info = extract(ydl, url)
-            if not info: raise ValueError('Não foi possível analisar o endereço. Consulte os detalhes da operação.')
+            if not info: raise ValueError(options['logger'].last_error or 'Não foi possível analisar o endereço. Consulte os detalhes da operação.')
             if info.get('_type') in ('playlist', 'multi_video') or info.get('entries') is not None:
                 from .playlists import playlist_summary
                 playlist = playlist_summary(info, url, lambda count: emit('discovery', count=count))
@@ -180,6 +183,7 @@ def main(job_path):
         execute(job)
         return 0
     except Exception as exc:
-        emit('error', message=str(exc), detail=traceback.format_exc())
+        message = extraction_message(exc)
+        emit('error', message=message, detail=message if message != str(exc) else traceback.format_exc())
         return 1
 

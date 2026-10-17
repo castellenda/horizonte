@@ -1,0 +1,196 @@
+{
+  "date": "2026-10-17",
+  "baseline": "fe1463eaf581c5500b31d43d25357bffaf0b3e27",
+  "youtube_access_restored": false,
+  "identified_executable": "dist/HorizonteDownloader-0.8.1-r2/HorizonteDownloader-0.8.1.exe",
+  "standard_install_found": "0.6 only; a separate 0.8.1 installation was not identified",
+  "baseline_r2_and_v07_same_youtube_login_required": true,
+  "extraction_config_unchanged": true,
+  "dependencies_updated": false,
+  "cookies_sessions_credentials_accessed": false,
+  "ui_and_queue_engine_sources_unchanged": true,
+  "full_unit_run": {
+    "total": 142,
+    "passed": 141,
+    "skipped": 1
+  },
+  "subsequent_focused_run": {
+    "total": 5,
+    "passed": 5
+  },
+  "existing_test_count": 143,
+  "full_suite_rerun_after_test_only_addition": false,
+  "frozen_public": [
+    {
+      "scenario": "individual-video",
+      "frozen": true,
+      "exit_code": 1,
+      "completed": false,
+      "elapsed": 3.08,
+      "events": {
+        "log": 2,
+        "error": 1
+      },
+      "errors": [
+        "O YouTube exige confirmação de acesso para esta conexão. A operação foi interrompida. Verifique o vídeo no navegador ou tente novamente mais tarde. Para transcrever, você pode usar um arquivo local obtido por um meio autorizado."
+      ]
+    },
+    {
+      "scenario": "queue-1",
+      "frozen": true,
+      "exit_code": 1,
+      "completed": false,
+      "elapsed": 1.41,
+      "events": {
+        "log": 2,
+        "error": 1
+      },
+      "errors": [
+        "O YouTube exige confirmação de acesso para esta conexão. A operação foi interrompida. Verifique o vídeo no navegador ou tente novamente mais tarde. Para transcrever, você pode usar um arquivo local obtido por um meio autorizado."
+      ]
+    },
+    {
+      "scenario": "queue-2",
+      "frozen": true,
+      "exit_code": 1,
+      "completed": false,
+      "elapsed": 1.03,
+      "events": {
+        "log": 1,
+        "error": 1
+      },
+      "errors": [
+        "ERROR: [youtube] 2lAe1cqCOXo: Private video"
+      ]
+    },
+    {
+      "scenario": "audio-extraction",
+      "frozen": true,
+      "exit_code": 1,
+      "completed": false,
+      "elapsed": 1.48,
+      "events": {
+        "log": 2,
+        "error": 1
+      },
+      "errors": [
+        "O YouTube exige confirmação de acesso para esta conexão. A operação foi interrompida. Verifique o vídeo no navegador ou tente novamente mais tarde. Para transcrever, você pode usar um arquivo local obtido por um meio autorizado."
+      ]
+    },
+    {
+      "scenario": "url-transcription",
+      "frozen": true,
+      "exit_code": 1,
+      "completed": false,
+      "elapsed": 1.44,
+      "events": {
+        "log": 3,
+        "error": 1,
+        "stage": 1
+      },
+      "errors": [
+        "O YouTube exige confirmação de acesso para esta conexão. A operação foi interrompida. Verifique o vídeo no navegador ou tente novamente mais tarde. Para transcrever, você pode usar um arquivo local obtido por um meio autorizado."
+      ]
+    },
+    {
+      "scenario": "playlist-discovery",
+      "frozen": true,
+      "exit_code": 0,
+      "completed": false,
+      "elapsed": 1.16,
+      "events": {
+        "playlist": 1
+      },
+      "errors": []
+    },
+    {
+      "scenario": "playlist-download",
+      "frozen": true,
+      "exit_code": 0,
+      "completed": false,
+      "elapsed": 1.67,
+      "events": {
+        "log": 2,
+        "queue_complete": 1,
+        "queue_created": 1,
+        "queue_item": 2,
+        "queue_progress": 1
+      },
+      "errors": [
+        "ERROR: [youtube] aqz-KE-bpKQ: Sign in to confirm you’re not a bot"
+      ],
+      "queue_results": [
+        {
+          "verified": 0,
+          "failed": 1,
+          "total": 1
+        }
+      ],
+      "completion_verified_from_saved_manifest": true
+    },
+    {
+      "scenario": "queue-public-second",
+      "frozen": true,
+      "exit_code": 1,
+      "completed": false,
+      "errors": [
+        "O YouTube exige confirmação de acesso para esta conexão. A operação foi interrompida. Verifique o vídeo no navegador ou tente novamente mais tarde. Para transcrever, você pode usar um arquivo local obtido por um meio autorizado."
+      ]
+    }
+  ],
+  "frozen_owned_queue": {
+    "passed": true,
+    "frozen_worker": true,
+    "cases": [
+      {
+        "case": "primary-entry-without-manual-analysis",
+        "passed": true
+      },
+      {
+        "case": "native-playlist-in-central-queue",
+        "passed": true,
+        "verified_items": 2
+      },
+      {
+        "case": "filters-during-active-download",
+        "passed": true
+      }
+    ],
+    "workers_started": 4,
+    "no_overlapping_worker_starts": true,
+    "heartbeat_events": 929,
+    "history_records": 3,
+    "public_provider_tests": false,
+    "fixture": "Owned HLS video+audio at 720p/1080p over loopback; native yt-dlp extraction."
+  },
+  "frozen_local_transcription": {
+    "passed": true,
+    "evidence": "data/youtube-diagnostic/local-transcription.log"
+  },
+  "frozen_http_transcription": {
+    "frozen_worker": true,
+    "passed": true,
+    "cancelled_during_transcription": true,
+    "preserved_blocks": 1,
+    "resumed_without_repeating_committed_blocks": true,
+    "temporary_media_cleaned": true,
+    "heartbeat_events": 221,
+    "copy_text_passed": true
+  },
+  "frozen_owned_mp3": true,
+  "gui_four_languages_scale_100_pixels_match": true,
+  "resource_reuse": {
+    "resources_verified": 2009,
+    "resources_linked": 2009,
+    "duplicate_bytes_released": 4403349739,
+    "translations_independent": true,
+    "old_resources_not_modified": true
+  },
+  "packaged_runtime_offline_checks_passed": true,
+  "installer_generated": true,
+  "installer_fully_extracted": false,
+  "clean_windows_installation_tested": false,
+  "other_public_extractors_retested": false,
+  "youtube_challenge_solver_online_execution_tested": false,
+  "decision": "Platform access confirmation remains required in this environment; diagnostic test candidate only."
+}
