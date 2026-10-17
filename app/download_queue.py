@@ -39,7 +39,7 @@ class DownloadQueue:
         if item.get('status') not in ('pending', 'running', 'completed', 'failed', 'cancelled'):
             raise ValueError('Estado inválido na fila salva.')
         job = item['job']
-        if (not isinstance(job, dict) or job.get('action') not in ('download', 'queued_download') or job.get('url') != item['url']
+        if (not isinstance(job, dict) or job.get('action') not in ('download', 'queued_download', 'playlist_download') or job.get('url') != item['url']
                 or job.get('kind') not in ('video', 'audio') or not job.get('destination')):
             raise ValueError('Configuração inválida na fila salva.')
 
@@ -63,14 +63,16 @@ class DownloadQueue:
             temporary.unlink(missing_ok=True)
         self.items = items
 
-    def add(self, urls, job, title=None):
+    def add(self, urls, job, title=None, scopes=None):
         urls = [validate_url(url) for url in urls]
         if len(self.items) + len(urls) > self.LIMIT:
             raise ValueError('A fila atingiu o limite de 500 itens. Limpe os finalizados.')
         added = []
-        for url in urls:
+        if scopes is not None and len(scopes)!=len(urls):raise ValueError('Invalid scopes')
+        for index,url in enumerate(urls):
             settings = copy.deepcopy(job)
             settings['url'] = url
+            if scopes is not None:settings['scope']=scopes[index]
             item = dict(id=uuid.uuid4().hex, url=url, title=title or url, job=settings,
                         status='pending', percent=None, error='', path=None)
             self.validate(item)

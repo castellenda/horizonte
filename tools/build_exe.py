@@ -94,7 +94,7 @@ def build():
 
         generate()
 
-    run(['--noconfirm', '--clean', '--onedir', '--windowed', '--name', 'HorizonteDownloader-0.8',
+    run(['--noconfirm', '--clean', '--onedir', '--windowed', '--name', 'HorizonteDownloader-0.8.1',
 
          '--distpath', str(staging), '--workpath', str(root / 'build'), '--specpath', str(root),
 
@@ -124,15 +124,15 @@ def build():
          str(root / 'THIRD-PARTY.md') + ';.', str(root / 'main.py')])
 
     from packaging_runtime import deduplicate_gpu
-    deduplicate_gpu(staging / 'HorizonteDownloader-0.8')
+    deduplicate_gpu(staging / 'HorizonteDownloader-0.8.1')
 
     # Copy compiled files from staging. Never let COLLECT recursively remove a
 
     # live distribution directory containing user settings or downloaded media.
 
-    output = root / 'dist' / 'HorizonteDownloader-0.8'
+    output = root / 'dist' / 'HorizonteDownloader-0.8.1'
 
-    shutil.copytree(staging / 'HorizonteDownloader-0.8', output, dirs_exist_ok=True)
+    shutil.copytree(staging / 'HorizonteDownloader-0.8.1', output, dirs_exist_ok=True)
 
     shutil.copy2(root / 'THIRD-PARTY.md', output / 'THIRD-PARTY.md')
 

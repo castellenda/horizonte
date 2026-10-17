@@ -79,7 +79,7 @@ class Window(QMainWindow):
         self.preview_token = 0
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader 0.8')
+        self.setWindowTitle('Horizonte Downloader 0.8.1')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -251,6 +251,7 @@ class Window(QMainWindow):
         self.operation_details.setVisible(self.operation_details.toggle.isChecked())
         self.folder_button.setVisible(bool(self.last_path or self.queue_directory))
         self.open_button.setVisible(bool(self.last_path))
+        self.progress_card.setVisible(bool(self.catalog or self.playlist) and not bool(self.download_queue.active_id))
         self.apply_layout_size()
         self.update_preview_size()
 
@@ -258,25 +259,19 @@ class Window(QMainWindow):
         if not hasattr(self, 'other_cards_layout'): return
         compact = self.width() < 1180
         if self.quality.count():
-            self.quality.setItemText(0, tr('Melhor disponível') if compact else tr('Melhor qualidade disponível'))
+            self.quality.setItemText(0, tr('Melhor disponível'))
         mode = (self.width()<950, self.width()<1000, self.width()<1050, compact,
                 self.height()>=820, self.height()>=700)
         if getattr(self, '_layout_mode', None) == mode: return
         self._layout_mode = mode
         self.sidebar.setFixedWidth(190 if self.width() < 1000 else 224 if compact else 258)
-        self.main_layout.setContentsMargins(24 if compact else 30, 26, 24 if compact else 30, 24)
-        self.thumbnail.setFixedSize(144 if self.width() < 1000 else 210 if compact else 260,
-                                    88 if self.width() < 1000 else 128 if compact else 158)
-        self.analyze_button.setFixedWidth(max(164 if compact else 200,self.analyze_button.fontMetrics().horizontalAdvance(self.analyze_button.text())+66))
+        self.main_layout.setContentsMargins(24 if compact else 30, 22, 24 if compact else 30, 20)
+        self.thumbnail.setFixedSize(144,88)
         self.open_button.setText(message(tr('Abrir arquivo') if compact else tr('Reproduzir arquivo')))
-        for button, width in ((self.folder_button,265),(self.open_button,260),(self.repeat_button,254),(self.remove_current_button,70)):
-            if compact:
-                button.setMinimumWidth(0); button.setMaximumWidth(16777215)
-            else: button.setFixedWidth(width)
-        if compact: self.remove_current_button.setFixedWidth(44)
+        self.remove_current_button.setFixedWidth(36)
         from PySide6.QtWidgets import QBoxLayout
         self.settings_destination_row.setDirection(QBoxLayout.Direction.TopToBottom if self.settings_scroll.viewport().width()<640 else QBoxLayout.Direction.LeftToRight)
-        self.controls_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 950 else QBoxLayout.Direction.LeftToRight)
+        self.controls_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1000 else QBoxLayout.Direction.LeftToRight)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)
         self.actions_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.download_scroll.viewport().width() < 900 else QBoxLayout.Direction.LeftToRight)
 
@@ -299,25 +294,27 @@ class Window(QMainWindow):
         self.apply_layout_size()
 
     def set_busy(self, busy):
-        for widget in (self.url, self.paste_button, self.analyze_button, self.kind, self.container,
-                       self.quality, self.destination, self.destination_button, self.table, self.manual):
-            widget.setEnabled(not busy)
+        adding=bool(self.download_queue.active_id)
+        for widget in (self.url,self.paste_button,self.kind,self.container,self.destination,self.destination_button):
+            widget.setEnabled(not busy or adding)
+        for widget in (self.analyze_button,self.table,self.manual):widget.setEnabled(not busy)
         self.cancel_button.setEnabled(busy)
         for widget in (self.playlist_table, self.select_all_button, self.select_none_button): widget.setEnabled(not busy)
         self.resume_button.setEnabled(not busy)
-        self.quality.setEnabled(not busy and self.kind.currentData() == 'video')
+        self.quality.setEnabled((not busy or adding) and self.kind.currentData() == 'video')
         self.update_download_state()
         self.sync_operation_view()
         if self.pages.currentIndex() == 1: self.history_page.refresh()
 
     def paste(self):
-        if self.busy(): return
-        self.url.setText(QApplication.clipboard().text().strip())
-        self.analyze()
+        text=QApplication.clipboard().text().strip()
+        if len(text.splitlines())>1:
+            self.download_queue.show_batch();self.download_queue.input.setPlainText(text)
+        else:self.url.setText(text)
 
     def url_changed(self):
         self.download_button.setEnabled(False)
-        self.auto_timer.start()
+        self.auto_timer.stop()
 
     def auto_analyze(self):
         if self.busy() or self.url.text().strip() == self.catalog_url: return
@@ -326,7 +323,7 @@ class Window(QMainWindow):
         self.analyze()
 
     def choose_destination(self):
-        if self.busy(): return
+        if self.busy() and not self.download_queue.active_id: return
         path = QFileDialog.getExistingDirectory(self, tr('Escolher pasta de destino'), self.destination.text())
         if path:
             self.destination.setText(path); self.store.set('destination', path)
@@ -435,8 +432,8 @@ class Window(QMainWindow):
     def rebuild_qualities(self):
         previous = self.quality.currentData()
         self.manual.setChecked(False)
-        self.quality.blockSignals(True); self.quality.clear(); self.quality.addItem(icon('monitor'), tr('Melhor qualidade disponível'), None)
-        if self.playlist and self.kind.currentData() == 'video':
+        self.quality.blockSignals(True); self.quality.clear(); self.quality.addItem(icon('monitor'), tr('Melhor disponível'), None)
+        if (self.playlist or not self.catalog) and self.kind.currentData() == 'video':
             for height in (4320, 2160, 1440, 1080, 720, 480, 360, 240, 144):
                 self.quality.addItem(tr('Até ') + resolution_label(height), height)
         elif self.catalog and self.kind.currentData() == 'video':
@@ -444,7 +441,7 @@ class Window(QMainWindow):
                 self.quality.addItem(resolution_label(height), height)
         index = self.quality.findData(previous)
         if index >= 0: self.quality.setCurrentIndex(index)
-        self.quality.setEnabled(self.kind.currentData() == 'video' and not self.busy())
+        self.quality.setEnabled(self.kind.currentData() == 'video' and (not self.busy() or bool(self.download_queue.active_id)))
         self.quality.blockSignals(False); self.render_formats()
 
     def render_formats(self):
@@ -496,10 +493,10 @@ class Window(QMainWindow):
             count = len(self.selected_playlist_indices())
             self.playlist_count.setText(message(f"{count}{tr(' selecionados de ')}{self.playlist['count']}{tr(' itens')}"))
             self.selection_summary.setText(tr('Os vídeos selecionados serão baixados em sequência, com configurações aplicadas a cada item.'))
-            self.download_button.setText(message(f"{tr('Baixar selecionados (')}{count})"))
+            self.download_button.setText(message(tr('Adicionar à fila')))
             self.download_button.setEnabled(bool(count) and not self.busy() and self.url.text().strip() == self.playlist['url'])
             return
-        self.download_button.setText(tr('Baixar'))
+        self.download_button.setText(tr('Adicionar à fila'))
         ready = False
         try:
             selected, plan = self.selected_download()
@@ -546,6 +543,7 @@ class Window(QMainWindow):
             if choice.clickedButton() == video_button: scope = 'video'
             elif choice.clickedButton() == playlist_button: scope = 'playlist'
             else: return
+        self.analysis_options.set_open(True)
         self.playlist = None; self.playlist_panel.hide(); self.advanced.show()
         self.queue_label.hide(); self.queue_progress.hide()
         self.catalog_url = None; self.catalog = None; self.rebuild_qualities()
@@ -579,6 +577,8 @@ class Window(QMainWindow):
         except Exception as exc: QMessageBox.warning(self, tr('Não foi possível iniciar'), translate_dialog_message(str(exc)))
 
     def start_job(self, job):
+        if job['action'] in ('download','playlist_download') and not self.download_queue.active_id:
+            self.download_queue.adopt(job)
         jobs = data_dir() / 'jobs'; jobs.mkdir(exist_ok=True)
         self.job_path = jobs / (uuid.uuid4().hex + '.json')
         self.job_path.write_text(json.dumps(job), encoding='utf-8')
@@ -617,7 +617,9 @@ class Window(QMainWindow):
             self.handle_event(event)
 
     def handle_event(self, item):
-        self.download_queue.observe(item)
+        if self.download_queue.observe(item):
+            self.received_result=True
+            return
         event = item['event']
         if event == 'playlist':
             self.received_result = True; self.catalog = None

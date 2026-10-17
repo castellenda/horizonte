@@ -74,6 +74,9 @@ QToolTip { background: #26384b; color: #f2f7fc; border: 1px solid #527087; paddi
 
 # Scoped styling: compact transcription selector only.
 STYLE += """
+QPushButton[compact="true"] { padding:5px 10px; font-size:14px; border-radius:6px; }
+QComboBox[compact="true"], QLineEdit[compact="true"] { padding:5px 10px; padding-right:28px; font-size:14px; }
+QLabel#queueTitle { font-size:14px; font-weight:600; }
 QFrame#sourceSwitch { background:#0e1721; border:1px solid #35495c; border-radius:9px; }
 QPushButton#sourceSegment { background:transparent; color:#b2c3d7; border:none; border-radius:6px; padding:4px 10px; font-size:14px; }
 QPushButton#sourceSegment:checked { background:#203e36; color:#62e9ad; }

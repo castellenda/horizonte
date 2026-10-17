@@ -14,7 +14,7 @@ from .paths import data_dir,root,default_download_dir
 from .catalog import validate_url
 from .presentation import duration_label,human_bytes
 from .transcription import task_directory,cleanup_media,atomic_json
-from .interface import button,label
+from .interface import button,label,compact
 from .segmented import SourceSwitch
 
 
@@ -24,10 +24,10 @@ class TranscriptionPage(QScrollArea):
         self.buffer='';self.result=False;self.cancelled=False;self.started=0;self.elapsed_stage='';self.eta=None;self.local_path=None;self.metadata_event=None
         self.setWidgetResizable(True);self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         body=QWidget();body.setObjectName('mainPage');self.setWidget(body)
-        box=QVBoxLayout(body);box.setContentsMargins(30,26,30,24);box.setSpacing(18)
+        box=QVBoxLayout(body);box.setContentsMargins(30,22,30,20);box.setSpacing(12)
         box.addWidget(label(tr('Transcrever'),'pageTitle'))
         subtitle=label(tr('Whisper Turbo local · áudio temporário · TXT e SRT'),'pageSubtitle');subtitle.setWordWrap(True);box.addWidget(subtitle)
-        panel=QFrame();panel.setObjectName('panel');form=QVBoxLayout(panel);form.setContentsMargins(22,22,22,22);form.setSpacing(12)
+        panel=QFrame();panel.setObjectName('panel');form=QVBoxLayout(panel);form.setContentsMargins(18,14,18,14);form.setSpacing(8)
         self.source=SourceSwitch();form.addWidget(self.source,0,Qt.AlignmentFlag.AlignLeft)
         self.input_label=label('','fieldLabel');self.input_label.hide()
         self.url=QLineEdit();self.url.setPlaceholderText(tr('Cole o link de um vídeo individual'));self.url.setMinimumHeight(50);self.url_row=QHBoxLayout();self.url_row.addWidget(self.url,1)
@@ -35,44 +35,59 @@ class TranscriptionPage(QScrollArea):
         self.local_file=QLineEdit();self.local_file.setReadOnly(True);self.local_file.setPlaceholderText(tr('Nenhum arquivo selecionado'));self.local_file.setMinimumHeight(50);self.url_row.addWidget(self.local_file,1)
         self.choose_file_button=button(tr('Escolher arquivo'),'file',self.choose_file)
         self.url_row.addWidget(self.analyze_button);self.url_row.addWidget(self.choose_file_button);form.addLayout(self.url_row)
+        for widget in (self.url,self.local_file):widget.setProperty('compact',True);widget.setFixedHeight(44)
+        compact(self.analyze_button,44);compact(self.choose_file_button,44)
         self.metadata=label(tr('Título, duração e plataforma aparecerão após a análise.'),'muted');self.metadata.setProperty('i18n_verbatim',True);self.metadata.setWordWrap(True);form.addWidget(self.metadata)
         self.language=QComboBox();self.language.addItem(tr('Detectar idioma automaticamente'),None);self.language.addItem(tr('Português brasileiro'),'pt')
         self.device=QComboBox()
         for title,value in [(tr('Automático (GPU/CPU)'),'auto'),(tr('GPU NVIDIA (CPU alternativa)'),'cuda'),(tr('CPU'),'cpu')]:self.device.addItem(title,value)
         self.output=QComboBox()
         for title,value in [(tr('TXT e SRT'),'both'),(tr('Somente TXT'),'txt'),(tr('Somente SRT'),'srt')]:self.output.addItem(title,value)
-        self.controls_row=QHBoxLayout()
+        self.controls_row=QHBoxLayout();self.controls_row.setSpacing(12)
         for title,widget in [(tr('Idioma'),self.language),(tr('Processamento'),self.device),(tr('Exportar como'),self.output)]:
-            widget.setMinimumHeight(44);widget.setMinimumWidth(0);widget.setMinimumContentsLength(0)
+            widget.setProperty('compact',True);widget.setFixedHeight(36);widget.setMinimumWidth(0);widget.setMinimumContentsLength(0)
             widget.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-            column=QVBoxLayout();column.addWidget(label(title,'fieldLabel'));column.addWidget(widget);self.controls_row.addLayout(column,1)
+            column=QVBoxLayout();column.setSpacing(5);column.addWidget(label(title,'fieldLabel'));column.addWidget(widget);self.controls_row.addLayout(column)
+        self.controls_row.addStretch()
         form.addLayout(self.controls_row)
         form.addWidget(label(tr('Pasta de destino'),'fieldLabel'))
         self.destination=QLineEdit(window.store.get('transcription_destination',str(default_download_dir()/'Transcrições')));self.destination.setMinimumHeight(44);self.destination_row=QHBoxLayout();self.destination_row.addWidget(self.destination,1)
         self.choose_button=button(tr('Escolher pasta'),'folder',self.choose);self.destination_row.addWidget(self.choose_button);form.addLayout(self.destination_row)
+        compact(self.choose_button);self.destination.setProperty('compact',True);self.destination.setFixedHeight(36)
         info=label(tr('Modelo Turbo incluído (aproximadamente 1,6 GB). O reconhecimento roda neste computador.\n'
                    'Em falhas de GPU, tentaremos quantização e CPU. O áudio temporário é apagado ao terminar ou cancelar.'),'muted')
         info.setWordWrap(True);form.addWidget(info);box.addWidget(panel)
-        operation=QFrame();operation.setObjectName('progressCard');progress=QVBoxLayout(operation);progress.setContentsMargins(22,22,22,22);progress.setSpacing(12)
+        self.operation=operation=QFrame();operation.setObjectName('progressCard');progress=QVBoxLayout(operation);progress.setContentsMargins(18,14,18,14);progress.setSpacing(8)
         self.status=label(tr('Pronto para transcrever'),'operationTitle');self.status.setWordWrap(True);progress.addWidget(self.status)
         self.audio_label=label('Extração de áudio: 0%','fieldLabel');progress.addWidget(self.audio_label)
         self.transcription_label=label('Transcrição: 0%','fieldLabel')
         self.audio=QProgressBar();self.audio.setFormat('Extração de áudio: %p%');self.audio.setRange(0,100);self.audio.setTextVisible(False);progress.addWidget(self.audio)
         progress.addWidget(self.transcription_label)
         self.transcription=QProgressBar();self.transcription.setFormat('Transcrição: %p%');self.transcription.setTextVisible(False);progress.addWidget(self.transcription)
-        self.timing=label('','muted');self.timing.setWordWrap(True);progress.addWidget(self.timing)
-        self.processor_label=label('','muted');self.processor_label.setWordWrap(True);progress.addWidget(self.processor_label)
+        self.timing=label('','muted');self.timing.setWordWrap(True)
+        self.processor_label=label('','muted');self.processor_label.setWordWrap(True)
+        timing_row=QHBoxLayout();timing_row.addWidget(self.timing,1);timing_row.addWidget(self.processor_label);progress.addLayout(timing_row)
         self.start_button=button(tr('Transcrever'),'waveform',lambda:self.start('transcribe'),True)
         self.cancel_button=button(tr('Cancelar'),'close',self.cancel);self.cancel_button.setEnabled(False)
-        self.resume_button=button(tr('Retomar tarefa interrompida'),'repeat',self.resume)
+        self.resume_button=button(tr('Retomar tarefa'),'repeat',self.resume)
         self.actions_row=QHBoxLayout()
-        for widget in (self.start_button,self.cancel_button,self.resume_button):self.actions_row.addWidget(widget)
+        for widget in (self.start_button,self.cancel_button,self.resume_button):
+            compact(widget);self.actions_row.addWidget(widget)
+        self.actions_row.addStretch()
         progress.addLayout(self.actions_row)
-        self.folder_button=button(tr('Abrir pasta'),'folder',self.open_folder);self.folder_button.setEnabled(False);progress.addWidget(self.folder_button)
+        self.secondary_row=QHBoxLayout();self.secondary_row.setSpacing(16)
+        self.folder_button=compact(button(tr('Abrir pasta'),'folder',self.open_folder),32);self.folder_button.setEnabled(False);self.secondary_row.addWidget(self.folder_button)
+        progress.addLayout(self.secondary_row)
         self.preview=QPlainTextEdit();self.preview.setReadOnly(True);self.preview.setPlaceholderText(tr('O texto transcrito aparecerá aqui.'));self.preview.setMinimumHeight(160);self.preview.hide();progress.addWidget(self.preview)
         self.copy_button=button(tr('Copiar texto'),'file',lambda:QApplication.clipboard().setText(self.preview.toPlainText()));self.copy_button.hide();progress.addWidget(self.copy_button)
         self.log=QPlainTextEdit();self.log.setReadOnly(True);self.log.setMaximumHeight(140);self.log.hide()
-        details=QPushButton(tr('Detalhes da operação'));details.setCheckable(True);details.toggled.connect(self.log.setVisible);progress.addWidget(details);progress.addWidget(self.log)
+        from .ui import Collapsible
+        self.operation_details=Collapsible(tr('Detalhes da operação'))
+        self.details_button=self.operation_details.toggle;self.secondary_row.addWidget(self.details_button);self.secondary_row.addStretch()
+        self.operation_details.body.addWidget(self.log);self.log.show()
+        # Only the content is placed below the actions; its toggle stays alongside Abrir pasta.
+        self.details_button.toggled.connect(self.operation_details.setVisible);self.operation_details.hide()
+        progress.addWidget(self.operation_details)
         box.addWidget(operation);box.addStretch()
         self.timer=QTimer(self);self.timer.setInterval(500);self.timer.timeout.connect(self.tick)
         self.pending=None;self.refresh_resume()
@@ -87,16 +102,23 @@ class TranscriptionPage(QScrollArea):
     def update_layout_size(self,*args):
         if not hasattr(self,'controls_row'):return
         self.source.update_size()
-        widths=[widget.fontMetrics().horizontalAdvance(widget.currentText())+72 for widget in (self.language,self.device,self.output)]
+        widgets=(self.language,self.device,self.output)
+        widths=[max(widget.fontMetrics().horizontalAdvance(widget.itemText(i)) for i in range(widget.count()))+88 for widget in widgets]
         available=max(0,self.viewport().width()-104)
         vertical=sum(widths)+24>available
         self.controls_row.setDirection(QBoxLayout.Direction.TopToBottom if vertical else QBoxLayout.Direction.LeftToRight)
-        for index,width in enumerate(widths):self.controls_row.setStretch(index,width)
+        for index,(widget,width) in enumerate(zip(widgets,widths)):
+            self.controls_row.setStretch(index,0)
+            widget.setFixedWidth(min(width,available) if vertical else width)
+        self.controls_row.setStretch(3,0 if vertical else 1)
         for widget in (self.language,self.device,self.output):
             widget.setToolTip(message(widget.currentText()))
             widget.view().setMinimumWidth(max(widget.fontMetrics().horizontalAdvance(widget.itemText(i))+60 for i in range(widget.count())))
-        narrow=self.viewport().width()<760
-        for row in (self.actions_row,self.url_row,self.destination_row):row.setDirection(QBoxLayout.Direction.TopToBottom if narrow else QBoxLayout.Direction.LeftToRight)
+        needed=sum(widget.sizeHint().width() for widget in (self.start_button,self.cancel_button,self.resume_button))+24
+        self.actions_row.setDirection(QBoxLayout.Direction.TopToBottom if available<needed else QBoxLayout.Direction.LeftToRight)
+        # URL/analysis and destination remain full-width rows at notebook sizes.
+        narrow=self.viewport().width()<560
+        for row in (self.url_row,self.destination_row):row.setDirection(QBoxLayout.Direction.TopToBottom if narrow else QBoxLayout.Direction.LeftToRight)
 
     def change_source(self):
         local=self.source.currentData()=='local'

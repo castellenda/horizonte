@@ -1,13 +1,16 @@
 """Queue presentation and serial scheduling around the existing Window worker."""
 import copy
 from pathlib import Path
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QSize, QUrl
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QPlainTextEdit,
-    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView, QMessageBox)
+    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView, QMessageBox, QWidget, QLabel, QProgressBar)
 from .download_queue import DownloadQueue
 from .paths import data_dir
-from .interface import label, button
+from .interface import label, button, compact
+from .visuals import icon, ElideLabel
+from .playlists import mixed_video_playlist, select_playlist_format
+from .catalog import validate_url
 from .i18n import tr, message
 
 
@@ -20,11 +23,14 @@ class DownloadQueueView(QFrame):
         self.active_id = None
         self.completion = None
         self.worker_error = ''
+        self.phase = None
+        self.analysis = None
+        self.active_bar = None
         self.setObjectName('panel')
-        box = QVBoxLayout(self); box.setContentsMargins(20, 18, 20, 18); box.setSpacing(10)
+        box = QVBoxLayout(self); box.setContentsMargins(14, 12, 14, 12); box.setSpacing(8)
         head = QHBoxLayout(); head.addWidget(label(tr('Fila de downloads'), 'fieldLabel'), 1)
         head.addWidget(label(tr('1 download por vez'), 'muted')); box.addLayout(head)
-        self.batch = collapsible(tr('Adicionar links'))
+        self.batch = collapsible(tr('Colar vários links de uma vez'))
         self.batch.toggle.setMinimumHeight(32)
         self.input = QPlainTextEdit(); self.input.setMaximumHeight(80)
         self.input.setPlaceholderText(tr('Cole um ou vários links, um por linha.'))
@@ -32,17 +38,23 @@ class DownloadQueueView(QFrame):
         hint = label(tr('As opções atuais de conteúdo, resolução, formato e pasta serão guardadas para cada item.'), 'muted')
         hint.setWordWrap(True); self.batch.body.addWidget(hint)
         self.add_button = button(tr('Adicionar à fila'), 'download', self.add_links)
-        self.add_button.setMinimumHeight(40); self.batch.body.addWidget(self.add_button)
+        compact(self.add_button); self.batch.body.addWidget(self.add_button,0,Qt.AlignmentFlag.AlignLeft)
         box.addWidget(self.batch)
+        self.batch.hide()
         self.notice = label('', 'muted'); self.notice.setWordWrap(True); self.notice.hide(); box.addWidget(self.notice)
-        self.table = QTableWidget(0, 2); self.table.setHorizontalHeaderLabels([tr('Título'), tr('Status')])
+        self.empty = label(tr('Adicione um vídeo ou uma playlist para começar.'), 'muted')
+        self.empty.setMinimumHeight(100); box.addWidget(self.empty)
+        self.table = QTableWidget(0, 3); self.table.setHorizontalHeaderLabels([tr('Título'), tr('Status'), ''])
         self.table.setProperty('i18n_external_columns', [0])
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().hide(); self.table.setShowGrid(False)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
+        self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
+        self.table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.table.setColumnWidth(1,155);self.table.setColumnWidth(2,48)
         self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         box.addWidget(self.table)
         self.actions = QHBoxLayout()
@@ -50,8 +62,21 @@ class DownloadQueueView(QFrame):
         self.remove_button = button(tr('Remover aguardando'), 'trash', self.remove_selected)
         self.clear_button = button(tr('Limpar finalizados'), 'trash', self.clear_finished)
         for widget in (self.toggle_button, self.remove_button, self.clear_button):
-            widget.setMinimumHeight(40); self.actions.addWidget(widget)
+            compact(widget); self.actions.addWidget(widget)
+        self.actions.addStretch()
         box.addLayout(self.actions)
+        self.cancel_button = compact(button(tr('Cancelar'), 'close', self.window.cancel))
+        self.cancel_button.hide();self.actions.insertWidget(1,self.cancel_button)
+        # The legacy playlist recovery and operation details remain available,
+        # in the same compact area as the central list.
+        self.secondary = QHBoxLayout()
+        self.secondary.addWidget(window.resume_button)
+        self.secondary.addWidget(window.operation_details.toggle)
+        self.secondary.addStretch()
+        box.addLayout(self.secondary)
+        window.operation_details.body.insertWidget(0,window.stage)
+        window.operation_details.body.insertWidget(1,window.metrics)
+        box.addWidget(window.operation_details)
         self.table.itemSelectionChanged.connect(self.update_actions)
         self.model = None
         try:
@@ -69,6 +94,41 @@ class DownloadQueueView(QFrame):
                     container=window.container.currentData(), height=window.quality.currentData(),
                     destination=str(Path(destination).expanduser().resolve()))
 
+    def show_batch(self):
+        self.batch.show();self.batch.set_open(True);self.input.setFocus()
+
+    def scope(self,url):
+        if not mixed_video_playlist(url): return 'auto'
+        choice=QMessageBox(self);choice.setWindowTitle(tr('Vídeo ou playlist?'))
+        choice.setText(tr('Este link contém um vídeo e uma playlist. O que deseja analisar?'))
+        video=choice.addButton(tr('Somente este vídeo'),QMessageBox.ButtonRole.AcceptRole)
+        playlist=choice.addButton(tr('Playlist completa'),QMessageBox.ButtonRole.ActionRole)
+        choice.addButton(tr('Cancelar'),QMessageBox.ButtonRole.RejectRole);choice.exec()
+        return 'video' if choice.clickedButton()==video else 'playlist' if choice.clickedButton()==playlist else None
+
+    def add_current(self):
+        if self.model is None:return
+        window=self.window
+        try:
+            url=validate_url(window.url.text())
+            if not window.busy() and window.catalog and window.catalog_url==url:
+                self.add_analyzed();return
+            job=self.policy()
+            if not window.busy() and window.playlist and window.playlist['url']==url:
+                selected=window.selected_playlist_indices()
+                if not selected:raise ValueError(tr('Selecione pelo menos um vídeo.'))
+                job.update(action='playlist_download',playlist=copy.deepcopy(window.playlist),selected=selected,
+                           policy={key:job[key] for key in ('kind','container','height')})
+                title=window.playlist['title']
+            else:
+                scope=self.scope(url)
+                if scope is None:return
+                job['scope']=scope;title=None
+            if not self.confirm(job):return
+            self.add([url],job,title)
+            window.url.clear();window.auto_timer.stop()
+        except (OSError,ValueError,KeyError) as exc:self.error(str(exc))
+
     def confirm(self, job):
         if job['kind'] == 'audio' and job['container'] != 'original':
             return QMessageBox.question(self, tr('Processamento de áudio'),
@@ -85,8 +145,16 @@ class DownloadQueueView(QFrame):
             urls = DownloadQueue.links(self.input.toPlainText())
             job = self.policy()
             if not self.confirm(job): return
-            self.add(urls, job)
+            # Resolve ambiguous video+playlist links with the same explicit choice
+            # as the single-link entry, without partially inserting a batch.
+            scopes=[]
+            for url in urls:
+                scope=self.scope(url)
+                if scope is None:return
+                scopes.append(scope)
+            self.add(urls, job, scopes=scopes)
             self.input.clear()
+            self.batch.set_open(False);self.batch.hide()
         except (OSError, ValueError, KeyError) as exc:
             self.error(str(exc))
 
@@ -99,14 +167,35 @@ class DownloadQueueView(QFrame):
             job.update(action='download', plan=copy.deepcopy(plan), selected_has_video=selected['has_video'])
             if not self.confirm(job): return
             self.add([window.catalog_url], job, window.catalog['title'])
+            window.url.clear();window.auto_timer.stop()
         except (OSError, ValueError, KeyError) as exc:
             self.error(str(exc))
 
-    def add(self, urls, job, title=None):
-        self.model.add(urls, job, title)
+    def add(self, urls, job, title=None, scopes=None):
+        self.model.add(urls, job, title, scopes=scopes)
+        self.window.store.set('destination',job['destination'])
+        self.window.analysis_options.set_open(False)
         if not self.user_paused: self.auto_run = True
         self.notice.hide(); self.refresh(); self.schedule()
         QTimer.singleShot(0, lambda: self.window.download_scroll.ensureWidgetVisible(self, 0, 16))
+
+    def adopt(self,job):
+        """Present existing direct-download and playlist-resume paths in this list."""
+        if self.active_id or self.model is None:return
+        settings=copy.deepcopy(job)
+        if job['action']=='playlist_download':
+            if job.get('manifest'):
+                from .playlist_queue import QueueFile
+                state=QueueFile.load(Path(job['manifest'])).state
+                playlist=state['playlist'];policy=state['policy'];destination=state['directory']
+            else:playlist=job['playlist'];policy=job['policy'];destination=job['destination']
+            settings.update(url=playlist['url'],destination=destination,**policy)
+            title=playlist['title']
+        else:title=(self.window.catalog or {}).get('title') or job['url']
+        identity=self.model.add([settings['url']],settings,title)[0]
+        self.model.update(identity,status='running')
+        self.active_id=identity;self.phase='downloading';self.completion=None;self.analysis=None;self.worker_error=''
+        self.refresh()
 
     def schedule(self):
         QTimer.singleShot(0, self.kick)
@@ -119,13 +208,22 @@ class DownloadQueueView(QFrame):
             if not item:
                 self.auto_run = False; self.refresh(); return
             self.active_id = item['id']; self.completion = None; self.worker_error = ''
+            self.analysis=None
             self.window.queue_directory = None
             self.window.queue_label.hide(); self.window.queue_progress.hide()
             self.window.open_button.setEnabled(False); self.window.folder_button.setEnabled(False)
             self.window.stage.setText(tr('Preparando download…'))
             self.window.progress.setRange(0, 0)
             self.refresh()
-            self.window.start_job(copy.deepcopy(item['job']))
+            if item.get('manifest'):
+                self.phase='downloading'
+                self.window.start_job(dict(action='playlist_download',manifest=item['manifest']))
+            elif item['job']['action']=='queued_download':
+                self.phase='analyzing'
+                self.window.start_job(dict(action='analyze',url=item['url'],scope=item['job'].get('scope','auto')))
+            else:
+                self.phase='downloading'
+                self.window.start_job(copy.deepcopy(item['job']))
         except (OSError, ValueError, KeyError) as exc:
             advance = False
             if self.active_id and not self.window.busy():
@@ -143,6 +241,13 @@ class DownloadQueueView(QFrame):
         if not self.active_id or self.model is None: return
         item = self.model.get(self.active_id)
         name = event['event']
+        if self.phase=='analyzing' and name in ('catalog','playlist'):
+            self.analysis=event
+            title=event[name]['title']
+            try:self.model.update(self.active_id,title=title)
+            except OSError as exc:self.error(str(exc))
+            self.refresh()
+            return True
         if name == 'queue_metadata':
             try: self.model.update(self.active_id, title=event['title'])
             except OSError as exc: self.error(str(exc))
@@ -152,11 +257,45 @@ class DownloadQueueView(QFrame):
             self.update_progress()
         elif name == 'complete':
             self.completion = event
+        elif name == 'queue_created':
+            try:self.model.update(self.active_id,manifest=event['manifest'],path=event['directory'])
+            except OSError as exc:self.error(str(exc))
+        elif name == 'queue_progress':
+            item['percent']=event['percent'];self.update_progress()
+        elif name == 'queue_complete':
+            if event['failed']:
+                self.worker_error=tr('Playlist finalizada com erros. Os demais itens foram preservados.')
+            else:self.completion=dict(event,path=event['directory'])
         elif name == 'error':
             self.worker_error = event['message']
 
+    def start_prepared(self,identity,job):
+        if self.active_id!=identity or self.window._closing:return
+        self.phase='downloading';self.analysis=None
+        try:self.window.start_job(job)
+        except (OSError,ValueError,KeyError) as exc:
+            self.worker_error=str(exc);self.worker_finished(-1,False)
+
     def worker_finished(self, code, cancelled):
         if self.active_id and self.model:
+            if self.phase=='analyzing' and self.analysis and not cancelled and code==0 and not self.worker_error:
+                try:
+                    item=self.model.get(self.active_id);job=copy.deepcopy(item['job'])
+                    if self.analysis['event']=='playlist':
+                        playlist=self.analysis['playlist']
+                        selected=[entry['index'] for entry in playlist['items'] if entry['available']]
+                        if not selected:raise ValueError(tr('Selecione pelo menos um vídeo.'))
+                        job.update(action='playlist_download',playlist=playlist,selected=selected,
+                                   policy={key:job[key] for key in ('kind','container','height')})
+                    else:
+                        catalog=self.analysis['catalog']
+                        selected,plan=select_playlist_format(catalog,job['kind'],job['container'],job.get('height'))
+                        job.update(action='download',plan=plan,selected_has_video=selected['has_video'])
+                    self.phase='prepared'
+                    identity=self.active_id
+                    QTimer.singleShot(0,lambda:self.start_prepared(identity,job))
+                    return
+                except (OSError,ValueError,KeyError) as exc:self.worker_error=str(exc)
             status = 'completed' if self.completion else 'cancelled' if cancelled else 'failed'
             values = dict(status=status, percent=100 if self.completion else None,
                           error='' if status != 'failed' else self.worker_error or tr('Processo encerrado sem resultado.'))
@@ -164,7 +303,7 @@ class DownloadQueueView(QFrame):
             try: self.model.update(self.active_id, **values)
             except OSError as exc:
                 self.auto_run = False; self.user_paused = True; self.error(str(exc))
-            self.active_id = None; self.completion = None
+            self.active_id = None; self.completion = None;self.phase=None;self.analysis=None
         self.refresh(); self.schedule()
 
     def toggle(self):
@@ -195,7 +334,30 @@ class DownloadQueueView(QFrame):
     def update_progress(self):
         for row, item in enumerate(self.model.items):
             if item['id'] == self.active_id:
-                self.table.item(row, 1).setText(self.status_text(item)); break
+                self.table.item(row, 1).setText(self.status_text(item))
+                if self.active_bar:
+                    percent=item.get('percent')
+                    self.active_bar.setRange(0,100 if percent is not None else 0)
+                    if percent is not None:self.active_bar.setValue(min(99,int(percent)))
+                break
+
+    def row_action(self,identity):
+        item=self.model.get(identity) if self.model else None
+        if not item:return
+        if item['status']=='pending':
+            try:self.model.remove(identity)
+            except OSError as exc:self.error(str(exc))
+            self.refresh()
+        elif item['status']=='running':self.window.cancel()
+        elif item.get('path'):
+            path=Path(item['path'])
+            if path.is_dir():
+                from PySide6.QtGui import QDesktopServices
+                QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
+            else:self.window.open_history_file(item)
+        else:
+            self.error(item.get('error') or tr('Cancelado'))
+            self.window.operation_details.set_open(True)
 
     def update_actions(self):
         selected = self.model.get(self.selected_id()) if self.model else None
@@ -205,6 +367,7 @@ class DownloadQueueView(QFrame):
         if not hasattr(self, 'model'): return
         selected = self.selected_id()
         items = self.model.items if self.model else []
+        self.active_bar=None
         self.table.setRowCount(len(items))
         for row, item in enumerate(items):
             title = QTableWidgetItem(item['title']); title.setData(Qt.ItemDataRole.UserRole, item['id'])
@@ -213,15 +376,35 @@ class DownloadQueueView(QFrame):
             if item['id'] == self.active_id:
                 title.setForeground(QColor('#62e9ad'));status.setForeground(QColor('#62e9ad'))
             self.table.setItem(row, 0, title); self.table.setItem(row, 1, status)
+            cell=QWidget();cell.setObjectName('queueCell');cell.setStyleSheet('QWidget#queueCell { background:#121e2b; }')
+            line=QHBoxLayout(cell);line.setContentsMargins(10,5,6,5);line.setSpacing(10)
+            glyph=QLabel();glyph.setPixmap(icon('audio' if item['job']['kind']=='audio' else 'download').pixmap(22,22));line.addWidget(glyph)
+            text=QVBoxLayout();text.setSpacing(2)
+            heading=ElideLabel(item['title']);heading.setObjectName('queueTitle');heading.setProperty('i18n_verbatim',True);heading.setToolTip(item['url'])
+            text.addWidget(heading)
+            job=item['job'];quality=(str(job['height'])+'p') if job.get('height') else tr('Melhor disponível')
+            summary=(' · '.join((tr('Somente áudio') if job['kind']=='audio' else quality,job.get('container','').upper())))
+            meta=ElideLabel(summary);meta.setObjectName('muted');meta.setToolTip(job['destination']);text.addWidget(meta)
+            if item['id']==self.active_id:
+                self.active_bar=QProgressBar();self.active_bar.setTextVisible(False);text.addWidget(self.active_bar)
+            line.addLayout(text,1);self.table.setCellWidget(row,0,cell)
+            glyph,tip=('trash',tr('Remover aguardando')) if item['status']=='pending' else ('close',tr('Cancelar')) if item['status']=='running' else ('folder',tr('Abrir pasta')) if item.get('path') and Path(item['path']).is_dir() else ('play',tr('Abrir arquivo')) if item.get('path') else ('info',tr('Detalhes da operação'))
+            action=compact(button('',glyph,lambda checked=False,identity=item['id']:self.row_action(identity)),30)
+            action.setObjectName('ghost');action.setToolTip(tip);action.setAccessibleName(tip)
+            self.table.setCellWidget(row,2,action)
             if item['id'] == selected: self.table.selectRow(row)
-        self.table.setVisible(bool(items)); self.table.setFixedHeight(min(5, len(items))*34 + 38)
-        self.table.verticalHeader().setDefaultSectionSize(34)
+        self.empty.setVisible(not bool(items))
+        self.table.setVisible(bool(items)); self.table.setFixedHeight(min(4, len(items))*62 + 36)
+        self.table.verticalHeader().setDefaultSectionSize(62)
         pending = any(item['status']=='pending' for item in items)
         self.toggle_button.setText(tr('Pausar fila') if self.auto_run else tr('Iniciar fila'))
         self.toggle_button.setVisible(bool(items)); self.toggle_button.setEnabled(pending or self.active_id is not None)
         self.clear_button.setVisible(any(item['status'] not in ('pending','running') for item in items))
-        self.remove_button.setVisible(bool(items)); self.add_button.setEnabled(self.model is not None)
+        self.remove_button.hide(); self.add_button.setEnabled(self.model is not None)
+        self.cancel_button.setVisible(bool(self.active_id));self.cancel_button.setEnabled(self.window.busy())
+        self.window.add_url_button.setEnabled(self.model is not None)
         self.update_actions()
+        if self.model:self.update_progress()
         if self.active_id:
             row=next((row for row,item in enumerate(items) if item['id']==self.active_id),None)
             if row is not None:self.table.scrollToItem(self.table.item(row,0))
