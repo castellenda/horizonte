@@ -3,8 +3,8 @@ import json,marshal,os,sqlite3,subprocess,sys,types
 from pathlib import Path
 from PyInstaller.archive.readers import CArchiveReader
 ROOT=Path(__file__).resolve().parent.parent
-EXE=ROOT/'dist/HorizonteDownloader-0.8.1/HorizonteDownloader-0.8.1.exe'
-CHECKS=ROOT/'data/installer-package-check-0.8.1'; CHECKS.mkdir(parents=True,exist_ok=True)
+EXE=ROOT/'dist/HorizonteDownloader-0.8.1-r2/HorizonteDownloader-0.8.1.exe'
+CHECKS=ROOT/'data/installer-package-check-0.8.1-r2'; CHECKS.mkdir(parents=True,exist_ok=True)
 env=dict(os.environ,DOWNLOADER_DATA=str(CHECKS/'state'),PATH=str(Path(os.environ.get('SystemRoot','C:/Windows'))/'System32'),QT_QPA_FONTDIR=str(Path(os.environ.get('SystemRoot','C:/Windows'))/'Fonts'))
 for name in ('PYTHONHOME','PYTHONPATH'): env.pop(name,None)
 flags=getattr(subprocess,'CREATE_NO_WINDOW',0)

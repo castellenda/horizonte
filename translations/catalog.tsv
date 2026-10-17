@@ -310,3 +310,13 @@ Prévia e seleção de formatos¦Preview and format selection¦Vista previa y se
 Destino¦Destination¦Destino¦Ziel
 Adicione um vídeo ou uma playlist para começar.¦Add a video or playlist to get started.¦Añade un vídeo o una lista para empezar.¦Zum Start ein Video oder eine Playlist hinzufügen.
 Retomar tarefa¦Resume task¦Reanudar tarea¦Aufgabe fortsetzen
+Adicione links e acompanhe seus downloads no mesmo lugar.¦Add links and follow your downloads in one place.¦Añade enlaces y sigue tus descargas en un solo lugar.¦Links hinzufügen und Downloads an einem Ort verfolgen.
+Analisar antes de baixar — opcional¦Analyze before downloading — optional¦Analizar antes de descargar — opcional¦Vor dem Download analysieren — optional
+Downloads¦Downloads¦Descargas¦Downloads
+Todos¦All¦Todos¦Alle
+Em andamento¦In progress¦En curso¦In Bearbeitung
+Concluídos¦Completed¦Completados¦Abgeschlossen
+Nenhum item neste filtro.¦No items in this filter.¦No hay elementos en este filtro.¦Keine Einträge in diesem Filter.
+{running} baixando · {pending} aguardando · {completed} concluídos¦{running} downloading · {pending} queued · {completed} completed¦{running} descargando · {pending} en cola · {completed} completados¦{running} aktiv · {pending} wartend · {completed} abgeschlossen
+{count} com erro¦{count} failed¦{count} con error¦{count} fehlgeschlagen
+{count} cancelados¦{count} cancelled¦{count} cancelados¦{count} abgebrochen

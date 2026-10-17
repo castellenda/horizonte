@@ -77,6 +77,16 @@ STYLE += """
 QPushButton[compact="true"] { padding:5px 10px; font-size:14px; border-radius:6px; }
 QComboBox[compact="true"], QLineEdit[compact="true"] { padding:5px 10px; padding-right:28px; font-size:14px; }
 QLabel#queueTitle { font-size:14px; font-weight:600; }
+QLabel#queueHeading { font-size:16px; font-weight:650; }
+QFrame#panel QLabel#queueIcon { background:#253c4c; border-radius:5px; }
+QPushButton#queueFilter { padding:2px 0; background:transparent; border:none; color:#a4b8cf; font-size:13px; font-weight:400; }
+QPushButton#queueFilter:checked { color:#62e9ad; font-weight:650; }
+QPushButton#queueFilter:hover { color:#80f2bd; }
+QTableWidget#centralQueue { background:#192330; border:none; border-radius:0; selection-background-color:#192330; }
+QTableWidget#centralQueue QProgressBar { min-height:5px; max-height:5px; border-radius:3px; }
+QFrame#panel QLabel#queueStatus { background:#243b4d; color:#b9cce0; border-radius:5px; padding:5px 8px; font-size:12px; }
+QFrame#panel QLabel#queueStatus[status="running"], QFrame#panel QLabel#queueStatus[status="completed"] { background:#1c403a; color:#62e9ad; }
+QFrame#panel QLabel#queueStatus[status="failed"] { background:#462d36; color:#f1a0a8; }
 QFrame#sourceSwitch { background:#0e1721; border:1px solid #35495c; border-radius:9px; }
 QPushButton#sourceSegment { background:transparent; color:#b2c3d7; border:none; border-radius:6px; padding:4px 10px; font-size:14px; }
 QPushButton#sourceSegment:checked { background:#203e36; color:#62e9ad; }

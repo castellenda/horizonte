@@ -111,3 +111,41 @@ class UnifiedQueue(unittest.TestCase):
         self.assertEqual(job['selected'],[3])
         w.select_playlist_items(False)
         self.assertEqual(job['selected'],[3])
+
+    def test_filters_keep_ids_and_progress_bound_to_the_correct_rows(self):
+        q=self.queue
+        ids=q.model.add(['https://example.org/'+str(i) for i in range(3)],q.policy())
+        q.model.update(ids[0],status='running',percent=20);q.active_id=ids[0]
+        q.model.update(ids[2],status='completed');q.refresh()
+        q.set_filter('completed')
+        self.assertEqual(q.table.rowCount(),1);self.assertEqual(q.selected_id(),None)
+        self.assertEqual(q.table.item(0,0).data(256),ids[2])
+        q.model.get(ids[0])['percent']=44;q.update_progress() # Active row is hidden.
+        q.set_filter('active')
+        self.assertEqual(q.table.rowCount(),2)
+        self.assertIn('44%',q.table.item(0,1).text())
+        q.table.selectRow(1);q.remove_selected()
+        self.assertIsNone(q.model.get(ids[1]));self.assertIsNotNone(q.model.get(ids[2]))
+        self.assertEqual(q.active_id,ids[0])
+
+    def test_filters_keep_global_counts_and_actions_across_languages(self):
+        q=self.queue
+        ids=q.model.add(['https://example.org/'+str(i) for i in range(3)],q.policy(),title='Configurações')
+        q.model.update(ids[1],status='completed');q.model.update(ids[2],status='failed')
+        q.set_filter('active')
+        self.assertIn('(3)',q.heading.text());self.assertEqual(q.table.rowCount(),1)
+        self.assertFalse(q.clear_button.isHidden())
+        self.window.interface_language.setCurrentIndex(self.window.interface_language.findData('en'))
+        self.assertEqual(q.filter,'active');self.assertIn('1 completed',q.summary.text())
+        self.assertEqual(q.table.item(0,0).text(),'Configurações')
+        q.clear_button.click()
+        self.assertEqual([item['id'] for item in q.model.items],[ids[0]])
+
+    def test_transcription_percent_labels_follow_unknown_and_known_progress(self):
+        p=self.window.transcription_page
+        p.handle_event(dict(event='audio_progress',percent=None,downloaded=2048))
+        self.assertEqual(p.audio_percent.text(),'—')
+        p.handle_event(dict(event='audio_progress',percent=47,downloaded=2048))
+        self.assertEqual(p.audio_percent.text(),'47%')
+        p.handle_event(dict(event='transcription_progress',percent=63,eta=1))
+        self.assertEqual(p.audio_percent.text(),'100%');self.assertEqual(p.transcription_percent.text(),'63%')

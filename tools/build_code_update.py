@@ -3,7 +3,7 @@
 This is a PyInstaller source build, never a binary patch. No payload is changed
 until the caller copies the newly compiled EXE and refreshes its manifest.
 """
-import hashlib,json,os,shutil,sys
+import argparse,hashlib,json,os,shutil,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -12,14 +12,24 @@ def inputs():
     files+=list((ROOT/'app').glob('*.py'))+list((ROOT/'translations').glob('*'))+list((ROOT/'assets').glob('*'))
     return {p.relative_to(ROOT).as_posix():digest(p) for p in files if p.is_file()}
 before=inputs()
-distribution=ROOT/'dist/HorizonteDownloader-0.8.1';distribution.mkdir(parents=True,exist_ok=True)
+parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dist/HorizonteDownloader-0.8.1-r2')
+args=parser.parse_args();distribution=(ROOT/args.output_dir).resolve()
+if not distribution.is_relative_to((ROOT/'dist').resolve()) or distribution==(ROOT/'dist').resolve():raise RuntimeError('Build output must be a distribution inside dist.')
+distribution.mkdir(parents=True,exist_ok=True)
 if not (distribution/'_internal/python312.dll').is_file():
-    resource=ROOT/'dist/HorizonteDownloader-0.8/_internal'
+    resource=ROOT/'dist/HorizonteDownloader-0.8.1/_internal'
     if not resource.is_dir():raise RuntimeError('Run build_exe.py to collect a fresh dependency bundle.')
     required=sum(p.stat().st_size for p in resource.rglob('*') if p.is_file())
-    if shutil.disk_usage(ROOT).free < required + 3500*1024*1024:
+    if shutil.disk_usage(ROOT).free < 3500*1024*1024:
         raise RuntimeError('Espaço insuficiente para preservar a 0.8 e gerar a distribuição 0.8.1.')
-    shutil.copytree(resource,distribution/'_internal',dirs_exist_ok=True)
+    def resource_copy(source,target):
+        # NTFS links keep unchanged resources self-contained without another
+        # 4 GB copy. Translation catalogs must be independent before updating.
+        if 'translations' in Path(source).parts:return shutil.copy2(source,target)
+        try:os.link(source,target)
+        except OSError:return shutil.copy2(source,target)
+        return target
+    shutil.copytree(resource,distribution/'_internal',copy_function=resource_copy)
 windows=Path(os.environ.get('SystemRoot','C:/Windows'))
 os.environ['PATH']=os.pathsep.join(map(str,[Path(sys.executable).parent,Path(sys.base_prefix),Path(sys.base_prefix)/'DLLs',windows/'System32',windows]))
 spec=ROOT/'HorizonteDownloader-0.8.1.spec'

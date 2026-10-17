@@ -11,7 +11,7 @@ from app.ui import Window,STYLE
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--frozen',action='store_true');parser.add_argument('--executable',type=Path);args=parser.parse_args()
     fixtures=sorted((ROOT/'data/transcription-validation').glob('*/http/podcast.wav'))[-1].parent
-    base=ROOT/'data'/('transcription-ui-v081-frozen' if args.frozen else 'transcription-ui-v081-source');base.mkdir(exist_ok=True)
+    base=ROOT/'data'/('transcription-ui-v081-r2-frozen' if args.frozen else 'transcription-ui-v081-r2-source');base.mkdir(exist_ok=True)
     os.environ['DOWNLOADER_DATA']=str(base/'state')
     class Handler(http.server.SimpleHTTPRequestHandler):
         def log_message(self,*args):pass
@@ -35,7 +35,7 @@ def main():
         for _ in range(5):app.processEvents()
     def start(callback):
         if args.frozen:
-            with patch.object(sys,'frozen',True,create=True),patch.object(sys,'executable',str(args.executable or ROOT/'dist/HorizonteDownloader-0.8.1/HorizonteDownloader-0.8.1.exe')):callback()
+            with patch.object(sys,'frozen',True,create=True),patch.object(sys,'executable',str(args.executable or ROOT/'dist/HorizonteDownloader-0.8.1-r2/HorizonteDownloader-0.8.1.exe')):callback()
         else:callback()
     report=dict(frozen_worker=args.frozen,passed=False)
     try:
@@ -45,7 +45,7 @@ def main():
         task=base/'state/transcription/tasks'/page.task_id
         saved=json.loads((task/'checkpoint.json').read_text(encoding='utf-8'));assert saved['blocks'] and not (task/'media').exists()
         preserved=len(saved['blocks']);assert len(heartbeats)>10
-        qa=ROOT/'qa/0.8.1';qa.mkdir(parents=True,exist_ok=True)
+        qa=ROOT/'qa/0.8.1-r2';qa.mkdir(parents=True,exist_ok=True)
         window.grab().save(str(qa/('transcription-cancelled-frozen.png' if args.frozen else 'transcription-cancelled.png')))
         page.handle_event=original;start(page.resume);wait(120)
         assert page.paths and all(Path(p).is_file() for p in page.paths)
@@ -61,6 +61,6 @@ def main():
     finally:
         if page.busy():page.force_stop(page.process);wait(15)
         timer.stop();window.close();server.shutdown();server.server_close()
-        (ROOT/('transcription-ui-v081-frozen.json' if args.frozen else 'transcription-ui-v081-source.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+        (ROOT/('transcription-ui-v081-r2-frozen.json' if args.frozen else 'transcription-ui-v081-r2-source.json')).write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     print(json.dumps(report,ensure_ascii=True,indent=2))
 if __name__=='__main__':main()

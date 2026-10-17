@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 os.environ.setdefault('QT_QPA_PLATFORM','offscreen');os.environ['QT_QPA_FONTDIR']='C:/Windows/Fonts'
 scale=os.environ.get('QT_SCALE_FACTOR','1')
-os.environ['DOWNLOADER_DATA']=str(ROOT/'data/v081-ui'/scale)
+os.environ['DOWNLOADER_DATA']=str(ROOT/'data/v081-r2-ui'/scale)
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
@@ -13,7 +13,7 @@ from app.ui import Window,STYLE
 from app.i18n import LANGUAGES,CATALOG,locale
 app=QApplication([]);app.setStyle('Fusion');app.setStyleSheet(STYLE)
 window=Window();window.show();app.processEvents()
-target=ROOT/'qa/0.8.1/ui';target.mkdir(parents=True,exist_ok=True)
+target=ROOT/'qa/0.8.1-r2/ui';target.mkdir(parents=True,exist_ok=True)
 results=[];failures=[]
 for language,_ in LANGUAGES:
     window.interface_language.setCurrentIndex(window.interface_language.findData(language));app.processEvents()

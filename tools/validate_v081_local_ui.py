@@ -10,7 +10,7 @@ from PySide6.QtWidgets import QApplication,QFileDialog
 from app.ui import Window,STYLE
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--frozen',type=Path);args=parser.parse_args()
-    base=ROOT/'data'/('v081-local-ui-frozen' if args.frozen else 'v081-local-ui-source');base.mkdir(exist_ok=True)
+    base=ROOT/'data'/('v081-r2-local-ui-frozen' if args.frozen else 'v081-r2-local-ui-source');base.mkdir(exist_ok=True)
     os.environ['DOWNLOADER_DATA']=str(base/('state-'+str(time.time_ns())))
     source=sorted((ROOT/'data/v07-local').glob('*/fixtures/*.wav'))[-1]
     # Prefer the short clean fixture rather than the repeated long audio.
@@ -46,7 +46,7 @@ def main():
         with patch('app.transcription_view.QDesktopServices.openUrl',return_value=True) as opened:
             page.open_folder();assert opened.called
         assert len(ticks)>10 and digest==hashlib.sha256(source.read_bytes()).hexdigest()
-        qa=ROOT/'qa/0.8.1';qa.mkdir(exist_ok=True)
+        qa=ROOT/'qa/0.8.1-r2';qa.mkdir(exist_ok=True)
         capture=qa/('local-ui-frozen.png' if args.frozen else 'local-ui-source.png');window.grab().save(str(capture))
         report=dict(passed=True,frozen_worker=bool(args.frozen),native_dialog_function_called_with_mock_selection=True,local_file_analyzed=True,actual_transcription_completed=True,language_changed_during_operation=True,navigation_kept_worker_running=True,source_preserved=True,heartbeat_count=len(ticks),preview_copied=True,folder_action_dispatched=True,capture=str(capture),paths=page.paths)
         (base/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8');print(json.dumps(report,ensure_ascii=True))

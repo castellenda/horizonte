@@ -3,8 +3,8 @@ import hashlib,json,os,shutil,sqlite3,subprocess,uuid
 from pathlib import Path
 from PySide6.QtGui import QImage
 ROOT=Path(__file__).resolve().parents[1]
-work=ROOT/'data/final-installer-content-0.8.1';work.mkdir(exist_ok=True)
-setup=ROOT/'distribuicao-0.8.1/HorizonteDownloader_Setup_0.8.1.exe'
+work=ROOT/'data/final-installer-content-0.8.1-r2';work.mkdir(exist_ok=True)
+setup=ROOT/'distribuicao-0.8.1-r2/HorizonteDownloader_Setup_0.8.1.exe'
 tool=ROOT.parent/'4k-downloader-0.6/data/installer-layout-tools/innounp.exe'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 expected=json.loads((ROOT/'build-source-manifest.json').read_text())['exe_sha256']
@@ -32,14 +32,14 @@ try:
             state=work/('state-'+language+'-'+scale);state.mkdir(exist_ok=True)
             with sqlite3.connect(state/'downloads.sqlite3') as db:
                 db.execute('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY,value TEXT NOT NULL)')
-                for key,value in [('interface_language',language),('destination',str(ROOT/'data/frozen-ui-v081'/scale/'exports')),('transcription_destination',str(ROOT/'data/frozen-ui-v081'/scale/'exports'))]:
+                for key,value in [('interface_language',language),('destination',str(ROOT/'data/frozen-ui-v081-r2'/scale/'exports')),('transcription_destination',str(ROOT/'data/frozen-ui-v081-r2'/scale/'exports'))]:
                     db.execute('INSERT OR REPLACE INTO settings VALUES (?,?)',(key,value))
             capture=work/(language+'-'+scale+'.png')
             env=dict(os.environ,DOWNLOADER_DATA=str(state),QT_QPA_FONTDIR='C:/Windows/Fonts',PATH='C:/Windows/System32',QT_SCALE_FACTOR=scale)
             for name in ('PYTHONHOME','PYTHONPATH'):env.pop(name,None)
             r=subprocess.run([str(temporary),'--transcription-check',str(capture)],env=env,capture_output=True,timeout=60)
             assert r.returncode==0,(r.returncode,r.stderr)
-            actual=QImage(str(capture));reference=QImage(str(ROOT/f'qa/0.8.1/frozen-ui/{language}-{scale}.png'))
+            actual=QImage(str(capture));reference=QImage(str(ROOT/f'qa/0.8.1-r2/frozen-ui/{language}-{scale}.png'))
             width,height=actual.width(),round(800*float(scale));fmt=QImage.Format.Format_RGBA8888
             assert actual.copy(0,0,width,height).convertToFormat(fmt)==reference.copy(0,0,width,height).convertToFormat(fmt),(language,scale)
             rows.append(dict(language=language,scale=scale,actual_installer_executable_rendered=True,pixels_match_final_build=True))

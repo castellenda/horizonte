@@ -3,7 +3,7 @@ import json,os,sys,uuid
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 os.environ['QT_QPA_PLATFORM']='offscreen';os.environ['QT_QPA_FONTDIR']='C:/Windows/Fonts'
-os.environ['DOWNLOADER_DATA']=str(ROOT/'data/v081-queue-ui'/uuid.uuid4().hex)
+os.environ['DOWNLOADER_DATA']=str(ROOT/'data/v081-r2-queue-ui'/uuid.uuid4().hex)
 from PySide6.QtWidgets import QApplication
 from PySide6.QtTest import QTest
 from PySide6.QtCore import Qt
@@ -14,9 +14,11 @@ w=Window();w.show();q=w.download_queue;q.user_paused=True
 q.model.add(['https://example.invalid/a'],dict(q.policy()),title='Configurações')
 q.model.update(q.model.items[0]['id'],status='completed')
 q.model.add(['https://example.invalid/b'],dict(q.policy()),title='Sobre')
+identity=q.model.add(['https://example.invalid/active'],dict(q.policy()),title='Entrevista — Episódio 12')[0]
+q.model.update(identity,status='running',percent=63);q.active_id=identity;q.auto_run=True
 q.refresh();rows=[]
 scale=os.environ.get('QT_SCALE_FACTOR','1')
-target=ROOT/'qa/0.8.1/queue-ui';target.mkdir(parents=True,exist_ok=True)
+target=ROOT/'qa/0.8.1-r2/queue-ui';target.mkdir(parents=True,exist_ok=True)
 for language,_ in LANGUAGES:
     w.interface_language.setCurrentIndex(w.interface_language.findData(language));app.processEvents()
     for width,height in ((1366,768),(1100,800),(850,480)):

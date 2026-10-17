@@ -23,14 +23,15 @@ def compiler():
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--candidate',action='store_true')
     parser.add_argument('--reuse-payload',action='store_true',help='Compatibility flag; the canonical distribution is always verified.')
-    parser.add_argument('--output-dir',default='distribuicao-0.8.1');args=parser.parse_args()
+    parser.add_argument('--output-dir',default='distribuicao-0.8.1-r2');args=parser.parse_args()
     audit=json.loads((ROOT/'installer/license-audit.json').read_text(encoding='utf-8'))
     if not args.candidate and not audit['ready_for_distribution']:
         raise RuntimeError('Auditoria de fontes correspondentes pendente; use --candidate somente para validação local.')
     build=json.loads((ROOT/'build-source-manifest.json').read_text(encoding='utf-8'))
     for name,digest in build['source_files'].items():
         if sha(ROOT/name)!=digest:raise RuntimeError('Código ou tradução mudou desde a compilação: '+name)
-    distribution=ROOT/'dist/HorizonteDownloader-0.8.1';exe=distribution/'HorizonteDownloader-0.8.1.exe'
+    exe=Path(build['executable']).resolve();distribution=exe.parent
+    if not distribution.is_relative_to((ROOT/'dist').resolve()):raise RuntimeError('Distribuição fora do projeto.')
     if sha(exe)!=build['exe_sha256']:raise RuntimeError('Executável divergente da compilação registrada.')
     output=(ROOT/args.output_dir).resolve()
     if output==ROOT.resolve() or not output.is_relative_to(ROOT.resolve()):raise RuntimeError('Pasta de saída fora do projeto.')
@@ -44,7 +45,7 @@ def main():
         manifest.append(dict(file=name.as_posix(),bytes=path.stat().st_size,sha256=sha(path)))
     (ROOT/'installer/payload-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     print('Canonical executable verified: '+build['exe_sha256'],flush=True)
-    subprocess.run([str(compiler()),'/O'+str(output),'/FHorizonteDownloader_Setup_0.8.1',str(ROOT/'installer/HorizonteDownloader.iss')],cwd=ROOT,check=True)
+    subprocess.run([str(compiler()),'/DDistributionRoot='+str(distribution),'/O'+str(output),'/FHorizonteDownloader_Setup_0.8.1',str(ROOT/'installer/HorizonteDownloader.iss')],cwd=ROOT,check=True)
     for name,digest in build['source_files'].items():assert sha(ROOT/name)==digest,'Source changed during packaging: '+name
     assert sha(exe)==build['exe_sha256']
     parts=[dict(file=path.name,bytes=path.stat().st_size,sha256=sha(path)) for path in sorted(output.glob('HorizonteDownloader_Setup_0.8.1*')) if path.suffix in ('.exe','.bin')]

@@ -543,7 +543,7 @@ class Window(QMainWindow):
             if choice.clickedButton() == video_button: scope = 'video'
             elif choice.clickedButton() == playlist_button: scope = 'playlist'
             else: return
-        self.analysis_options.set_open(True)
+        self.analysis_options.show();self.analysis_options.set_open(True)
         self.playlist = None; self.playlist_panel.hide(); self.advanced.show()
         self.queue_label.hide(); self.queue_progress.hide()
         self.catalog_url = None; self.catalog = None; self.rebuild_qualities()

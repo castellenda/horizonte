@@ -1,6 +1,9 @@
 #define AppName "Horizonte Downloader"
 #define AppVersion "0.8.1"
 #define ExeName "HorizonteDownloader-0.8.1.exe"
+#ifndef DistributionRoot
+#define DistributionRoot "..\dist\HorizonteDownloader-0.8.1-r2"
+#endif
 
 [Setup]
 AppId={{A49ECA4C-2D51-464B-B384-553BE5020810}
@@ -44,7 +47,7 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "desktopicon"; Description: "Criar um atalho na área de trabalho"; GroupDescription: "Atalhos:"; Flags: unchecked
 
 [Files]
-Source: "..\dist\HorizonteDownloader-0.8.1\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{#DistributionRoot}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "..\THIRD-PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 

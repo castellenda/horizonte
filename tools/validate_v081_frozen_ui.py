@@ -8,9 +8,9 @@ from PySide6.QtGui import QImage
 from app.ui import Window,STYLE
 from app.i18n import LANGUAGES
 scale=os.environ.get('QT_SCALE_FACTOR','1')
-base=ROOT/'data/frozen-ui-v081'/scale;base.mkdir(parents=True,exist_ok=True)
-captures=ROOT/'qa/0.8.1/frozen-ui';captures.mkdir(parents=True,exist_ok=True)
-exe=ROOT/'dist/HorizonteDownloader-0.8.1/HorizonteDownloader-0.8.1.exe'
+base=ROOT/'data/frozen-ui-v081-r2'/scale;base.mkdir(parents=True,exist_ok=True)
+captures=ROOT/'qa/0.8.1-r2/frozen-ui';captures.mkdir(parents=True,exist_ok=True)
+exe=ROOT/'dist/HorizonteDownloader-0.8.1-r2/HorizonteDownloader-0.8.1.exe'
 app=QApplication([]);app.setStyle('Fusion');app.setStyleSheet(STYLE);rows=[]
 for language,_ in LANGUAGES:
     state=base/language;state.mkdir(exist_ok=True)

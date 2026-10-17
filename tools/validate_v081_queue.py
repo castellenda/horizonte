@@ -22,7 +22,7 @@ from app.paths import media_tools
 
 def main():
     parser=argparse.ArgumentParser(); parser.add_argument('--frozen',type=Path); parser.add_argument('--playlist-only',action='store_true'); args=parser.parse_args()
-    base=ROOT/'data/v081-queue'/uuid.uuid4().hex; base.mkdir(parents=True)
+    base=ROOT/'data/v081-r2-queue'/uuid.uuid4().hex; base.mkdir(parents=True)
     media=ROOT/'data/v081-queue-media'; media.mkdir(exist_ok=True)
     os.environ['DOWNLOADER_DATA']=str(base/'state')
     ffmpeg,ffprobe=media_tools()
@@ -55,7 +55,7 @@ def main():
     window=Window(); window.resize(1448,1048); window.show()
     queue=window.download_queue; window.destination.setText(str(base/'exports'))
     exceptions=[]; sys.excepthook=lambda kind,value,tb:(exceptions.append(str(value)),sys.__excepthook__(kind,value,tb))
-    starts=[]; events=[]; ticks=[]; hook=[None]
+    starts=[]; events=[]; ticks=[]; hook=[None]; filters_checked=[]
     original_start=window.start_job; original_event=window.handle_event
     def start(job):
         assert not window.busy(),'Overlapping workers'
@@ -66,6 +66,13 @@ def main():
         else:original_start(job)
     def event(value):
         events.append(value); original_event(value)
+        if value['event']=='progress' and args.playlist_only and not filters_checked:
+            filters_checked.append(True);process=window.process
+            queue.set_filter('completed');queue.update_progress()
+            assert queue.active_bar is None and window.process is process
+            queue.set_filter('active');assert queue.active_bar is not None
+            queue.set_filter('all');assert window.process is process
+
         if hook[0]:hook[0](value)
     window.start_job=start; window.handle_event=event
     timer=QTimer(); timer.setInterval(20); timer.timeout.connect(lambda:ticks.append(time.monotonic())); timer.start()
@@ -180,13 +187,16 @@ def main():
         completed=sum(item['status']=='completed' for item in queue.model.items)
         assert saved_history==completed+1,(saved_history,completed)
         assert len(ticks)>30
+        if args.playlist_only:
+            assert filters_checked
+            rows.append(dict(case='filters-during-active-download',passed=True))
         window.navigate('download');window.download_scroll.ensureWidgetVisible(queue);app.processEvents()
-        captures=ROOT/'qa/0.8.1';captures.mkdir(parents=True,exist_ok=True)
+        captures=ROOT/'qa/0.8.1-r2';captures.mkdir(parents=True,exist_ok=True)
         capture=captures/('queue-frozen.png' if args.frozen else 'queue-source.png');window.grab().save(str(capture))
         report=dict(passed=True,frozen_worker=bool(args.frozen),cases=rows,workers_started=len(starts),
                     no_overlapping_worker_starts=True,heartbeat_events=len(ticks),history_records=saved_history,
                     capture=str(capture),public_provider_tests=False,fixture='Owned HLS video+audio at 720p/1080p over loopback; native yt-dlp extraction.')
-        target=ROOT/('validation-v081-queue-frozen.json' if args.frozen else 'validation-v081-queue-source.json')
+        target=ROOT/('validation-v081-r2-queue-frozen.json' if args.frozen else 'validation-v081-r2-queue-source.json')
         target.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         print(json.dumps(report,ensure_ascii=True,indent=2))
     finally:
