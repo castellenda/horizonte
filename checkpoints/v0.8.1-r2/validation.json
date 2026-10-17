@@ -1,0 +1,142 @@
+{
+  "version": "0.8.1",
+  "revision": "references-r2",
+  "status": "candidate for user visual validation",
+  "created_utc": "2026-10-17T20:06:49.284803+00:00",
+  "base_tag": "v0.8.1-candidate",
+  "base_commit": "3f4c7cac22b2f7fb4ba50413f966a99bbda69335",
+  "layout_commit": "f83ec36ae6f0f4a8ed3a2dbbdfad1cceea5a56f1",
+  "references": [
+    {
+      "file": "references/0.8.1/download-layout.png",
+      "sha256": "292502c42ddab44927cfafd05bb4eb59f6fd49d36c8802e54656f860ff085d58"
+    },
+    {
+      "file": "references/0.8.1/transcription-panel.png",
+      "sha256": "8e5b603a84ca91648991891d4695dcc9e5aaa6193c158e497da363c2fbe4aa3b"
+    }
+  ],
+  "unit_tests": {
+    "total": 138,
+    "passed": 137,
+    "skipped": 1
+  },
+  "layout": {
+    "languages": 4,
+    "sizes": [
+      [
+        1366,
+        768
+      ],
+      [
+        1100,
+        800
+      ],
+      [
+        850,
+        480
+      ]
+    ],
+    "qt_scales": [
+      "1",
+      "1.25",
+      "1.5"
+    ],
+    "source_cases": 36,
+    "populated_queue_cases": 36,
+    "filters_presentation_only": true,
+    "ready_transcription_bottom_at_notebook": 727,
+    "notebook_viewport_height": 768
+  },
+  "frozen_ui": {
+    "pages": [
+      "download",
+      "transcribe"
+    ],
+    "languages": 4,
+    "qt_scales": [
+      "1",
+      "1.5"
+    ],
+    "pixels_match_source": true
+  },
+  "queue": {
+    "passed": true,
+    "cases": [
+      {
+        "case": "primary-entry-without-manual-analysis",
+        "passed": true
+      },
+      {
+        "case": "native-playlist-in-central-queue",
+        "passed": true,
+        "verified_items": 2
+      },
+      {
+        "case": "filters-during-active-download",
+        "passed": true
+      }
+    ],
+    "workers_started": 4,
+    "no_overlapping_worker_starts": true,
+    "history_records": 3
+  },
+  "transcription": {
+    "local_frozen_passed": true,
+    "url_frozen_passed": true,
+    "real_inference": true,
+    "cancel_resume": true,
+    "txt_srt": true,
+    "original_preserved": true
+  },
+  "installer": {
+    "extracted_exe_hash_matches": true,
+    "extracted_catalog_hashes_match": true,
+    "extracted_gui_pixels_match": true,
+    "full_lifecycle_tested": false
+  },
+  "preservation": {
+    "previous_candidate_exe_preserved": true,
+    "unchanged_payload_files": 2111,
+    "changed_payload_files": [
+      "_internal/translations/catalog.tsv",
+      "_internal/translations/horizonte_de.qm",
+      "_internal/translations/horizonte_de.ts",
+      "_internal/translations/horizonte_en.qm",
+      "_internal/translations/horizonte_en.ts",
+      "_internal/translations/horizonte_es.qm",
+      "_internal/translations/horizonte_es.ts",
+      "HorizonteDownloader-0.8.1.exe"
+    ],
+    "unchanged_core": [
+      "app/worker.py",
+      "app/transcription.py",
+      "app/download_queue.py",
+      "app/catalog.py",
+      "app/playlists.py",
+      "app/playlist_queue.py",
+      "app/runtime.py",
+      "app/storage.py",
+      "app/visuals.py",
+      "requirements.lock.txt",
+      "assets/horizonte.ico"
+    ],
+    "immutable_resources_linked": true,
+    "translation_copies_independent": true
+  },
+  "dependencies_changed": false,
+  "full_backup_created": false,
+  "inherited_evidence": {
+    "checkpoint": "v0.8.1-candidate",
+    "report": "checkpoints/v0.8.1/validation.json",
+    "full_41_worker_suite_repeated": false
+  },
+  "limitations": [
+    "No public provider downloads or playlists revalidated; own HLS/RSS over loopback used.",
+    "No clean Windows or full installation/reinstallation/uninstallation lifecycle tested.",
+    "Qt DPI emulation only; native file selection and folder dispatch mocked; inference and workers real.",
+    "Generic HTML5 multi_video playlist case failed in the existing unchanged pipeline; native RSS playlist passed.",
+    "No new multi-hour inference, manual audiovisual playback or formal WER test.",
+    "Unsigned candidate; inherited FFmpeg/Qt corresponding-source review pending for public redistribution."
+  ]
+}

@@ -130,7 +130,7 @@ def build():
 
     # live distribution directory containing user settings or downloaded media.
 
-    output = root / 'dist' / 'HorizonteDownloader-0.8.1'
+    output = root / 'dist' / 'HorizonteDownloader-0.8.1-r2'
 
     shutil.copytree(staging / 'HorizonteDownloader-0.8.1', output, dirs_exist_ok=True)
 

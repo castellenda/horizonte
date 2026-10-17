@@ -1,13 +1,13 @@
 # Estado do Horizonte Downloader
 
-Atualizado em 17/10/2026. Entrega atual: **0.8.1 candidata à validação do usuário**, branch `update/0.8.1`, checkpoint `v0.8.1-candidate`. Base aprovada preservada: `v0.7-approved` (`5a639df`). A aprovação do aplicativo não aprova automaticamente instalação/desinstalação ou redistribuição pública. Consulte o commit real com `git rev-parse v0.8.1-candidate^{commit}`.
+Atualizado em 17/10/2026. Entrega atual: **0.8.1 r2 candidata à validação do usuário**, branch `update/0.8.1-references`, checkpoint `v0.8.1-r2-candidate`. Base aprovada preservada: `v0.7-approved` (`5a639df`). A aprovação do aplicativo não aprova automaticamente instalação/desinstalação ou redistribuição pública. Consulte o commit real com `git rev-parse v0.8.1-r2-candidate^{commit}`.
 
 ## Raiz e caminhos
 
 Raiz: `C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\4k-downloader-0.7`. O nome físico 4k-downloader-0.7 foi mantido para continuidade do repositório; o código ativo é 0.8.1.
 
-- EXE novo: `dist/HorizonteDownloader-0.8.1/HorizonteDownloader-0.8.1.exe`, mantendo `_internal` inteiro.
-- Setup novo: `distribuicao-0.8.1/HorizonteDownloader_Setup_0.8.1.exe` e os DOIS .bin da mesma pasta; total conforme BUILD.json da nova distribuição. Não misturar partes de builds/versões.
+- EXE novo: `dist/HorizonteDownloader-0.8.1-r2/HorizonteDownloader-0.8.1.exe`, mantendo `_internal` inteiro.
+- Setup novo: `distribuicao-0.8.1-r2/HorizonteDownloader_Setup_0.8.1.exe` e os DOIS .bin da mesma pasta; total conforme BUILD.json da nova distribuição. Não misturar partes de builds/versões.
 - EXE/instalador da 0.7 permanecem em `dist/HorizonteDownloader-0.7` e `distribuicao`, identificados em checkpoints/v0.7/artifacts.json.
 - Desenvolvimento: `.venv/Scripts/python.exe` (3.12.14), bin, models/whisper-turbo e gpu-runtime. Dependências inalteradas; lock/proveniência em BUILD.md.
 - Produção: Windows Known Folders Downloads + Horizonte Downloader. Dados continuam em `%LOCALAPPDATA%/Horizonte Downloader 0.6` por compatibilidade; desenvolvimento usa data. `DOWNLOADER_DATA` isola testes.
@@ -28,7 +28,15 @@ Raiz: `C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162a
 | Verificação/provedores | verification.py, vimeo.py, thumbnails.py, presentation.py | integridade/decode e apresentação/extratores existentes |
 | Build | tools/build_code_update.py, build_exe.py, build_installer.py; installer/ | fontes verificadas por hash, PyInstaller e Inno |
 
-## Atualização 0.8.1
+## Revisão r2 — referências recebidas
+
+Base: v0.8.1-candidate, commit 3f4c7ca, árvore limpa e 137 arquivos conferidos antes de criar update/0.8.1-references. As duas imagens recebidas estão preservadas em references/0.8.1. Checkpoint/EXE/instalador da primeira entrega 0.8.1 permanecem preservados; a versão do aplicativo continua 0.8.1.
+
+Entrada e preferências de Baixar agrupadas no mesmo painel, análise opcional discreta, lista sem cabeçalho de tabela com contagem, filtros Todos/Em andamento/Concluídos, badges e resumo de estados. Filtros afetam somente a exibição, não os downloads nem a persistência. Transcrever ganhou percentuais à direita, ações principais proporcionais e divisores na linha secundária. Ícones, paleta, sidebar e motores preservados.
+
+Validação r2: 138 testes (137 aprovados, um skip), 36 combinações de layout por matriz, comparação de pixels do código com o executável em quatro idiomas a 100/150%, download/playlist RSS reais com filtros durante transferência, transcrição local e URL com cancelamento/retomada. Evidências: checkpoints/v0.8.1-r2/validation.json e RELEASE-0.8.1-r2.md. A suíte extensa de 41 workers da primeira entrega não foi repetida; seus motores e modelo de fila permanecem idênticos e os resultados históricos não são apresentados como novos.
+
+## Atualização 0.8.1 — primeira entrega
 
 Base técnica: `v0.8-candidate`, commit `7f3a3ed`, conferido com 114 arquivos e árvore limpa antes de criar `update/0.8.1`. Tags e distribuições anteriores preservadas. Sem backup integral, dependências novas ou alterações em `worker.py`, `transcription.py`, catálogo, formatos, histórico, modelo, runtime ou identidade visual.
 
@@ -61,10 +69,10 @@ Git e bundle não contêm modelo, venv, DLLs, instalador, downloads ou dados pes
 Recuperar em pasta NOVA, nunca sobrepor a atual:
 
 ```powershell
-git bundle verify 'CAMINHO\HorizonteDownloader-0.8.1.bundle'
-git clone 'CAMINHO\HorizonteDownloader-0.8.1.bundle' 'C:\workspace\Horizonte-recuperado'
+git bundle verify 'CAMINHO\HorizonteDownloader-0.8.1-r2.bundle'
+git clone 'CAMINHO\HorizonteDownloader-0.8.1-r2.bundle' 'C:\workspace\Horizonte-recuperado'
 Set-Location 'C:\workspace\Horizonte-recuperado'
-git switch --detach v0.8.1-candidate
+git switch --detach v0.8.1-r2-candidate
 python tools/check_checkpoint.py
 ```
 

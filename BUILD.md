@@ -22,7 +22,7 @@ Antes de build: checkpoint coerente, testes proporcionais aprovados, espaço liv
 .venv\Scripts\python.exe tools/build_code_update.py
 ```
 
-O build incremental usa PyInstaller a partir do código, atualiza EXE/catálogos em `dist/HorizonteDownloader-0.8.1` e gera `build-source-manifest.json`. Não é patch binário. Requer a distribuição já auditada; se ela não existir, a ferramenta atual copia somente os recursos da distribuição 0.8 preservada em dist/HorizonteDownloader-0.8/_internal. Não faz um backup integral nem modifica os recursos da 0.8. Não assumir que isso funciona em outro computador. O `.spec` gerado possui caminhos absolutos do ambiente atual: após migração, **regere** pelo build completo em vez de usar caminhos antigos.
+O build incremental usa PyInstaller a partir do código, gera EXE/catálogos em `dist/HorizonteDownloader-0.8.1-r2` e gera `build-source-manifest.json`. Não é patch binário. Requer a distribuição já auditada; se ela não existir, a ferramenta atual reutiliza os recursos da primeira distribuição 0.8.1 preservada em dist/HorizonteDownloader-0.8.1/_internal. No mesmo volume NTFS, usa hard links para os recursos imutáveis e cópias independentes dos catálogos. Não faz backup integral nem altera a distribuição anterior. O parâmetro --output-dir permite escolher uma nova pasta dentro de dist. Não assumir que isso funciona em outro computador. O `.spec` gerado possui caminhos absolutos do ambiente atual: após migração, **regere** pelo build completo em vez de usar caminhos antigos.
 
 Build completo (mudança de dependência/recursos ou máquina nova):
 
@@ -41,9 +41,9 @@ Inno atual: `C:\Users\phcbr\AppData\Local\Programs\Inno Setup 6\ISCC.exe`; desco
 .venv\Scripts\python.exe tools/build_installer.py --candidate --output-dir distribuicao-candidato-novo
 ```
 
-A saída padrão desta versão é `distribuicao-0.8.1`. Use pasta nova: a ferramenta recusa sobrescrever setup existente. A configuração installer/HorizonteDownloader.iss instala por usuário, PrivilegesRequired=lowest, LocalAppData/Programs/Horizonte Downloader 0.8.1, registro/AppId próprio, menu Iniciar, atalho opcional e desinstalador sem UninstallDelete. Não apaga downloads ou AppData.
+A saída padrão desta revisão é `distribuicao-0.8.1-r2`. Use pasta nova: a ferramenta recusa sobrescrever setup existente. A configuração installer/HorizonteDownloader.iss instala por usuário, PrivilegesRequired=lowest, LocalAppData/Programs/Horizonte Downloader 0.8.1, registro/AppId próprio, menu Iniciar, atalho opcional e desinstalador sem UninstallDelete. Não apaga downloads ou AppData.
 
-`--candidate` indica apenas teste local: revisão de fontes correspondentes pendente. Não remover a barreira de auditoria de licenças. O pacote tem setup EXE e dois .bin; tamanhos e hashes reais ficam em distribuicao-0.8.1/BUILD.json. Todos precisam permanecer juntos. EXE portátil exige `_internal` inteiro ao lado. Nenhuma dependência externa obrigatória para o usuário final, exceto driver NVIDIA para GPU opcional.
+`--candidate` indica apenas teste local: revisão de fontes correspondentes pendente. Não remover a barreira de auditoria de licenças. O pacote tem setup EXE e dois .bin; tamanhos e hashes reais ficam em distribuicao-0.8.1-r2/BUILD.json. Todos precisam permanecer juntos. EXE portátil exige `_internal` inteiro ao lado. Nenhuma dependência externa obrigatória para o usuário final, exceto driver NVIDIA para GPU opcional.
 
 Confira manifesto de código/EXE, payload e setup; para validar o conteúdo real, extraia e compare o EXE/catálogos conforme TESTS. Nunca use staging antigo sem verificar hashes. Novas versões exigem atualizar nomes/configuração com revisão, sem substituir as distribuições aprovadas.
 
@@ -54,3 +54,7 @@ Confira manifesto de código/EXE, payload e setup; para validar o conteúdo real
 O repositório mantém o nome físico `4k-downloader-0.7`; a branch atual é update/0.8.1. O EXE 0.7 e seu instalador não foram substituídos. Cuidado: helpers históricos com nomes v06/v07 ou prepare_delivery podem apontar a releases anteriores; não os use como comandos de entrega da 0.8.1.
 
 A 0.8.1 usa AppId e pasta de instalação próprios; preserva a distribuição 0.8. O procedimento executado foi o build incremental, sem instalar dependências. O build completo foi ajustado para o nome 0.8.1, mas não foi necessário executá-lo.
+
+Revisão r2: a distribuição é obtida do caminho registrado no build-source-manifest.json e passada explicitamente ao Inno. EXE e setup da primeira entrega 0.8.1 foram preservados. A versão binária continua 0.8.1.0; não misturar as partes dos dois instaladores.
+
+O build completo também aponta sua saída para dist/HorizonteDownloader-0.8.1-r2; não foi necessário executá-lo nesta revisão. A entrega foi compilada pelo procedimento incremental.

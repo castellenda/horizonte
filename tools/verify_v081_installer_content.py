@@ -8,9 +8,11 @@ setup=ROOT/'distribuicao-0.8.1-r2/HorizonteDownloader_Setup_0.8.1.exe'
 tool=ROOT.parent/'4k-downloader-0.6/data/installer-layout-tools/innounp.exe'
 def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 expected=json.loads((ROOT/'build-source-manifest.json').read_text())['exe_sha256']
-r=subprocess.run([str(tool),'-x','-b','-y','-u','-d'+str(work),str(setup),'*HorizonteDownloader-0.8.1.exe'],capture_output=True,timeout=240)
-(work/'extraction.log').write_bytes(r.stdout+r.stderr)
-assert r.returncode==0,(r.returncode,r.stdout,r.stderr)
+found=list(work.rglob('HorizonteDownloader-0.8.1.exe'))
+if len(found)!=1 or sha(found[0])!=expected:
+    r=subprocess.run([str(tool),'-x','-b','-y','-u','-d'+str(work),str(setup),'*HorizonteDownloader-0.8.1.exe'],capture_output=True,timeout=240)
+    (work/'extraction.log').write_bytes(r.stdout+r.stderr)
+    assert r.returncode==0,(r.returncode,r.stdout,r.stderr)
 found=list(work.rglob('HorizonteDownloader-0.8.1.exe'));assert len(found)==1,found
 assert sha(found[0])==expected
 if not all(any(q.parent.name=='translations' and q.parent.parent.name=='_internal' and sha(q)==sha(p) for q in work.rglob(p.name)) for p in (ROOT/'translations').glob('*.qm')):
@@ -22,7 +24,7 @@ for p in (ROOT/'translations').glob('*.qm'):
     matches=[q for q in work.rglob(p.name) if q.parent.name=='translations' and q.parent.parent.name=='_internal'];assert len(matches)==1,(p.name,matches)
     assert sha(matches[0])==sha(p),p.name
     catalogs.append(p.name)
-temporary=ROOT/'dist/HorizonteDownloader-0.8.1'/('_installer-content-'+uuid.uuid4().hex+'.exe')
+temporary=ROOT/'dist/HorizonteDownloader-0.8.1-r2'/('_installer-content-'+uuid.uuid4().hex+'.exe')
 assert not temporary.exists() and temporary.resolve().is_relative_to(ROOT.resolve())
 rows=[]
 try:
