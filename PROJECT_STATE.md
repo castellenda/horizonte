@@ -1,13 +1,13 @@
 # Estado do Horizonte Downloader
 
-Atualizado em 17/10/2026. Entrega atual: **0.8 candidata à validação do usuário**, branch `update/0.8`, checkpoint `v0.8-candidate`. Base aprovada preservada: `v0.7-approved` (`5a639df`). A aprovação do aplicativo não aprova automaticamente instalação/desinstalação ou redistribuição pública. Consulte o commit real com `git rev-parse v0.8-candidate^{commit}`.
+Atualizado em 17/10/2026. Entrega atual: **0.8.1 candidata à validação do usuário**, branch `update/0.8.1`, checkpoint `v0.8.1-candidate`. Base aprovada preservada: `v0.7-approved` (`5a639df`). A aprovação do aplicativo não aprova automaticamente instalação/desinstalação ou redistribuição pública. Consulte o commit real com `git rev-parse v0.8.1-candidate^{commit}`.
 
 ## Raiz e caminhos
 
-Raiz: `C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\4k-downloader-0.7`. O nome físico 4k-downloader-0.7 foi mantido para continuidade do repositório; o código ativo é 0.8.
+Raiz: `C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\4k-downloader-0.7`. O nome físico 4k-downloader-0.7 foi mantido para continuidade do repositório; o código ativo é 0.8.1.
 
-- EXE novo: `dist/HorizonteDownloader-0.8/HorizonteDownloader-0.8.exe`, mantendo `_internal` inteiro.
-- Setup novo: `distribuicao-0.8/HorizonteDownloader_Setup_0.8.exe` e os DOIS .bin da mesma pasta; total aproximadamente 2,99 GB. Não misturar partes de builds/versões.
+- EXE novo: `dist/HorizonteDownloader-0.8.1/HorizonteDownloader-0.8.1.exe`, mantendo `_internal` inteiro.
+- Setup novo: `distribuicao-0.8.1/HorizonteDownloader_Setup_0.8.1.exe` e os DOIS .bin da mesma pasta; total conforme BUILD.json da nova distribuição. Não misturar partes de builds/versões.
 - EXE/instalador da 0.7 permanecem em `dist/HorizonteDownloader-0.7` e `distribuicao`, identificados em checkpoints/v0.7/artifacts.json.
 - Desenvolvimento: `.venv/Scripts/python.exe` (3.12.14), bin, models/whisper-turbo e gpu-runtime. Dependências inalteradas; lock/proveniência em BUILD.md.
 - Produção: Windows Known Folders Downloads + Horizonte Downloader. Dados continuam em `%LOCALAPPDATA%/Horizonte Downloader 0.6` por compatibilidade; desenvolvimento usa data. `DOWNLOADER_DATA` isola testes.
@@ -28,6 +28,16 @@ Raiz: `C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162a
 | Verificação/provedores | verification.py, vimeo.py, thumbnails.py, presentation.py | integridade/decode e apresentação/extratores existentes |
 | Build | tools/build_code_update.py, build_exe.py, build_installer.py; installer/ | fontes verificadas por hash, PyInstaller e Inno |
 
+## Atualização 0.8.1
+
+Base técnica: `v0.8-candidate`, commit `7f3a3ed`, conferido com 114 arquivos e árvore limpa antes de criar `update/0.8.1`. Tags e distribuições anteriores preservadas. Sem backup integral, dependências novas ou alterações em `worker.py`, `transcription.py`, catálogo, formatos, histórico, modelo, runtime ou identidade visual.
+
+Baixar: entrada principal adiciona vídeos e playlists à lista central. Análise e seleção manual são opcionais e recolhíveis. Preferências compactas são copiadas por item; múltiplos links preservam o limite de 100 por inclusão/500 registros. O controlador usa análise e download existentes em workers sequenciais; playlists usam o pipeline existente como grupo na mesma lista, com seleção opcional e retomada por manifesto. Reinício não dispara downloads automaticamente. Linhas compactas, progresso somente ativo, remoção contextual de aguardando, abertura de resultados, pausa, cancelamento e limpeza de registros. Outras opções não aparece.
+
+Transcrever: seletores proporcionais ao conteúdo agrupados à esquerda, URL/análise em linha completa em notebook; painel inferior compacto com ações principais e linha secundária Abrir pasta/Detalhes da operação. Os quatro idiomas, ícones, logomarca e ilustração da sidebar são preservados.
+
+Evidências da 0.8.1 em `checkpoints/v0.8.1/validation.json`, resumo em `RELEASE-0.8.1.md`. As evidências e limites abaixo descrevem a 0.8 anterior, não novas execuções. Não promover a candidata a aprovada automaticamente.
+
 ## Comportamento e decisões da 0.8
 
 Topos de Transcrever e Configurações refinados sem redesenho geral. SourceSwitch mantém os identificadores url/local; o backend, CUDA, modelo, exportação e checkpoints de transcrição não mudaram. Idioma de interface limitado a 260 px, aplicado imediatamente.
@@ -36,7 +46,7 @@ Baixar mantém download individual e playlists. Novo Adicionar à fila depois da
 
 Um worker de download por vez. A fila aceita inclusões durante operações, remove somente aguardando, cancela o atual e avança, registra erros e continua. Pausar fila impede o próximo início (o atual pode concluir); para interromper imediatamente, cancelar também o atual. Limpar finalizados remove registros, preservando downloads/histórico. Estado fica em `multi-downloads.json` dentro de data_dir; pendentes/interrompidos requerem Iniciar fila ao reabrir, evitando retomada inesperada. Playlist/multi-video deve usar a análise de playlist existente.
 
-## Evidências e pendências
+## Evidências históricas e pendências da 0.8
 
 128 testes: 127 aprovados e um skip de CPython não afetado. Fila com 2/3/4 links, adição/remoção/cancelamento/erro/pausa, MP4/MKV/MP3; 21 workers congelados sem sobreposição e 17 arquivos no histórico. UI em quatro idiomas, três tamanhos e escalas Qt 100/125/150%; transcrição URL/local congelada, TXT/SRT, cancelamento/retomada; regressões de playlist, 4K/1080p/720p e FFmpeg.
 
@@ -51,10 +61,10 @@ Git e bundle não contêm modelo, venv, DLLs, instalador, downloads ou dados pes
 Recuperar em pasta NOVA, nunca sobrepor a atual:
 
 ```powershell
-git bundle verify 'CAMINHO\HorizonteDownloader-0.8.bundle'
-git clone 'CAMINHO\HorizonteDownloader-0.8.bundle' 'C:\workspace\Horizonte-recuperado'
+git bundle verify 'CAMINHO\HorizonteDownloader-0.8.1.bundle'
+git clone 'CAMINHO\HorizonteDownloader-0.8.1.bundle' 'C:\workspace\Horizonte-recuperado'
 Set-Location 'C:\workspace\Horizonte-recuperado'
-git switch --detach v0.8-candidate
+git switch --detach v0.8.1-candidate
 python tools/check_checkpoint.py
 ```
 

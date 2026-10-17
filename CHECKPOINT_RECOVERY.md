@@ -1,7 +1,16 @@
-# Recuperação Git — 0.8 candidata
+# Recuperação Git — 0.8.1 candidata
 
-Pasta: `C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\backups\Git-checkpoint-0.8-20261017-155926`
+Bundle incremental: `../backups/Git-checkpoint-0.8.1/HorizonteDownloader-0.8.1.bundle`. O relatório RECOVERY_VALIDATION.json nessa pasta registra commit, tag, SHA-256 e clone verificado. Os checkpoints 0.7/0.8 permanecem preservados.
 
-Bundle novo: `HorizonteDownloader-0.8.bundle`. O relatório `RECOVERY_VALIDATION.json` registra commit, tag, SHA e teste de clone. Bundle é pequeno, não contém modelos/venv/DLLs/instaladores/dados e fica no mesmo C: até ser copiado independentemente. O bundle da 0.7 foi preservado.
+O bundle contém fontes/documentos/manifestos; não contém modelos, venv, DLLs, instaladores ou dados pessoais. Está no mesmo C: e não protege contra perda física desse disco. Recursos externos precisam ser preservados separadamente.
 
-Procedimento: PROJECT_STATE.md. Use pasta nova e confira a tag v0.8-candidate; não sobreponha fontes/dados atuais. Para usar/compilar, recursos externos precisam ser restaurados/verificados separadamente.
+Recuperar sempre em pasta nova, nunca sobrepor a instalação ou dados atuais:
+
+```powershell
+git bundle verify CAMINHO/HorizonteDownloader-0.8.1.bundle
+git clone CAMINHO/HorizonteDownloader-0.8.1.bundle PASTA_NOVA
+git -C PASTA_NOVA switch --detach v0.8.1-candidate
+python PASTA_NOVA/tools/check_checkpoint.py
+```
+
+Procedimento e limites: PROJECT_STATE.md, BUILD.md e TESTS.md. A candidata não implica aprovação do usuário, instalação/desinstalação ou redistribuição pública.

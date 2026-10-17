@@ -1,0 +1,165 @@
+{
+  "version": "0.8.1",
+  "status": "candidate for user visual validation",
+  "created_utc": "2026-10-17T19:48:35.972511+00:00",
+  "base_tag": "v0.8-candidate",
+  "base_commit": "7f3a3ede5c2f86889793ab312cb0062f14970291",
+  "code_commit": "ab61e8ec671eeadd4cdae6ff57f0a93a91bfc079",
+  "unit_tests": {
+    "total": 135,
+    "passed": 134,
+    "skipped": 1
+  },
+  "source_ui": {
+    "languages": 4,
+    "sizes": [
+      [
+        1366,
+        768
+      ],
+      [
+        1100,
+        800
+      ],
+      [
+        850,
+        480
+      ]
+    ],
+    "qt_scales": [
+      "1",
+      "1.25",
+      "1.5"
+    ],
+    "passed": true
+  },
+  "populated_queue_ui": {
+    "cases": 36,
+    "passed": true
+  },
+  "frozen_ui": {
+    "pages": [
+      "download",
+      "transcribe"
+    ],
+    "languages": 4,
+    "scales": [
+      "1",
+      "1.5"
+    ],
+    "pixels_match": true
+  },
+  "queue": {
+    "passed": true,
+    "cases": [
+      {
+        "case": "individual",
+        "passed": true
+      },
+      {
+        "case": "queue-2",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 2
+      },
+      {
+        "case": "queue-3",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 3
+      },
+      {
+        "case": "queue-4",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 4
+      },
+      {
+        "case": "append-remove-cancel-continue",
+        "passed": true,
+        "navigation_and_live_language": true
+      },
+      {
+        "case": "HTTP-error-continues",
+        "passed": true
+      },
+      {
+        "case": "pause-and-continue",
+        "passed": true
+      },
+      {
+        "case": "analyzed-enqueue-MKV",
+        "passed": true
+      },
+      {
+        "case": "audio-queue-MP3",
+        "passed": true
+      },
+      {
+        "case": "primary-entry-without-manual-analysis",
+        "passed": true
+      },
+      {
+        "case": "native-playlist-in-central-queue",
+        "passed": true,
+        "verified_items": 2
+      }
+    ],
+    "workers_started": 41,
+    "no_overlapping_worker_starts": true,
+    "history_records": 20
+  },
+  "transcription": {
+    "local_source_and_frozen": true,
+    "url_source_and_frozen": true,
+    "real_inference": true,
+    "cancel_resume": true,
+    "committed_blocks_not_repeated": true,
+    "txt_srt": true,
+    "original_file_preserved": true
+  },
+  "installer": {
+    "content_extracted_and_hashed": true,
+    "extracted_executable_rendered": true,
+    "catalogs_match": true,
+    "full_lifecycle_tested": false
+  },
+  "preservation": {
+    "unchanged_payload_files": 2111,
+    "expected_changed_files": [
+      "_internal/translations/catalog.tsv",
+      "_internal/translations/horizonte_de.qm",
+      "_internal/translations/horizonte_de.ts",
+      "_internal/translations/horizonte_en.qm",
+      "_internal/translations/horizonte_en.ts",
+      "_internal/translations/horizonte_es.qm",
+      "_internal/translations/horizonte_es.ts",
+      "HorizonteDownloader-0.8.1.exe"
+    ],
+    "unexpected_changed_files": [],
+    "previous_08_executable_preserved": true,
+    "core_files_unchanged": [
+      "app/worker.py",
+      "app/transcription.py",
+      "app/catalog.py",
+      "app/playlist_queue.py",
+      "app/playlists.py",
+      "app/runtime.py",
+      "app/storage.py",
+      "app/visuals.py",
+      "requirements.lock.txt",
+      "assets/horizonte.ico"
+    ]
+  },
+  "dependencies_changed": false,
+  "full_backup_created": false,
+  "limitations": [
+    "No public provider downloads or playlists revalidated; own HLS/RSS over loopback used.",
+    "No clean Windows or full installation/reinstallation/uninstallation lifecycle tested.",
+    "Qt DPI emulation only; native file selection and folder dispatch mocked; inference and workers real.",
+    "Generic HTML5 multi_video playlist case failed in the existing unchanged pipeline; native RSS playlist passed.",
+    "No new multi-hour inference, manual audiovisual playback or formal WER test.",
+    "Unsigned candidate; inherited FFmpeg/Qt corresponding-source review pending for public redistribution.",
+    "No reference images received; implementation followed the supplied textual layout requirements."
+  ]
+}
