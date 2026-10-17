@@ -1,0 +1,2 @@
+# Preserve exact approved source/catalog bytes across Windows and recovery clones.
+* -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

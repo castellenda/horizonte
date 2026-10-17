@@ -1,0 +1,260 @@
+{
+  "components": [
+    {
+      "name": "yt-dlp",
+      "version": "2026.8.19",
+      "declared_license": "Unlicense",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "PySide6_Essentials",
+      "version": "6.12.0",
+      "declared_license": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "copied_notices": [
+        "LicenseRef-Qt-Commercial.txt"
+      ]
+    },
+    {
+      "name": "shiboken6",
+      "version": "6.12.0",
+      "declared_license": "LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only",
+      "copied_notices": [
+        "LicenseRef-Qt-Commercial.txt"
+      ]
+    },
+    {
+      "name": "pyinstaller",
+      "version": "6.22.3",
+      "declared_license": "GPLv2-or-later with a special exception which allows to use PyInstaller to build and distribute non-free programs (including commercial ones)",
+      "copied_notices": [
+        "COPYING.txt"
+      ]
+    },
+    {
+      "name": "curl_cffi",
+      "version": "0.16.3",
+      "declared_license": "MIT",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1",
+      "declared_license": "MIT-0",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "certifi",
+      "version": "2026.2.25",
+      "declared_license": "MPL-2.0",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "requests",
+      "version": "2.32.4",
+      "declared_license": "Apache-2.0",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "urllib3",
+      "version": "2.5.0",
+      "declared_license": "MIT",
+      "copied_notices": [
+        "LICENSE.txt"
+      ]
+    },
+    {
+      "name": "idna",
+      "version": "3.10",
+      "declared_license": null,
+      "copied_notices": [
+        "LICENSE.md"
+      ]
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.2",
+      "declared_license": "MIT",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "mutagen",
+      "version": "1.48.1",
+      "declared_license": "GPL-2.0-or-later",
+      "copied_notices": [
+        "COPYING"
+      ]
+    },
+    {
+      "name": "pycryptodomex",
+      "version": "3.24.1",
+      "declared_license": "BSD, Public Domain",
+      "copied_notices": [
+        "LICENSE.rst"
+      ]
+    },
+    {
+      "name": "yt-dlp-ejs",
+      "version": "0.8.0",
+      "declared_license": "Unlicense AND MIT AND ISC",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "faster-whisper",
+      "version": "1.2.1",
+      "declared_license": "MIT",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "ctranslate2",
+      "version": "4.8.3",
+      "declared_license": "MIT",
+      "copied_notices": []
+    },
+    {
+      "name": "av",
+      "version": "17.1.0",
+      "declared_license": "BSD-3-Clause",
+      "copied_notices": [
+        "AUTHORS.py",
+        "AUTHORS.rst",
+        "LICENSE.txt",
+        "AUTHORS.cpython-312.pyc"
+      ]
+    },
+    {
+      "name": "onnxruntime",
+      "version": "1.31.0",
+      "declared_license": "MIT License",
+      "copied_notices": []
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.4",
+      "declared_license": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+      "copied_notices": [
+        "LICENSE.txt",
+        "LICENSE.txt",
+        "COPYING",
+        "LICENSE",
+        "dragon4_LICENSE.txt",
+        "LICENSE.md",
+        "LICENSE",
+        "LICENSE.md",
+        "LICENSE.txt",
+        "LICENSE",
+        "LICENSE.md",
+        "LICENSE.md",
+        "LICENSE.md",
+        "LICENSE.md",
+        "LICENSE.md",
+        "LICENSE.md",
+        "LICENSE.md"
+      ]
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.23.3",
+      "declared_license": null,
+      "copied_notices": []
+    },
+    {
+      "name": "huggingface-hub",
+      "version": "0.36.0",
+      "declared_license": "Apache",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.3",
+      "declared_license": "MIT",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "protobuf",
+      "version": "7.36.2",
+      "declared_license": "3-Clause BSD License",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "flatbuffers",
+      "version": "25.12.19",
+      "declared_license": "Apache 2.0",
+      "copied_notices": []
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1",
+      "declared_license": "MPL-2.0 AND MIT",
+      "copied_notices": [
+        "LICENCE"
+      ]
+    },
+    {
+      "name": "hf-xet",
+      "version": "1.7.0",
+      "declared_license": "Apache-2.0",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "filelock",
+      "version": "4.2.0",
+      "declared_license": "MIT",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "declared_license": "BSD-3-Clause",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "declared_license": "PSF-2.0",
+      "copied_notices": [
+        "LICENSE"
+      ]
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "declared_license": null,
+      "copied_notices": [
+        "LICENSE.txt"
+      ]
+    }
+  ],
+  "missing_license_texts": [],
+  "fetch_errors": [],
+  "corresponding_sources_complete": false,
+  "source_review_required": "Reunir e disponibilizar fontes correspondentes do FFmpeg e bibliotecas estaticamente vinculadas, e conferir fontes Qt/PySide6 antes de redistribuir. URLs de projetos não substituem esse trabalho.",
+  "ready_for_distribution": false
+}

@@ -1,0 +1,11 @@
+{
+  "archive": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\backups\\HorizonteDownloader-0.6-before-0.7-20261017-115537\\complete-deduplicated.zip",
+  "archive_bytes": 13862040155,
+  "files": 18323,
+  "unique_blobs": 10051,
+  "logical_bytes": 33344321222,
+  "crc_verified": true,
+  "all_blob_sha256_verified": true,
+  "source": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.6",
+  "approved_exe_sha256": "83ea8803063393d6b0aef778bc93524608fe1470750761026277d0ca772f12d0"
+}

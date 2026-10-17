@@ -1,0 +1,174 @@
+import json
+import sys
+import traceback
+import uuid
+from pathlib import Path
+from .catalog import validate_url, summarize
+from .paths import media_tools
+from .verification import verify
+from .progress import TransferProgress
+from .runtime import extraction_options, select_entry
+from .vimeo import is_vimeo, metadata_options, extract_metadata
+
+
+def emit(event, **values):
+    sys.stdout.write(json.dumps({'event': event, **values}, ensure_ascii=True) + '\n')
+    sys.stdout.flush()
+
+
+class Logger:
+    def debug(self, message):
+        pass
+
+    def warning(self, message):
+        emit('log', message=str(message))
+
+    def error(self, message):
+        emit('log', message=str(message))
+
+
+def execute(job):
+    from yt_dlp import YoutubeDL
+    def check_cancelled():
+        if job.get('_cancel_path') and Path(job['_cancel_path']).exists():
+            from .playlist_queue import QueueCancelled
+            raise QueueCancelled()
+
+    def extract(ydl, item_url):
+        if is_vimeo(item_url):
+            return extract_metadata(ydl, item_url, check_cancelled, lambda message: emit('log', message=message))
+        return ydl.extract_info(item_url, download=False)
+    options = {'quiet': True, 'no_warnings': False, 'logger': Logger(), 'noplaylist': True,
+               'socket_timeout': 30, 'retries': 3, 'ignoreerrors': False, 'cachedir': False,
+               'overwrites': False, 'allow_unplayable_formats': False,
+               'format_sort': ['res', 'quality', 'fps', 'hdr:12', 'vcodec', 'channels', 'acodec', 'br', 'asr']}
+    options.update(extraction_options())
+    if job.get('entry_index'):
+        options.update(noplaylist=False, playlist_items=str(job['entry_index']))
+    if job['action'] == 'playlist_download':
+        from .playlist_queue import QueueFile, run_queue
+        queue = QueueFile.load(job['manifest']) if job.get('manifest') else QueueFile.create(
+            job['playlist'], job['selected'], job['policy'], job['destination'])
+        def metadata(item_url, entry_index=None, entry_id=None):
+            settings = dict(options)
+            if entry_index: settings.update(noplaylist=False, playlist_items=str(entry_index))
+            if is_vimeo(item_url): settings = metadata_options(settings)
+            with YoutubeDL(settings) as ydl:
+                return summarize(select_entry(extract(ydl, validate_url(item_url)), entry_index, entry_id))
+        return run_queue(queue, metadata, execute, emit)
+    url = validate_url(job['url'])
+    if is_vimeo(url): options = metadata_options(options)
+    if job['action'] == 'analyze':
+        scope = job.get('scope', 'auto')
+        discovery = dict(options, noplaylist=scope == 'video', extract_flat='in_playlist' if scope != 'video' else False,
+                         lazy_playlist=True, ignoreerrors=True)
+        if is_vimeo(url): discovery['ignoreerrors'] = False
+        with YoutubeDL(discovery) as ydl:
+            info = extract(ydl, url)
+            if not info: raise ValueError('Não foi possível analisar o endereço. Consulte os detalhes da operação.')
+            if info.get('_type') in ('playlist', 'multi_video') or info.get('entries') is not None:
+                from .playlists import playlist_summary
+                playlist = playlist_summary(info, url, lambda count: emit('discovery', count=count))
+                emit('playlist', playlist=playlist)
+                return
+            catalog = summarize(info)
+            if is_vimeo(url):
+                catalog.update(source_url=url, extraction_url=info['horizonte_extraction_url'])
+            emit('catalog', catalog=catalog)
+        return
+    from yt_dlp.postprocessor import PostProcessor
+    ffmpeg, ffprobe = media_tools()
+    destination = Path(job['destination']).resolve()
+    destination.mkdir(parents=True, exist_ok=True)
+    paths = []
+    aggregate = TransferProgress(job['plan'].get('parts') or [{'id': part} for part in job['plan']['format'].split('+')])
+
+    class CaptureFinal(PostProcessor):
+        def run(self, info):
+            paths.append(info['filepath'])
+            return [], info
+
+    def progress(data):
+        check_cancelled()
+        total = data.get('total_bytes') or data.get('total_bytes_estimate') or 0
+        info = data.get('info_dict') or {}
+        values = aggregate.update(info.get('format_id', 'unknown'), data.get('downloaded_bytes') or 0,
+                                  total, data.get('status'), data.get('speed') or 0, data.get('eta'))
+        emit('progress', status=data.get('status'), downloaded=data.get('downloaded_bytes') or 0,
+             total=total, speed=data.get('speed') or 0, eta=data.get('eta'),
+             filename=Path(data.get('filename') or '').name,
+             media_kind='audio' if info.get('vcodec') == 'none' else 'video', **values)
+        if job.get('_playlist_item'):
+            context = job['_playlist_item']
+            percent = (job['_queue_done'] + (values['percent'] or 0) / 100) / context['total'] * 100
+            emit('queue_progress', done=job['_queue_done'], total=context['total'], percent=percent)
+
+    def postprocess(data):
+        check_cancelled()
+        name = str(data.get('postprocessor', 'FFmpeg'))
+        emit('stage', message='Combinando vídeo e áudio…' if 'Merger' in name else 'Preparando o arquivo final…',
+             detail='Processando mídia: ' + name)
+
+    options.update({'ffmpeg_location': str(Path(ffmpeg).parent), 'format': job['plan']['format'],
+                    'outtmpl': str(destination / (job.get('filename_prefix', '') + '%(title).160B [%(id)s].%(ext)s')),
+                    'windowsfilenames': True, 'progress_hooks': [progress], 'postprocessor_hooks': [postprocess]})
+    postprocessors = []
+    if job['kind'] == 'video':
+        options['merge_output_format'] = job['container']
+        postprocessors.append({'key': 'FFmpegVideoRemuxer', 'preferedformat': job['container']})
+    elif job['container'] != 'original':
+        postprocessors.append({'key': 'FFmpegExtractAudio', 'preferredcodec': job['container'], 'preferredquality': '192'})
+    elif job.get('selected_has_video'):
+        postprocessors.append({'key': 'FFmpegExtractAudio', 'preferredcodec': 'best'})
+    options['postprocessors'] = postprocessors
+    with YoutubeDL(options) as ydl:
+        ydl.add_post_processor(CaptureFinal(ydl), when='after_move')
+        if is_vimeo(url):
+            # Resolve metadata before downloading. A failed transfer or FFmpeg
+            # operation must never start another route or duplicate a download.
+            metadata = extract(ydl, url)
+            check_cancelled()
+            # Metadata retries are bounded by our routing policy. Transfers
+            # retain the existing retry budget, including individual fragments.
+            ydl.params.update(retries=3, fragment_retries=3)
+            downloaded = ydl.process_ie_result(metadata, download=True)
+        else:
+            downloaded = ydl.extract_info(url, download=True)
+        info = select_entry(downloaded, job.get('entry_index'), job.get('entry_id'))
+    if not paths:
+        raise RuntimeError('O motor não informou o caminho do arquivo final.')
+    path = str(Path(paths[-1]).resolve())
+    check_cancelled()
+    emit('stage', message='Verificando arquivo…', detail='Inspeção com ffprobe e decodificação completa com FFmpeg.')
+    try:
+        verification = verify(path, ffmpeg, ffprobe, job['plan']['expect_video'], job['plan']['expect_audio'])
+    except Exception as exc:
+        if job.get('_playlist_item') and Path(path).parent == destination and Path(path).name.startswith(job['filename_prefix']):
+            from .playlist_queue import UnverifiedOutputError
+            preserved = Path(path).with_name(Path(path).name + '.unverified-' + uuid.uuid4().hex[:8])
+            Path(path).rename(preserved)
+            emit('log', message='Arquivo incompleto preservado em: ' + str(preserved))
+            raise UnverifiedOutputError(str(exc)) from exc
+        raise
+    check_cancelled()
+    # Add only presentation metadata to the existing verified completion event.
+    # The queue and all extraction/format/download decisions remain unchanged.
+    from .presentation import platform_name
+    metadata = {'source_url': url, 'platform': platform_name(url, info.get('extractor_key')),
+                'content_type': job['kind'], 'height': verification.get('height'),
+                'thumbnail_url': info.get('thumbnail'),
+                'author': info.get('uploader') or info.get('channel') or info.get('creator')}
+    result = {'path': path, 'title': info.get('title'), 'verification': verification, 'metadata': metadata}
+    emit('item_complete' if job.get('_playlist_item') else 'complete', **result)
+    return result
+
+
+def main(job_path):
+    try:
+        job = json.loads(Path(job_path).read_text(encoding='utf-8'))
+        execute(job)
+        return 0
+    except Exception as exc:
+        emit('error', message=str(exc), detail=traceback.format_exc())
+        return 1
+

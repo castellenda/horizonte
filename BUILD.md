@@ -1,0 +1,52 @@
+# Compilação e dependências
+
+Base 0.7: Windows x64, Python **3.12.14** em `.venv`; versões exatas em `requirements.lock.txt`. Não atualizar pacotes automaticamente ao retomar o projeto.
+
+Principais: PySide6/Qt 6.12.0; yt-dlp 2026.8.19 e yt-dlp-ejs 0.8.0; curl_cffi 0.16.3; faster-whisper 1.2.1; CTranslate2 4.8.3; PyAV **17.1.0** (19 incompatível com esta API de decode); NumPy 2.5.4; PyInstaller 6.22.3. FFmpeg/FFprobe N-127564-g3c92f003c7-20261015; Node 24.19.0; Inno Setup 6.7.3.
+
+Modelo mobiuslabsgmbh/faster-whisper-large-v3-turbo, revisão `0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf`. Pesos e hashes: models/model-manifest.json. GPU: cuBLAS 12.9.2.10, cuDNN 9.27.0.42, NVRTC 12.9.86; 14 DLLs/hashes em gpu-runtime/provenance.json. Modelo e recursos não estão no Git; preserve a cópia externa. Python global, CUDA global e PATH global não são modificados.
+
+## Preparação e comandos
+
+Execute da raiz do repositório. Use sempre `.venv\Scripts\python.exe`; não é necessário reinstalar o ambiente existente. Em máquina nova, criar ambiente Python 3.12 compatível e instalar o lock é preparação separada, com verificação de versões e recursos. Manifestos preservam a referência, mas não há promessa de builds byte a byte idênticos nem garantia de que URLs `latest` continuem contendo os mesmos binários.
+
+```powershell
+.venv\Scripts\python.exe tools/check_checkpoint.py
+.venv\Scripts\python.exe main.py
+```
+
+Antes de build: checkpoint coerente, testes proporcionais aprovados, espaço livre suficiente e todos os recursos presentes. Traduções só precisam ser recompiladas quando a tabela mudar:
+
+```powershell
+.venv\Scripts\python.exe tools/compile_translations.py
+.venv\Scripts\python.exe tools/build_code_update.py
+```
+
+O build incremental usa PyInstaller a partir do código, atualiza EXE/catálogos em `dist/HorizonteDownloader-0.7` e gera `build-source-manifest.json`. Não é patch binário. Requer a distribuição já auditada; se ela não existir, a ferramenta atual tenta recursos da base 0.6 indicada em BASELINE-0.6.json. Não assumir que isso funciona em outro computador. O `.spec` aprovado possui caminhos absolutos do ambiente atual: após migração, **regere** pelo build completo em vez de usar caminhos antigos.
+
+Build completo (mudança de dependência/recursos ou máquina nova):
+
+```powershell
+.venv\Scripts\python.exe tools/build_exe.py
+.venv\Scripts\python.exe tools/build_code_update.py
+```
+
+O primeiro gera o `.spec` para a raiz atual e coleta recursos em build-distribution antes de copiar para dist; o segundo registra o manifesto código/EXE usado pelo empacotador. O build completo precisa de vários GB extras. Não o execute em mudanças só de documentação; não apague distribuições antigas para liberar espaço sem avaliar preservação.
+
+## Instalador
+
+Inno atual: `C:\Users\phcbr\AppData\Local\Programs\Inno Setup 6\ISCC.exe`; descoberta em tools/build_installer.py. Não confundir LOCALAPPDATA virtualizado do agente com o caminho real.
+
+```powershell
+.venv\Scripts\python.exe tools/build_installer.py --candidate --output-dir distribuicao-candidato-novo
+```
+
+Use pasta nova: a ferramenta recusa sobrescrever setup existente. A configuração installer/HorizonteDownloader.iss instala por usuário, PrivilegesRequired=lowest, LocalAppData/Programs/Horizonte Downloader 0.7, registro/AppId próprio, menu Iniciar, atalho opcional e desinstalador sem UninstallDelete. Não apaga downloads ou AppData.
+
+`--candidate` indica apenas teste local: revisão de fontes correspondentes pendente. Não remover a barreira de auditoria de licenças. O pacote tem EXE de aproximadamente 2,29 MB e dois .bin, cerca de 2,99 GB no total. Todos precisam permanecer juntos. EXE portátil exige `_internal` inteiro ao lado. Nenhuma dependência externa obrigatória para o usuário final, exceto driver NVIDIA para GPU opcional.
+
+Confira manifesto de código/EXE, payload e setup; para validar o conteúdo real, extraia e compare o EXE/catálogos conforme TESTS. Nunca use staging antigo sem verificar hashes. Novas versões exigem atualizar nomes/configuração com revisão, sem substituir as distribuições aprovadas.
+
+## Integridade sem recompilar
+
+`python tools/check_checkpoint.py` confere apenas fontes/configuração pequena e estado Git. `python tools/check_checkpoint.py --artifacts` também calcula SHA-256 do EXE e das três partes do instalador (leitura de ~3 GB); use após cópia/restauração ou suspeita, não a cada edição. Para DLLs/modelos externos, compare o payload/proveniência apenas quando necessário.

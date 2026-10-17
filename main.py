@@ -1,0 +1,49 @@
+import sys
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 3 and sys.argv[1] == '--runtime-check':
+        import json
+        from pathlib import Path
+        from app.runtime import diagnostics
+        report = diagnostics()
+        Path(sys.argv[2]).write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
+        raise SystemExit(0)
+    if len(sys.argv) == 3 and sys.argv[1] == '--transcribe-worker':
+        from app.worker_stdio import restore_worker_streams
+        restore_worker_streams()
+        from app.transcription import main
+        raise SystemExit(main(sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] == '--worker':
+        from app.worker_stdio import restore_worker_streams
+        restore_worker_streams()
+        from app.worker import main
+        raise SystemExit(main(sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] in ('--self-check', '--history-check', '--transcription-check'):
+        import os
+        os.environ['QT_QPA_PLATFORM'] = 'offscreen'
+        if os.name == 'nt':
+            os.environ.setdefault('QT_QPA_FONTDIR', os.path.join(os.environ.get('SystemRoot','C:/Windows'),'Fonts'))
+        from PySide6.QtWidgets import QApplication
+        from app.ui import Window, STYLE
+        app = QApplication([])
+        app.setStyle('Fusion'); app.setStyleSheet(STYLE)
+        window = Window(); window.resize(1448,1048)
+        if sys.argv[1] == '--history-check': window.navigate('history')
+        if sys.argv[1] == '--transcription-check': window.navigate('transcribe')
+        window.show(); app.processEvents()
+        import json
+        from pathlib import Path
+        from app.paths import data_dir, default_download_dir, media_tools, app_icon
+        Path(sys.argv[2]).with_suffix('.json').write_text(json.dumps({
+            'data_directory': str(data_dir()), 'default_download_directory': str(default_download_dir()),
+            'saved_destination': window.destination.text(), 'media_tools': media_tools(),
+            'icon_exists': app_icon().is_file(), 'history_count': window.store.history_count(),
+            'page': window.pages.currentIndex()}, ensure_ascii=False, indent=2), encoding='utf-8')
+        assert not window.download_button.isEnabled()
+        if not window.grab().save(sys.argv[2]):
+            raise RuntimeError('Não foi possível capturar a janela de verificação.')
+        window.close()
+        raise SystemExit(0)
+    from app.ui import launch
+    raise SystemExit(launch())

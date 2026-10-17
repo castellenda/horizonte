@@ -1,0 +1,284 @@
+Baixar¦Download¦Descargar¦Herunterladen
+{count} download registrado · Apenas arquivos concluídos e verificados.¦{count} download recorded · Completed and verified files only.¦{count} descarga registrada · Solo archivos completados y verificados.¦{count} Download erfasst · Nur abgeschlossene und geprüfte Dateien.
+Playlist • ¦Playlist • ¦Lista • ¦Playlist • 
+Playlist • 0/¦Playlist • 0/¦Lista • 0/¦Playlist • 0/
+Iniciando…¦Starting…¦Iniciando…¦Wird gestartet…
+Cancelando e limpando temporários…¦Cancelling and cleaning temporary files…¦Cancelando y limpiando archivos temporales…¦Abbruch und Bereinigung temporärer Dateien…
+CPU — o processamento poderá ser mais demorado¦CPU — processing may take longer¦CPU — el procesamiento puede tardar más¦CPU — die Verarbeitung kann länger dauern
+Extraindo o áudio temporário…¦Extracting temporary audio…¦Extrayendo el audio temporal…¦Temporäres Audio wird extrahiert…
+Exportando e verificando a transcrição…¦Exporting and verifying the transcript…¦Exportando y verificando la transcripción…¦Transkription wird exportiert und geprüft…
+Carregando Whisper Turbo na GPU…¦Loading Whisper Turbo on GPU…¦Cargando Whisper Turbo en GPU…¦Whisper Turbo wird auf die GPU geladen…
+Identificador de tarefa inválido.¦Invalid task identifier.¦Identificador de tarea no válido.¦Ungültige Aufgabenkennung.
+Pasta temporária insegura.¦Unsafe temporary folder.¦Carpeta temporal no segura.¦Unsicherer temporärer Ordner.
+Formato de exportação inválido.¦Invalid export format.¦Formato de exportación no válido.¦Ungültiges Exportformat.
+Origem de conteúdo inválida.¦Invalid content source.¦Origen de contenido no válido.¦Ungültige Inhaltsquelle.
+O extrator não retornou o áudio final.¦The extractor did not return the final audio.¦El extractor no devolvió el audio final.¦Der Extraktor hat kein endgültiges Audio zurückgegeben.
+Áudio temporário fora da tarefa.¦Temporary audio is outside the task folder.¦El audio temporal está fuera de la carpeta de tarea.¦Temporäres Audio liegt außerhalb des Aufgabenordners.
+Modo de processamento inválido.¦Invalid processing mode.¦Modo de procesamiento no válido.¦Ungültiger Verarbeitungsmodus.
+Escolha um arquivo fora da área temporária de transcrição.¦Choose a file outside the temporary transcription area.¦Elige un archivo fuera del área temporal de transcripción.¦Eine Datei außerhalb des temporären Transkriptionsbereichs wählen.
+Pasta temporária fora da tarefa.¦Temporary folder is outside the task.¦La carpeta temporal está fuera de la tarea.¦Temporärer Ordner liegt außerhalb der Aufgabe.
+A exportação não passou pela verificação de leitura.¦The export failed readback verification.¦La exportación no superó la verificación de lectura.¦Die exportierte Datei hat die Leseprüfung nicht bestanden.
+A faixa musical avulsa não contém a voz do vídeo; usando a trilha do vídeo temporário.¦The separate music track has no video speech; using the temporary video's soundtrack.¦La pista musical separada no contiene la voz del vídeo; se usará la pista del vídeo temporal.¦Die separate Musikspur enthält keine Sprache des Videos; die Tonspur des temporären Videos wird verwendet.
+Status¦Status¦Estado¦Status
+Pendente¦Pending¦Pendiente¦Ausstehend
+Baixando¦Downloading¦Descargando¦Wird heruntergeladen
+Verificado¦Verified¦Verificado¦Geprüft
+Erro¦Error¦Error¦Fehler
+qualidade da origem¦source quality¦calidad de origen¦Quellqualität
+Vídeo ¦Video ¦Vídeo ¦Video 
+ itens encontrados¦ items found¦ elementos encontrados¦ Einträge gefunden
+ selecionados de ¦ selected out of ¦ seleccionados de ¦ ausgewählt von 
+ itens¦ items¦ elementos¦ Einträgen
+% (por itens)¦% (by items)¦% (por elementos)¦% (nach Einträgen)
+% (estimado)¦% (estimated)¦% (estimado)¦% (geschätzt)
+Transcrevendo bloco ¦Transcribing block ¦Transcribiendo bloque ¦Block transkribieren 
+Tentando alternativa de processamento: ¦Trying an alternative processing mode: ¦Probando un modo de procesamiento alternativo: ¦Alternative Verarbeitung wird versucht: 
+{count} downloads registrados · Apenas arquivos concluídos e verificados.¦{count} downloads recorded · Completed and verified files only.¦{count} descargas registradas · Solo archivos completados y verificados.¦{count} Downloads erfasst · Nur abgeschlossene und geprüfte Dateien.
+Transcrever¦Transcribe¦Transcribir¦Transkribieren
+Histórico¦History¦Historial¦Verlauf
+Configurações¦Settings¦Configuración¦Einstellungen
+Sobre¦About¦Acerca de¦Über
+VERSÃO 0.7¦VERSION 0.7¦VERSIÓN 0.7¦VERSION 0.7
+Baixar vídeo¦Download video¦Descargar vídeo¦Video herunterladen
+Cole o link de um vídeo e faça o download em poucos cliques.¦Paste a video link and download it in a few clicks.¦Pega el enlace de un vídeo y descárgalo en unos clics.¦Videolink einfügen und mit wenigen Klicks herunterladen.
+Colar URL da área de transferência¦Paste URL from clipboard¦Pegar URL del portapapeles¦URL aus der Zwischenablage einfügen
+Colar URL¦Paste URL¦Pegar URL¦URL einfügen
+Cole o link de um vídeo ou de uma playlist¦Paste a video or playlist link¦Pega el enlace de un vídeo o una lista¦Video- oder Playlist-Link einfügen
+Analisar link¦Analyze link¦Analizar enlace¦Link analysieren
+Seu próximo download começa com um link.¦Your next download starts with a link.¦Tu próxima descarga empieza con un enlace.¦Der nächste Download beginnt mit einem Link.
+A prévia aparecerá depois da análise.¦The preview will appear after analysis.¦La vista previa aparecerá tras el análisis.¦Die Vorschau erscheint nach der Analyse.
+Vídeo¦Video¦Vídeo¦Video
+Áudio¦Audio¦Audio¦Audio
+Somente áudio¦Audio only¦Solo audio¦Nur Audio
+Conteúdo¦Content¦Contenido¦Inhalt
+Resolução¦Resolution¦Resolución¦Auflösung
+Formato¦Format¦Formato¦Format
+Salvar em¦Save to¦Guardar en¦Speichern unter
+Escolher pasta¦Choose folder¦Elegir carpeta¦Ordner wählen
+Selecionar todos¦Select all¦Seleccionar todos¦Alle auswählen
+Desmarcar todos¦Deselect all¦Desmarcar todos¦Alle abwählen
+Opções avançadas¦Advanced options¦Opciones avanzadas¦Erweiterte Optionen
+Escolher um formato manualmente¦Choose a format manually¦Elegir un formato manualmente¦Format manuell auswählen
+Todos os formatos da origem. Ao escolher manualmente, o áudio separado continua sendo combinado quando necessário.¦All source formats. Separate audio is still merged when needed with manual selection.¦Todos los formatos de origen. La selección manual sigue combinando el audio separado cuando sea necesario.¦Alle Quellformate. Auch bei manueller Auswahl werden getrennte Audiospuren bei Bedarf zusammengeführt.
+Tipo¦Type¦Tipo¦Typ
+Origem¦Source¦Origen¦Quelle
+Tamanho¦Size¦Tamaño¦Größe
+Pronto para baixar¦Ready to download¦Listo para descargar¦Bereit zum Herunterladen
+Cole um link para começar.¦Paste a link to get started.¦Pega un enlace para empezar.¦Zum Starten einen Link einfügen.
+Detalhes da operação¦Operation details¦Detalles de la operación¦Vorgangsdetails
+Aguardando link¦Waiting for a link¦Esperando un enlace¦Warte auf einen Link
+Abrir pasta¦Open folder¦Abrir carpeta¦Ordner öffnen
+Abrir arquivo¦Open file¦Abrir archivo¦Datei öffnen
+Reproduzir arquivo¦Play file¦Reproducir archivo¦Datei abspielen
+Retomar playlist¦Resume playlist¦Reanudar lista¦Playlist fortsetzen
+Baixar novamente¦Download again¦Descargar de nuevo¦Erneut herunterladen
+Remover este registro do histórico — o arquivo será mantido¦Remove this history entry — keep the file¦Eliminar esta entrada del historial — conservar el archivo¦Verlaufseintrag entfernen — Datei behalten
+Remover este registro do histórico¦Remove this history entry¦Eliminar esta entrada del historial¦Diesen Verlaufseintrag entfernen
+Cancelar¦Cancel¦Cancelar¦Abbrechen
+Avisos, verificação e detalhes da operação¦Warnings, verification and operation details¦Avisos, verificación y detalles de la operación¦Warnungen, Prüfung und Vorgangsdetails
+⌄  Outras opções¦⌄  More options¦⌄  Más opciones¦⌄  Weitere Optionen
+Baixar apenas áudio\nMP3, M4A e outros¦Download audio only\nMP3, M4A and more¦Descargar solo audio\nMP3, M4A y otros¦Nur Audio herunterladen\nMP3, M4A und mehr
+Baixar legendas\nEm breve¦Download subtitles\nComing soon¦Descargar subtítulos\nPróximamente¦Untertitel herunterladen\nDemnächst
+Extrair miniatura\nEm breve¦Extract thumbnail\nComing soon¦Extraer miniatura\nPróximamente¦Vorschaubild extrahieren\nDemnächst
+Recurso futuro — indisponível nesta versão¦Coming soon — unavailable in this version¦Próximamente — no disponible en esta versión¦Geplante Funktion — in dieser Version nicht verfügbar
+As preferências do seu downloader.¦Your downloader preferences.¦Las preferencias de tu descargador.¦Einstellungen für den Downloader.
+Pasta de destino¦Destination folder¦Carpeta de destino¦Zielordner
+O destino escolhido é preservado entre execuções.¦Your destination is saved between sessions.¦El destino elegido se conserva entre sesiones.¦Der gewählte Zielordner bleibt gespeichert.
+Idioma da interface¦Interface language¦Idioma de la interfaz¦Sprache der Oberfläche
+A alteração de idioma é aplicada imediatamente.¦Language changes apply immediately.¦El cambio de idioma se aplica inmediatamente.¦Sprachänderungen werden sofort übernommen.
+Downloads de vídeo e áudio, playlists e histórico local.¦Video and audio downloads, playlists and local history.¦Descargas de vídeo y audio, listas e historial local.¦Video- und Audiodownloads, Playlists und lokaler Verlauf.
+Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.¦yt-dlp engine · FFmpeg / FFprobe · PySide6 interface.¦Motor yt-dlp · FFmpeg / FFprobe · Interfaz PySide6.¦yt-dlp-Engine · FFmpeg / FFprobe · PySide6-Oberfläche.
+MP4 prioriza compatibilidade; MKV aceita mais codecs.¦MP4 prioritizes compatibility; MKV supports more codecs.¦MP4 prioriza la compatibilidad; MKV admite más códecs.¦MP4 bevorzugt Kompatibilität; MKV unterstützt mehr Codecs.
+A conversão de áudio não aumenta a qualidade da fonte.¦Audio conversion does not improve source quality.¦La conversión de audio no mejora la calidad de origen.¦Audiokonvertierung verbessert die Quellqualität nicht.
+Use conteúdos cujo download seja permitido.¦Only download content you are allowed to download.¦Descarga únicamente contenido permitido.¦Nur Inhalte herunterladen, deren Download erlaubt ist.
+Cole um link, escolha as opções e comece.¦Paste a link, choose your options and start.¦Pega un enlace, elige las opciones y empieza.¦Link einfügen, Optionen wählen und starten.
+Buscando as opções disponíveis na origem.¦Finding available source options.¦Buscando las opciones disponibles en origen.¦Verfügbare Quelloptionen werden gesucht.
+Escolha a qualidade, o formato e inicie o download.¦Choose quality and format, then start downloading.¦Elige calidad y formato e inicia la descarga.¦Qualität und Format wählen und Download starten.
+Acompanhe a transferência do arquivo.¦Track the file transfer.¦Sigue la transferencia del archivo.¦Dateiübertragung verfolgen.
+Preparando e verificando o arquivo final.¦Preparing and verifying the final file.¦Preparando y verificando el archivo final.¦Endgültige Datei wird vorbereitet und geprüft.
+Arquivo salvo com sucesso em seu computador.¦File saved successfully to your computer.¦Archivo guardado correctamente en tu equipo.¦Datei erfolgreich auf diesem Computer gespeichert.
+Os detalhes da operação estão disponíveis abaixo.¦Operation details are available below.¦Los detalles de la operación están disponibles abajo.¦Vorgangsdetails sind unten verfügbar.
+Os arquivos concluídos foram preservados.¦Completed files have been preserved.¦Los archivos completados se han conservado.¦Fertige Dateien wurden beibehalten.
+Arquivo salvo. Não foi possível atualizar o histórico.¦File saved. Could not update history.¦Archivo guardado. No se pudo actualizar el historial.¦Datei gespeichert. Verlauf konnte nicht aktualisiert werden.
+Escolher pasta de destino¦Choose destination folder¦Elegir carpeta de destino¦Zielordner wählen
+Melhor qualidade disponível¦Best available quality¦Mejor calidad disponible¦Beste verfügbare Qualität
+Melhor disponível¦Best available¦Mejor disponible¦Beste verfügbare
+Analisando o vídeo…¦Analyzing video…¦Analizando el vídeo…¦Video wird analysiert…
+Analisando o link…¦Analyzing link…¦Analizando el enlace…¦Link wird analysiert…
+Arquivo indisponível¦File unavailable¦Archivo no disponible¦Datei nicht verfügbar
+Já verificado¦Already verified¦Ya verificado¦Bereits geprüft
+Preparando a playlist…¦Preparing playlist…¦Preparando la lista…¦Playlist wird vorbereitet…
+Retomando a fila salva com suas configurações originais…¦Resuming the saved queue with its original settings…¦Reanudando la cola guardada con su configuración original…¦Gespeicherte Warteschlange mit ursprünglichen Einstellungen fortsetzen…
+As resoluções exibidas são compatíveis com o formato escolhido. MKV pode oferecer mais opções.¦Shown resolutions are compatible with the chosen format. MKV may offer more options.¦Las resoluciones mostradas son compatibles con el formato elegido. MKV puede ofrecer más opciones.¦Die gezeigten Auflösungen passen zum gewählten Format. MKV kann mehr Optionen bieten.
+Original preserva o áudio. Os outros formatos podem converter a fonte; FLAC não recupera qualidade perdida.¦Original preserves audio. Other formats may convert it; FLAC cannot restore lost quality.¦Original conserva el audio. Otros formatos pueden convertirlo; FLAC no recupera la calidad perdida.¦Original bewahrt das Audio. Andere Formate können konvertieren; FLAC stellt verlorene Qualität nicht wieder her.
+Vídeo + áudio¦Video + audio¦Vídeo + audio¦Video + Audio
+Analise o link para continuar.¦Analyze the link to continue.¦Analiza el enlace para continuar.¦Zum Fortfahren den Link analysieren.
+Os vídeos selecionados serão baixados em sequência, com configurações aplicadas a cada item.¦Selected videos will download sequentially, applying settings to each item.¦Los vídeos seleccionados se descargarán en orden, aplicando la configuración a cada elemento.¦Ausgewählte Videos werden nacheinander mit den gewählten Einstellungen heruntergeladen.
+Vídeo ou playlist?¦Video or playlist?¦¿Vídeo o lista?¦Video oder Playlist?
+Este link contém um vídeo e uma playlist. O que deseja analisar?¦This link includes a video and a playlist. What would you like to analyze?¦Este enlace contiene un vídeo y una lista. ¿Qué deseas analizar?¦Dieser Link enthält ein Video und eine Playlist. Was soll analysiert werden?
+Somente este vídeo¦This video only¦Solo este vídeo¦Nur dieses Video
+Playlist completa¦Full playlist¦Lista completa¦Ganze Playlist
+Preparando download…¦Preparing download…¦Preparando la descarga…¦Download wird vorbereitet…
+Selecione os vídeos e inicie a playlist.¦Select videos and start the playlist.¦Selecciona los vídeos e inicia la lista.¦Videos auswählen und Playlist starten.
+Transcrição em andamento¦Transcription in progress¦Transcripción en curso¦Transkription läuft
+Cancele a transcrição antes de fechar o aplicativo.¦Cancel transcription before closing the application.¦Cancela la transcripción antes de cerrar la aplicación.¦Vor dem Schließen die Transkription abbrechen.
+Operação em andamento¦Operation in progress¦Operación en curso¦Vorgang läuft
+Cancele a operação antes de fechar o aplicativo.¦Cancel the operation before closing the application.¦Cancela la operación antes de cerrar la aplicación.¦Vor dem Schließen den Vorgang abbrechen.
+O Windows não conseguiu abrir o arquivo. Verifique o aplicativo padrão.¦Windows could not open the file. Check the default application.¦Windows no pudo abrir el archivo. Comprueba la aplicación predeterminada.¦Windows konnte die Datei nicht öffnen. Standardanwendung prüfen.
+Histórico indisponível¦History unavailable¦Historial no disponible¦Verlauf nicht verfügbar
+Autor não informado¦Author not provided¦Autor no indicado¦Autor nicht angegeben
+Retomar: ¦Resume: ¦Reanudar: ¦Fortsetzen: 
+Escolha uma pasta de destino.¦Choose a destination folder.¦Elige una carpeta de destino.¦Einen Zielordner wählen.
+Selecione pelo menos um vídeo.¦Select at least one video.¦Selecciona al menos un vídeo.¦Mindestens ein Video auswählen.
+Conversão de áudio da playlist¦Playlist audio conversion¦Conversión de audio de la lista¦Audiokonvertierung der Playlist
+Não foi possível iniciar a playlist¦Could not start playlist¦No se pudo iniciar la lista¦Playlist konnte nicht gestartet werden
+Não foi possível retomar¦Could not resume¦No se pudo reanudar¦Fortsetzen fehlgeschlagen
+Original (sem recodificar)¦Original (no re-encoding)¦Original (sin recodificar)¦Original (ohne Neucodierung)
+A resolução é um limite por vídeo: será usada a melhor opção disponível até esse limite, sem upscale.¦Resolution is a per-video limit: the best available option up to that limit is used, without upscaling.¦La resolución es un límite por vídeo: se usa la mejor opción disponible hasta ese límite, sin reescalar.¦Die Auflösung ist eine Obergrenze pro Video: beste verfügbare Option bis zu diesem Limit, ohne Hochskalieren.
+A melhor faixa de áudio de cada vídeo será escolhida automaticamente.¦The best audio track for each video is selected automatically.¦Se elegirá automáticamente la mejor pista de audio de cada vídeo.¦Die beste Audiospur jedes Videos wird automatisch ausgewählt.
+Não informada¦Not provided¦No indicada¦Nicht angegeben
+Não informado¦Not provided¦No indicado¦Nicht angegeben
+Escolha um formato nas opções avançadas.¦Choose a format in advanced options.¦Elige un formato en las opciones avanzadas.¦Ein Format in den erweiterten Optionen wählen.
+Baixar selecionados (¦Download selected (¦Descargar seleccionados (¦Auswahl herunterladen (
+Seleção manual ativa • Ajuste nas opções avançadas.¦Manual selection active • Adjust in advanced options.¦Selección manual activa • Ajusta las opciones avanzadas.¦Manuelle Auswahl aktiv • In den erweiterten Optionen anpassen.
+Link inválido¦Invalid link¦Enlace no válido¦Ungültiger Link
+Processamento de áudio¦Audio processing¦Procesamiento de audio¦Audioverarbeitung
+Não foi possível iniciar¦Could not start¦No se pudo iniciar¦Start fehlgeschlagen
+Playlist cancelada. Use Retomar playlist para continuar.¦Playlist cancelled. Use Resume playlist to continue.¦Lista cancelada. Usa Reanudar lista para continuar.¦Playlist abgebrochen. Mit Playlist fortsetzen weitermachen.
+Cancelado. Arquivos parciais podem ser aproveitados ao repetir o download.¦Cancelled. Partial files may be reused when retrying the download.¦Cancelado. Los archivos parciales pueden reutilizarse al repetir la descarga.¦Abgebrochen. Unvollständige Dateien können beim erneuten Download weiterverwendet werden.
+O Windows não conseguiu abrir o arquivo. Verifique o reprodutor padrão.¦Windows could not open the file. Check the default player.¦Windows no pudo abrir el archivo. Comprueba el reproductor predeterminado.¦Windows konnte die Datei nicht öffnen. Standardplayer prüfen.
+Pasta indisponível¦Folder unavailable¦Carpeta no disponible¦Ordner nicht verfügbar
+A pasta da playlist foi movida ou excluída.¦The playlist folder was moved or deleted.¦La carpeta de la lista se movió o eliminó.¦Der Playlist-Ordner wurde verschoben oder gelöscht.
+Não foi possível remover o registro: ¦Could not remove the entry: ¦No se pudo eliminar la entrada: ¦Eintrag konnte nicht entfernt werden: 
+O arquivo foi salvo, mas não foi possível atualizar o histórico: ¦File saved, but history could not be updated: ¦Archivo guardado, pero no se pudo actualizar el historial: ¦Datei gespeichert, Verlauf konnte jedoch nicht aktualisiert werden: 
+Indisponível¦Unavailable¦No disponible¦Nicht verfügbar
+O áudio dos itens selecionados poderá ser convertido para ¦Selected audio may be converted to ¦El audio seleccionado puede convertirse a ¦Ausgewähltes Audio kann konvertiert werden in 
+Até ¦Up to ¦Hasta ¦Bis zu 
+A melhor faixa de áudio disponível será selecionada automaticamente.¦The best available audio track is selected automatically.¦Se elegirá automáticamente la mejor pista de audio disponible.¦Die beste verfügbare Audiospur wird automatisch ausgewählt.
+ • Áudio: ¦ • Audio: ¦ • Audio: ¦ • Audio: 
+ • Vídeo: ¦ • Video: ¦ • Vídeo: ¦ • Video: 
+O áudio poderá ser convertido para ¦Audio may be converted to ¦El audio puede convertirse a ¦Audio kann konvertiert werden in 
+. A conversão não aumenta a qualidade da fonte. Continuar?¦. Conversion does not improve source quality. Continue?¦. La conversión no mejora la calidad de origen. ¿Continuar?¦. Konvertierung verbessert die Quellqualität nicht. Fortfahren?
+Listando playlist… ¦Listing playlist… ¦Listando la lista… ¦Playlist wird aufgelistet… 
+Processo encerrado sem resultado (código ¦Process ended without a result (code ¦El proceso terminó sin resultado (código ¦Prozess ohne Ergebnis beendet (Code 
+O Windows não conseguiu abrir a pasta da playlist.¦Windows could not open the playlist folder.¦Windows no pudo abrir la carpeta de la lista.¦Windows konnte den Playlist-Ordner nicht öffnen.
+Pronto para baixar em ¦Ready to download at ¦Listo para descargar en ¦Bereit zum Download in 
+. Vídeo preservado sem recodificação.¦. Video preserved without re-encoding.¦. Vídeo conservado sin recodificar.¦. Video ohne Neucodierung beibehalten.
+não informado¦not provided¦no indicado¦nicht angegeben
+não informado pela origem¦not provided by source¦no indicado por el origen¦von der Quelle nicht angegeben
+ — Analisando…¦ — Analyzing…¦ — Analizando…¦ — Wird analysiert…
+ processados • ¦ processed • ¦ procesados • ¦ verarbeitet • 
+Item verificado: ¦Verified item: ¦Elemento verificado: ¦Geprüfter Eintrag: 
+Seleção efetiva: ¦Actual selection: ¦Selección efectiva: ¦Tatsächliche Auswahl: 
+Playlist finalizada com erros. Os demais itens foram preservados.¦Playlist finished with errors. Other items were preserved.¦Lista finalizada con errores. Los demás elementos se han conservado.¦Playlist mit Fehlern beendet. Andere Einträge wurden beibehalten.
+ verificados • ¦ verified • ¦ verificados • ¦ geprüft • 
+ com erro • ¦ failed • ¦ con error • ¦ fehlgeschlagen • 
+ indisponíveis na listagem¦ unavailable in the listing¦ no disponibles en la lista¦ in der Liste nicht verfügbar
+Playlist finalizada. Itens indisponíveis não foram baixados.¦Playlist finished. Unavailable items were not downloaded.¦Lista finalizada. No se descargaron los elementos no disponibles.¦Playlist beendet. Nicht verfügbare Einträge wurden nicht heruntergeladen.
+Playlist concluída com sucesso.¦Playlist completed successfully.¦Lista completada correctamente.¦Playlist erfolgreich abgeschlossen.
+Selecione uma qualidade e baixe o arquivo.¦Choose a quality and download the file.¦Elige una calidad y descarga el archivo.¦Qualität wählen und Datei herunterladen.
+Duração: ¦Duration: ¦Duración: ¦Dauer: 
+Baixando áudio…¦Downloading audio…¦Descargando audio…¦Audio wird heruntergeladen…
+Baixando vídeo…¦Downloading video…¦Descargando vídeo…¦Video wird heruntergeladen…
+Aguarde a conclusão do processamento.¦Wait for processing to finish.¦Espera a que termine el procesamiento.¦Warten, bis die Verarbeitung abgeschlossen ist.
+Restante: ¦Remaining: ¦Restante: ¦Verbleibend: 
+Download concluído!¦Download complete!¦¡Descarga completada!¦Download abgeschlossen!
+Verificação: faixas inspecionadas e arquivo decodificado sem erros.¦Verification: tracks inspected and file decoded without errors.¦Verificación: pistas inspeccionadas y archivo decodificado sin errores.¦Prüfung: Spuren geprüft und Datei fehlerfrei decodiert.
+Salvo em: ¦Saved to: ¦Guardado en: ¦Gespeichert unter: 
+Não foi possível concluir. Consulte os detalhes da operação.¦Could not complete. See operation details.¦No se pudo completar. Consulta los detalles de la operación.¦Abschluss fehlgeschlagen. Vorgangsdetails ansehen.
+Carregar mais¦Load more¦Cargar más¦Mehr laden
+Seu histórico começa aqui.\nOs próximos downloads concluídos aparecerão nesta página.¦Your history starts here.\nCompleted downloads will appear on this page.¦Tu historial empieza aquí.\nLas descargas completadas aparecerán en esta página.¦Hier beginnt der Verlauf.\nAbgeschlossene Downloads erscheinen auf dieser Seite.
+Resolução não informada¦Resolution not provided¦Resolución no indicada¦Auflösung nicht angegeben
+Remover do histórico¦Remove from history¦Eliminar del historial¦Aus Verlauf entfernen
+Arquivo movido ou excluído¦File moved or deleted¦Archivo movido o eliminado¦Datei verschoben oder gelöscht
+Duração não informada¦Duration not provided¦Duración no indicada¦Dauer nicht angegeben
+Origem não informada¦Source not provided¦Origen no indicado¦Quelle nicht angegeben
+Não há combinação compatível com esta seleção. Experimente outro formato de saída.¦No compatible combination is available. Try another output format.¦No hay una combinación compatible. Prueba otro formato de salida.¦Keine kompatible Kombination verfügbar. Anderes Ausgabeformat versuchen.
+Insira uma URL HTTP ou HTTPS válida, sem credenciais no endereço.¦Enter a valid HTTP or HTTPS URL without credentials in the address.¦Introduce una URL HTTP o HTTPS válida sin credenciales en la dirección.¦Gültige HTTP- oder HTTPS-URL ohne Anmeldedaten eingeben.
+Este conteúdo foi identificado como protegido por DRM.¦This content was identified as DRM-protected.¦Este contenido se identificó como protegido por DRM.¦Dieser Inhalt wurde als DRM-geschützt erkannt.
+Esta versão aceita um vídeo por vez. Abra o link de um vídeo individual.¦This version accepts one video at a time. Open an individual video link.¦Esta versión acepta un vídeo a la vez. Abre el enlace de un vídeo individual.¦Diese Version akzeptiert jeweils ein Video. Einzelnen Videolink öffnen.
+Transmissões ao vivo ainda não são suportadas nesta versão.¦Live streams are not yet supported in this version.¦Esta versión aún no admite emisiones en directo.¦Laufende Livestreams werden in dieser Version noch nicht unterstützt.
+Nenhum formato acessível sem DRM foi encontrado.¦No accessible DRM-free format was found.¦No se encontró un formato accesible sin DRM.¦Kein zugängliches DRM-freies Format gefunden.
+Vídeo sem título¦Untitled video¦Vídeo sin título¦Video ohne Titel
+O formato escolhido não contém vídeo.¦The selected format does not contain video.¦El formato elegido no contiene vídeo.¦Das gewählte Format enthält kein Video.
+Este formato não é compatível com MP4 sem recodificar. Escolha MKV ou outro formato.¦This format requires re-encoding for MP4. Choose MKV or another format.¦Este formato requiere recodificar para MP4. Elige MKV u otro formato.¦Dieses Format erfordert für MP4 eine Neucodierung. MKV oder anderes Format wählen.
+O formato escolhido não contém áudio. Selecione uma faixa de áudio.¦The selected format has no audio. Choose an audio track.¦El formato elegido no contiene audio. Elige una pista de audio.¦Das gewählte Format enthält kein Audio. Audiospur wählen.
+Não há faixa de áudio AAC separada compatível com esta seleção MP4. Escolha MKV ou um formato que já contenha áudio.¦No compatible separate AAC track is available for this MP4 selection. Choose MKV or a format with audio.¦No hay una pista AAC separada compatible con esta selección MP4. Elige MKV o un formato con audio.¦Keine separate kompatible AAC-Spur für diese MP4-Auswahl verfügbar. MKV oder ein Format mit Audio wählen.
+Não há faixa de áudio separada para combinar. Escolha um formato que já contenha áudio.¦No separate audio track is available to merge. Choose a format with audio.¦No hay una pista de audio separada para combinar. Elige un formato con audio.¦Keine separate Audiospur zum Zusammenführen verfügbar. Ein Format mit Audio wählen.
+Verificando arquivo…¦Verifying file…¦Verificando archivo…¦Datei wird geprüft…
+Inspeção com ffprobe e decodificação completa com FFmpeg.¦ffprobe inspection and full FFmpeg decoding.¦Inspección con ffprobe y decodificación completa con FFmpeg.¦Prüfung mit ffprobe und vollständige Decodierung mit FFmpeg.
+Não foi possível analisar o endereço. Consulte os detalhes da operação.¦Could not analyze the address. See operation details.¦No se pudo analizar la dirección. Consulta los detalles de la operación.¦Adresse konnte nicht analysiert werden. Vorgangsdetails ansehen.
+Combinando vídeo e áudio…¦Merging video and audio…¦Combinando vídeo y audio…¦Video und Audio werden zusammengeführt…
+Preparando o arquivo final…¦Preparing final file…¦Preparando el archivo final…¦Endgültige Datei wird vorbereitet…
+Selecione pelo menos um vídeo disponível.¦Select at least one available video.¦Selecciona al menos un vídeo disponible.¦Mindestens ein verfügbares Video auswählen.
+Arquivo de retomada de playlist inválido.¦Invalid playlist recovery file.¦Archivo de recuperación de lista no válido.¦Ungültige Playlist-Wiederherstellungsdatei.
+Esta fila já está em execução em outra janela.¦This queue is already running in another window.¦Esta cola ya se está ejecutando en otra ventana.¦Diese Warteschlange läuft bereits in einem anderen Fenster.
+O arquivo concluído foi modificado. Mova-o ou renomeie-o antes de tentar novamente.¦The completed file was modified. Move or rename it before retrying.¦El archivo completado se modificó. Muévelo o cambia su nombre antes de reintentar.¦Die fertige Datei wurde geändert. Vor erneutem Versuch verschieben oder umbenennen.
+O arquivo foi movido ou excluído. Ele não está mais no local em que foi salvo.¦The file was moved or deleted. It is no longer where it was saved.¦El archivo se movió o eliminó. Ya no está donde se guardó.¦Die Datei wurde verschoben oder gelöscht. Sie befindet sich nicht mehr am gespeicherten Ort.
+Whisper Turbo local · áudio temporário · TXT e SRT¦Local Whisper Turbo · temporary audio · TXT and SRT¦Whisper Turbo local · audio temporal · TXT y SRT¦Lokales Whisper Turbo · temporäres Audio · TXT und SRT
+Origem do conteúdo¦Content source¦Origen del contenido¦Inhaltsquelle
+Link de vídeo¦Video link¦Enlace de vídeo¦Videolink
+Arquivo local¦Local file¦Archivo local¦Lokale Datei
+Link do vídeo¦Video link¦Enlace del vídeo¦Videolink
+Cole o link de um vídeo individual¦Paste an individual video link¦Pega el enlace de un vídeo individual¦Link eines einzelnen Videos einfügen
+Escolher arquivo¦Choose file¦Elegir archivo¦Datei wählen
+Nenhum arquivo selecionado¦No file selected¦Ningún archivo seleccionado¦Keine Datei ausgewählt
+Escolha um arquivo de vídeo ou áudio.¦Choose a video or audio file.¦Elige un archivo de vídeo o audio.¦Eine Video- oder Audiodatei wählen.
+Selecionar arquivo para transcrever¦Select a file to transcribe¦Seleccionar archivo para transcribir¦Datei zur Transkription auswählen
+Arquivos de áudio e vídeo¦Audio and video files¦Archivos de audio y vídeo¦Audio- und Videodateien
+Todos os arquivos¦All files¦Todos los archivos¦Alle Dateien
+Título, duração e plataforma aparecerão após a análise.¦Title, duration and platform will appear after analysis.¦El título, la duración y la plataforma aparecerán tras el análisis.¦Titel, Dauer und Plattform erscheinen nach der Analyse.
+Detectar idioma automaticamente¦Detect language automatically¦Detectar idioma automáticamente¦Sprache automatisch erkennen
+Português brasileiro¦Brazilian Portuguese¦Portugués brasileño¦Brasilianisches Portugiesisch
+Automático (GPU/CPU)¦Automatic (GPU/CPU)¦Automático (GPU/CPU)¦Automatisch (GPU/CPU)
+GPU NVIDIA (CPU alternativa)¦NVIDIA GPU (CPU fallback)¦GPU NVIDIA (CPU alternativa)¦NVIDIA-GPU (CPU-Ersatz)
+CPU¦CPU¦CPU¦CPU
+Idioma¦Language¦Idioma¦Sprache
+Processamento¦Processing¦Procesamiento¦Verarbeitung
+Exportar como¦Export as¦Exportar como¦Exportieren als
+TXT e SRT¦TXT and SRT¦TXT y SRT¦TXT und SRT
+Somente TXT¦TXT only¦Solo TXT¦Nur TXT
+Somente SRT¦SRT only¦Solo SRT¦Nur SRT
+Modelo Turbo incluído (aproximadamente 1,6 GB). O reconhecimento roda neste computador.\nEm falhas de GPU, tentaremos quantização e CPU. O áudio temporário é apagado ao terminar ou cancelar.¦Turbo model included (about 1.6 GB). Recognition runs on this computer.\nIf GPU processing fails, quantization and CPU will be tried. Temporary audio is removed on completion or cancellation.¦Modelo Turbo incluido (aproximadamente 1,6 GB). El reconocimiento se ejecuta en este equipo.\nSi falla la GPU, se intentarán cuantización y CPU. El audio temporal se elimina al terminar o cancelar.¦Turbo-Modell enthalten (ca. 1,6 GB). Die Erkennung läuft auf diesem Computer.\nBei GPU-Problemen werden Quantisierung und CPU versucht. Temporäres Audio wird nach Abschluss oder Abbruch gelöscht.
+Pronto para transcrever¦Ready to transcribe¦Listo para transcribir¦Bereit zur Transkription
+Extração de áudio: ¦Audio extraction: ¦Extracción de audio: ¦Audioextraktion: 
+Preparação de áudio: ¦Audio preparation: ¦Preparación de audio: ¦Audiovorbereitung: 
+Transcrição: ¦Transcription: ¦Transcripción: ¦Transkription: 
+Retomar tarefa interrompida¦Resume interrupted task¦Reanudar tarea interrumpida¦Unterbrochene Aufgabe fortsetzen
+O texto transcrito aparecerá aqui.¦The transcript will appear here.¦La transcripción aparecerá aquí.¦Die Transkription erscheint hier.
+Copiar texto¦Copy text¦Copiar texto¦Text kopieren
+Destino das transcrições¦Transcript destination¦Destino de las transcripciones¦Ziel für Transkriptionen
+Escolha a pasta de destino.¦Choose the destination folder.¦Elige la carpeta de destino.¦Zielordner wählen.
+Iniciando.¦Starting.¦Iniciando.¦Wird gestartet.
+Não foi possível iniciar o motor: ¦Could not start the engine: ¦No se pudo iniciar el motor: ¦Engine konnte nicht gestartet werden: 
+Tempo decorrido: ¦Elapsed time: ¦Tiempo transcurrido: ¦Vergangene Zeit: 
+ · Restante estimado: ¦ · Estimated remaining: ¦ · Tiempo restante estimado: ¦ · Geschätzte Restzeit: 
+CPU - o processamento poderá ser mais demorado¦CPU - processing may take longer¦CPU - el procesamiento puede tardar más¦CPU - die Verarbeitung kann länger dauern
+Link analisado. Escolha as opções e clique em Transcrever.¦Link analyzed. Choose options and click Transcribe.¦Enlace analizado. Elige las opciones y pulsa Transcribir.¦Link analysiert. Optionen wählen und Transkribieren anklicken.
+Arquivo analisado. Escolha as opções e clique em Transcrever.¦File analyzed. Choose options and click Transcribe.¦Archivo analizado. Elige las opciones y pulsa Transcribir.¦Datei analysiert. Optionen wählen und Transkribieren anklicken.
+Transcrição concluída com sucesso.¦Transcription completed successfully.¦Transcripción completada correctamente.¦Transkription erfolgreich abgeschlossen.
+Cancelando e limpando temporários.¦Cancelling and cleaning temporary files.¦Cancelando y limpiando archivos temporales.¦Abbruch und Bereinigung temporärer Dateien.
+Transcrição cancelada. Use Retomar para continuar os blocos salvos.¦Transcription cancelled. Use Resume to continue saved blocks.¦Transcripción cancelada. Usa Reanudar para continuar los bloques guardados.¦Transkription abgebrochen. Mit Fortsetzen die gespeicherten Blöcke fortsetzen.
+O motor foi interrompido. Consulte os detalhes ou retome usando CPU.¦The engine stopped. See details or resume using CPU.¦El motor se detuvo. Consulta los detalles o reanuda con CPU.¦Die Engine wurde unterbrochen. Details ansehen oder mit CPU fortsetzen.
+Limpeza pendente: ¦Cleanup pending: ¦Limpieza pendiente: ¦Bereinigung ausstehend: 
+Os arquivos exportados foram movidos ou excluídos.¦The exported files were moved or deleted.¦Los archivos exportados se movieron o eliminaron.¦Die exportierten Dateien wurden verschoben oder gelöscht.
+Analisando o link.¦Analyzing the link.¦Analizando el enlace.¦Link wird analysiert.
+Extraindo o áudio temporário.¦Extracting temporary audio.¦Extrayendo el audio temporal.¦Temporäres Audio wird extrahiert.
+Preparando o áudio do arquivo local.¦Preparing audio from the local file.¦Preparando el audio del archivo local.¦Audio der lokalen Datei wird vorbereitet.
+Não foi possível analisar este link.¦Could not analyze this link.¦No se pudo analizar este enlace.¦Dieser Link konnte nicht analysiert werden.
+Use o link de um vídeo individual para transcrever.¦Use an individual video link to transcribe.¦Usa el enlace de un vídeo individual para transcribir.¦Zur Transkription einen einzelnen Videolink verwenden.
+Duração do áudio inválida.¦Invalid audio duration.¦Duración de audio no válida.¦Ungültige Audiodauer.
+Modelo Whisper Turbo ausente. Reinstale a distribuição completa da versão 0.7.¦Whisper Turbo model missing. Reinstall the full 0.7 distribution.¦Falta el modelo Whisper Turbo. Reinstala la distribución completa 0.7.¦Whisper-Turbo-Modell fehlt. Vollständige Version 0.7 neu installieren.
+CPU: o processamento poderá ser mais demorado.¦CPU: processing may take longer.¦CPU: el procesamiento puede tardar más.¦CPU: die Verarbeitung kann länger dauern.
+Carregando Whisper Turbo na GPU.¦Loading Whisper Turbo on GPU.¦Cargando Whisper Turbo en GPU.¦Whisper Turbo wird auf die GPU geladen.
+Não foi possível executar o Whisper Turbo na GPU nem na CPU.¦Whisper Turbo could not run on GPU or CPU.¦Whisper Turbo no pudo ejecutarse en GPU ni CPU.¦Whisper Turbo konnte weder auf GPU noch CPU ausgeführt werden.
+Exportando e verificando a transcrição.¦Exporting and verifying the transcript.¦Exportando y verificando la transcripción.¦Transkription wird exportiert und geprüft.
+A tarefa retomada usa configurações diferentes.¦The resumed task uses different settings.¦La tarea reanudada usa una configuración distinta.¦Die fortgesetzte Aufgabe verwendet andere Einstellungen.
+A origem mudou de duração. Inicie uma nova tarefa para evitar timestamps incorretos.¦Source duration changed. Start a new task to avoid incorrect timestamps.¦La duración de origen cambió. Inicia una tarea nueva para evitar marcas de tiempo incorrectas.¦Die Quelldauer hat sich geändert. Neue Aufgabe starten, um falsche Zeitstempel zu vermeiden.
+Transcrição cancelada. Blocos concluídos foram preservados para retomada.¦Transcription cancelled. Completed blocks were preserved for resuming.¦Transcripción cancelada. Los bloques completados se conservaron para reanudar.¦Transkription abgebrochen. Fertige Blöcke wurden zum Fortsetzen gespeichert.
+Não foi possível concluir a transcrição.¦Could not complete transcription.¦No se pudo completar la transcripción.¦Transkription konnte nicht abgeschlossen werden.
+Nenhuma fala foi reconhecida. Nenhum arquivo vazio foi exportado.¦No speech was recognized. No empty file was exported.¦No se reconoció voz. No se exportó ningún archivo vacío.¦Keine Sprache erkannt. Keine leere Datei wurde exportiert.
+Arquivo local não encontrado ou inacessível.¦Local file not found or inaccessible.¦Archivo local no encontrado o inaccesible.¦Lokale Datei nicht gefunden oder nicht zugänglich.
+O arquivo local não contém uma faixa de áudio utilizável.¦The local file has no usable audio track.¦El archivo local no contiene una pista de audio utilizable.¦Die lokale Datei enthält keine nutzbare Audiospur.
+O arquivo original foi alterado. Inicie uma nova tarefa.¦The original file changed. Start a new task.¦El archivo original cambió. Inicia una tarea nueva.¦Die Originaldatei wurde geändert. Neue Aufgabe starten.
+Arquivo inválido ou corrompido. Não foi possível ler a mídia.¦Invalid or corrupt file. Could not read the media.¦Archivo no válido o dañado. No se pudo leer el medio.¦Ungültige oder beschädigte Datei. Medium konnte nicht gelesen werden.
