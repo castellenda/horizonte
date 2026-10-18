@@ -32,6 +32,10 @@ Executados no EXE: 41 workers de fila sem sobreposição, 20 registros; individu
 
 Relatórios brutos em data/v082 e validation-v082-*.json; resumo versionado em checkpoints/v0.8.2/validation.json. RELEASE-0.8.2.md lista limites e artefatos. As evidências das versões abaixo permanecem históricas, sem serem apresentadas como novas execuções.
 
+# Companion — integração portátil 0.9
+
+191 testes locais: 190 aprovados/um skip, data/companion-0.9/integration-fix-unit-confirmed.log. Após ajuste final de foco, 14 testes Companion aprovados em integration-fix-focused-final.log. Brave real em perfil isolado, host e EXE compilados: inserção/ACK/persistência/contagem visível, abertura/preenchimento, aplicativo fechado/reabertura, repetição após reinício e segunda execução sem duplicar instância. Cinco registros de URLs fictícias na fila real, zero downloads; fixture antigo encerrado e seus 12 registros preservados. Sem novos testes públicos YouTube/Vimeo, cookies, modelos ou instalador. Detalhes curtos em COMPANION-INTEGRATION-FIX.md; evidências em data/companion-0.9/fixed-*.json. Popup foi exercitado por sua API de mensagens no Brave; não alegar teste manual de todos os botões/menus por mouse.
+
 # Testes e evidências — 0.8.1 r2 (referências visuais)
 
 Base técnica v0.8.1-candidate (3f4c7ca), íntegra antes da revisão. Suíte atual: **138 testes, 137 aprovados e um ignorado** por compatibilidade de CPython. Os testes e artefatos da primeira entrega permanecem no checkpoint anterior; não os confundir com novas execuções.

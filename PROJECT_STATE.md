@@ -24,6 +24,10 @@ Branch update/0.8.2, base 7b98b8840b13cf3b2d2e85c1c30144f4c9f6305a / v0.8.1-yout
 
 Escopo: prévia/gerenciamento de Baixar, seletores compartilhados e limpeza segura do histórico. FIFO, worker de download e transcrição, dependências, modelo, identidade e ícones preservados. Novos métodos removem apenas registros; ativo protegido, filtros limpam seleção, concluídos separados do histórico. Nenhuma mídia pessoal foi alterada. Informações de builds anteriores abaixo são históricas; o checkpoint atual será v0.8.2-candidate.
 
+# Companion portátil — 18/10/2026
+
+Branch feature/0.9-companion, sobre v0.8.2-vimeo-r2-candidate. Candidata portátil 0.9 em dist/HorizonteDownloader-0.9, sem instalador. Correção da falsa conexão com fixture offscreen: consulte COMPANION-INTEGRATION-FIX.md. Host agora registrado junto ao EXE e confere identidade/janela real; não usa estado de teste. Fila antiga do fixture preservada com 12 pendentes. A 0.8.2 não contém Companion e permanece inalterada. Estado atual 0.9 em LocalAppData/Horizonte Downloader 0.9; nenhuma migração automática dos registros ou dados da 0.8.2. CHECKPOINT.json ainda identifica a base 0.8.2; diferenças desta branch são intencionais.
+
 # Estado do Horizonte Downloader
 
 Atualizado em 17/10/2026. Entrega atual: **0.8.1 r2 candidata à validação do usuário**, branch `update/0.8.1-references`, checkpoint `v0.8.1-r2-candidate`. Base aprovada preservada: `v0.7-approved` (`5a639df`). A aprovação do aplicativo não aprova automaticamente instalação/desinstalação ou redistribuição pública. Consulte o commit real com `git rev-parse v0.8.1-r2-candidate^{commit}`.

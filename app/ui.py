@@ -50,6 +50,11 @@ class Collapsible(QWidget):
 
 
 class Window(QMainWindow):
+    def open_companion_assistant(self):
+        from .companion_assistant import CompanionAssistant
+        if not hasattr(self,'companion_assistant'):self.companion_assistant=CompanionAssistant(self)
+        self.companion_assistant.show();self.companion_assistant.raise_()
+
     def __init__(self):
         super().__init__()
         self.setWindowIcon(QIcon(str(app_icon())))
@@ -83,7 +88,7 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader 0.8.2')
+        self.setWindowTitle('Horizonte Downloader 0.9')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -874,5 +879,5 @@ def launch():
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(str(app_icon())))
     app.setStyle('Fusion'); app.setStyleSheet(STYLE)
-    window = Window(); window.show()
-    return app.exec()
+    from .companion_bridge import launch_single
+    return launch_single(app,Window)

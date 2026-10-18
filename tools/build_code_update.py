@@ -13,6 +13,7 @@ def inputs():
     return {p.relative_to(ROOT).as_posix():digest(p) for p in files if p.is_file()}
 before=inputs()
 parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dist/HorizonteDownloader-0.8.2')
+parser.add_argument('--version',choices=('0.8.2','0.9'),default='0.8.2')
 args=parser.parse_args();distribution=(ROOT/args.output_dir).resolve()
 if not distribution.is_relative_to((ROOT/'dist').resolve()) or distribution==(ROOT/'dist').resolve():raise RuntimeError('Build output must be a distribution inside dist.')
 distribution.mkdir(parents=True,exist_ok=True)
@@ -29,7 +30,7 @@ if not (distribution/'_internal/python312.dll').is_file():
         try:os.link(source,target)
         except OSError as exc:raise RuntimeError('Não foi possível reutilizar recurso por link NTFS; compilação interrompida para evitar cópias de vários GB.') from exc
         return target
-    shutil.copytree(resource,distribution/'_internal',copy_function=resource_copy)
+    shutil.copytree(resource,distribution/'_internal',copy_function=resource_copy,dirs_exist_ok=True)
 windows=Path(os.environ.get('SystemRoot','C:/Windows'))
 os.environ['PATH']=os.pathsep.join(map(str,[Path(sys.executable).parent,Path(sys.base_prefix),Path(sys.base_prefix)/'DLLs',windows/'System32',windows]))
 spec=ROOT/'HorizonteDownloader-0.8.2.spec'
@@ -37,13 +38,24 @@ if not spec.is_file():spec=ROOT.parent/'HorizonteDownloader-0.8.2.spec'
 source=spec.read_text(encoding='utf-8')
 assert 'exclude_binaries=True' in source
 source=source[:source.index('coll = COLLECT(')]
+if args.version=='0.9':
+    source=source.replace("name='HorizonteDownloader-0.8.2'","name='HorizonteDownloader-0.9'")
+    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)','(0,9,0,1)').replace('(0,8,2,0)','(0,9,0,0)').replace('0.8.2.2','0.9.0.1').replace('0.8.2','0.9')
+    version_path=ROOT/'build-native-host/version-0.9.txt';version_path.parent.mkdir(exist_ok=True)
+    version_path.write_text(version,encoding='utf-8')
+    source=source.replace(str(ROOT/'installer/version_info.txt').replace('\\','/'),str(version_path).replace('\\','/'))
 target=ROOT/'transcription-code-only.spec';target.write_text(source,encoding='utf-8')
 from PyInstaller.__main__ import run
 run(['--noconfirm','--workpath',str(ROOT/'build-code'),'--distpath',str(ROOT/'code-build'),str(target)])
-output=ROOT/'build-code/transcription-code-only/HorizonteDownloader-0.8.2.exe'
+output=ROOT/f'build-code/transcription-code-only/HorizonteDownloader-{args.version}.exe'
 assert output.is_file()
 assert inputs()==before,'Source changed during compilation; rebuild before packaging.'
 shutil.copy2(output,distribution/output.name)
 shutil.copytree(ROOT/'translations',distribution/'_internal/translations',dirs_exist_ok=True)
+if args.version=='0.9':
+    companion=distribution/'companion';companion.mkdir(exist_ok=True)
+    shutil.copytree(ROOT/'companion/extension',companion/'extension',dirs_exist_ok=True)
+    shutil.copy2(ROOT/'dist/companion-0.9/HorizonteCompanionHost.exe',companion/'HorizonteCompanionHost.exe')
+    (companion/'host_config.json').write_text(json.dumps(dict(application='../HorizonteDownloader-0.9.exe')),encoding='utf-8')
 (ROOT/'build-source-manifest.json').write_text(json.dumps(dict(source_files=before,exe_sha256=digest(output),executable=str(distribution/output.name),dependencies_reused_without_changes=True),indent=2),encoding='utf-8')
 print('Recompiled executable: '+str(output))

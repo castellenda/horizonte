@@ -27,6 +27,10 @@ O build incremental usa HorizonteDownloader-0.8.2.spec e recursos da distribuiç
 
 O empacotador confere o manifesto de código, executa --runtime-check do EXE real com PATH limitado ao Windows, valida versões yt-dlp/EJS contra o lock e gera manifesto SHA-256 de todo o payload. Setup de 2.993.001.104 bytes; hashes em checkpoints/v0.8.2/artifacts.json. Use pasta de saída nova em nova compilação; não sobrescreva instaladores existentes. Preservadas barreira de licenças, distribuições e checkpoints anteriores. Instalação limpa, extração integral deste setup e assinatura não foram executadas.
 
+# Companion portátil 0.9
+
+`tools/build_companion.py` gera somente o host stdlib. `tools/build_code_update.py --version 0.9 --output-dir dist/HorizonteDownloader-0.9` gera candidata distinta, FileVersion 0.9.0.1, reutilizando recursos imutáveis por links NTFS; não atualiza dependências. Copia extensão/host/configuração relativa para companion junto ao EXE. Registrar: `dist/HorizonteDownloader-0.9/companion/HorizonteCompanionHost.exe --register`, HKCU apenas para o próprio host, sem políticas de navegador. Sem instalador. Consulte COMPANION-INTEGRATION-FIX.md; aprovações antigas abaixo não promovem a 0.9 a versão aprovada.
+
 # Compilação e dependências
 
 Entrega 0.8.1 candidata, incremental sobre a 0.8, preservando a base aprovada 0.7: Windows x64, Python **3.12.14** em `.venv`; versões exatas em `requirements.lock.txt`. Não atualizar pacotes automaticamente ao retomar o projeto.

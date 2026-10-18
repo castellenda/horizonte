@@ -1,0 +1,28 @@
+"""Own-host registration only, under HKCU; never changes browser policies."""
+import json
+from pathlib import Path
+import sys
+import winreg
+from .identity import EXTENSION_ID
+from .protocol import HOST_NAME
+
+PREFIXES=('Software\\Google\\Chrome','Software\\BraveSoftware\\Brave-Browser','Software\\Microsoft\\Edge')
+
+def register(base=None,remove=False):
+    base=Path(base or Path(sys.executable).parent).resolve()
+    manifest=base/(HOST_NAME+'.json')
+    if not remove:
+        data=dict(name=HOST_NAME,description='Horizonte Downloader Companion',path=str(base/'HorizonteCompanionHost.exe'),
+                  type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/'])
+        if not Path(data['path']).is_file():raise ValueError('HOST_NOT_INSTALLED')
+        manifest.write_text(json.dumps(data,indent=2),encoding='utf-8')
+    for prefix in PREFIXES:
+        key=prefix+'\\NativeMessagingHosts\\'+HOST_NAME
+        if remove:
+            try:
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER,key) as handle:current=winreg.QueryValueEx(handle,'')[0]
+                if Path(current).resolve()==manifest:winreg.DeleteKey(winreg.HKEY_CURRENT_USER,key)
+            except FileNotFoundError:pass
+        else:
+            with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_WRITE) as handle:
+                winreg.SetValueEx(handle,'',0,winreg.REG_SZ,str(manifest))

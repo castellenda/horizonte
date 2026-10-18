@@ -20,7 +20,7 @@ class DistributionPaths(unittest.TestCase):
  def test_frozen_data_never_uses_installation(self):
   target=paths.root()/'data'/'distribution-known-folder'
   with patch.dict(os.environ,{},clear=True),patch.object(sys,'frozen',True,create=True),patch.object(paths,'known_folder',return_value=target):
-   self.assertEqual(paths.data_dir(),target/'Horizonte Downloader 0.6')
+            self.assertEqual(paths.data_dir(),target/'Horizonte Downloader 0.9')
  def test_icon_is_bundled(self):
   self.assertTrue(paths.app_icon().is_file())
 

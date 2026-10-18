@@ -198,17 +198,21 @@ class DownloadQueueView(QFrame):
         except (OSError, ValueError, KeyError) as exc:
             self.error(str(exc))
 
-    def add(self, urls, job, title=None, scopes=None, metadata=None):
-        identities=self.model.add(urls, job, title, scopes=scopes)
+    def add(self, urls, job, title=None, scopes=None, metadata=None, external_request=None, start=True):
+        identities=self.model.add(urls, job, title, scopes=scopes,external_request=external_request)
         if metadata:
             for identity in identities:self.save_metadata(identity,metadata)
         self.window.store.set('destination',job['destination'])
         self.window.analysis_options.set_open(False)
         self.window.analysis_options.hide()
         self.window.clear_operation_feedback()
-        if not self.user_paused: self.auto_run = True
+        if not start:
+            self.user_paused = True
+            self.auto_run = False
+        elif not self.user_paused: self.auto_run = True
         self.notice.hide(); self.refresh(); self.table.scrollToTop(); self.schedule()
         QTimer.singleShot(0, lambda: self.window.download_scroll.ensureWidgetVisible(self, 0, 16))
+        return identities
 
     def save_metadata(self, identity, metadata):
         # Only presentation fields persist; no signed format URLs or raw catalog.

@@ -302,7 +302,7 @@ Adicione de 1 a 100 links, um por linha.¦Add 1 to 100 links, one per line.¦Añ
 A fila atingiu o limite de 500 itens. Limpe os finalizados.¦The queue has reached 500 items. Clear finished items.¦La cola alcanzó 500 elementos. Limpia los finalizados.¦Die Warteschlange enthält 500 Einträge. Abgeschlossene entfernen.
 Adicione vídeos individuais à fila. Para playlists, use a análise de playlist.¦Add individual videos to the queue. For playlists, use playlist analysis.¦Añade vídeos individuales a la cola. Para listas, usa el análisis de playlist.¦Einzelne Videos hinzufügen. Für Playlists die Playlist-Analyse verwenden.
 Título¦Title¦Título¦Titel
-VERSÃO 0.8.2¦VERSION 0.8.2¦VERSIÓN 0.8.2¦VERSION 0.8.2
+VERSÃO 0.9¦VERSION 0.9¦VERSIÓN 0.9¦VERSION 0.9
 Vídeos e playlists em uma única fila.¦Videos and playlists in one queue.¦Vídeos y listas en una sola cola.¦Videos und Playlists in einer Warteschlange.
 Colar vários links de uma vez¦Paste multiple links¦Pegar varios enlaces¦Mehrere Links einfügen
 Preferências para os próximos itens¦Preferences for new items¦Preferencias para nuevos elementos¦Einstellungen für neue Einträge
@@ -338,3 +338,4 @@ Seleção desmarcada ao trocar o filtro.¦Selection cleared when changing the fi
 {count} itens¦{count} items¦{count} elementos¦{count} Einträge
 {selected} selecionados · {total} itens no total¦{selected} selected · {total} total items¦{selected} seleccionados · {total} elementos en total¦{selected} ausgewählt · {total} Einträge insgesamt
 Falha na análise¦Analysis failed¦Error de análisis¦Analyse fehlgeschlagen
+Preparar extensão para navegador¦Prepare browser extension¦Preparar extensión del navegador¦Browser-Erweiterung vorbereiten

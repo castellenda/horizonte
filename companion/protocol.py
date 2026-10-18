@@ -1,0 +1,59 @@
+"""Versioned, bounded JSON framing shared by the browser host and application."""
+import hashlib
+import json
+import re
+import struct
+import time
+from urllib.parse import urlsplit
+
+VERSION=1
+MAX_BYTES=65536
+MAX_AGE=7*86400
+HOST_NAME='com.horizonte.downloader'
+
+def validate(message,now=None):
+    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url'}:
+        raise ValueError('INVALID_MESSAGE')
+    if type(message.get('v')) is not int or message['v']!=VERSION:raise ValueError('PROTOCOL_VERSION')
+    if not isinstance(message.get('id'),str) or not re.fullmatch(r'[a-f0-9]{32}',message['id']):raise ValueError('INVALID_ID')
+    current=time.time() if now is None else now
+    created=message.get('created')
+    if type(created) is not int or not current-MAX_AGE<=created<=current+300:raise ValueError('EXPIRED_REQUEST')
+    if message.get('command') not in ('ping','enqueue','open','activate','assistant'):raise ValueError('INVALID_COMMAND')
+    if message['command'] in ('enqueue','open'):
+        url=message.get('url')
+        if not isinstance(url,str) or not 1<=len(url)<=8192 or any(ord(c)<32 for c in url):raise ValueError('INVALID_URL')
+        parsed=urlsplit(url)
+        if parsed.scheme not in ('http','https') or not parsed.hostname or parsed.username or parsed.password:raise ValueError('INVALID_URL')
+        try:parsed.port
+        except ValueError:raise ValueError('INVALID_URL') from None
+    elif 'url' in message:raise ValueError('INVALID_MESSAGE')
+    return dict(message)
+
+def fingerprint(message):
+    return hashlib.sha256(json.dumps(message,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+def encode(message):
+    payload=json.dumps(message,ensure_ascii=False,separators=(',',':')).encode('utf-8')
+    if not payload or len(payload)>MAX_BYTES:raise ValueError('MESSAGE_TOO_LARGE')
+    return struct.pack('<I',len(payload))+payload
+
+def read_exact(stream,length,allow_eof=False):
+    data=bytearray()
+    while len(data)<length:
+        chunk=stream.read(length-len(data))
+        if not chunk:
+            if allow_eof and not data:return None
+            raise ValueError('TRUNCATED_MESSAGE')
+        data.extend(chunk)
+    return bytes(data)
+
+def read_frame(stream):
+    header=read_exact(stream,4,True)
+    if header is None:return None
+    length=struct.unpack('<I',header)[0]
+    if not 0<length<=MAX_BYTES:raise ValueError('MESSAGE_TOO_LARGE')
+    return json.loads(read_exact(stream,length).decode('utf-8'))
+
+def response(request,ok,code,**values):
+    return dict(v=VERSION,id=request.get('id') if isinstance(request,dict) else None,ok=ok,code=code,**values)

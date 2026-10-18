@@ -10,7 +10,7 @@ def root():
 
 
 def data_dir():
-    default = (known_folder('localappdata') / 'Horizonte Downloader 0.6'
+    default = (known_folder('localappdata') / 'Horizonte Downloader 0.9'
                if getattr(sys, 'frozen', False) else root() / 'data')
     path = Path(os.environ.get('DOWNLOADER_DATA', default))
     path.mkdir(parents=True, exist_ok=True)

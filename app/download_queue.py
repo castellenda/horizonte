@@ -3,6 +3,8 @@ import copy
 import json
 import os
 import uuid
+import time
+import re
 from pathlib import Path
 from .catalog import validate_url
 
@@ -13,6 +15,7 @@ class DownloadQueue:
     def __init__(self, path):
         self.path = Path(path)
         self.items = []
+        self.external_receipts = {}
         if self.path.exists():
             state = json.loads(self.path.read_text(encoding='utf-8'))
             if not isinstance(state, dict) or state.get('schema') != 1 or not isinstance(state.get('items'), list):
@@ -20,6 +23,17 @@ class DownloadQueue:
             if len(state['items']) > self.LIMIT:
                 raise ValueError('A fila salva excede o limite de itens.')
             ids = set()
+            receipts=state.get('external_receipts',{})
+            if not isinstance(receipts,dict) or len(receipts)>10000:
+                raise ValueError('Registro de solicitações externas inválido; original preservado.')
+            for identity,receipt in receipts.items():
+                if (not re.fullmatch(r'[a-f0-9]{32}',identity) or not isinstance(receipt,dict)
+                        or set(receipt)!={'fingerprint','ids','created'}
+                        or not isinstance(receipt['fingerprint'],str) or not re.fullmatch(r'[a-f0-9]{64}',receipt['fingerprint'])
+                        or type(receipt['created']) is not int or not isinstance(receipt['ids'],list)
+                        or not receipt['ids'] or not all(isinstance(i,str) and re.fullmatch(r'[a-f0-9]{32}',i) for i in receipt['ids'])):
+                    raise ValueError('Registro de solicitações externas inválido; original preservado.')
+            self.external_receipts=receipts
             for item in state['items']:
                 self.validate(item)
                 if item['id'] in ids:
@@ -50,20 +64,27 @@ class DownloadQueue:
             raise ValueError('Adicione de 1 a 100 links, um por linha.')
         return [validate_url(url) for url in values]
 
-    def commit(self, items):
+    def commit(self, items, external_receipts=None):
         self.path.parent.mkdir(parents=True, exist_ok=True)
         temporary = self.path.with_name(self.path.name + '.' + uuid.uuid4().hex + '.tmp')
         try:
             with temporary.open('w', encoding='utf-8') as stream:
-                json.dump(dict(schema=1, items=items), stream, ensure_ascii=True)
+                json.dump(dict(schema=1, items=items,external_receipts=self.external_receipts if external_receipts is None else external_receipts), stream, ensure_ascii=True)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, self.path)
         finally:
             temporary.unlink(missing_ok=True)
         self.items = items
+        if external_receipts is not None:self.external_receipts=external_receipts
 
-    def add(self, urls, job, title=None, scopes=None):
+    def add(self, urls, job, title=None, scopes=None, external_request=None):
+        if external_request:
+            identity,digest=external_request
+            existing=self.external_receipts.get(identity)
+            if existing:
+                if existing['fingerprint']!=digest:raise ValueError('REQUEST_CONFLICT')
+                return list(existing['ids'])
         urls = [validate_url(url) for url in urls]
         if len(self.items) + len(urls) > self.LIMIT:
             raise ValueError('A fila atingiu o limite de 500 itens. Limpe os finalizados.')
@@ -77,7 +98,15 @@ class DownloadQueue:
                         status='pending', percent=None, error='', path=None)
             self.validate(item)
             added.append(item)
-        self.commit(self.items + added)
+        receipts=None
+        if external_request:
+            # Receipt and task are a SINGLE atomic JSON replacement. A crash
+            # cannot persist the task without its duplicate-suppression record.
+            receipts={k:v for k,v in self.external_receipts.items() if v['created']>=time.time()-14*86400}
+            if len(receipts)>=10000:raise ValueError('EXTERNAL_REQUEST_LIMIT')
+            identity,digest=external_request
+            receipts[identity]=dict(fingerprint=digest,ids=[item['id'] for item in added],created=int(time.time()))
+        self.commit(self.items + added,receipts)
         return [item['id'] for item in added]
 
     def get(self, identity):
