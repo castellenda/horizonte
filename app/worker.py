@@ -140,7 +140,9 @@ def execute(job):
         if is_vimeo(url):
             # Resolve metadata before downloading. A failed transfer or FFmpeg
             # operation must never start another route or duplicate a download.
-            metadata = extract(ydl, url)
+            # queued_download already resolved this same URL to plan formats.
+            # Reuse that metadata rather than repeating the Vimeo/API requests.
+            metadata = info if job['action'] == 'queued_download' else extract(ydl, url)
             check_cancelled()
             # Metadata retries are bounded by our routing policy. Transfers
             # retain the existing retry budget, including individual fragments.

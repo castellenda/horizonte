@@ -1,0 +1,541 @@
+{
+  "date": "2026-10-18",
+  "base_commit": "5089a7292c72b381809338e3466f8b7dccc6656a",
+  "branch": "fix/0.8.2-vimeo-url-normalization",
+  "status": "source only, not packaged",
+  "normalization": {
+    "removed_literal_pairs": [
+      "fi=pl",
+      "fe=sh"
+    ],
+    "plain_numeric_path_only": true,
+    "unknown_query_bytes_preserved": true,
+    "original_retained": true,
+    "player_unlisted_paths_unchanged": true,
+    "shared_entrypoint": "app.vimeo.extract_metadata"
+  },
+  "production_files": [
+    "app/vimeo.py",
+    "app/worker.py"
+  ],
+  "source_hashes": {
+    "app/vimeo.py": "174fa05d4c3acea4425a2eb25310e55973ab556ec50e9751a71884690657619c",
+    "app/worker.py": "dd97650e53ce0ccce67483efe874881afe78e72a4d44dd4b81fbd5891992c7dc",
+    "tests/test_vimeo_urls.py": "be3c6e255e60b97a17839edf39fca8201c442a64f9827a1ee8ca1b551435b358",
+    "tools/validate_vimeo_url_normalization.py": "35d9a8ca45b2eb7cbcb8823f1b71071d77f6045629b6378afd5fb0ef7093823a"
+  },
+  "tests": {
+    "total": 172,
+    "passed": 171,
+    "skipped": 1,
+    "elapsed_seconds": 22.972,
+    "new_tests": 11,
+    "existing_vimeo_policy_tests": 13,
+    "log": "data/vimeo-url-normalization/unit.log"
+  },
+  "public_round": {
+    "time": "2026-10-18T08:34:06.343608-03:00",
+    "credentials_used": false,
+    "simple": "https://vimeo.com/826026805",
+    "original": "https://vimeo.com/826026805?fi=pl&fe=sh",
+    "normalized": "https://vimeo.com/826026805",
+    "operations": [
+      "simple_metadata",
+      "shared_metadata_and_download"
+    ],
+    "routes": [
+      {
+        "original": "https://vimeo.com/826026805",
+        "extraction_url": "https://player.vimeo.com/video/826026805"
+      },
+      {
+        "original": "https://vimeo.com/826026805?fi=pl&fe=sh",
+        "extraction_url": "https://player.vimeo.com/video/826026805"
+      }
+    ],
+    "catalogs": {
+      "https://vimeo.com/826026805": {
+        "id": "826026805",
+        "title": "Generation Vimeo - Celebrating 15 Years of Staff Picks",
+        "duration": 159,
+        "author": "Vimeo Curation",
+        "formats": [
+          {
+            "format_id": "hls-akfire_interconnect_quic-1503",
+            "ext": "mp4",
+            "width": 960,
+            "height": 540,
+            "fps": 23.976,
+            "vcodec": "avc1.64001F",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-2643",
+            "ext": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": 23.976,
+            "vcodec": "av01.0.12M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-2777",
+            "ext": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": 23.976,
+            "vcodec": "avc1.640020",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-408",
+            "ext": "mp4",
+            "width": 426,
+            "height": 240,
+            "fps": 23.976,
+            "vcodec": "avc1.640015",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-409",
+            "ext": "mp4",
+            "width": 426,
+            "height": 240,
+            "fps": 23.976,
+            "vcodec": "av01.0.01M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-4248",
+            "ext": "mp4",
+            "width": 1920,
+            "height": 1080,
+            "fps": 23.976,
+            "vcodec": "av01.0.13M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-532",
+            "ext": "mp4",
+            "width": 640,
+            "height": 360,
+            "fps": 23.976,
+            "vcodec": "av01.0.04M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-5357",
+            "ext": "mp4",
+            "width": 1920,
+            "height": 1080,
+            "fps": 23.976,
+            "vcodec": "avc1.64002A",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-762",
+            "ext": "mp4",
+            "width": 640,
+            "height": 360,
+            "fps": 23.976,
+            "vcodec": "avc1.64001E",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-audio-high-Original",
+            "ext": "mp4",
+            "width": null,
+            "height": null,
+            "fps": null,
+            "vcodec": "none",
+            "acodec": null,
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-audio-low-Original",
+            "ext": "mp4",
+            "width": null,
+            "height": null,
+            "fps": null,
+            "vcodec": "none",
+            "acodec": null,
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-1503",
+            "ext": "mp4",
+            "width": 960,
+            "height": 540,
+            "fps": 23.976,
+            "vcodec": "avc1.64001F",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-2643",
+            "ext": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": 23.976,
+            "vcodec": "av01.0.12M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-2777",
+            "ext": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": 23.976,
+            "vcodec": "avc1.640020",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-408",
+            "ext": "mp4",
+            "width": 426,
+            "height": 240,
+            "fps": 23.976,
+            "vcodec": "avc1.640015",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-409",
+            "ext": "mp4",
+            "width": 426,
+            "height": 240,
+            "fps": 23.976,
+            "vcodec": "av01.0.01M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-4248",
+            "ext": "mp4",
+            "width": 1920,
+            "height": 1080,
+            "fps": 23.976,
+            "vcodec": "av01.0.13M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-532",
+            "ext": "mp4",
+            "width": 640,
+            "height": 360,
+            "fps": 23.976,
+            "vcodec": "av01.0.04M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-5357",
+            "ext": "mp4",
+            "width": 1920,
+            "height": 1080,
+            "fps": 23.976,
+            "vcodec": "avc1.64002A",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-762",
+            "ext": "mp4",
+            "width": 640,
+            "height": 360,
+            "fps": 23.976,
+            "vcodec": "avc1.64001E",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-audio-high-Original",
+            "ext": "mp4",
+            "width": null,
+            "height": null,
+            "fps": null,
+            "vcodec": "none",
+            "acodec": null,
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-audio-low-Original",
+            "ext": "mp4",
+            "width": null,
+            "height": null,
+            "fps": null,
+            "vcodec": "none",
+            "acodec": null,
+            "language": null
+          }
+        ]
+      },
+      "https://vimeo.com/826026805?fi=pl&fe=sh": {
+        "id": "826026805",
+        "title": "Generation Vimeo - Celebrating 15 Years of Staff Picks",
+        "duration": 159,
+        "author": "Vimeo Curation",
+        "formats": [
+          {
+            "format_id": "hls-akfire_interconnect_quic-1503",
+            "ext": "mp4",
+            "width": 960,
+            "height": 540,
+            "fps": 23.976,
+            "vcodec": "avc1.64001F",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-2643",
+            "ext": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": 23.976,
+            "vcodec": "av01.0.12M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-2777",
+            "ext": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": 23.976,
+            "vcodec": "avc1.640020",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-408",
+            "ext": "mp4",
+            "width": 426,
+            "height": 240,
+            "fps": 23.976,
+            "vcodec": "avc1.640015",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-409",
+            "ext": "mp4",
+            "width": 426,
+            "height": 240,
+            "fps": 23.976,
+            "vcodec": "av01.0.01M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-4248",
+            "ext": "mp4",
+            "width": 1920,
+            "height": 1080,
+            "fps": 23.976,
+            "vcodec": "av01.0.13M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-532",
+            "ext": "mp4",
+            "width": 640,
+            "height": 360,
+            "fps": 23.976,
+            "vcodec": "av01.0.04M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-5357",
+            "ext": "mp4",
+            "width": 1920,
+            "height": 1080,
+            "fps": 23.976,
+            "vcodec": "avc1.64002A",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-762",
+            "ext": "mp4",
+            "width": 640,
+            "height": 360,
+            "fps": 23.976,
+            "vcodec": "avc1.64001E",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-audio-high-Original",
+            "ext": "mp4",
+            "width": null,
+            "height": null,
+            "fps": null,
+            "vcodec": "none",
+            "acodec": null,
+            "language": null
+          },
+          {
+            "format_id": "hls-akfire_interconnect_quic-audio-low-Original",
+            "ext": "mp4",
+            "width": null,
+            "height": null,
+            "fps": null,
+            "vcodec": "none",
+            "acodec": null,
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-1503",
+            "ext": "mp4",
+            "width": 960,
+            "height": 540,
+            "fps": 23.976,
+            "vcodec": "avc1.64001F",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-2643",
+            "ext": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": 23.976,
+            "vcodec": "av01.0.12M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-2777",
+            "ext": "mp4",
+            "width": 1280,
+            "height": 720,
+            "fps": 23.976,
+            "vcodec": "avc1.640020",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-408",
+            "ext": "mp4",
+            "width": 426,
+            "height": 240,
+            "fps": 23.976,
+            "vcodec": "avc1.640015",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-409",
+            "ext": "mp4",
+            "width": 426,
+            "height": 240,
+            "fps": 23.976,
+            "vcodec": "av01.0.01M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-4248",
+            "ext": "mp4",
+            "width": 1920,
+            "height": 1080,
+            "fps": 23.976,
+            "vcodec": "av01.0.13M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-532",
+            "ext": "mp4",
+            "width": 640,
+            "height": 360,
+            "fps": 23.976,
+            "vcodec": "av01.0.04M.08.0.111.01.01.01.0",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-5357",
+            "ext": "mp4",
+            "width": 1920,
+            "height": 1080,
+            "fps": 23.976,
+            "vcodec": "avc1.64002A",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-762",
+            "ext": "mp4",
+            "width": 640,
+            "height": 360,
+            "fps": 23.976,
+            "vcodec": "avc1.64001E",
+            "acodec": "none",
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-audio-high-Original",
+            "ext": "mp4",
+            "width": null,
+            "height": null,
+            "fps": null,
+            "vcodec": "none",
+            "acodec": null,
+            "language": null
+          },
+          {
+            "format_id": "hls-fastly_skyfire-audio-low-Original",
+            "ext": "mp4",
+            "width": null,
+            "height": null,
+            "fps": null,
+            "vcodec": "none",
+            "acodec": null,
+            "language": null
+          }
+        ]
+      }
+    },
+    "metadata_and_formats_equal": true,
+    "metadata_extractions": 2,
+    "download_passed": true,
+    "verification": {
+      "bytes": 13197689,
+      "duration": "159.125333",
+      "height": 360,
+      "video": [
+        "av1"
+      ],
+      "audio": [
+        "aac"
+      ],
+      "start_delta_seconds": 0.0,
+      "decoded_without_errors": true,
+      "sync_note": "Timestamps inspecionados; sincronismo perceptivo exige reprodução."
+    }
+  },
+  "limits": {
+    "jwt_api_added": false,
+    "cookies_accessed": false,
+    "global_yt_dlp_changed": false,
+    "new_executable": false,
+    "new_installer": false,
+    "whisper_inference_repeated": false,
+    "other_providers_online_tested": false
+  }
+}

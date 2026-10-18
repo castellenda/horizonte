@@ -5,11 +5,30 @@ their complete original URL and headers; this module does not obtain credentials
 """
 import re
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 
 def is_vimeo(url):
     return (urlsplit(url).hostname or '').lower() in ('vimeo.com', 'www.vimeo.com', 'player.vimeo.com')
+
+
+def normalize_url(url):
+    """Remove only observed sharing pairs on plain public-video URL paths.
+
+    Preserve every other query component byte for byte: parsing and re-encoding
+    unknown fields could change signed values, plus signs or duplicate keys.
+    Player URLs and unlisted paths are deliberately outside this normalization.
+    """
+    parsed = urlsplit(url)
+    if (parsed.scheme not in ('http', 'https')
+            or parsed.netloc.lower() not in ('vimeo.com', 'www.vimeo.com')
+            or not re.fullmatch(r'/[0-9]+/?', parsed.path)):
+        return url
+    fields = parsed.query.split('&')
+    kept = [field for field in fields if field not in ('fi=pl', 'fe=sh')]
+    if fields == kept:
+        return url
+    return urlunsplit(parsed._replace(query='&'.join(kept)))
 
 
 def player_fallback(url):
@@ -56,13 +75,17 @@ def extract_metadata(ydl, url, check_cancelled=lambda: None, log=lambda message:
     returned unchanged. The caller's existing format planner remains responsible
     for determining whether any usable formats exist.
     """
-    route = url
-    fallback = player_fallback(url)
+    normalized = normalize_url(url)
+    route = normalized
+    fallback = player_fallback(normalized)
+    if normalized != url:
+        log('Parâmetros de compartilhamento Vimeo fi=pl/fe=sh removidos para a extração; endereço original preservado.')
     used_fallback = False
     retried_503 = False
     for _ in range(3):
         check_cancelled()
-        log('Analisando Vimeo pelo endereço original.' if route == url else 'Analisando Vimeo pelo player público compatível.')
+        log(('Analisando Vimeo pelo endereço original.' if normalized == url else 'Analisando Vimeo pelo endereço normalizado.')
+            if route == normalized else 'Analisando Vimeo pelo player público compatível.')
         try:
             info = ydl.extract_info(route, download=False)
             check_cancelled()

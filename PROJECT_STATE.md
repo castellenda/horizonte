@@ -1,3 +1,7 @@
+## Correção em fonte — URLs Vimeo, 18/10/2026
+
+Branch fix/0.8.2-vimeo-url-normalization, base 5089a72; normaliza apenas fi=pl/fe=sh em links numéricos simples do Vimeo, preservando os demais campos e a referência original. Regra central em app/vimeo.py já compartilhada com análise, fila e transcrição. Worker queued_download reutiliza metadados na mesma operação. Uma rodada pública: URL com fi/fe e simples tiveram ID/título/duração/autor e 22 formatos iguais; download MP4 360p AV1/AAC de 13.197.689 bytes verificado e decodificado integralmente. Suíte local 172: 171 aprovados/um skip. Sem JWT, cookies, atualização de dependências, novo EXE ou instalador. Leia VIMEO-URL-NORMALIZATION-0.8.2.md e checkpoints/v0.8.2-vimeo-url-normalization/validation.json. Checkpoint binário anterior permanece inalterado; correções ainda somente em fonte.
+
 ## Correção em fonte — Vimeo/prévia, 18/10/2026
 
 Branch fix/0.8.2-vimeo-preview sobre e4285a9/v0.8.2-candidate, checkpoint inicial íntegro (239 arquivos). Consulte VIMEO-PREVIEW-0.8.2.md e checkpoints/v0.8.2-vimeo-preview/validation.json. Análise Vimeo original → player aprovada em fonte e EXE existente; um download fonte 360p/AV1/AAC completo, 13.197.689 bytes, decodificado sem erros. O erro terminal sem fallback informado pelo usuário não se reproduziu no EXE conferido; não atribuir causa sem evidência. Nenhuma troca de extrator/dependência/cookie.

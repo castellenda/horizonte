@@ -1,3 +1,9 @@
+## URLs Vimeo — 18/10/2026
+
+Suíte completa local: 172 testes, 171 aprovados/um skip (22,972 s), data/vimeo-url-normalization/unit.log. Onze novos testes em test_vimeo_urls.py cobrem fi/fe, parâmetros desconhecidos, hashes, tokens, bytes da query, player/não listados/outras plataformas, identidade do catálogo, fila e transcrição. Treze regressões Vimeo existentes também aprovadas. TEMP/TMP isolados em data/test-temp após falha de limpeza do TEMP padrão do sandbox; sem alteração de segurança.
+
+Uma rodada pública já concluída: URL simples e com fi=pl/fe=sh retornaram metadados e 22 formatos iguais; download do link com parâmetros via queued_download completou 13.197.689 bytes, MP4 360p AV1/AAC, FFprobe/decode integral aprovados. Não repetir por rotina. Helper manual tools/validate_vimeo_url_normalization.py exige --run-public-once e recusa relatório existente. Resumo checkpoints/v0.8.2-vimeo-url-normalization/validation.json; detalhes VIMEO-URL-NORMALIZATION-0.8.2.md. Sem novos testes públicos de outros provedores, inferência, EXE ou instalador.
+
 ## Correção Vimeo/prévia — 18/10/2026
 
 Suíte local 159 testes: 158 aprovados, um skip (data/vimeo-082-diagnostic/unit.log). Após ajuste final dos indicadores vazios e dois casos adicionais de término de worker, dez casos de test_vimeo_preview.py aprovados (preview-final.log). Existem 161 casos; não houve execução integral de 161. Os 13 testes da política Vimeo passaram, incluindo preservação de parâmetros/headers, limite de tentativas, privacidade/DRM, falha de transferência e cancelamento.

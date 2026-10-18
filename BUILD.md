@@ -1,3 +1,7 @@
+## Normalização Vimeo — 18/10/2026
+
+Correção somente em fonte, branch fix/0.8.2-vimeo-url-normalization, sobre 5089a72. Nenhuma compilação/instalador ou alteração de dependências. Remoção conservadora de fi=pl/fe=sh validada em uma rodada pública comparativa e transferência completa pelo worker; detalhes em VIMEO-URL-NORMALIZATION-0.8.2.md. O EXE anterior ainda não inclui esta normalização nem a correção de prévia. Não executar build automaticamente ao retomar.
+
 ## Investigação Vimeo/prévia — 18/10/2026
 
 Alterações somente em fonte na branch fix/0.8.2-vimeo-preview; não gerar build/instalador automaticamente. Nenhuma dependência alterada. EXE 0.8.2 existente c7eba51a82edc01fb01260dea9546012fc534d9c50c0554d57404d77bc8e6aa4 analisou o Vimeo informado com sucesso pela rota do player. A nova correção de prévia não foi empacotada. Catálogos de idioma foram atualizados apenas para traduzir Falha na análise. Detalhes/evidências: VIMEO-PREVIEW-0.8.2.md. Os manifestos e comandos de build abaixo continuam referentes à entrega anterior preservada.
