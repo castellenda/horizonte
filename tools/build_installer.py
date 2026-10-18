@@ -23,7 +23,7 @@ def compiler():
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--candidate',action='store_true')
     parser.add_argument('--reuse-payload',action='store_true',help='Compatibility flag; the canonical distribution is always verified.')
-    parser.add_argument('--output-dir',default='distribuicao-0.8.1-r2');args=parser.parse_args()
+    parser.add_argument('--output-dir',default='distribuicao-0.8.2');args=parser.parse_args()
     audit=json.loads((ROOT/'installer/license-audit.json').read_text(encoding='utf-8'))
     if not args.candidate and not audit['ready_for_distribution']:
         raise RuntimeError('Auditoria de fontes correspondentes pendente; use --candidate somente para validação local.')
@@ -48,7 +48,7 @@ def main():
         if Version(actual)!=Version(lock[package]):raise RuntimeError('Dependência embutida divergente do lock: '+package)
     output=(ROOT/args.output_dir).resolve()
     if output==ROOT.resolve() or not output.is_relative_to(ROOT.resolve()):raise RuntimeError('Pasta de saída fora do projeto.')
-    if any(output.glob('HorizonteDownloader_Setup_0.8.1*')):raise RuntimeError('Preserve a compilação anterior e escolha outra pasta de saída.')
+    if any(output.glob('HorizonteDownloader_Setup_0.8.2*')):raise RuntimeError('Preserve a compilação anterior e escolha outra pasta de saída.')
     manifest=[]
     for path in sorted(distribution.rglob('*')):
         if not path.is_file():continue
@@ -58,10 +58,12 @@ def main():
         manifest.append(dict(file=name.as_posix(),bytes=path.stat().st_size,sha256=sha(path)))
     (ROOT/'installer/payload-manifest.json').write_text(json.dumps(manifest,indent=2),encoding='utf-8')
     print('Canonical executable verified: '+build['exe_sha256'],flush=True)
-    subprocess.run([str(compiler()),'/DDistributionRoot='+str(distribution),'/O'+str(output),'/FHorizonteDownloader_Setup_0.8.1',str(ROOT/'installer/HorizonteDownloader.iss')],cwd=ROOT,check=True)
+    installer_inputs={name:sha(ROOT/name) for name in ('installer/HorizonteDownloader.iss','installer/installer-info.txt')}
+    subprocess.run([str(compiler()),'/DDistributionRoot='+str(distribution),'/O'+str(output),'/FHorizonteDownloader_Setup_0.8.2',str(ROOT/'installer/HorizonteDownloader.iss')],cwd=ROOT,check=True)
+    for name,digest in installer_inputs.items():assert sha(ROOT/name)==digest,'Installer input changed during compilation: '+name
     for name,digest in build['source_files'].items():assert sha(ROOT/name)==digest,'Source changed during packaging: '+name
     assert sha(exe)==build['exe_sha256']
-    parts=[dict(file=path.name,bytes=path.stat().st_size,sha256=sha(path)) for path in sorted(output.glob('HorizonteDownloader_Setup_0.8.1*')) if path.suffix in ('.exe','.bin')]
-    report=dict(version='0.8.1',candidate_only=args.candidate,compiled_exe_sha256=build['exe_sha256'],parts=parts,total_bytes=sum(p['bytes'] for p in parts),packaged_runtime=runtime)
+    parts=[dict(file=path.name,bytes=path.stat().st_size,sha256=sha(path)) for path in sorted(output.glob('HorizonteDownloader_Setup_0.8.2*')) if path.suffix in ('.exe','.bin')]
+    report=dict(version='0.8.2',candidate_only=args.candidate,compiled_exe_sha256=build['exe_sha256'],parts=parts,total_bytes=sum(p['bytes'] for p in parts),packaged_runtime=runtime,installer_source_files=installer_inputs)
     (output/'BUILD.json').write_text(json.dumps(report,indent=2),encoding='utf-8');print(json.dumps(report,indent=2))
 if __name__=='__main__':main()

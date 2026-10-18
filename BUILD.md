@@ -1,3 +1,16 @@
+## Compilação atual — 0.8.2
+
+Executável em dist/HorizonteDownloader-0.8.2/HorizonteDownloader-0.8.2.exe; instalador candidato em distribuicao-0.8.2 (EXE + dois .bin). Versão 0.8.2.0, AppId e pasta próprios, sem instalação automática. As seções abaixo sobre entregas 0.8.1 são históricas. Use os comandos atuais a partir da raiz:
+
+```powershell
+.venv\Scripts\python.exe tools/build_code_update.py
+.venv\Scripts\python.exe tools/build_installer.py --candidate
+```
+
+O build incremental usa HorizonteDownloader-0.8.2.spec e recursos da distribuição 0.8.1-youtube-test preservada. Os 2.009 recursos imutáveis foram conferidos por hash e reutilizados por links NTFS (4.403.349.739 bytes), sem duplicar modelos/ambiente. Falha de hard link interrompe o processo, em vez de copiar vários GB silenciosamente. Catálogos são cópias independentes. Dependências e pipeline sem atualização. Build completo não foi necessário; tools/build_exe.py foi atualizado para a nova identificação.
+
+O empacotador confere o manifesto de código, executa --runtime-check do EXE real com PATH limitado ao Windows, valida versões yt-dlp/EJS contra o lock e gera manifesto SHA-256 de todo o payload. Setup de 2.993.001.104 bytes; hashes em checkpoints/v0.8.2/artifacts.json. Use pasta de saída nova em nova compilação; não sobrescreva instaladores existentes. Preservadas barreira de licenças, distribuições e checkpoints anteriores. Instalação limpa, extração integral deste setup e assinatura não foram executadas.
+
 # Compilação e dependências
 
 Entrega 0.8.1 candidata, incremental sobre a 0.8, preservando a base aprovada 0.7: Windows x64, Python **3.12.14** em `.venv`; versões exatas em `requirements.lock.txt`. Não atualizar pacotes automaticamente ao retomar o projeto.

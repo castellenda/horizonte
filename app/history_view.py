@@ -3,7 +3,7 @@ from .i18n import tr, message
 from datetime import datetime
 from pathlib import Path
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget, QMessageBox
 from .presentation import human_bytes
 from .visuals import ElideLabel, ThumbnailBox, icon
 
@@ -12,7 +12,11 @@ class HistoryPage(QWidget):
     def __init__(self, window):
         super().__init__(); self.window=window; self.loaded=0; self.rows={}; self.setObjectName('mainPage')
         layout=QVBoxLayout(self); layout.setContentsMargins(30,26,30,24); layout.setSpacing(14)
-        title=QLabel(tr('Histórico')); title.setObjectName('pageTitle'); layout.addWidget(title)
+        head=QHBoxLayout()
+        title=QLabel(tr('Histórico')); title.setObjectName('pageTitle'); head.addWidget(title,1)
+        self.clear_button=QPushButton(tr('Limpar histórico'));self.clear_button.setIcon(icon('trash'))
+        self.clear_button.clicked.connect(self.clear_history);head.addWidget(self.clear_button)
+        layout.addLayout(head)
         self.caption=QLabel(); self.caption.setWordWrap(True); self.caption.setObjectName('pageSubtitle'); layout.addWidget(self.caption)
         self.scroll=QScrollArea(); self.scroll.setWidgetResizable(True)
         self.body=QWidget(); self.items=QVBoxLayout(self.body); self.items.setContentsMargins(0,12,0,0); self.items.setSpacing(12)
@@ -26,12 +30,26 @@ class HistoryPage(QWidget):
             if item.widget(): item.widget().hide(); item.widget().deleteLater()
         self.loaded=0; self.rows={}
         count=self.window.store.history_count()
+        self.clear_button.setEnabled(count>0)
         self.caption.setText(tr('{count} download registrado · Apenas arquivos concluídos e verificados.' if count==1 else '{count} downloads registrados · Apenas arquivos concluídos e verificados.').format(count=count))
         if not count:
             empty=QLabel(tr('Seu histórico começa aqui.\nOs próximos downloads concluídos aparecerão nesta página.'))
             empty.setAlignment(Qt.AlignmentFlag.AlignCenter); empty.setObjectName('muted')
             self.items.addWidget(empty,1); self.more.hide()
         else: self.append_page()
+
+    def clear_history(self):
+        if not self.window.store.history_count():return
+        if QMessageBox.question(self,tr('Limpar histórico'),
+                tr('Remover todos os registros do histórico? Os arquivos baixados serão mantidos.')) != QMessageBox.StandardButton.Yes:return
+        try:
+            self.window.store.clear_history()
+        except Exception as exc:
+            QMessageBox.warning(self,tr('Limpar histórico'),str(exc));return
+        self.window.current_history_id=None
+        self.refresh()
+        self.window.download_queue.refresh()
+        self.window.sync_operation_view()
 
     def append_page(self):
         if self.items.count() and self.items.itemAt(self.items.count()-1).spacerItem(): self.items.takeAt(self.items.count()-1)

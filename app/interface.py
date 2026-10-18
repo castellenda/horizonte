@@ -4,9 +4,10 @@ from PySide6.QtCore import Qt, QSize
 from PySide6.QtWidgets import (QAbstractItemView, QButtonGroup, QCheckBox, QComboBox,
     QFrame, QGraphicsOpacityEffect, QHeaderView, QHBoxLayout, QLabel, QLineEdit,
     QPlainTextEdit, QProgressBar, QPushButton, QScrollArea, QStackedWidget,
-    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+    QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QGridLayout)
 from .history_view import HistoryPage
 from .paths import default_download_dir
+from .selectors import ComboBox as QComboBox
 from .visuals import BrandMark, ElideLabel, MountainArt, NavigationButton, SidebarFrame, StateBadge, ThumbnailBox, icon, tile_icon
 
 
@@ -42,7 +43,7 @@ def build_interface(self, Collapsible):
     self.brand_mark=BrandMark(52); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignTop)
     names=QVBoxLayout(); names.setSpacing(0)
     names.addWidget(label('Horizonte','brandName')); names.addWidget(label('Downloader','brandSub'))
-    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.8.1'),'version')); brand.addLayout(names,1)
+    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.8.2'),'version')); brand.addLayout(names,1)
     sidebar.addLayout(brand); sidebar.addSpacing(38)
     navigation=QVBoxLayout(); navigation.setContentsMargins(16,0,16,0); navigation.setSpacing(10)
     self.nav_buttons={}; self.nav_group=QButtonGroup(self)
@@ -92,44 +93,41 @@ def build_interface(self, Collapsible):
     self.analyze_button.setToolTip(tr('Analisar antes de baixar — opcional'))
     self.entry_actions.addWidget(self.batch_button); self.entry_actions.addStretch(); self.entry_actions.addWidget(self.analyze_button)
     self.entry_layout.addLayout(self.entry_actions)
-    entry_separator=QFrame();entry_separator.setObjectName('separator');entry_separator.setFixedHeight(1);self.entry_layout.addWidget(entry_separator)
-
     self.quick_preferences=QFrame();self.quick_preferences.setObjectName('quickPreferences')
     preferences=QVBoxLayout(self.quick_preferences);preferences.setContentsMargins(0,0,0,0);preferences.setSpacing(5)
     self.quick_preferences.setToolTip(tr('Preferências para os próximos itens'))
-    self.entry_layout.addWidget(self.quick_preferences)
-    self.analysis_options=Collapsible(tr('Prévia e seleção de formatos'))
-    layout.addWidget(self.analysis_options)
-    self.analysis_options.hide()
-
     self.preview_card=QFrame(); self.preview_card.setObjectName('panel')
     preview=QVBoxLayout(self.preview_card); preview.setContentsMargins(14,12,14,12); preview.setSpacing(8)
-    top=QHBoxLayout(); top.setSpacing(26)
+    self.preview_layout=preview
+    top=QHBoxLayout(); top.setSpacing(18)
     self.thumbnail=ThumbnailBox(); top.addWidget(self.thumbnail,0,Qt.AlignmentFlag.AlignTop)
-    info=QVBoxLayout(); info.setSpacing(8)
+    info=QVBoxLayout(); info.setSpacing(8);self.preview_info_layout=info
+    self.preview_metadata=QWidget();metadata=QVBoxLayout(self.preview_metadata);metadata.setContentsMargins(0,0,0,0);metadata.setSpacing(6)
     self.title=ElideLabel(tr('Seu próximo download começa com um link.')); self.title.setObjectName('title')
-    self.title.setMinimumHeight(28); info.addWidget(self.title)
-    self.author=label(tr('A prévia aparecerá depois da análise.'),'author'); info.addWidget(self.author)
+    self.title.setMinimumHeight(26); metadata.addWidget(self.title)
+    self.author=label(tr('A prévia aparecerá depois da análise.'),'author');self.author.setWordWrap(False);metadata.addWidget(self.author)
     meta=QHBoxLayout(); meta.setSpacing(16)
     self.details=label('—','muted')
     self.file_size=label('—','muted')
     self.platform=label(tr('Vídeo'),'platform')
     meta.addWidget(self.details); meta.addWidget(self.file_size); meta.addWidget(self.platform); meta.addStretch(1)
-    self.metadata_row=meta; info.addLayout(meta); info.addStretch(1)
-    separator=QFrame(); separator.setObjectName('separator'); separator.setFixedHeight(1); info.addWidget(separator)
-    info.addSpacing(12); top.addLayout(info,1); preview.addLayout(top)
+    self.metadata_row=meta; metadata.addLayout(meta);info.addWidget(self.preview_metadata)
+    info.addWidget(self.quick_preferences);top.addLayout(info,1);preview.addLayout(top)
+    self.thumbnail.hide();self.preview_metadata.hide();layout.addWidget(self.preview_card)
+    self.analysis_options=Collapsible(tr('Prévia e seleção de formatos'))
+    layout.addWidget(self.analysis_options);self.analysis_options.hide()
 
-    self.controls_layout=controls=QHBoxLayout(); controls.setSpacing(12)
+    self.controls_layout=controls=QGridLayout(); controls.setSpacing(12);self.preference_fields=[]
     self.kind=QComboBox(); self.kind.addItem(icon('video'), tr('Vídeo'),'video'); self.kind.addItem(icon('audio'),tr('Somente áudio'),'audio')
     self.container=QComboBox(); self.quality=QComboBox()
     for title,widget,stretch in ((tr('Conteúdo'),self.kind,113),(tr('Resolução'),self.quality,104),(tr('Formato'),self.container,82)):
-        column=QVBoxLayout(); column.setSpacing(5); column.addWidget(label(title,'fieldLabel'))
+        field=QWidget();column=QVBoxLayout(field);column.setContentsMargins(0,0,0,0);column.setSpacing(5);column.addWidget(label(title,'fieldLabel'))
         widget.setProperty('compact',True);widget.setMinimumHeight(36); widget.setMaximumHeight(36); widget.setMinimumWidth(0)
         widget.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
         widget.setMinimumContentsLength(8); column.addWidget(widget)
-        controls.addLayout(column,stretch)
+        self.preference_fields.append(field);controls.addWidget(field,0,len(self.preference_fields)-1)
     preferences.addLayout(controls)
-    destination=QVBoxLayout(); destination.setSpacing(5); destination.addWidget(label(tr('Destino'),'fieldLabel'))
+    field=QWidget();destination=QVBoxLayout(field);destination.setContentsMargins(0,0,0,0);destination.setSpacing(5);destination.addWidget(label(tr('Destino'),'fieldLabel'))
     dest_row=QHBoxLayout(); dest_row.setSpacing(14)
     self.destination=QLineEdit(self.store.get('destination',str(default_download_dir())))
     self.destination.addAction(icon('folder'),QLineEdit.ActionPosition.LeadingPosition)
@@ -137,12 +135,11 @@ def build_interface(self, Collapsible):
     self.destination_button=compact(button('','folder',self.choose_destination)); self.destination_button.setFixedWidth(38)
     self.destination_button.setToolTip(tr('Escolher pasta'));self.destination_button.setAccessibleName(tr('Escolher pasta'))
     dest_row.addWidget(self.destination,1); dest_row.addWidget(self.destination_button); destination.addLayout(dest_row)
-    controls.addLayout(destination,170)
+    self.preference_fields.append(field);controls.addWidget(field,0,3)
     self.enqueue_button=button(tr('Adicionar à fila'),'download',lambda:self.download_queue.add_analyzed())
     compact(self.enqueue_button);self.enqueue_button.setEnabled(False)
-    preview.addWidget(self.enqueue_button,0,Qt.AlignmentFlag.AlignLeft)
+    self.analysis_options.body.addWidget(self.enqueue_button,0,Qt.AlignmentFlag.AlignLeft)
     self.validation=label('','muted'); self.validation.setWordWrap(True); self.validation.hide(); preview.addWidget(self.validation)
-    self.analysis_options.body.addWidget(self.preview_card)
     self.notice=label('','muted'); self.notice.setWordWrap(True)
     self.selection_summary=label('','muted'); self.selection_summary.setWordWrap(True)
 
@@ -189,6 +186,8 @@ def build_interface(self, Collapsible):
     self.advanced.body.insertWidget(0,self.notice); self.advanced.body.insertWidget(1,self.selection_summary)
     self.metadata_row.addWidget(self.advanced.toggle)
     self.advanced.toggle.toggled.connect(self.advanced.setVisible)
+    self.advanced.toggle.toggled.connect(lambda checked:self.analysis_options.setVisible(checked or bool(self.playlist)))
+    self.advanced.toggle.toggled.connect(lambda checked:self.analysis_options.set_open(True))
     self.advanced.hide()
 
     self.progress_card=QFrame(); self.progress_card.setObjectName('progressCard')
@@ -279,7 +278,7 @@ def build_interface(self, Collapsible):
     self.about_page=QWidget(); self.about_page.setObjectName('mainPage')
     about=QVBoxLayout(self.about_page); about.setContentsMargins(30,26,30,24); about.setSpacing(20)
     about.addWidget(label(tr('Sobre'),'pageTitle')); about.addWidget(BrandMark(88))
-    about.addWidget(label('Horizonte Downloader 0.8.1','operationTitle'))
+    about.addWidget(label('Horizonte Downloader 0.8.2','operationTitle'))
     description=label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs.\n'

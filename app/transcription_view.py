@@ -16,6 +16,7 @@ from .presentation import duration_label,human_bytes
 from .transcription import task_directory,cleanup_media,atomic_json
 from .interface import button,label,compact
 from .segmented import SourceSwitch
+from .selectors import ComboBox as QComboBox
 
 
 class TranscriptionPage(QScrollArea):

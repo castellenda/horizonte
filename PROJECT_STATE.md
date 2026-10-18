@@ -1,3 +1,9 @@
+## Estado atual — 0.8.2
+
+Branch update/0.8.2, base 7b98b8840b13cf3b2d2e85c1c30144f4c9f6305a / v0.8.1-youtube-test-candidate. Fonte 0.8.2 e artefatos candidatos gerados; aprovação visual do usuário pendente. Consulte RELEASE-0.8.2.md e checkpoints/v0.8.2/validation.json antes de retomar. O usuário relatou que o acesso da 0.8.1 voltou; não houve novos testes no YouTube nesta atualização e a causa do bloqueio não foi comprovada.
+
+Escopo: prévia/gerenciamento de Baixar, seletores compartilhados e limpeza segura do histórico. FIFO, worker de download e transcrição, dependências, modelo, identidade e ícones preservados. Novos métodos removem apenas registros; ativo protegido, filtros limpam seleção, concluídos separados do histórico. Nenhuma mídia pessoal foi alterada. Informações de builds anteriores abaixo são históricas; o checkpoint atual será v0.8.2-candidate.
+
 # Estado do Horizonte Downloader
 
 Atualizado em 17/10/2026. Entrega atual: **0.8.1 r2 candidata à validação do usuário**, branch `update/0.8.1-references`, checkpoint `v0.8.1-r2-candidate`. Base aprovada preservada: `v0.7-approved` (`5a639df`). A aprovação do aplicativo não aprova automaticamente instalação/desinstalação ou redistribuição pública. Consulte o commit real com `git rev-parse v0.8.1-r2-candidate^{commit}`.

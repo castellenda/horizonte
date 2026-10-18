@@ -4,12 +4,12 @@
 
 1. Leia somente este arquivo, `PROJECT_STATE.md`, `BUILD.md` e `TESTS.md` inicialmente.
 2. Confirme o diretório com `git rev-parse --show-toplevel`; consulte `git status --short --branch`, `git log -5 --oneline --decorate` e `git tag --list`.
-3. Execute `.venv\Scripts\python.exe tools/check_checkpoint.py`. Se o Python local não estiver disponível, use outro Python 3.12+ para essa verificação (somente biblioteca padrão). Consulte `checkpoints/v0.8.1-youtube-test/validation.json` para a candidata atual e `checkpoints/v0.8.1-r2/validation.json` para a base visual.
+3. Execute `.venv\Scripts\python.exe tools/check_checkpoint.py`. Se o Python local não estiver disponível, use outro Python 3.12+ para essa verificação (somente biblioteca padrão). Consulte `checkpoints/v0.8.2/validation.json` e RELEASE-0.8.2.md para a candidata atual; checkpoints anteriores preservam as evidências históricas.
 4. Delimite a alteração pelo mapa de componentes. Consulte `git diff`, `git log -- <arquivo>` e apenas os módulos relacionados. Não releia indiscriminadamente o projeto, dependências ou logs antigos.
 
 ## Segurança e escopo
 
-- A tag `v0.7-approved` preserva a base aprovada pelo usuário. O código atual é a candidata de diagnóstico 0.8.1, checkpoint `v0.8.1-youtube-test-candidate`, sobre a base visual r2. O bloqueio YouTube continua reproduzido, sem restauração demonstrada. Consulte CHECKPOINT.json e YOUTUBE-DIAGNOSTIC-0.8.1.md; não promova candidato a aprovado por conta própria. Os limites de validação técnica continuam descritos em PROJECT_STATE: aprovação do aplicativo não significa aprovação de instalação/desinstalação ou liberação de licenças.
+- A tag `v0.7-approved` preserva a base aprovada pelo usuário. O código atual é a candidata visual 0.8.2, checkpoint `v0.8.2-candidate`, branch update/0.8.2, sobre 7b98b88. O usuário relatou que o acesso YouTube da 0.8.1 voltou; a 0.8.2 não executou novos testes nesse provedor. Consulte CHECKPOINT.json e RELEASE-0.8.2.md; não promova candidato a aprovado por conta própria. Os limites de validação técnica continuam descritos em PROJECT_STATE: aprovação do aplicativo não significa aprovação de instalação/desinstalação ou liberação de licenças.
 - Não altere funcionalidades, dependências, modelos, CUDA, Python global, PATH global ou configurações de segurança sem necessidade autorizada. Não modifique as versões 0.5/0.6 nem experiências no E.
 - Preserve arquivos e alterações do usuário. Um diretório Git sujo exige identificar a autoria/escopo antes de prosseguir; nunca use reset --hard, clean -fd, force-push ou checkout destrutivo como rotina.
 - Nenhum cookie, sessão, credencial, download, transcrição, modelo, venv ou instalador entra no Git. Nunca execute `git add -f` para contornar exclusões sem justificativa revisada.

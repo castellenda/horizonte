@@ -1,0 +1,68 @@
+"""Offline GUI inspection for source and packaged-artifact validation."""
+import json
+import os
+from pathlib import Path
+
+
+def run(config_path):
+    os.environ['QT_QPA_PLATFORM']='offscreen'
+    os.environ.setdefault('QT_QPA_FONTDIR','C:/Windows/Fonts')
+    from PySide6.QtCore import Qt, QEvent
+    from PySide6.QtGui import QPixmap, QColor, QPainter, QKeyEvent
+    from PySide6.QtWidgets import QApplication
+    from .ui import Window, STYLE
+    cfg=json.loads(Path(config_path).read_text(encoding='utf-8'))
+    output=Path(cfg['output']);output.mkdir(parents=True,exist_ok=True)
+    app=QApplication([]);app.setStyle('Fusion');app.setStyleSheet(STYLE)
+    window=Window();q=window.download_queue;q.user_paused=True
+    # No network request is permitted by this inspection entry point.
+    window.thumbnails.load=lambda url,callback:callback(window.thumbnails.cached(url))
+    window.interface_language.setCurrentIndex(window.interface_language.findData(cfg['language']))
+    window.resize(*cfg['size']);window.show();app.processEvents()
+    thumbnail='http://127.0.0.1:9/offline-fixture.png'
+    path=window.thumbnails.cache_path(thumbnail);path.parent.mkdir(exist_ok=True)
+    image=QPixmap(640,360);image.fill(QColor('#203f4a'));p=QPainter(image)
+    p.setPen(QColor('#62e9ad'));font=p.font();font.setPixelSize(36);p.setFont(font)
+    p.drawText(image.rect(),Qt.AlignmentFlag.AlignCenter,'Horizonte\nPrévia local de teste');p.end();image.save(str(path))
+    formats=[dict(format_id=str(h),url='http://127.0.0.1:9/fixture.mp4',ext='mp4',height=h,
+                  vcodec='avc1',acodec='mp4a',has_video=True,has_audio=True,filesize=512000000,selection_rank=h)
+             for h in (144,240,360,480,720,1080,1440,2160,4320)]
+    catalog=dict(id='owned',title='Vídeo de teste — prévia completa e título longo preservado',author='Canal de teste local',
+                 thumbnail=thumbnail,duration=522,extractor='Generic',formats=formats)
+    url='http://127.0.0.1:9/fixture.mp4';window.pending_url=url;window.url.setText(url)
+    window.handle_event(dict(event='catalog',catalog=catalog))
+    ids=q.model.add([url+'?item='+str(i) for i in range(3)],q.policy())
+    for i,identity in enumerate(ids):q.model.update(identity,title=catalog['title']+f' · {i+1}',thumbnail=thumbnail,resolution=1080,size_bytes=512000000)
+    q.model.update(ids[0],status='running',percent=68);q.active_id=ids[0];q.phase='downloading'
+    q.model.update(ids[2],status='completed');q.refresh();q.transfer=dict(downloaded=350000000,total=512000000,speed=1800000,eta=72);q.update_progress()
+    app.processEvents();app.processEvents();window.grab().save(str(output/'download.png'))
+    report=dict(language=cfg['language'],requested=cfg['size'],actual=[window.width(),window.height()],
+                frozen=bool(getattr(__import__('sys'),'frozen',False)),network_allowed=False,menus=[])
+    assert report['requested']==report['actual'],'Window minimum grew beyond requested size'
+    for name,combo,page in [('content',window.kind,'download'),('resolution',window.quality,'download'),('format',window.container,'download'),
+            ('language',window.transcription_page.language,'transcribe'),('device',window.transcription_page.device,'transcribe'),
+            ('export',window.transcription_page.output,'transcribe'),('interface_language',window.interface_language,'settings')]:
+        window.navigate(page);app.processEvents()
+        scroll=window.transcription_page if page=='transcribe' else window.settings_scroll if page=='settings' else window.download_scroll
+        scroll.ensureWidgetVisible(combo);app.processEvents()
+        previous=combo.currentIndex();combo.showPopup();app.processEvents()
+        view=combo.view();viewport=view.viewport().rect()
+        visible=sum(view.visualRect(combo.model().index(i,0)).intersects(viewport) for i in range(combo.count()))
+        popup=view.window();rect=popup.frameGeometry();screen=popup.screen().availableGeometry()
+        inside=screen.adjusted(-2,-2,2,2).contains(rect)
+        row=dict(name=name,options=combo.count(),visible=visible,popup=[rect.x(),rect.y(),rect.width(),rect.height()],inside_available_screen=inside)
+        assert visible>=min(2,combo.count()),row
+        assert inside,row
+        popup.grab().save(str(output/(name+'-popup.png')))
+        for key in (Qt.Key.Key_End,Qt.Key.Key_Return):
+            for kind in (QEvent.Type.KeyPress,QEvent.Type.KeyRelease):
+                app.sendEvent(view,QKeyEvent(kind,key,Qt.KeyboardModifier.NoModifier))
+        app.processEvents()
+        row['keyboard_last_option']=combo.currentIndex()==combo.count()-1
+        assert row['keyboard_last_option'],row
+        combo.setCurrentIndex(previous);app.processEvents();report['menus'].append(row)
+    window.navigate('transcribe');app.processEvents();window.transcription_page.verticalScrollBar().setValue(0);window.grab().save(str(output/'transcribe.png'))
+    report['available_screen']=[app.primaryScreen().availableGeometry().width(),app.primaryScreen().availableGeometry().height()]
+    q.active_id=None;q.auto_run=False;window._closing=True;window.close()
+    (output/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    return 0

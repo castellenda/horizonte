@@ -79,7 +79,7 @@ class Window(QMainWindow):
         self.preview_token = 0
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader 0.8.1')
+        self.setWindowTitle('Horizonte Downloader 0.8.2')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -195,27 +195,40 @@ class Window(QMainWindow):
             self.log.appendPlainText(message(tr('O arquivo foi salvo, mas não foi possível atualizar o histórico: ') + str(exc)))
 
     def update_preview(self):
-        self.title.setProperty('i18n_verbatim',bool(self.catalog or self.playlist))
-        self.author.setProperty('i18n_verbatim',bool(self.catalog or self.playlist))
+        self.display_preview(self.catalog or self.playlist or {}, self.catalog_url or (self.playlist or {}).get('url'))
+        self.update_preview_size()
+
+    def display_preview(self, catalog, source_url=None):
+        """Present metadata already returned by the worker; never re-extract it."""
+        self.displayed_catalog=catalog
+        visible=bool(catalog)
+        self.preview_metadata.setVisible(visible);self.thumbnail.setVisible(visible)
+        self.title.setProperty('i18n_verbatim',bool(catalog))
+        self.author.setProperty('i18n_verbatim',bool(catalog))
         self.preview_token += 1
         token = self.preview_token
-        catalog = self.catalog or {}
+        if catalog.get('title'):self.title.setText(catalog['title'])
         self.title.setToolTip(catalog.get('title', self.title.text()))
         self.author.setText(catalog.get('author') or (tr('Autor não informado') if catalog else tr('A prévia aparecerá depois da análise.')))
         self.author.setToolTip(self.author.text())
         self.details.setText(message('◷  ' + duration_label(catalog['duration']) if catalog.get('duration') is not None else '—'))
-        self.platform.setText(message(platform_name(self.catalog_url, catalog.get('extractor')) if catalog else 'Playlist' if self.playlist else tr('Vídeo')))
+        self.platform.setText(message(('Playlist · ' if catalog.get('items') is not None else '')+platform_name(source_url, catalog.get('extractor')) if catalog else tr('Vídeo')))
+        if catalog.get('items') is not None:self.details.setText(tr('{count} itens').format(count=catalog.get('count',len(catalog['items']))))
         self.thumbnail.set_duration(duration_label(catalog['duration']) if catalog.get('duration') is not None else '')
         self.thumbnail.set_image(None)
         thumbnail = catalog.get('thumbnail')
         if thumbnail:
-            self.thumbnails.load(thumbnail, lambda image: self.thumbnail.set_image(image) if token == self.preview_token else None)
+            def loaded(image):
+                if token == self.preview_token:self.thumbnail.set_image(image)
+                if hasattr(self,'download_queue'):self.download_queue.refresh()
+            self.thumbnails.load(thumbnail, loaded)
         else: self.thumbnails.cancel()
-        self.update_preview_size()
 
     def update_preview_size(self):
         if not hasattr(self, 'file_size'): return
         size = None
+        if getattr(self,'displayed_catalog',None) is not self.catalog:
+            self.file_size.setText('—');return
         if self.operation_state == 'success' and self.last_path and Path(self.last_path).is_file():
             try: size = Path(self.last_path).stat().st_size
             except OSError: pass
@@ -251,7 +264,9 @@ class Window(QMainWindow):
         self.operation_details.setVisible(self.operation_details.toggle.isChecked())
         self.folder_button.setVisible(bool(self.last_path or self.queue_directory))
         self.open_button.setVisible(bool(self.last_path))
-        self.progress_card.setVisible(bool(self.catalog or self.playlist) and not bool(self.download_queue.active_id))
+        self.progress_card.hide()
+        self.enqueue_button.hide()
+        self.analysis_options.setVisible(bool(self.playlist) or self.advanced.toggle.isChecked())
         self.apply_layout_size()
         self.update_preview_size()
 
@@ -261,17 +276,23 @@ class Window(QMainWindow):
         if self.quality.count():
             self.quality.setItemText(0, tr('Melhor disponível'))
         mode = (self.width()<950, self.width()<1000, self.width()<1050, compact,
-                self.height()>=820, self.height()>=700)
+                self.height()>=820, self.height()>=700,self.width()>=1550)
         if getattr(self, '_layout_mode', None) == mode: return
         self._layout_mode = mode
         self.sidebar.setFixedWidth(190 if self.width() < 1000 else 224 if compact else 258)
         self.main_layout.setContentsMargins(24 if compact else 30, 22, 24 if compact else 30, 20)
-        self.thumbnail.setFixedSize(144,88)
+        self.thumbnail.setFixedSize(300 if self.width()>=1550 else 230 if self.width()>=1180 else 144,
+                                    170 if self.width()>=1550 else 138 if self.width()>=1180 else 88)
         self.open_button.setText(message(tr('Abrir arquivo') if compact else tr('Reproduzir arquivo')))
         self.remove_current_button.setFixedWidth(36)
         from PySide6.QtWidgets import QBoxLayout
         self.settings_destination_row.setDirection(QBoxLayout.Direction.TopToBottom if self.settings_scroll.viewport().width()<640 else QBoxLayout.Direction.LeftToRight)
-        self.controls_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1000 else QBoxLayout.Direction.LeftToRight)
+        for widget in self.preference_fields:self.controls_layout.removeWidget(widget)
+        columns=2 if self.width()<1180 else 4
+        for index,widget in enumerate(self.preference_fields):self.controls_layout.addWidget(widget,index//columns,index%columns)
+        for index in range(4):self.controls_layout.setColumnStretch(index, (140,160,105,245)[index] if columns==4 else 1 if index<2 else 0)
+        if self.width()<1180:self.preview_layout.addWidget(self.quick_preferences)
+        else:self.preview_info_layout.addWidget(self.quick_preferences)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)
         self.actions_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.download_scroll.viewport().width() < 900 else QBoxLayout.Direction.LeftToRight)
 

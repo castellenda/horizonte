@@ -1,3 +1,13 @@
+## Validação atual — 0.8.2
+
+151 casos na suíte completa: 150 aprovados, um ignorado. Oito novos casos cobrem gerenciamento seguro, persistência, FIFO versus exibição, prévia sem nova extração e seleção por mouse. Fonte e EXE passaram em 27 combinações de idioma/tamanho/escala cada: 1920×1080 e 1366×768 nos quatro idiomas, Qt 100/125/150%, mais 850×600 em três escalas. São 189 inspeções de menus por artefato. Limites: tela virtual/offscreen e emulação Qt; escalas nativas do Windows ainda pendentes.
+
+Ferramentas atuais: tools/validate_v082_layout.py [--executable EXE], tools/validate_v082_queue.py --frozen EXE, tools/validate_v082_local_ui.py --frozen EXE, tools/validate_v082_transcription_url.py --frozen --executable EXE. Usar o EXE de dist/HorizonteDownloader-0.8.2; DOWNLOADER_DATA isolado e TEMP/TMP em data/test-temp. A matriz de layout desativa requisições de rede e usa metadados sintéticos/imagem local. A integração de fila usa somente mídia própria em 127.0.0.1.
+
+Executados no EXE: 41 workers de fila sem sobreposição, 20 registros; individual/lotes/playlist/MP3/MKV, adição e remoção durante transferência, erro, cancelamento e pausa. Whisper real por arquivo local e HTTP local, TXT/SRT, preservação de original, cancelamento/retomada e limpeza temporária. Casos de segurança de remoção usam arquivos isolados e SQLite real; confirmam persistência e nenhuma exclusão de mídia. Não houve novo teste público no YouTube ou outros provedores.
+
+Relatórios brutos em data/v082 e validation-v082-*.json; resumo versionado em checkpoints/v0.8.2/validation.json. RELEASE-0.8.2.md lista limites e artefatos. As evidências das versões abaixo permanecem históricas, sem serem apresentadas como novas execuções.
+
 # Testes e evidências — 0.8.1 r2 (referências visuais)
 
 Base técnica v0.8.1-candidate (3f4c7ca), íntegra antes da revisão. Suíte atual: **138 testes, 137 aprovados e um ignorado** por compatibilidade de CPython. Os testes e artefatos da primeira entrega permanecem no checkpoint anterior; não os confundir com novas execuções.

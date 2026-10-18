@@ -47,7 +47,10 @@ def playlist_summary(info, url, on_discovery=None):
         raise ValueError('A playlist está vazia ou nenhum item pôde ser listado.')
     return {'id': str(info.get('id') or ''), 'title': info.get('title') or 'Playlist',
             'url': validate_url(url), 'items': items, 'count': len(items),
-            'reported_count': info.get('playlist_count') or info.get('n_entries')}
+            'reported_count': info.get('playlist_count') or info.get('n_entries'),
+            'thumbnail': info.get('thumbnail') or next((t['url'] for t in reversed(info.get('thumbnails') or []) if t.get('url')), None),
+            'author': info.get('uploader') or info.get('channel') or info.get('creator'),
+            'extractor': info.get('extractor_key') or info.get('extractor')}
 
 
 def select_playlist_format(catalog, kind, container, height=None):

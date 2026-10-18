@@ -110,3 +110,13 @@ class DownloadQueue:
 
     def clear_finished(self):
         self.commit([item for item in self.items if item['status'] in ('pending', 'running')])
+
+    def remove_records(self, identities):
+        """Atomic record-only removal. An active worker always retains its item."""
+        wanted = set(identities)
+        removed = [item['id'] for item in self.items if item['id'] in wanted and item['status'] != 'running']
+        self.commit([item for item in self.items if item['id'] not in removed])
+        return removed
+
+    def clear_completed(self):
+        return self.remove_records(item['id'] for item in self.items if item['status'] == 'completed')

@@ -92,4 +92,12 @@ QPushButton#sourceSegment { background:transparent; color:#b2c3d7; border:none; 
 QPushButton#sourceSegment:checked { background:#203e36; color:#62e9ad; }
 QPushButton#sourceSegment:hover { background:#263b40; }
 QPushButton#sourceSegment:disabled { color:#74879a; }
+QComboBox QAbstractItemView { border:1px solid #35495c; border-radius:0; padding:0; outline:0; }
+QComboBox QAbstractItemView::item { padding:5px 10px; }
+QWidget#queueCell { background:#15232f; border-bottom:1px solid #304151; }
+QWidget#queueCell[active="true"] { background:#19332f; }
+QWidget#queueCell QLabel { border:none; background:transparent; }
+QMenu { background:#1b2836; border:1px solid #35495c; padding:4px; }
+QMenu::item { padding:8px 16px; }
+QMenu::item:selected { background:#315b50; }
 """

@@ -78,3 +78,8 @@ class Store:
         with self.db:
             return self.db.execute('DELETE FROM history WHERE id=?', (str(record_id),)).rowcount > 0
 
+    def clear_history(self):
+        """Remove only verified-history records, preserving settings and media."""
+        with self.db:
+            return self.db.execute('DELETE FROM history').rowcount
+

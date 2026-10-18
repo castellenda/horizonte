@@ -302,7 +302,7 @@ Adicione de 1 a 100 links, um por linha.¦Add 1 to 100 links, one per line.¦Añ
 A fila atingiu o limite de 500 itens. Limpe os finalizados.¦The queue has reached 500 items. Clear finished items.¦La cola alcanzó 500 elementos. Limpia los finalizados.¦Die Warteschlange enthält 500 Einträge. Abgeschlossene entfernen.
 Adicione vídeos individuais à fila. Para playlists, use a análise de playlist.¦Add individual videos to the queue. For playlists, use playlist analysis.¦Añade vídeos individuales a la cola. Para listas, usa el análisis de playlist.¦Einzelne Videos hinzufügen. Für Playlists die Playlist-Analyse verwenden.
 Título¦Title¦Título¦Titel
-VERSÃO 0.8.1¦VERSION 0.8.1¦VERSIÓN 0.8.1¦VERSION 0.8.1
+VERSÃO 0.8.2¦VERSION 0.8.2¦VERSIÓN 0.8.2¦VERSION 0.8.2
 Vídeos e playlists em uma única fila.¦Videos and playlists in one queue.¦Vídeos y listas en una sola cola.¦Videos und Playlists in einer Warteschlange.
 Colar vários links de uma vez¦Paste multiple links¦Pegar varios enlaces¦Mehrere Links einfügen
 Preferências para os próximos itens¦Preferences for new items¦Preferencias para nuevos elementos¦Einstellungen für neue Einträge
@@ -321,3 +321,19 @@ Nenhum item neste filtro.¦No items in this filter.¦No hay elementos en este fi
 {count} com erro¦{count} failed¦{count} con error¦{count} fehlgeschlagen
 {count} cancelados¦{count} cancelled¦{count} cancelados¦{count} abgebrochen
 O YouTube exige confirmação de acesso para esta conexão. A operação foi interrompida. Verifique o vídeo no navegador ou tente novamente mais tarde. Para transcrever, você pode usar um arquivo local obtido por um meio autorizado.¦YouTube requires access confirmation for this connection. The operation was stopped. Check the video in your browser or try again later. For transcription, you can use a local file obtained through an authorized method.¦YouTube exige confirmar el acceso para esta conexión. La operación se ha detenido. Compruebe el vídeo en el navegador o inténtelo más tarde. Para transcribir, puede usar un archivo local obtenido por un medio autorizado.¦YouTube verlangt eine Zugriffsbestätigung für diese Verbindung. Der Vorgang wurde angehalten. Prüfen Sie das Video im Browser oder versuchen Sie es später erneut. Für die Transkription können Sie eine auf autorisiertem Weg erhaltene lokale Datei verwenden.
+A ordem visual não altera o processamento FIFO.¦The display order does not change FIFO processing.¦El orden visual no cambia el procesamiento FIFO.¦Die Anzeige-Reihenfolge ändert die FIFO-Verarbeitung nicht.
+Analisando…¦Analyzing…¦Analizando…¦Analyse…
+Ações do download¦Download actions¦Acciones de descarga¦Download-Aktionen
+Limpar concluídos¦Clear completed¦Limpiar completados¦Abgeschlossene entfernen
+Limpar histórico¦Clear history¦Borrar historial¦Verlauf leeren
+Ordem de execução¦Processing order¦Orden de ejecución¦Verarbeitungsreihenfolge
+Posição na fila: {position}¦Queue position: {position}¦Posición en la cola: {position}¦Position in der Warteschlange: {position}
+Processando…¦Processing…¦Procesando…¦Verarbeitung…
+Recentes primeiro¦Newest first¦Más recientes primero¦Neueste zuerst
+Remover da lista¦Remove from list¦Quitar de la lista¦Aus der Liste entfernen
+Remover selecionados ({count})¦Remove selected ({count})¦Quitar seleccionados ({count})¦Ausgewählte entfernen ({count})
+Remover todos os registros do histórico? Os arquivos baixados serão mantidos.¦Remove all history records? Downloaded files will be kept.¦¿Borrar todos los registros del historial? Se conservarán los archivos descargados.¦Alle Verlaufseinträge entfernen? Heruntergeladene Dateien bleiben erhalten.
+Selecionar download¦Select download¦Seleccionar descarga¦Download auswählen
+Seleção desmarcada ao trocar o filtro.¦Selection cleared when changing the filter.¦Selección desmarcada al cambiar el filtro.¦Auswahl beim Filterwechsel aufgehoben.
+{count} itens¦{count} items¦{count} elementos¦{count} Einträge
+{selected} selecionados · {total} itens no total¦{selected} selected · {total} total items¦{selected} seleccionados · {total} elementos en total¦{selected} ausgewählt · {total} Einträge insgesamt

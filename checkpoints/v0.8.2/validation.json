@@ -1,0 +1,640 @@
+{
+  "version": "0.8.2",
+  "status": "candidate for user visual review",
+  "base_tag": "v0.8.1-youtube-test-candidate",
+  "base_commit": "7b98b8840b13cf3b2d2e85c1c30144f4c9f6305a",
+  "unit_tests": {
+    "total": 151,
+    "passed": 150,
+    "skipped": 1
+  },
+  "management_cases": 8,
+  "mouse_selectors_tested": 7,
+  "layout": {
+    "source": {
+      "passed": true,
+      "cases": 27,
+      "menus_checked": 189,
+      "qt_dpi_emulation": true,
+      "native_windows_dpi_tested": false,
+      "cases_tested": [
+        {
+          "language": "pt_BR",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            850,
+            600
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            850,
+            600
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            850,
+            600
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        }
+      ]
+    },
+    "frozen": {
+      "passed": true,
+      "cases": 27,
+      "menus_checked": 189,
+      "qt_dpi_emulation": true,
+      "native_windows_dpi_tested": false,
+      "cases_tested": [
+        {
+          "language": "pt_BR",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "en",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "es",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1920,
+            1080
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "de",
+          "size": [
+            1366,
+            768
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            850,
+            600
+          ],
+          "scale": "1",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            850,
+            600
+          ],
+          "scale": "1.25",
+          "all_menus_multi_option_and_keyboard_pass": true
+        },
+        {
+          "language": "pt_BR",
+          "size": [
+            850,
+            600
+          ],
+          "scale": "1.5",
+          "all_menus_multi_option_and_keyboard_pass": true
+        }
+      ]
+    }
+  },
+  "frozen_local_queue": {
+    "passed": true,
+    "frozen_worker": true,
+    "cases": [
+      {
+        "case": "individual",
+        "passed": true
+      },
+      {
+        "case": "queue-2",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 2,
+        "fifo_verified": true
+      },
+      {
+        "case": "queue-3",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 3,
+        "fifo_verified": true
+      },
+      {
+        "case": "queue-4",
+        "passed": true,
+        "snapshotted_height": 720,
+        "verified_files": 4,
+        "fifo_verified": true
+      },
+      {
+        "case": "append-remove-cancel-continue",
+        "passed": true,
+        "navigation_and_live_language": true
+      },
+      {
+        "case": "HTTP-error-continues",
+        "passed": true
+      },
+      {
+        "case": "pause-and-continue",
+        "passed": true
+      },
+      {
+        "case": "analyzed-enqueue-MKV",
+        "passed": true
+      },
+      {
+        "case": "audio-queue-MP3",
+        "passed": true
+      },
+      {
+        "case": "primary-entry-without-manual-analysis",
+        "passed": true
+      },
+      {
+        "case": "native-playlist-in-central-queue",
+        "passed": true,
+        "verified_items": 2
+      }
+    ],
+    "workers_started": 41,
+    "no_overlapping_worker_starts": true,
+    "heartbeat_events": 4873,
+    "history_records": 20,
+    "public_provider_tests": false,
+    "fixture": "Owned HLS video+audio at 720p/1080p over loopback; native yt-dlp extraction."
+  },
+  "frozen_local_transcription": {
+    "passed": true,
+    "frozen_worker": true,
+    "native_dialog_function_called_with_mock_selection": true,
+    "local_file_analyzed": true,
+    "actual_transcription_completed": true,
+    "language_changed_during_operation": true,
+    "navigation_kept_worker_running": true,
+    "source_preserved": true,
+    "heartbeat_count": 137,
+    "preview_copied": true,
+    "folder_action_dispatched": true
+  },
+  "frozen_http_transcription": {
+    "frozen_worker": true,
+    "passed": true,
+    "cancelled_during_transcription": true,
+    "preserved_blocks": 1,
+    "resumed_without_repeating_committed_blocks": true,
+    "temporary_media_cleaned": true,
+    "heartbeat_events": 158,
+    "copy_text_passed": true
+  },
+  "preservation": {
+    "immutable_resources_equal": 2009,
+    "immutable_resources_linked": 2009,
+    "immutable_bytes_reused": 4403349739,
+    "dependencies_changed": false
+  },
+  "download_and_whisper_worker_sources_unchanged": true,
+  "display_sort_does_not_reorder_fifo": true,
+  "selection_cleared_on_filter_change": true,
+  "active_record_removal_protected": true,
+  "queue_clear_completed_only": true,
+  "history_clear_confirmed_record_only": true,
+  "files_and_settings_preserved_after_restart": true,
+  "preview_reuses_analysis_and_thumbnail_cache": true,
+  "redraw_does_not_call_extractor": true,
+  "youtube_requests_in_this_update": 0,
+  "public_provider_tests": false,
+  "cookies_sessions_credentials_accessed": false,
+  "installer_generated": true,
+  "installer_installed": false,
+  "installer_fully_extracted": false,
+  "clean_windows_tested": false,
+  "limitations": [
+    "Qt virtual screen and DPI emulation; native Windows DPI validation pending.",
+    "Public-provider final validation not performed; no new YouTube tests.",
+    "File chooser and folder dispatch mocked; actual workers/media processing/Whisper inference tested.",
+    "Unsigned candidate; corresponding-source redistribution review remains pending."
+  ],
+  "new_items_visible_after_scrolling_to_bottom": true,
+  "active_row_kept_visible": true,
+  "final_exe_sha256": "c7eba51a82edc01fb01260dea9546012fc534d9c50c0554d57404d77bc8e6aa4"
+}

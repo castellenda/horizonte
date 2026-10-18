@@ -1,0 +1,50 @@
+{
+  "version": "0.8.2",
+  "candidate_only": true,
+  "compiled_exe_sha256": "c7eba51a82edc01fb01260dea9546012fc534d9c50c0554d57404d77bc8e6aa4",
+  "parts": [
+    {
+      "file": "HorizonteDownloader_Setup_0.8.2-1.bin",
+      "bytes": 1797713920,
+      "sha256": "0ce27c303c694027569515447f78eed3fc8861f2e4e2562f876070f403694345"
+    },
+    {
+      "file": "HorizonteDownloader_Setup_0.8.2-2.bin",
+      "bytes": 1193001353,
+      "sha256": "28f76caa073d5ec5608276eac79b31afa4d93f2a83feb0f1595514d2744f4957"
+    },
+    {
+      "file": "HorizonteDownloader_Setup_0.8.2.exe",
+      "bytes": 2285831,
+      "sha256": "a19626deb2cfee2328cf92805e4acbf0d6272404dfdb4e786a385d2efcc75484"
+    }
+  ],
+  "total_bytes": 2993001104,
+  "installer_source_files": {
+    "installer/HorizonteDownloader.iss": "68459b213ed51ee0f761b50c75601b10fd243ed814e23d0d1b5a672eba610a65",
+    "installer/installer-info.txt": "fd6987cdf0b7fa9fc3f64d5d6bced35d07cd9ca0479100fc486de22dcc46177e"
+  },
+  "dependencies": {
+    "versions": {
+      "yt-dlp": "2026.8.19",
+      "yt-dlp-ejs": "0.8.0",
+      "curl_cffi": "0.16.3",
+      "cffi": "2.1.1",
+      "certifi": "2026.2.25",
+      "PySide6-Essentials": "6.12.0"
+    },
+    "yt_dlp_code_version": "2026.08.19",
+    "ejs_code_version": "0.8.0",
+    "ejs_expected_version": "0.8.0",
+    "ejs_scripts_match": {
+      "core": true,
+      "lib": true
+    }
+  },
+  "javascript": {
+    "runtime": "node",
+    "version": "v24.19.0",
+    "permission_probe_passed": true,
+    "youtube_challenge_tested": false
+  }
+}

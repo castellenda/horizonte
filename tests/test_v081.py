@@ -123,8 +123,8 @@ class UnifiedQueue(unittest.TestCase):
         q.model.get(ids[0])['percent']=44;q.update_progress() # Active row is hidden.
         q.set_filter('active')
         self.assertEqual(q.table.rowCount(),2)
-        self.assertIn('44%',q.table.item(0,1).text())
-        q.table.selectRow(1);q.remove_selected()
+        self.assertEqual(q.active_bar.value(),44)
+        q.row_checks[ids[1]].setChecked(True);q.remove_selected()
         self.assertIsNone(q.model.get(ids[1]));self.assertIsNotNone(q.model.get(ids[2]))
         self.assertEqual(q.active_id,ids[0])
 
@@ -139,7 +139,7 @@ class UnifiedQueue(unittest.TestCase):
         self.assertEqual(q.filter,'active');self.assertIn('1 completed',q.summary.text())
         self.assertEqual(q.table.item(0,0).text(),'Configurações')
         q.clear_button.click()
-        self.assertEqual([item['id'] for item in q.model.items],[ids[0]])
+        self.assertEqual([item['id'] for item in q.model.items],[ids[0],ids[2]]) # Only completed records are cleared.
 
     def test_transcription_percent_labels_follow_unknown_and_known_progress(self):
         p=self.window.transcription_page

@@ -1,20 +1,20 @@
 #define AppName "Horizonte Downloader"
-#define AppVersion "0.8.1"
-#define ExeName "HorizonteDownloader-0.8.1.exe"
+#define AppVersion "0.8.2"
+#define ExeName "HorizonteDownloader-0.8.2.exe"
 #ifndef DistributionRoot
-#define DistributionRoot "..\dist\HorizonteDownloader-0.8.1-r2"
+#define DistributionRoot "..\dist\HorizonteDownloader-0.8.2"
 #endif
 
 [Setup]
-AppId={{A49ECA4C-2D51-464B-B384-553BE5020810}
+AppId={{6C07645A-5B07-44B2-BF97-082D2A831870}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
 AppPublisher=Horizonte Downloader
-DefaultDirName={localappdata}\Programs\Horizonte Downloader 0.8.1
+DefaultDirName={localappdata}\Programs\Horizonte Downloader 0.8.2
 UsePreviousAppDir=no
 UsePreviousGroup=no
-DefaultGroupName=Horizonte Downloader 0.8.1
+DefaultGroupName=Horizonte Downloader 0.8.2
 DisableDirPage=no
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -22,7 +22,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.19045
 OutputDir=..\installer-output
-OutputBaseFilename=HorizonteDownloader_Setup_0.8.1
+OutputBaseFilename=HorizonteDownloader_Setup_0.8.2
 SetupIconFile=..\assets\horizonte.ico
 UninstallDisplayIcon={app}\{#ExeName}
 UninstallDisplayName={#AppName}
@@ -35,7 +35,7 @@ SlicesPerDisk=1
 SetupLogging=yes
 CloseApplications=yes
 RestartApplications=no
-VersionInfoVersion=0.8.1.0
+VersionInfoVersion=0.8.2.0
 VersionInfoProductName={#AppName}
 VersionInfoDescription=Instalador do Horizonte Downloader
 InfoBeforeFile=installer-info.txt
@@ -53,7 +53,7 @@ Source: "..\THIRD-PARTY.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\Horizonte Downloader"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#ExeName}"
-Name: "{autodesktop}\Horizonte Downloader 0.8.1"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#ExeName}"; Tasks: desktopicon
+Name: "{autodesktop}\Horizonte Downloader 0.8.2"; Filename: "{app}\{#ExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\{#ExeName}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#ExeName}"; Description: "Abrir o Horizonte Downloader"; Flags: nowait postinstall skipifsilent
