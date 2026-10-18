@@ -1,3 +1,7 @@
+# 0.9.2 — ajuste de cópia ainda não empacotado
+
+Nenhuma compilação, instalador ou nova distribuição neste ajuste. O EXE em dist/HorizonteDownloader-0.9.2 corresponde à base 32bbbda e não inclui a correção posterior do aviso. build-source-manifest.json continua descrevendo exatamente esse build anterior. Não promover o hash da fonte nova a prova de um EXE não recompilado. Checkpoint da fonte: checkpoints/v0.9.2/copy-feedback-cursor.json.
+
 # Build 0.9.1
 
 `tools/build_companion.py --version 0.9.1` e `tools/build_code_update.py --version 0.9.1 --output-dir dist/HorizonteDownloader-0.9.1`. Aplicativo/host FileVersion 0.9.1.0; extensão 0.9.1, ID estável. Recursos reutilizados por links NTFS, traduções independentes; predecessoras preservadas. Sem setup. Runtime offline e casos no EXE real conferidos. Consulte RELEASE-0.9.1.md.

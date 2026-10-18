@@ -1,3 +1,7 @@
+# 0.9.2 — feedback de cópia junto ao cursor (somente código)
+
+Base entregue preservada no commit 32bbbda; ajuste isolado em fix/0.9.2-copy-feedback-cursor. Tooltip único, sem foco/input, centralizado acima do clique global e limitado à área útil do monitor. Fonte e espaçamento menores; 1 s sólido + 700 ms fade. Cliques seguintes reposicionam/reiniciam. Sete testes focados, quinze execuções (quatro em três escalas Qt e três regressões existentes), sem rede pública. Consulte checkpoints/v0.9.2/copy-feedback-cursor.json. EXE existente preservado, não recompilado; escopo 0.9.3 não iniciado.
+
 # Candidata 0.9.1 — Companion
 
 Sobre 61ed832, portátil/host/extensão 0.9.1; sem instalador. Auto-start configurável, progresso real e ações de mídia verificadas. Leia RELEASE-0.9.1.md; Chrome e interação nativa indicados como pendentes até validação. Mantido armazenamento 0.9. Teste de abertura normal autorizado restaurou os dois arquivos originais por SHA-256.

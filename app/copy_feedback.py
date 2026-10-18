@@ -1,26 +1,56 @@
-"""One reusable child overlay anchored to the copy control without layout changes."""
+"""One owned, non-interactive tooltip near the copy click in Qt logical coordinates."""
 from PySide6.QtCore import Qt,QTimer,QPropertyAnimation,QPoint
+from PySide6.QtGui import QCursor,QGuiApplication,QPainter,QColor
 from PySide6.QtWidgets import QLabel,QGraphicsOpacityEffect
+
+def position_above(point,size,area,gap=6):
+    """Center above the click; flip below at the top edge, then clamp to work area."""
+    x=point.x()-size.width()//2
+    y=point.y()-size.height()-gap
+    if y<area.top():y=point.y()+gap
+    return QPoint(max(area.left(),min(x,area.right()-size.width()+1)),
+                  max(area.top(),min(y,area.bottom()-size.height()+1)))
 
 class CopyFeedback(QLabel):
     def __init__(self,parent):
-        super().__init__(parent)
+        super().__init__(parent,Qt.WindowType.ToolTip|Qt.WindowType.FramelessWindowHint|
+                         Qt.WindowType.WindowTransparentForInput|Qt.WindowType.WindowDoesNotAcceptFocus|
+                         Qt.WindowType.NoDropShadowWindowHint)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setProperty('i18n_verbatim',True)
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.background='#55E2AB'
         self.effect=QGraphicsOpacityEffect(self);self.setGraphicsEffect(self.effect)
-        self.timer=QTimer(self);self.timer.setSingleShot(True);self.timer.setInterval(2000)
-        self.fade=QPropertyAnimation(self.effect,b'opacity',self);self.fade.setDuration(1000)
+        self.timer=QTimer(self);self.timer.setSingleShot(True);self.timer.setInterval(1000)
+        self.timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self.fade=QPropertyAnimation(self.effect,b'opacity',self);self.fade.setDuration(700)
         self.fade.setStartValue(1.0);self.fade.setEndValue(0.0)
         self.timer.timeout.connect(self.fade.start);self.fade.finished.connect(self.hide)
         self.hide()
 
-    def present(self,anchor,text,success=True):
+    def paintEvent(self,event):
+        # Translucent top-level tooltips need an explicit rounded background.
+        painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen);painter.setBrush(QColor(self.background))
+        painter.drawRoundedRect(self.rect(),4,4);painter.end()
+        super().paintEvent(event)
+
+    def present(self,anchor,text,success=True,global_pos=None):
         self.timer.stop();self.fade.stop();self.effect.setOpacity(1.0)
         self.setText(text)
-        self.setStyleSheet('QLabel {background:'+('#55E2AB' if success else '#ED707A')+';color:#0D2021;border:none;border-radius:5px;padding:6px 12px;}')
+        self.background='#55E2AB' if success else '#ED707A'
+        parent=self.parentWidget();font=parent.font()
+        pixels=font.pixelSize() if font.pixelSize()>0 else font.pointSizeF()*parent.logicalDpiY()/72
+        self.font_pixels=max(1,round(pixels*.9))
+        self.setStyleSheet('QLabel {background:'+self.background+
+                          f';color:#0D2021;border:none;border-radius:4px;font-size:{self.font_pixels}px;padding:5px 11px;}}')
         self.adjustSize()
-        point=anchor.mapTo(self.parentWidget(),QPoint(0,0))
-        x=max(0,min(point.x(),self.parentWidget().width()-self.width()))
-        y=max(0,point.y()-self.height()-6)
-        self.move(x,y);self.show();self.raise_();self.timer.start()
+        point=QPoint(global_pos) if global_pos is not None else QCursor.pos()
+        screen=QGuiApplication.screenAt(point) or anchor.screen() or QGuiApplication.primaryScreen()
+        # QCursor, QScreen and QWidget.move all use logical coordinates: no DPR
+        # multiplication, including monitors left of/above the primary screen.
+        if screen:self.move(position_above(point,self.size(),screen.availableGeometry()))
+        self.show();self.raise_();self.timer.start()

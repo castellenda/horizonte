@@ -30,9 +30,10 @@ def run(output):
     for language in ['pt_BR','en','es','de']:
         set_locale(language);assert page.copy_text();app.processEvents()
         page.grab().save(str(base/('copy-'+language+'.png')))
+        page.copy_feedback.grab().save(str(base/('copy-notice-'+language+'.png')))
         checks[language]=page.copy_feedback.text()
-    start=time.monotonic();wait(2200);checks['fade_started']=0<page.copy_feedback.effect.opacity()<1
-    wait(1050);checks['hidden_after_fade']=page.copy_feedback.isHidden();checks['elapsed']=time.monotonic()-start
+    start=time.monotonic();wait(1200);checks['fade_started']=0<page.copy_feedback.effect.opacity()<1
+    wait(700);checks['hidden_after_fade']=page.copy_feedback.isHidden();checks['elapsed']=time.monotonic()-start
     assert checks['fade_started'] and checks['hidden_after_fade']
     window._closing=True;window.close();app.processEvents()
     (base/'validation.json').write_text(json.dumps(checks,indent=2),encoding='utf-8')

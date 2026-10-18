@@ -45,10 +45,10 @@ class Visual092(unittest.TestCase):
             notice=page.copy_feedback
             self.assertEqual(notice.alignment(),Qt.AlignmentFlag.AlignCenter)
             self.assertEqual(notice.effect.opacity(),1.0);self.assertFalse(notice.isHidden())
-            QTest.qWait(2200);self.assertGreater(notice.effect.opacity(),0);self.assertLess(notice.effect.opacity(),1)
+            QTest.qWait(1200);self.assertGreater(notice.effect.opacity(),0);self.assertLess(notice.effect.opacity(),1)
             page.copy_text();self.assertEqual(notice.effect.opacity(),1.0)
-            QTest.qWait(1800);self.assertEqual(notice.effect.opacity(),1.0)
-            QTest.qWait(1450);self.assertTrue(notice.isHidden())
+            QTest.qWait(800);self.assertEqual(notice.effect.opacity(),1.0)
+            QTest.qWait(1050);self.assertTrue(notice.isHidden())
             with patch('app.transcription_view.QApplication.clipboard',side_effect=RuntimeError('owned failure')):
                 self.assertFalse(page.copy_text());self.assertNotEqual(notice.text(),tr('Copiado!'))
         finally:clipboard.setMimeData(saved);set_locale('pt_BR')

@@ -7,7 +7,7 @@ import time
 import uuid
 from pathlib import Path
 from PySide6.QtCore import QProcess,QTimer,QUrl,Qt
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtGui import QDesktopServices,QCursor
 from PySide6.QtWidgets import (QApplication,QComboBox,QFileDialog,QFrame,QHBoxLayout,QLabel,
     QLineEdit,QPlainTextEdit,QProgressBar,QPushButton,QScrollArea,QVBoxLayout,QWidget,QBoxLayout)
 from .paths import data_dir,root,default_download_dir
@@ -110,14 +110,15 @@ class TranscriptionPage(QScrollArea):
         self.update_layout_size()
 
     def copy_text(self):
+        point=QCursor.pos()
         try:
             clipboard=QApplication.clipboard();text=self.preview.toPlainText()
             clipboard.setText(text)
             if clipboard.text()!=text:raise RuntimeError('Clipboard did not retain text')
         except Exception:
-            self.copy_feedback.present(self.copy_button,tr('Não foi possível copiar.'),False)
+            self.copy_feedback.present(self.copy_button,tr('Não foi possível copiar.'),False,global_pos=point)
             return False
-        self.copy_feedback.present(self.copy_button,tr('Copiado!'))
+        self.copy_feedback.present(self.copy_button,tr('Copiado!'),global_pos=point)
         return True
 
     def update_progress_values(self,*args):

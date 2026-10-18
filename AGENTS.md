@@ -1,3 +1,7 @@
+# 0.9.2 — ajuste pontual do feedback de cópia
+
+Branch fix/0.9.2-copy-feedback-cursor, base 32bbbda (0.9.2 entregue preservada). Leia checkpoints/v0.9.2/copy-feedback-cursor.json. Aviso de cópia junto ao cursor em coordenadas globais lógicas Qt, 1000 ms sólido + 700 ms fade; apenas fonte, sem nova compilação. EXE 0.9.2 anterior não inclui este ajuste. Motor, Companion, layout e traduções preservados. O CHECKPOINT.json da raiz ainda é o manifesto histórico da 0.8.2; não descartá-lo nem tentar zerar suas divergências intencionais.
+
 # 0.9.1 — Companion
 
 Branch feature/0.9.1-companion sobre 61ed832. Candidata portátil dist/HorizonteDownloader-0.9.1, extensão e host correspondentes; nenhum instalador. Leia RELEASE-0.9.1.md e checkpoints/v0.9.1/validation.json. Preferência auto-start padrão ligada, pausa/FIFO e recibos preservados; card consulta worker real por ID. Dados da família 0.9 mantidos. Não reative o fixture antigo nem repita testes públicos. Checkpoint anterior abaixo é histórico.

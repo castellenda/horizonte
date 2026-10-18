@@ -1,3 +1,7 @@
+# 0.9.2 — cópia junto ao cursor
+
+Executados quatro testes de test_copy_feedback_cursor.py nas escalas Qt 1, 1.5 e 2 (12 execuções), e três testes existentes de test_visual_092.py (3 execuções), todos aprovados. Cópia por clique Qt com clipboard real isolado, falha de confirmação, quatro idiomas, timer de 1000 ms/fade de 700 ms, reinício durante fade, nova posição, foco preservado, transparência ao mouse, pixels do fundo verde e limites de áreas úteis/monitores com coordenadas negativas. Geometria multimonitor sintética e DPI emulado, sem alegar ensaio físico em vários monitores. Evidências: data/copy-feedback-092. Sem testes online, build ou inferência.
+
 # Companion 0.9.1
 
 202 casos: 201 aprovados/um skip. Depois 27 testes Companion aprovados. Fonte/EXE: HTTP próprio, análise/download/processamento/conclusão, FIFO/pausa/preferência, popup renderizado, encerramento/reabertura, arquivos verificados, shell de pasta/player, erro/cancelamento/retry e reinício. Cold start normal validado via host; dois estados originais restaurados por SHA-256. Brave completo e Edge Native/download local; Chrome e interação de toolbar estão delimitados em RELEASE-0.9.1.md. Nenhum teste YouTube/Vimeo/X ou inferência nova. Logs/evidências em data/companion-0.9.1.
