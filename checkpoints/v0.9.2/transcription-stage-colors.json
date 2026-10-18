@@ -1,0 +1,52 @@
+{
+  "version": "0.9.2",
+  "baseline_commit": "2c94d151f4cc9de3d5b08c854339b63e08708b28",
+  "status": "validated source only; no rebuild",
+  "scope": "independent colors for transcription-page progress bars; no backend or layout changes",
+  "colors": {
+    "analyzing": "#62C5E8",
+    "extracting": "#E6B65E",
+    "transcribing": "#538FFF",
+    "completed": "#55E2AB",
+    "failed": "#ED707A",
+    "cancelled": "#667382"
+  },
+  "source_files": {
+    "app/transcription_view.py": "e686a9741d9f0578a11c2ce21fc51081d5e83b34c6cf73ee14284b55bd9ff659",
+    "tests/test_transcription_stage_colors.py": "f69d3d406b7ef93ecd63a2c982017d00decf093e5433162f5197ac85ef1c1d46",
+    "AGENTS.md": "0932abca7e81ae1fedcf092cc059a7212579acbfb1621ca62ea239eac6007301",
+    "PROJECT_STATE.md": "5a50954f92d17c4954e910ba5741faa25827787ba865578f3eead82ecac977e4",
+    "BUILD.md": "600b9ef0667e1da361970f2587427a3ab83e2c98411ca37b20a76ab898b61dab",
+    "TESTS.md": "a5aea19bdb042e927a3b1e85204d70821b2e06c0fb7e1fcd87060989ff610f81"
+  },
+  "preserved_files": {
+    "app/copy_feedback.py": "eb91e2e53449cb84a1230f3afd7ec2384deb67b850143d197da0d8e35883f23d",
+    "app/transcription.py": "0baff6df96006a4e7c9b8d7f1ccc5a555a54400fb23f108934e309c98d54e0ee",
+    "app/worker.py": "dd97650e53ce0ccce67483efe874881afe78e72a4d44dd4b81fbd5891992c7dc",
+    "app/interface.py": "96b7b4ae437cc5eb459ee1e57dbeec9684a0a75a38c15ac76d9ea7cf61ad5f99",
+    "app/ui.py": "dae6d3757a0d3bccba30eac8d0eaa17cda967f94dc788c2604d439cdc2ecd4a9",
+    "app/status_palette.py": "52c574cb6cd4a8660501589928ce9da063ca414aae19d094ce78c55609395f8a",
+    "companion/native_host.py": "d2ba1aede63c19c19e3464aa120eae658f9681208dc1a071a2ae32b6a7be49fa",
+    "companion/extension/background.js": "51dfb17c88332178922dc358ee50ce0667076eb30e75e570d56e4cabcbb731f7",
+    "companion/extension/popup.js": "c582af3de5b0005535e8bdc9186af9536479fbbc746252626be9a530c7c6b4db",
+    "companion/extension/manifest.json": "8f90d5abed8b066d2aed2a150860d8c59efe999bc2fbfda4c50e3446fb349470",
+    "main.py": "21fe5ae187e3438433c84f7e857a628a41dffba9d8732cf58682a81ea43b298b",
+    "requirements.lock.txt": "a06d95456a7f0040705fa34bbd430e26f5a11ff2af27da01b3b7f9e9d04eb4c3"
+  },
+  "tests": {
+    "total": 21,
+    "passed": 21,
+    "new_stage_cases": 7,
+    "existing_progress_cases": 10,
+    "copy_cases": 4,
+    "public_requests": 0,
+    "worker_or_model_executed": false,
+    "evidence": "data/transcription-colors-092"
+  },
+  "compilation": {
+    "new_executable": false,
+    "new_installer": false,
+    "existing_092_contains_fix": false,
+    "next_build": "0.9.3"
+  }
+}

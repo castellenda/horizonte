@@ -1,3 +1,7 @@
+# 0.9.2 — cores independentes das etapas de Transcrever
+
+Correção somente na apresentação de app/transcription_view.py, sobre 2c94d15. Checkpoint mais recente: checkpoints/v0.9.2/transcription-stage-colors.json. Mantém o ajuste Copiado! anterior sem alteração. Sem build ou instalador; as duas correções visuais de fonte aguardam a futura compilação 0.9.3. Não confundir o EXE antigo 0.9.2 com a fonte corrigida.
+
 # 0.9.2 — ajuste pontual do feedback de cópia
 
 Branch fix/0.9.2-copy-feedback-cursor, base 32bbbda (0.9.2 entregue preservada). Leia checkpoints/v0.9.2/copy-feedback-cursor.json. Aviso de cópia junto ao cursor em coordenadas globais lógicas Qt, 1000 ms sólido + 700 ms fade; apenas fonte, sem nova compilação. EXE 0.9.2 anterior não inclui este ajuste. Motor, Companion, layout e traduções preservados. O CHECKPOINT.json da raiz ainda é o manifesto histórico da 0.8.2; não descartá-lo nem tentar zerar suas divergências intencionais.

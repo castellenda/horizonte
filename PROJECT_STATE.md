@@ -1,3 +1,7 @@
+# 0.9.2 — barras de Transcrever por etapa (somente código)
+
+Análise azul-claro, extração/preparação amarela, transcrição azul, etapa confirmada concluída verde, erro vermelho e cancelamento cinza-escuro. As duas barras são independentes; progresso de bytes a 100% não é confundido com conclusão verificada da etapa e transcrição a 100% só fica verde após complete. Percentuais conhecidos e desconhecidos preservados; Analisar continua opcional e não inicia transcrição. Copiado!, backend, layout, versão e Companion inalterados. 21 testes focados aprovados. Checkpoint: checkpoints/v0.9.2/transcription-stage-colors.json. Sem recompilação; o EXE anterior não incorpora estas mudanças.
+
 # 0.9.2 — feedback de cópia junto ao cursor (somente código)
 
 Base entregue preservada no commit 32bbbda; ajuste isolado em fix/0.9.2-copy-feedback-cursor. Tooltip único, sem foco/input, centralizado acima do clique global e limitado à área útil do monitor. Fonte e espaçamento menores; 1 s sólido + 700 ms fade. Cliques seguintes reposicionam/reiniciam. Sete testes focados, quinze execuções (quatro em três escalas Qt e três regressões existentes), sem rede pública. Consulte checkpoints/v0.9.2/copy-feedback-cursor.json. EXE existente preservado, não recompilado; escopo 0.9.3 não iniciado.

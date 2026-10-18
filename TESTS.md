@@ -1,3 +1,7 @@
+# 0.9.2 — cores independentes de extração/transcrição
+
+21 testes locais aprovados: sete novos em test_transcription_stage_colors.py, dez existentes em test_v081.py e quatro em test_copy_feedback_cursor.py. Eventos simulados de análise opcional, arquivo local, progresso conhecido/desconhecido, GPU/CPU, conclusão/exportação, falha, cancelamento, nova operação e encerramento inesperado. Comparação dos pixels reais das barras confirmou extração amarela, áudio concluído verde e transcrição azul. Cópia/foco/animação preservados. Sem rede pública, inferência, novo EXE ou instalador. Logs em data/transcription-colors-092.
+
 # 0.9.2 — cópia junto ao cursor
 
 Executados quatro testes de test_copy_feedback_cursor.py nas escalas Qt 1, 1.5 e 2 (12 execuções), e três testes existentes de test_visual_092.py (3 execuções), todos aprovados. Cópia por clique Qt com clipboard real isolado, falha de confirmação, quatro idiomas, timer de 1000 ms/fade de 700 ms, reinício durante fade, nova posição, foco preservado, transparência ao mouse, pixels do fundo verde e limites de áreas úteis/monitores com coordenadas negativas. Geometria multimonitor sintética e DPI emulado, sem alegar ensaio físico em vários monitores. Evidências: data/copy-feedback-092. Sem testes online, build ou inferência.

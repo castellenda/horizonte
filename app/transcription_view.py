@@ -17,6 +17,7 @@ from .transcription import task_directory,cleanup_media,atomic_json
 from .interface import button,label,compact
 from .segmented import SourceSwitch
 from .selectors import ComboBox as QComboBox
+from .status_palette import colorize
 
 
 class TranscriptionPage(QScrollArea):
@@ -68,6 +69,7 @@ class TranscriptionPage(QScrollArea):
         self.transcription_percent=label('0%','fieldLabel');self.transcription_percent.setAlignment(Qt.AlignmentFlag.AlignRight)
         transcript_heading=QHBoxLayout();transcript_heading.addWidget(self.transcription_label,1);transcript_heading.addWidget(self.transcription_percent);progress.addLayout(transcript_heading)
         self.transcription=QProgressBar();self.transcription.setFormat('Transcrição: %p%');self.transcription.setTextVisible(False);progress.addWidget(self.transcription)
+        self.reset_stage_colors()
         self.audio.valueChanged.connect(self.update_progress_values);self.transcription.valueChanged.connect(self.update_progress_values)
         self.timing=label('','muted');self.timing.setWordWrap(True)
         self.processor_label=label('','muted');self.processor_label.setWordWrap(True)
@@ -124,6 +126,24 @@ class TranscriptionPage(QScrollArea):
     def update_progress_values(self,*args):
         for bar,value in ((self.audio,self.audio_percent),(self.transcription,self.transcription_percent)):
             value.setText(f'{max(0,bar.value())}%' if bar.maximum() else '—')
+
+    def reset_stage_colors(self):
+        colorize(self.audio,'waiting');colorize(self.transcription,'waiting')
+        self.progress_stage=self.audio
+
+    def show_stage_color(self,text):
+        # Interpret original worker stage messages before presentation translation.
+        # This is UI state only; the worker and its workflow are unchanged.
+        if text.startswith('Analisando'):
+            self.progress_stage=self.audio;colorize(self.audio,'analyzing')
+        elif text.startswith(('Preparando o áudio','Extraindo o áudio')):
+            self.progress_stage=self.audio;colorize(self.audio,'processing')
+        elif text.startswith(('Carregando Whisper','CPU:','Transcrevendo bloco','Exportando e verificando')):
+            colorize(self.audio,'completed')
+            self.progress_stage=self.transcription;colorize(self.transcription,'downloading')
+
+    def color_stage_failure(self,state):
+        if self.progress_stage.property('taskState')!='completed':colorize(self.progress_stage,state)
 
     def update_layout_size(self,*args):
         if not hasattr(self,'controls_row'):return
@@ -217,6 +237,7 @@ class TranscriptionPage(QScrollArea):
             self.window.store.set('transcription_destination',job['destination'])
         except (OSError,ValueError) as exc:self.status.setText(message(str(exc)));return
         self.buffer='';self.result=False;self.cancelled=False;self.paths=[];self.started=time.monotonic();self.eta=None
+        self.reset_stage_colors();self.audio.setRange(0,100);self.transcription.setRange(0,100)
         self.preview.clear();self.preview.hide();self.copy_button.hide();self.log.clear();self.audio.setValue(0);self.transcription.setValue(0);self.audio_label.setText(message(self.audio_prefix()+'0%'));self.transcription_label.setText(message('Transcrição: 0%'));self.folder_button.setEnabled(False)
         self.process=QProcess(self);self.process.readyReadStandardOutput.connect(self.read)
         self.process.readyReadStandardError.connect(self.read_error);self.process.finished.connect(self.finished)
@@ -253,24 +274,35 @@ class TranscriptionPage(QScrollArea):
     def handle_event(self,event):
         name=event['event']
         if name=='metadata':self.metadata_event=event;self.render_metadata()
-        elif name=='stage':self.status.setText(message(event['message']))
+        elif name=='stage':self.status.setText(message(event['message']));self.show_stage_color(event['message'])
         elif name=='device':
+            colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'downloading')
             self.processor_label.show()
             self.processor_label.setText(message(('CPU — o processamento poderá ser mais demorado' if event['device']=='cpu' else 'GPU NVIDIA')+' · '+event['compute_type']))
             self.log.appendPlainText(message(f"Processamento: {event['device']} / {event['compute_type']}"))
         elif name=='audio_progress':
+            self.progress_stage=self.audio;colorize(self.audio,'processing')
             self.audio.setRange(0,100 if event.get('percent') is not None else 0)
             if event.get('percent') is not None:
                 self.audio.setValue(round(event['percent']));self.audio_label.setText(message(self.audio_prefix()+f"{event['percent']:.0f}%"))
             else:self.audio_label.setText(message(self.audio_prefix()+human_bytes(event.get('downloaded',0))))
         elif name=='transcription_progress':
-            self.audio.setRange(0,100);self.audio.setValue(100);self.transcription.setValue(round(event['percent']));self.eta=event.get('eta');self.audio_label.setText(message(self.audio_prefix()+'100%'));self.transcription_label.setText(message(f"{tr('Transcrição: ')}{event['percent']:.0f}%"))
-        elif name=='analyzed':self.result=True;self.status.setText(message(tr('Arquivo analisado. Escolha as opções e clique em Transcrever.') if self.source.currentData()=='local' else tr('Link analisado. Escolha as opções e clique em Transcrever.')))
+            colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'downloading')
+            self.audio.setRange(0,100);self.audio.setValue(100);self.eta=event.get('eta');self.audio_label.setText(message(self.audio_prefix()+'100%'))
+            percent=event.get('percent');self.transcription.setRange(0,100 if percent is not None else 0)
+            if percent is not None:self.transcription.setValue(round(percent))
+            self.transcription_label.setText(message(f"{tr('Transcrição: ')}{percent:.0f}%") if percent is not None else tr('Transcrição: ')+'—')
+        elif name=='analyzed':
+            colorize(self.audio,'completed' if self.source.currentData()=='local' and self.audio.value()==100 else 'waiting')
+            self.result=True;self.status.setText(message(tr('Arquivo analisado. Escolha as opções e clique em Transcrever.') if self.source.currentData()=='local' else tr('Link analisado. Escolha as opções e clique em Transcrever.')))
         elif name=='complete':
+            colorize(self.audio,'completed');colorize(self.transcription,'completed')
             self.result=True;self.paths=event['paths'];self.status.setText(tr('Transcrição concluída com sucesso.'))
             self.transcription_label.setText(message('Transcrição: 100%'));self.preview.show();self.copy_button.show();self.preview.setPlainText(event['preview']);self.transcription.setValue(100);self.folder_button.setEnabled(True)
             self.log.appendPlainText(message('\n'.join(self.paths)))
-        elif name in ('error','cancelled'):self.result=True;self.status.setText(message(event['message']))
+        elif name in ('error','cancelled'):
+            self.color_stage_failure('failed' if name=='error' else 'cancelled')
+            self.result=True;self.status.setText(message(event['message']))
         elif name=='log':self.log.appendPlainText(message(event['message']))
         self.update_progress_values()
 
@@ -294,8 +326,8 @@ class TranscriptionPage(QScrollArea):
         self.read();self.read_error();process=self.process;self.process=None;self.timer.stop();self.tick();self.audio.setRange(0,100)
         try:cleanup_media(self.task_id)
         except (OSError,ValueError) as exc:self.log.appendPlainText(message(tr('Limpeza pendente: ')+str(exc)))
-        if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'))
-        elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'))
+        if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'));self.color_stage_failure('cancelled')
+        elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'));self.color_stage_failure('failed')
         self.job_path.unlink(missing_ok=True);process.deleteLater();self.lock(False);self.refresh_resume()
 
     def open_folder(self):

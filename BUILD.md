@@ -1,3 +1,7 @@
+# 0.9.2 — cores de Transcrever pendentes de empacotamento
+
+Nenhum EXE, modelo ou instalador foi gerado para a correção das barras. A futura compilação 0.9.3 deverá partir da fonte com as cores independentes e o ajuste de Copiado! do commit 2c94d15. Distribuições anteriores e build-source-manifest.json preservados. Consulte checkpoints/v0.9.2/transcription-stage-colors.json.
+
 # 0.9.2 — ajuste de cópia ainda não empacotado
 
 Nenhuma compilação, instalador ou nova distribuição neste ajuste. O EXE em dist/HorizonteDownloader-0.9.2 corresponde à base 32bbbda e não inclui a correção posterior do aviso. build-source-manifest.json continua descrevendo exatamente esse build anterior. Não promover o hash da fonte nova a prova de um EXE não recompilado. Checkpoint da fonte: checkpoints/v0.9.2/copy-feedback-cursor.json.
