@@ -21,7 +21,8 @@ from app.paths import media_tools
 
 
 def main():
-    parser=argparse.ArgumentParser(); parser.add_argument('--frozen',type=Path); parser.add_argument('--playlist-only',action='store_true'); args=parser.parse_args()
+    parser=argparse.ArgumentParser(); parser.add_argument('--frozen',type=Path); parser.add_argument('--playlist-only',action='store_true')
+    parser.add_argument('--report',type=Path); parser.add_argument('--capture-dir',type=Path); args=parser.parse_args()
     base=ROOT/'data/v082-queue'/uuid.uuid4().hex; base.mkdir(parents=True)
     media=ROOT/'data/v082-queue-media'; media.mkdir(exist_ok=True)
     os.environ['DOWNLOADER_DATA']=str(base/'state')
@@ -195,12 +196,13 @@ def main():
             assert filters_checked
             rows.append(dict(case='filters-during-active-download',passed=True))
         window.navigate('download');window.download_scroll.ensureWidgetVisible(queue);app.processEvents()
-        captures=ROOT/'qa/0.8.2';captures.mkdir(parents=True,exist_ok=True)
+        captures=args.capture_dir or ROOT/'qa/0.8.2';captures.mkdir(parents=True,exist_ok=True)
         capture=captures/('queue-frozen.png' if args.frozen else 'queue-source.png');window.grab().save(str(capture))
         report=dict(passed=True,frozen_worker=bool(args.frozen),cases=rows,workers_started=len(starts),
                     no_overlapping_worker_starts=True,heartbeat_events=len(ticks),history_records=saved_history,
                     capture=str(capture),public_provider_tests=False,fixture='Owned HLS video+audio at 720p/1080p over loopback; native yt-dlp extraction.')
-        target=ROOT/('validation-v082-queue-frozen.json' if args.frozen else 'validation-v082-queue-source.json')
+        target=args.report or ROOT/('validation-v082-queue-frozen.json' if args.frozen else 'validation-v082-queue-source.json')
+        target.parent.mkdir(parents=True,exist_ok=True)
         target.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         print(json.dumps(report,ensure_ascii=True,indent=2))
     finally:

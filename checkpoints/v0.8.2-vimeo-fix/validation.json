@@ -1,0 +1,470 @@
+{
+  "base_commit": "94d9d437d58ea815679187abae79580d2bba8313",
+  "status": "candidate, user testing pending",
+  "source_fingerprint_matches": true,
+  "old_executable_sha256": "c7eba51a82edc01fb01260dea9546012fc534d9c50c0554d57404d77bc8e6aa4",
+  "old_executable_preserved": true,
+  "runtime": {
+    "python": "3.12.14 (main, Aug 25 2026, 14:01:42) [MSC v.1944 64 bit (AMD64)]",
+    "frozen": true,
+    "versions": {
+      "yt-dlp": "2026.8.19",
+      "yt-dlp-ejs": "0.8.0",
+      "curl_cffi": "0.16.3",
+      "cffi": "2.1.1",
+      "certifi": "2026.2.25",
+      "PySide6-Essentials": "6.12.0"
+    },
+    "impersonation_targets": [
+      [
+        "chrome-133:macos-15",
+        "curl_cffi"
+      ],
+      [
+        "chrome-136:macos-15",
+        "curl_cffi"
+      ],
+      [
+        "safari-17.2:ios-17.2",
+        "curl_cffi"
+      ],
+      [
+        "safari-18.0:ios-18.0",
+        "curl_cffi"
+      ],
+      [
+        "safari-18.4:ios-18.4",
+        "curl_cffi"
+      ],
+      [
+        "safari-26.0:ios-26.0",
+        "curl_cffi"
+      ],
+      [
+        "chrome-99:android-12",
+        "curl_cffi"
+      ],
+      [
+        "chrome-131:android-14",
+        "curl_cffi"
+      ],
+      [
+        "tor-14.5:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "edge-99:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "edge-101:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "firefox-133:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "firefox-135:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "firefox-144:macos-26",
+        "curl_cffi"
+      ],
+      [
+        "firefox-147:macos-26",
+        "curl_cffi"
+      ],
+      [
+        "safari-15.3:macos-11",
+        "curl_cffi"
+      ],
+      [
+        "safari-15.5:macos-12",
+        "curl_cffi"
+      ],
+      [
+        "safari-17.0:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "safari-18.0:macos-15",
+        "curl_cffi"
+      ],
+      [
+        "safari-18.4:macos-15",
+        "curl_cffi"
+      ],
+      [
+        "safari-26.0:macos-26",
+        "curl_cffi"
+      ],
+      [
+        "safari-26.0.1:macos-26",
+        "curl_cffi"
+      ],
+      [
+        "chrome-99:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "chrome-100:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "chrome-101:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "chrome-104:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "chrome-107:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "chrome-110:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "chrome-116:windows-10",
+        "curl_cffi"
+      ],
+      [
+        "chrome-119:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "chrome-120:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "chrome-123:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "chrome-124:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "chrome-131:macos-14",
+        "curl_cffi"
+      ],
+      [
+        "chrome-142:macos-26",
+        "curl_cffi"
+      ],
+      [
+        "chrome-145:macos-26",
+        "curl_cffi"
+      ],
+      [
+        "chrome-146:macos-26",
+        "curl_cffi"
+      ],
+      [
+        "chrome-150:macos-26",
+        "curl_cffi"
+      ]
+    ],
+    "yt_dlp_code_version": "2026.08.19",
+    "ejs_code_version": "0.8.0",
+    "ejs_expected_version": "0.8.0",
+    "ejs_scripts_match": {
+      "core": true,
+      "lib": true
+    },
+    "javascript": {
+      "runtime": "node",
+      "version": "v24.19.0",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.8.2-vimeo-fix\\_internal\\bin\\node.exe",
+      "permission_probe_passed": true,
+      "youtube_challenge_tested": false
+    },
+    "native_impersonation_configured": true,
+    "media_tools": [
+      "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.8.2-vimeo-fix\\_internal\\bin\\ffmpeg.exe",
+      "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.8.2-vimeo-fix\\_internal\\bin\\ffprobe.exe"
+    ],
+    "network_impersonation_tested": false
+  },
+  "resources": {
+    "immutable_files_same_ntfs_file": 2009,
+    "immutable_bytes_reused": 4403349739,
+    "translations_match_source_and_are_independent": true,
+    "old_exe_unchanged": true
+  },
+  "offline_source": {
+    "language": "pt_BR",
+    "requested": [
+      1366,
+      768
+    ],
+    "actual": [
+      1366,
+      768
+    ],
+    "frozen": false,
+    "network_allowed": false,
+    "menus": [
+      {
+        "name": "content",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          553,
+          410,
+          154,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "resolution",
+        "options": 10,
+        "visible": 10,
+        "popup": [
+          635,
+          410,
+          165,
+          322
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "format",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          646,
+          410,
+          154,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "language",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          309,
+          328,
+          296,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "device",
+        "options": 3,
+        "visible": 3,
+        "popup": [
+          527,
+          328,
+          273,
+          98
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "export",
+        "options": 3,
+        "visible": 3,
+        "popup": [
+          632,
+          328,
+          168,
+          98
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "interface_language",
+        "options": 4,
+        "visible": 4,
+        "popup": [
+          315,
+          436,
+          260,
+          130
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      }
+    ],
+    "vimeo_regressions": [
+      "shared_url_normalized",
+      "access_fields_player_unlisted_other_platforms_preserved",
+      "normalized_fallback_and_original_identity",
+      "old_metadata_late_image_and_late_analysis_discarded",
+      "failed_analysis_has_no_stale_preview",
+      "queue_analysis_failure_without_download"
+    ],
+    "available_screen": [
+      800,
+      800
+    ]
+  },
+  "offline_frozen": {
+    "language": "pt_BR",
+    "requested": [
+      1366,
+      768
+    ],
+    "actual": [
+      1366,
+      768
+    ],
+    "frozen": true,
+    "network_allowed": false,
+    "menus": [
+      {
+        "name": "content",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          553,
+          410,
+          154,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "resolution",
+        "options": 10,
+        "visible": 10,
+        "popup": [
+          635,
+          410,
+          165,
+          322
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "format",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          646,
+          410,
+          154,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "language",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          309,
+          328,
+          296,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "device",
+        "options": 3,
+        "visible": 3,
+        "popup": [
+          527,
+          328,
+          273,
+          98
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "export",
+        "options": 3,
+        "visible": 3,
+        "popup": [
+          632,
+          328,
+          168,
+          98
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "interface_language",
+        "options": 4,
+        "visible": 4,
+        "popup": [
+          315,
+          436,
+          260,
+          130
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      }
+    ],
+    "vimeo_regressions": [
+      "shared_url_normalized",
+      "access_fields_player_unlisted_other_platforms_preserved",
+      "normalized_fallback_and_original_identity",
+      "old_metadata_late_image_and_late_analysis_discarded",
+      "failed_analysis_has_no_stale_preview",
+      "queue_analysis_failure_without_download"
+    ],
+    "available_screen": [
+      800,
+      800
+    ]
+  },
+  "queue": {
+    "passed": true,
+    "frozen_worker": true,
+    "cases": [
+      {
+        "case": "primary-entry-without-manual-analysis",
+        "passed": true
+      },
+      {
+        "case": "native-playlist-in-central-queue",
+        "passed": true,
+        "verified_items": 2
+      },
+      {
+        "case": "filters-during-active-download",
+        "passed": true
+      }
+    ],
+    "workers_started": 4,
+    "no_overlapping_worker_starts": true,
+    "heartbeat_events": 1132,
+    "history_records": 3,
+    "capture": "qa\\0.8.2-vimeo-fix\\queue-frozen.png",
+    "public_provider_tests": false,
+    "fixture": "Owned HLS video+audio at 720p/1080p over loopback; native yt-dlp extraction."
+  },
+  "prior_unit_suite": {
+    "total": 172,
+    "passed": 171,
+    "skipped": 1,
+    "repeated": false
+  },
+  "new_public_provider_tests": false,
+  "whisper_inference_repeated": false,
+  "installer_created": false
+}

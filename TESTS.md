@@ -1,3 +1,9 @@
+## Executável corrigido — 18/10/2026
+
+Novo EXE dist/HorizonteDownloader-0.8.2-vimeo-fix/HorizonteDownloader-0.8.2.exe. Fingerprint de código confere; EXE anterior preservado por SHA-256. Runtime real com PATH limitado ao Windows: yt-dlp 2026.08.19, EJS 0.8.0/scripts compatíveis, Node 24.19.0/probe offline. --layout-check com vimeo_regressions=true passou na fonte e no EXE: seis grupos de regressão sem rede (normalização, preservação de acesso/player/não listados/outros provedores, fallback/identidade, callbacks atrasados, prévia vazia após falha e falha de análise sem download), mais sete menus. Inspeção visual da captura do EXE confirmou ausência de dados antigos.
+
+Integração com --playlist-only e workers do novo EXE: quatro workers sem sobreposição; download individual, playlist RSS com dois itens verificados e filtros durante transferência; três registros de histórico. Mídia HTTP própria, sem plataformas públicas. Helper tools/validate_v082_queue.py ganhou --report e --capture-dir para preservar os relatórios antigos. Dados novos em data/vimeo-fix-build e qa/0.8.2-vimeo-fix. Suíte de 172 casos anterior preservada (171 aprovados/um skip); não foi repetida, pois as funções de produção continuam iguais, com extensão apenas do modo de inspeção offline. Sem novos testes de plataforma pública, inferência ou instalação. Resumo checkpoints/v0.8.2-vimeo-fix/validation.json e BUILD-0.8.2-vimeo-fix.md.
+
 ## URLs Vimeo — 18/10/2026
 
 Suíte completa local: 172 testes, 171 aprovados/um skip (22,972 s), data/vimeo-url-normalization/unit.log. Onze novos testes em test_vimeo_urls.py cobrem fi/fe, parâmetros desconhecidos, hashes, tokens, bytes da query, player/não listados/outras plataformas, identidade do catálogo, fila e transcrição. Treze regressões Vimeo existentes também aprovadas. TEMP/TMP isolados em data/test-temp após falha de limpeza do TEMP padrão do sandbox; sem alteração de segurança.

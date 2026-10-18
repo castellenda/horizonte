@@ -1,3 +1,7 @@
+## Build corrigido Vimeo/prévia — 18/10/2026
+
+Recompilação autorizada e concluída em dist/HorizonteDownloader-0.8.2-vimeo-fix/HorizonteDownloader-0.8.2.exe (FileVersion 0.8.2.0). Preservado o EXE anterior em dist/HorizonteDownloader-0.8.2. Comando utilizado: `.venv/Scripts/python.exe tools/build_code_update.py --output-dir dist/HorizonteDownloader-0.8.2-vimeo-fix`. Não repetir sobre a entrega existente sem nova pasta. Recursos reutilizados por links NTFS; sem novo instalador/atualização de dependências. Inclui correções de prévia, fila e fi=pl/fe=sh. Relatório BUILD-0.8.2-vimeo-fix.md; SHA-256 ce9a6c0c3ad70360d84f850d73947ac0f8def5ca8416c9d45543661d1d00845b. Etapas somente em fonte abaixo são históricas.
+
 ## Normalização Vimeo — 18/10/2026
 
 Correção somente em fonte, branch fix/0.8.2-vimeo-url-normalization, sobre 5089a72. Nenhuma compilação/instalador ou alteração de dependências. Remoção conservadora de fi=pl/fe=sh validada em uma rodada pública comparativa e transferência completa pelo worker; detalhes em VIMEO-URL-NORMALIZATION-0.8.2.md. O EXE anterior ainda não inclui esta normalização nem a correção de prévia. Não executar build automaticamente ao retomar.

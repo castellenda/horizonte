@@ -1,3 +1,9 @@
+## Executável corrigido — 18/10/2026
+
+Usuário autorizou recompilar. Novo EXE 0.8.2 em dist/HorizonteDownloader-0.8.2-vimeo-fix/HorizonteDownloader-0.8.2.exe, mantendo _internal junto. Inclui 5089a72 (prévia/estados) e 94d9d43 (normalização e reutilização de metadados). Branch build/0.8.2-vimeo-fix, checkpoint v0.8.2-vimeo-fix-candidate; aprovação do usuário pendente. EXE anterior c7eba51a preservado, sem novo instalador. Novo SHA-256 ce9a6c0c3ad70360d84f850d73947ac0f8def5ca8416c9d45543661d1d00845b.
+
+EXE real passou runtime/dependências, seis regressões offline Vimeo/prévia, sete menus e transferência individual/playlist HTTP própria com quatro workers sem sobreposição e três registros verificados. 2.009 recursos imutáveis são os mesmos arquivos NTFS da entrega anterior, sem duplicar 4,4 GB; traduções independentes correspondem à fonte. Sem novas consultas públicas, cookies, inferência ou instalação. Veja BUILD-0.8.2-vimeo-fix.md e checkpoints/v0.8.2-vimeo-fix/validation.json. As etapas somente em fonte abaixo são históricas.
+
 ## Correção em fonte — URLs Vimeo, 18/10/2026
 
 Branch fix/0.8.2-vimeo-url-normalization, base 5089a72; normaliza apenas fi=pl/fe=sh em links numéricos simples do Vimeo, preservando os demais campos e a referência original. Regra central em app/vimeo.py já compartilhada com análise, fila e transcrição. Worker queued_download reutiliza metadados na mesma operação. Uma rodada pública: URL com fi/fe e simples tiveram ID/título/duração/autor e 22 formatos iguais; download MP4 360p AV1/AAC de 13.197.689 bytes verificado e decodificado integralmente. Suíte local 172: 171 aprovados/um skip. Sem JWT, cookies, atualização de dependências, novo EXE ou instalador. Leia VIMEO-URL-NORMALIZATION-0.8.2.md e checkpoints/v0.8.2-vimeo-url-normalization/validation.json. Checkpoint binário anterior permanece inalterado; correções ainda somente em fonte.

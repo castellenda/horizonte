@@ -29,6 +29,55 @@ def run(config_path):
              for h in (144,240,360,480,720,1080,1440,2160,4320)]
     catalog=dict(id='owned',title='Vídeo de teste — prévia completa e título longo preservado',author='Canal de teste local',
                  thumbnail=thumbnail,duration=522,extractor='Generic',formats=formats)
+    vimeo_checks=[]
+    if cfg.get('vimeo_regressions'):
+        from .vimeo import normalize_url, extract_metadata
+        simple='https://vimeo.com/826026805';shared=simple+'?fi=pl&fe=sh'
+        assert normalize_url(shared)==simple
+        vimeo_checks.append('shared_url_normalized')
+        for original,expected in (
+                (shared+'&h=abc%2Fdef&token=A+B%2bC',simple+'?h=abc%2Fdef&token=A+B%2bC'),
+                (simple+'?fi=unknown&fe=unknown',simple+'?fi=unknown&fe=unknown'),
+                ('https://player.vimeo.com/video/826026805?fi=pl&h=abc','https://player.vimeo.com/video/826026805?fi=pl&h=abc'),
+                (simple+'/abc1234567?fi=pl',simple+'/abc1234567?fi=pl'),
+                ('https://x.com/a/status/1?fi=pl&fe=sh','https://x.com/a/status/1?fi=pl&fe=sh')):
+            assert normalize_url(original)==expected
+        vimeo_checks.append('access_fields_player_unlisted_other_platforms_preserved')
+        class OfflineExtractor:
+            def __init__(self):self.calls=[]
+            def extract_info(self,address,download=False):
+                self.calls.append(address)
+                if len(self.calls)==1:raise RuntimeError('The web client only works when logged-in')
+                return dict(id='826026805')
+        extractor=OfflineExtractor();result=extract_metadata(extractor,shared)
+        assert extractor.calls==[simple,'https://player.vimeo.com/video/826026805']
+        assert result['horizonte_original_url']==shared
+        vimeo_checks.append('normalized_fallback_and_original_identity')
+        callbacks=[];loader=window.thumbnails.load
+        window.thumbnails.load=lambda address,callback:callbacks.append(callback)
+        window.url.setText(shared);window.pending_url=shared
+        window.analysis_revision=window.url_revision;window.active_job=dict(action='analyze')
+        window.handle_event(dict(event='catalog',catalog=catalog))
+        assert callbacks
+        window.url.setText(simple);window.url.setText(shared)
+        callbacks[-1](image)
+        window.handle_event(dict(event='catalog',catalog=catalog))
+        assert window.catalog is None and window.thumbnail.image.isNull() and window.preview_state=='pending'
+        vimeo_checks.append('old_metadata_late_image_and_late_analysis_discarded')
+        window.thumbnails.load=loader
+        window.pending_url=shared;window.analysis_revision=window.url_revision
+        window.reset_preview('loading');window.handle_event(dict(event='error',message='Offline test failure'))
+        assert window.preview_state=='error' and window.catalog is None and window.thumbnail.image.isNull()
+        assert window.platform.isHidden() and not window.download_button.isEnabled()
+        app.processEvents();window.grab().save(str(output/'preview-error.png'))
+        vimeo_checks.append('failed_analysis_has_no_stale_preview')
+        identity=q.model.add([shared],q.policy())[0];q.model.begin();q.active_id=identity;q.phase='analyzing';q.refresh()
+        assert q.status_text(q.model.get(identity))=='Analisando…' if cfg['language']=='pt_BR' else q.phase=='analyzing'
+        q.observe(dict(event='error',message='Offline analysis failure'));q.worker_finished(1,False)
+        failed=q.model.get(identity)
+        assert failed['status']=='failed' and failed['error_phase']=='analyzing' and not failed.get('path')
+        q.model.remove_records([identity]);window.active_job={}
+        vimeo_checks.append('queue_analysis_failure_without_download')
     url='http://127.0.0.1:9/fixture.mp4';window.pending_url=url;window.url.setText(url)
     window.handle_event(dict(event='catalog',catalog=catalog))
     ids=q.model.add([url+'?item='+str(i) for i in range(3)],q.policy())
@@ -38,6 +87,7 @@ def run(config_path):
     app.processEvents();app.processEvents();window.grab().save(str(output/'download.png'))
     report=dict(language=cfg['language'],requested=cfg['size'],actual=[window.width(),window.height()],
                 frozen=bool(getattr(__import__('sys'),'frozen',False)),network_allowed=False,menus=[])
+    report['vimeo_regressions']=vimeo_checks
     assert report['requested']==report['actual'],'Window minimum grew beyond requested size'
     for name,combo,page in [('content',window.kind,'download'),('resolution',window.quality,'download'),('format',window.container,'download'),
             ('language',window.transcription_page.language,'transcribe'),('device',window.transcription_page.device,'transcribe'),

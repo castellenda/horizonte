@@ -1,5 +1,7 @@
 # Horizonte Downloader — continuidade obrigatória
 
+Entrega atual: 0.8.2 com correções Vimeo/prévia, branch build/0.8.2-vimeo-fix, checkpoint candidato v0.8.2-vimeo-fix-candidate. EXE em dist/HorizonteDownloader-0.8.2-vimeo-fix; sem novo instalador. Consulte BUILD-0.8.2-vimeo-fix.md e CHECKPOINT.json. As referências à candidata visual inicial abaixo são históricas. Aprovação do usuário continua pendente.
+
 ## Início de toda atualização
 
 1. Leia somente este arquivo, `PROJECT_STATE.md`, `BUILD.md` e `TESTS.md` inicialmente.

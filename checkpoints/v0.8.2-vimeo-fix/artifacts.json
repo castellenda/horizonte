@@ -1,0 +1,9 @@
+{
+  "version": "0.8.2",
+  "revision": "vimeo-fix",
+  "executable": "dist/HorizonteDownloader-0.8.2-vimeo-fix/HorizonteDownloader-0.8.2.exe",
+  "executable_sha256": "ce9a6c0c3ad70360d84f850d73947ac0f8def5ca8416c9d45543661d1d00845b",
+  "executable_bytes": 16444122,
+  "installer_created": false,
+  "parts": []
+}
