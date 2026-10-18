@@ -18,7 +18,7 @@ def run(config_path):
     from .companion_bridge import CompanionServer
     from .companion_tasks import task_snapshot
     app=QApplication(sys.argv);app.setStyle('Fusion');app.setStyleSheet(STYLE)
-    window=Window();window.setWindowTitle('Horizonte Downloader 0.9.1 — teste HTTP local')
+    window=Window();window.setWindowTitle('Horizonte Downloader 0.9.2 — teste HTTP local')
     window.destination.setText(str(base/'exports'));q=window.download_queue
     class LocalQA(CompanionServer):
         def handle(self,request):

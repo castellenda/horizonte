@@ -86,9 +86,13 @@ def handle_task(window,request,common):
     file=available_file(window,item)
     if not file:return response(request,False,'FILE_UNAVAILABLE',**common)
     if command=='reveal':
-        if file.is_dir():
-            if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(file))):return response(request,False,'FILE_UNAVAILABLE',**common)
-        else:reveal_file(file)
+        try:
+            if file.is_dir():
+                from .explorer import reveal
+                result=reveal(file)
+            else:result=reveal_file(file)
+        except OSError:return response(request,False,'FILE_UNAVAILABLE',**common)
+        return response(request,True,'FILE_OPENED',focused=isinstance(result,dict) and result.get('focused',False),**common)
     elif command=='play':
         if file.is_dir():return response(request,False,'TASK_NOT_READY',**common)
         if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(file))):return response(request,False,'PLAYER_UNAVAILABLE',**common)

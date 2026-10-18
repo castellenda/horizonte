@@ -115,7 +115,7 @@ class UnifiedQueue(unittest.TestCase):
     def test_filters_keep_ids_and_progress_bound_to_the_correct_rows(self):
         q=self.queue
         ids=q.model.add(['https://example.org/'+str(i) for i in range(3)],q.policy())
-        q.model.update(ids[0],status='running',percent=20);q.active_id=ids[0]
+        q.model.update(ids[0],status='running',percent=20);q.active_id=ids[0];q.phase='downloading'
         q.model.update(ids[2],status='completed');q.refresh()
         q.set_filter('completed')
         self.assertEqual(q.table.rowCount(),1);self.assertEqual(q.selected_id(),None)

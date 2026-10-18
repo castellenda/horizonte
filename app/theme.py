@@ -85,8 +85,6 @@ QPushButton#queueFilter:hover { color:#80f2bd; }
 QTableWidget#centralQueue { background:#192330; border:none; border-radius:0; selection-background-color:#192330; }
 QTableWidget#centralQueue QProgressBar { min-height:5px; max-height:5px; border-radius:3px; }
 QFrame#panel QLabel#queueStatus { background:#243b4d; color:#b9cce0; border-radius:5px; padding:5px 8px; font-size:12px; }
-QFrame#panel QLabel#queueStatus[status="running"], QFrame#panel QLabel#queueStatus[status="completed"] { background:#1c403a; color:#62e9ad; }
-QFrame#panel QLabel#queueStatus[status="failed"] { background:#462d36; color:#f1a0a8; }
 QFrame#sourceSwitch { background:#0e1721; border:1px solid #35495c; border-radius:9px; }
 QPushButton#sourceSegment { background:transparent; color:#b2c3d7; border:none; border-radius:6px; padding:4px 10px; font-size:14px; }
 QPushButton#sourceSegment:checked { background:#203e36; color:#62e9ad; }

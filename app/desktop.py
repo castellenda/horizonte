@@ -13,5 +13,8 @@ def checked_file(path):
 
 def reveal_file(path, runner=None):
     file = checked_file(path)
+    if runner is None and os.name=='nt':
+        from .explorer import reveal
+        return reveal(file)
     explorer = Path(os.environ.get('SystemRoot', 'C:/Windows')) / 'explorer.exe'
     return (runner or subprocess.Popen)([str(explorer), '/select,', str(file)])

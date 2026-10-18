@@ -80,9 +80,9 @@ class CompanionTasks(unittest.TestCase):
         self.assertTrue(snapshot['available']);self.assertFalse(snapshot['missing'])
         self.assertIn('reveal',snapshot['actions']);self.assertNotIn('play',snapshot['actions'])
         self.assertIsNone(snapshot['size_bytes'])
-        with patch('app.companion_tasks.QDesktopServices.openUrl',return_value=True) as opened:
+        with patch('app.explorer.reveal',return_value=dict(opened=True,focused=False)) as opened:
             self.assertTrue(self.bridge.handle(self.task_request('reveal',identity))['ok'])
-        opened.assert_called_once()
+        opened.assert_called_once_with(file.parent)
     def test_retry_is_durable_idempotent_and_reextracts(self):
         identity=self.add_task();self.w.download_queue.model.update(identity,status='failed')
         req=self.task_request('retry',identity);one=self.bridge.handle(req);two=self.bridge.handle(req)

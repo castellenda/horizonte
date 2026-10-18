@@ -302,7 +302,7 @@ Adicione de 1 a 100 links, um por linha.¦Add 1 to 100 links, one per line.¦Añ
 A fila atingiu o limite de 500 itens. Limpe os finalizados.¦The queue has reached 500 items. Clear finished items.¦La cola alcanzó 500 elementos. Limpia los finalizados.¦Die Warteschlange enthält 500 Einträge. Abgeschlossene entfernen.
 Adicione vídeos individuais à fila. Para playlists, use a análise de playlist.¦Add individual videos to the queue. For playlists, use playlist analysis.¦Añade vídeos individuales a la cola. Para listas, usa el análisis de playlist.¦Einzelne Videos hinzufügen. Für Playlists die Playlist-Analyse verwenden.
 Título¦Title¦Título¦Titel
-VERSÃO 0.9.1¦VERSION 0.9.1¦VERSIÓN 0.9.1¦VERSION 0.9.1
+VERSÃO 0.9.2¦VERSION 0.9.2¦VERSIÓN 0.9.2¦VERSION 0.9.2
 Vídeos e playlists em uma única fila.¦Videos and playlists in one queue.¦Vídeos y listas en una sola cola.¦Videos und Playlists in einer Warteschlange.
 Colar vários links de uma vez¦Paste multiple links¦Pegar varios enlaces¦Mehrere Links einfügen
 Preferências para os próximos itens¦Preferences for new items¦Preferencias para nuevos elementos¦Einstellungen für neue Einträge
@@ -340,3 +340,5 @@ Seleção desmarcada ao trocar o filtro.¦Selection cleared when changing the fi
 Falha na análise¦Analysis failed¦Error de análisis¦Analyse fehlgeschlagen
 Preparar extensão para navegador¦Prepare browser extension¦Preparar extensión del navegador¦Browser-Erweiterung vorbereiten
 Iniciar automaticamente downloads enviados pela extensão¦Automatically start downloads sent by the extension¦Iniciar automáticamente las descargas enviadas por la extensión¦Von der Erweiterung gesendete Downloads automatisch starten
+Copiado!¦Copied!¦¡Copiado!¦Kopiert!
+Não foi possível copiar.¦Could not copy.¦No se pudo copiar.¦Kopieren fehlgeschlagen.

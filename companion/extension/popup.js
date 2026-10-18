@@ -2,7 +2,7 @@ import {t,validUrl} from './messages.js';
 document.documentElement.lang=chrome.i18n.getUILanguage();
 for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n);
 const $=id=>document.getElementById(id);const life=chrome.runtime.connect({name:'companion-popup'});
-let current='',tracked=null,busy=false,polling=false,timer=null,lastAction=null,terminal=false;
+let current='',tracked=null,busy=false,polling=false,timer=null,lastAction=null,terminal=false,feedbackUntil=0;
 const taskButtons=['reveal','play','redownload','cancel','details'];
 function buttons(enabled){$('enqueue').disabled=!enabled||!validUrl(current);$('open').disabled=!enabled||!validUrl(current);for(const id of taskButtons)$(id).disabled=!enabled;}
 function connection(result){const yes=result?.connected===true;$('connection').textContent=t(yes?'connected':result?.code==='APP_CLOSED'?'closed':'missing');$('connection').className=yes?'connected':'';$('pending').textContent=yes&&Number.isInteger(result.pending)?t('pending')+result.pending:'';return yes;}
@@ -11,14 +11,14 @@ function render(task){
   if(task.id!==tracked?.id)return;
   $('task').hidden=false;$('task-title').textContent=task.title||t('taskFallback');$('task-source').textContent=tracked.source||'';
   $('thumbnail').src=/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(task.thumbnail||'')?task.thumbnail:'logo.svg';
-  $('state').textContent=t(task.state);$('state').className=task.state==='failed'?'failed':'';
+  $('state').textContent=t(task.state);$('state').className=task.state==='failed'?'failed':'';$('task').dataset.state=task.state;
   const metadata=[task.format,task.resolution?task.resolution+'p':'',task.size_bytes?new Intl.NumberFormat(chrome.i18n.getUILanguage(),{maximumFractionDigits:1}).format(task.size_bytes/1048576)+' MB':''];$('metadata').textContent=metadata.filter(Boolean).join(' · ');
-  terminal=['completed','failed','cancelled'].includes(task.state);$('progress-row').hidden=terminal;
+  terminal=['completed','failed','cancelled'].includes(task.state);$('progress-row').hidden=terminal||['waiting','pending_analysis'].includes(task.state);
   if(typeof task.percent==='number'&&Number.isFinite(task.percent)){$('progress').value=task.percent;$('percent').textContent=Math.floor(task.percent)+'%';}else{$('progress').removeAttribute('value');$('percent').textContent='';}
   $('task-error').textContent=task.missing?t('FILE_UNAVAILABLE'):task.error?t(task.error):'';
   const allowed=new Set(task.actions||[]);for(const [id,action] of [['reveal','reveal'],['play','play'],['redownload','retry'],['cancel','cancel'],['details','task_open']])$(id).hidden=!allowed.has(action);
   $('redownload').textContent=t(task.state==='failed'||task.state==='cancelled'?'retry':'redownload');
-  if(task.state==='completed'&&task.available){$('result').textContent=t('finished');$('result').className='';}
+  if(task.state==='completed'&&task.available&&Date.now()>feedbackUntil){$('result').textContent=t('finished');$('result').className='';}
 }
 async function refresh(){
   clearTimeout(timer);
@@ -32,7 +32,7 @@ async function refresh(){
 }
 async function action(command,url,task_id){
   if(busy)return;busy=true;lastAction={command,url,task_id};buttons(false);$('retry').hidden=true;
-  try{const result=await send(command,url,task_id);connection(result);$('result').textContent=result?.ok?t(['enqueue','retry'].includes(command)?'accepted':command==='cancel'?'cancelRequested':['open','task_open'].includes(command)?'opened':'actionDone'):t(result?.code);$('result').className=result?.ok?'':'error';$('retry').hidden=!!result?.ok;}finally{busy=false;buttons(true);await refresh();}
+  try{const result=await send(command,url,task_id);connection(result);feedbackUntil=Date.now()+5000;$('result').textContent=result?.ok?t(['enqueue','retry'].includes(command)?'accepted':command==='cancel'?'cancelRequested':['open','task_open'].includes(command)?'opened':command==='reveal'?(result.focused?'folderOpened':'folderBackground'):'actionDone'):t(result?.code);$('result').className=result?.ok?'':'error';$('retry').hidden=!!result?.ok;}finally{busy=false;buttons(true);await refresh();}
 }
 $('enqueue').onclick=()=>action('enqueue',current);$('open').onclick=()=>action('open',current);
 $('retry').onclick=()=>lastAction&&action(lastAction.command,lastAction.url,lastAction.task_id);

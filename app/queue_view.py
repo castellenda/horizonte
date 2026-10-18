@@ -15,6 +15,7 @@ from .presentation import human_bytes, duration_label
 from .playlists import mixed_video_playlist, select_playlist_format
 from .catalog import validate_url
 from .i18n import tr, message
+from .status_palette import display_state,colorize
 
 
 class DownloadQueueView(QFrame):
@@ -434,13 +435,18 @@ class DownloadQueueView(QFrame):
     def update_progress(self):
         item=self.model.get(self.active_id) if self.model and self.active_id else None
         if not item:return
-        if self.active_badge:self.active_badge.setText(self.status_text(item))
+        state=display_state(item,self.active_id,self.phase)
+        if self.active_badge:
+            self.active_badge.setText(self.status_text(item));colorize(self.active_badge,state)
         if self.active_bar:
-            percent=item.get('percent');self.active_bar.setRange(0,100 if percent is not None else 0)
+            colorize(self.active_bar,state)
+            percent=item.get('percent') if state=='downloading' else None
+            self.active_bar.setRange(0,100 if percent is not None or state=='waiting' else 0)
+            if state=='waiting':self.active_bar.setValue(0)
             if percent is not None:self.active_bar.setValue(min(99,int(percent)))
         if getattr(self,'active_metrics',None):
             transfer=self.transfer
-            percent=item.get('percent');parts=[f'{min(99,int(percent))}%' ] if percent is not None else []
+            percent=item.get('percent') if state=='downloading' else None;parts=[f'{min(99,int(percent))}%' ] if percent is not None else []
             total=transfer.get('overall_total') or transfer.get('total')
             downloaded=transfer.get('overall_downloaded') or transfer.get('downloaded')
             if total:parts.append(human_bytes(downloaded or 0)+' / '+human_bytes(total))
@@ -543,6 +549,7 @@ class DownloadQueueView(QFrame):
             status_cell=QWidget();status_cell.setObjectName('queueCell');status_cell.setProperty('active',identity==self.active_id)
             status_layout=QVBoxLayout(status_cell);status_layout.setContentsMargins(6,9,10,9);status_layout.setSpacing(5)
             badge=label(self.status_text(item),'queueStatus');badge.setProperty('status',item['status']);badge.setWordWrap(False)
+            colorize(badge,display_state(item,self.active_id,self.phase))
             badge.setToolTip(message(item.get('error') or ''));status_layout.addWidget(badge,0,Qt.AlignmentFlag.AlignLeft)
             if identity==self.active_id:
                 self.active_badge=badge;self.active_metrics=ElideLabel('');self.active_metrics.setObjectName('muted')

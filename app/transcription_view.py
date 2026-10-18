@@ -87,7 +87,9 @@ class TranscriptionPage(QScrollArea):
         divider=QFrame();divider.setObjectName('separator');divider.setFixedWidth(1);divider.setFixedHeight(32);self.secondary_row.addWidget(divider)
         progress.addLayout(self.secondary_row)
         self.preview=QPlainTextEdit();self.preview.setReadOnly(True);self.preview.setPlaceholderText(tr('O texto transcrito aparecerá aqui.'));self.preview.setMinimumHeight(160);self.preview.hide();progress.addWidget(self.preview)
-        self.copy_button=button(tr('Copiar texto'),'file',lambda:QApplication.clipboard().setText(self.preview.toPlainText()));self.copy_button.hide();progress.addWidget(self.copy_button)
+        self.copy_button=button(tr('Copiar texto'),'file',self.copy_text);self.copy_button.hide();progress.addWidget(self.copy_button)
+        from .copy_feedback import CopyFeedback
+        self.copy_feedback=CopyFeedback(self.viewport())
         self.log=QPlainTextEdit();self.log.setReadOnly(True);self.log.setMaximumHeight(140);self.log.hide()
         from .ui import Collapsible
         self.operation_details=Collapsible(tr('Detalhes da operação'))
@@ -106,6 +108,17 @@ class TranscriptionPage(QScrollArea):
     def resizeEvent(self,event):
         super().resizeEvent(event)
         self.update_layout_size()
+
+    def copy_text(self):
+        try:
+            clipboard=QApplication.clipboard();text=self.preview.toPlainText()
+            clipboard.setText(text)
+            if clipboard.text()!=text:raise RuntimeError('Clipboard did not retain text')
+        except Exception:
+            self.copy_feedback.present(self.copy_button,tr('Não foi possível copiar.'),False)
+            return False
+        self.copy_feedback.present(self.copy_button,tr('Copiado!'))
+        return True
 
     def update_progress_values(self,*args):
         for bar,value in ((self.audio,self.audio_percent),(self.transcription,self.transcription_percent)):
