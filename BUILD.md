@@ -1,3 +1,7 @@
+## Build Vimeo r2 — 18/10/2026
+
+Nova candidata dist/HorizonteDownloader-0.8.2-vimeo-r2/HorizonteDownloader-0.8.2.exe, FileVersion 0.8.2.2 (produto 0.8.2), SHA-256 0e5308083962c6e1bfad40c7cc33d3680d621716fc183f74bf2a9cb7b1c91c54. Build incremental com --output-dir dist/HorizonteDownloader-0.8.2-vimeo-r2, fingerprint confere e recursos imutáveis reutilizados; predecessora ce9a6c0c preservada. Dois fluxos públicos do EXE real aprovados; detalhes curtos no checkpoint v0.8.2-vimeo-r2-candidate. Nenhum instalador, dependência ou recurso visual alterado. Entradas de inspeção --layout-check (offline) e --vimeo-flow-check (validação pública explícita, não repetir automaticamente) são apenas ferramentas de QA.
+
 ## Build corrigido Vimeo/prévia — 18/10/2026
 
 Recompilação autorizada e concluída em dist/HorizonteDownloader-0.8.2-vimeo-fix/HorizonteDownloader-0.8.2.exe (FileVersion 0.8.2.0). Preservado o EXE anterior em dist/HorizonteDownloader-0.8.2. Comando utilizado: `.venv/Scripts/python.exe tools/build_code_update.py --output-dir dist/HorizonteDownloader-0.8.2-vimeo-fix`. Não repetir sobre a entrega existente sem nova pasta. Recursos reutilizados por links NTFS; sem novo instalador/atualização de dependências. Inclui correções de prévia, fila e fi=pl/fe=sh. Relatório BUILD-0.8.2-vimeo-fix.md; SHA-256 ce9a6c0c3ad70360d84f850d73947ac0f8def5ca8416c9d45543661d1d00845b. Etapas somente em fonte abaixo são históricas.

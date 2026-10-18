@@ -350,7 +350,7 @@ class Window(QMainWindow):
         for widget in (self.analyze_button,self.table,self.manual):widget.setEnabled(not busy)
         self.cancel_button.setEnabled(busy)
         for widget in (self.playlist_table, self.select_all_button, self.select_none_button): widget.setEnabled(not busy)
-        self.resume_button.setEnabled(not busy)
+        self.refresh_resume()
         self.quality.setEnabled((not busy or adding) and self.kind.currentData() == 'video')
         self.update_download_state()
         self.sync_operation_view()
@@ -430,6 +430,19 @@ class Window(QMainWindow):
         self.resume_button.setEnabled(pending is not None and not self.busy())
         if pending:
             self.resume_button.setToolTip(tr('Retomar: ') + pending.state['playlist']['title'])
+        else:
+            self.resume_button.setToolTip('')
+
+    def clear_operation_feedback(self):
+        if self.busy(): return
+        self.operation_state='idle'; self.history_error=''
+        self.stage.setText(tr('Cole um link, escolha as opções e comece.'))
+        self.metrics.clear(); self.progress.setRange(0,1000); self.progress.setValue(0)
+        self.operation_details.set_open(False)
+        self.download_queue.notice.clear(); self.download_queue.notice.hide()
+        if self.preview_state=='error':
+            self.reset_preview('pending' if self.url.text().strip() else 'idle')
+        self.refresh_resume(); self.sync_operation_view()
 
     def download_playlist(self):
         try:
@@ -630,6 +643,7 @@ class Window(QMainWindow):
         except Exception as exc: QMessageBox.warning(self, tr('Não foi possível iniciar'), translate_dialog_message(str(exc)))
 
     def start_job(self, job):
+        self.clear_operation_feedback()
         if job['action'] in ('download','playlist_download') and not self.download_queue.active_id:
             self.download_queue.adopt(job)
         jobs = data_dir() / 'jobs'; jobs.mkdir(exist_ok=True)
@@ -640,6 +654,7 @@ class Window(QMainWindow):
             self.analysis_revision = self.url_revision
         self.current_history_id = None; self.completed_history_ids = {}
         self.operation_state = 'analyzing' if job['action'] == 'analyze' else 'downloading'
+        self.stage.setText(tr('Analisando o link…') if job['action']=='analyze' else tr('Preparando download…'))
         self.buffer = ''; self.received_result = False; self.cancelled = False
         self.queue_active = job['action'] == 'playlist_download'
         self.current_item = ''; self.current_item_info = None

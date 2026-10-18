@@ -86,6 +86,13 @@ def extract_metadata(ydl, url, check_cancelled=lambda: None, log=lambda message:
         check_cancelled()
         log(('Analisando Vimeo pelo endereço original.' if normalized == url else 'Analisando Vimeo pelo endereço normalizado.')
             if route == normalized else 'Analisando Vimeo pelo player público compatível.')
+        # Trace the actual native call without exposing queries, fragments or
+        # unlisted access hashes. Never log the arbitrary input URL here.
+        target = urlsplit(route)
+        public_path = re.fullmatch(r'/(?:video/)?[0-9]+/?', target.path)
+        safe_path = target.path if public_path else '/[caminho preservado]'
+        suffix = ' [parâmetros/fragmento preservados; valores ocultos]' if target.query or target.fragment else ''
+        log(f'Destino efetivo yt-dlp Vimeo: {target.scheme}://{target.hostname}{safe_path}{suffix}')
         try:
             info = ydl.extract_info(route, download=False)
             check_cancelled()

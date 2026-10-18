@@ -205,6 +205,7 @@ class DownloadQueueView(QFrame):
         self.window.store.set('destination',job['destination'])
         self.window.analysis_options.set_open(False)
         self.window.analysis_options.hide()
+        self.window.clear_operation_feedback()
         if not self.user_paused: self.auto_run = True
         self.notice.hide(); self.refresh(); self.table.scrollToTop(); self.schedule()
         QTimer.singleShot(0, lambda: self.window.download_scroll.ensureWidgetVisible(self, 0, 16))
@@ -385,14 +386,14 @@ class DownloadQueueView(QFrame):
         # Filtering clears selection; only currently visible checked IDs qualify.
         visible={item['id'] for item in self.visible_items()}
         try:self.model.remove_records(self.selected_ids & visible)
-        except OSError as exc:self.error(str(exc))
-        self.selected_ids.clear();self.refresh()
+        except OSError as exc:self.error(str(exc));return
+        self.selected_ids.clear();self.window.clear_operation_feedback();self.refresh()
 
     def clear_finished(self):
         if self.model:
             try:self.model.clear_completed()
-            except OSError as exc:self.error(str(exc))
-            self.refresh()
+            except OSError as exc:self.error(str(exc));return
+            self.window.clear_operation_feedback();self.refresh()
 
     def status_text(self, item):
         titles=dict(pending=tr('Aguardando'),running=tr('Baixando'),completed=tr('Concluído'),failed=tr('Falhou'),cancelled=tr('Cancelado'))
@@ -443,8 +444,8 @@ class DownloadQueueView(QFrame):
         if not item:return
         if item['status']=='pending':
             try:self.model.remove_records([identity])
-            except OSError as exc:self.error(str(exc))
-            self.refresh()
+            except OSError as exc:self.error(str(exc));return
+            self.window.clear_operation_feedback();self.refresh()
         elif item['status']=='running':self.window.cancel()
         elif item.get('path'):
             path=Path(item['path'])
@@ -469,8 +470,8 @@ class DownloadQueueView(QFrame):
         if item['status']!='running':
             def remove():
                 try:self.model.remove_records([identity])
-                except OSError as exc:self.error(str(exc))
-                self.refresh()
+                except OSError as exc:self.error(str(exc));return
+                self.window.clear_operation_feedback();self.refresh()
             menu.addAction(tr('Remover da lista'),remove)
         menu.exec(control.mapToGlobal(control.rect().bottomLeft()))
 

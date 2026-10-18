@@ -99,6 +99,39 @@ class PreviewLifecycle(unittest.TestCase):
         self.assertEqual(self.w.preview_state, 'error')
         self.assertEqual(self.w.operation_state, 'error')
 
+    def test_queue_removal_clears_old_error_without_deleting_records_elsewhere(self):
+        ids=self.q.model.add([A],self.q.policy())
+        self.q.model.update(ids[0],status='failed',error='Old failure')
+        self.q.refresh();self.q.selected_ids=set(ids)
+        self.w.operation_state='error';self.w.stage.setText('Old failure');self.q.error('Old failure')
+        self.q.remove_selected()
+        self.assertEqual(self.w.operation_state,'idle')
+        self.assertNotIn('Old failure',self.w.stage.text())
+        self.assertTrue(self.q.notice.isHidden());self.assertFalse(self.q.model.items)
+
+    def test_no_resume_button_without_pending_playlist_after_busy_cycle(self):
+        with patch('app.ui.QueueFile.latest_pending',return_value=None):
+            self.w.set_busy(False)
+            self.assertTrue(self.w.resume_button.isHidden())
+            self.assertFalse(self.w.resume_button.isEnabled())
+            self.assertFalse(self.w.resume_button.toolTip())
+
+    def test_cancelled_playlist_with_all_items_verified_is_not_resumable(self):
+        from pathlib import Path
+        directory=Path(self.temp.name)/'playlist-queues';directory.mkdir()
+        (directory/'fixture.json').write_text('{}',encoding='utf-8')
+        queue=Mock();queue.state=dict(status='cancelled',items=[dict(status='verified')])
+        with patch('app.ui.QueueFile.load',return_value=queue):
+            self.w.set_busy(False)
+            self.assertTrue(self.w.resume_button.isHidden())
+            self.assertFalse(self.w.resume_button.isEnabled())
+
+    def test_adding_new_item_clears_old_operation_error(self):
+        self.w.operation_state='error';self.w.stage.setText('Old failure');self.q.error('Old failure')
+        self.q.add([A],self.q.policy())
+        self.assertEqual(self.w.operation_state,'idle')
+        self.assertTrue(self.q.notice.isHidden())
+
     def test_stale_worker_exit_preserves_pending_new_url(self):
         self.w.url.setText(A); self.arm_analysis(); self.w.process = Mock()
         self.w.url.setText(B)

@@ -1,3 +1,7 @@
+## Vimeo r2 — 18/10/2026
+
+EXE novo: dist/HorizonteDownloader-0.8.2-vimeo-r2/HorizonteDownloader-0.8.2.exe, FileVersion 0.8.2.2, SHA-256 0e5308083962c6e1bfad40c7cc33d3680d621716fc183f74bf2a9cb7b1c91c54. Branch fix/0.8.2-vimeo-r2, checkpoint v0.8.2-vimeo-r2-candidate. EXE aberto pelo usuário foi identificado como a candidata anterior ce9a6c0c, contendo a normalização; a falha terminal informada não foi reproduzida com a URL exata. Nova candidata aprovada em análise pública fonte e nos dois botões reais do EXE: Analisar link e Adicionar à fila sem análise prévia, ambos retornando 22 formatos até 1080p. Destinos nativos observados: URL simples e player público, sem fi/fe. Fila preparada; pausa antes da transferência para evitar download repetido. Corrigidos erro antigo na área principal após limpeza/nova operação e Retomar playlist sem itens retomáveis. Dados e resultados curtos em checkpoints/v0.8.2-vimeo-r2/validation.json. Sem dependências/JWT/layout/instalador novos. Candidatas anteriores preservadas; teste do usuário pendente.
+
 ## Executável corrigido — 18/10/2026
 
 Usuário autorizou recompilar. Novo EXE 0.8.2 em dist/HorizonteDownloader-0.8.2-vimeo-fix/HorizonteDownloader-0.8.2.exe, mantendo _internal junto. Inclui 5089a72 (prévia/estados) e 94d9d43 (normalização e reutilização de metadados). Branch build/0.8.2-vimeo-fix, checkpoint v0.8.2-vimeo-fix-candidate; aprovação do usuário pendente. EXE anterior c7eba51a preservado, sem novo instalador. Novo SHA-256 ce9a6c0c3ad70360d84f850d73947ac0f8def5ca8416c9d45543661d1d00845b.

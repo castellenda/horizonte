@@ -1,0 +1,217 @@
+{
+  "base_commit": "5f1ea2ae180c901285a0c5f3522624d23b75767d",
+  "normalizer_preexisted_in_verified_running_exe": true,
+  "reported_terminal_failure_reproduced": false,
+  "original_running_exe_sha256": "ce9a6c0c3ad70360d84f850d73947ac0f8def5ca8416c9d45543661d1d00845b",
+  "source_public": {
+    "frozen": false,
+    "url": "https://vimeo.com/826026805?fi=pl&fe=sh",
+    "normalized": "https://vimeo.com/826026805",
+    "passed": true,
+    "cases": [
+      {
+        "mode": "analyze",
+        "passed": true,
+        "id": "826026805",
+        "title": "Generation Vimeo - Celebrating 15 Years of Staff Picks",
+        "formats": 22,
+        "heights": [
+          240,
+          360,
+          540,
+          720,
+          1080
+        ],
+        "native_targets": [
+          "Destino efetivo yt-dlp Vimeo: https://vimeo.com/826026805",
+          "Destino efetivo yt-dlp Vimeo: https://player.vimeo.com/video/826026805"
+        ],
+        "transfer_started": false
+      }
+    ]
+  },
+  "frozen_public": {
+    "frozen": true,
+    "url": "https://vimeo.com/826026805?fi=pl&fe=sh",
+    "normalized": "https://vimeo.com/826026805",
+    "passed": true,
+    "cases": [
+      {
+        "mode": "analyze",
+        "passed": true,
+        "id": "826026805",
+        "title": "Generation Vimeo - Celebrating 15 Years of Staff Picks",
+        "formats": 22,
+        "heights": [
+          240,
+          360,
+          540,
+          720,
+          1080
+        ],
+        "native_targets": [
+          "Destino efetivo yt-dlp Vimeo: https://vimeo.com/826026805",
+          "Destino efetivo yt-dlp Vimeo: https://player.vimeo.com/video/826026805"
+        ],
+        "transfer_started": false
+      },
+      {
+        "mode": "queue",
+        "passed": true,
+        "id": "826026805",
+        "title": "Generation Vimeo - Celebrating 15 Years of Staff Picks",
+        "formats": 22,
+        "heights": [
+          240,
+          360,
+          540,
+          720,
+          1080
+        ],
+        "native_targets": [
+          "Destino efetivo yt-dlp Vimeo: https://vimeo.com/826026805",
+          "Destino efetivo yt-dlp Vimeo: https://player.vimeo.com/video/826026805"
+        ],
+        "transfer_started": false
+      }
+    ]
+  },
+  "local_tests": {
+    "full_total": 176,
+    "passed": 175,
+    "skipped": 1,
+    "final_focused": 26,
+    "total_now": 177,
+    "full_177_rerun": false
+  },
+  "offline": {
+    "language": "pt_BR",
+    "requested": [
+      1366,
+      768
+    ],
+    "actual": [
+      1366,
+      768
+    ],
+    "frozen": true,
+    "network_allowed": false,
+    "menus": [
+      {
+        "name": "content",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          553,
+          410,
+          154,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "resolution",
+        "options": 10,
+        "visible": 10,
+        "popup": [
+          635,
+          410,
+          165,
+          322
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "format",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          646,
+          410,
+          154,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "language",
+        "options": 2,
+        "visible": 2,
+        "popup": [
+          309,
+          328,
+          296,
+          66
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "device",
+        "options": 3,
+        "visible": 3,
+        "popup": [
+          527,
+          328,
+          273,
+          98
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "export",
+        "options": 3,
+        "visible": 3,
+        "popup": [
+          632,
+          328,
+          168,
+          98
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      },
+      {
+        "name": "interface_language",
+        "options": 4,
+        "visible": 4,
+        "popup": [
+          315,
+          436,
+          260,
+          130
+        ],
+        "inside_available_screen": true,
+        "keyboard_last_option": true
+      }
+    ],
+    "vimeo_regressions": [
+      "shared_url_normalized",
+      "access_fields_player_unlisted_other_platforms_preserved",
+      "normalized_fallback_and_original_identity",
+      "old_metadata_late_image_and_late_analysis_discarded",
+      "failed_analysis_has_no_stale_preview",
+      "queue_analysis_failure_without_download",
+      "cleared_error_and_no_invalid_resume_action"
+    ],
+    "available_screen": [
+      800,
+      800
+    ]
+  },
+  "runtime": {
+    "frozen": true,
+    "yt_dlp": "2026.08.19",
+    "ejs": "0.8.0"
+  },
+  "immutable_resources_reused": 2009,
+  "prior_executable_preserved": true,
+  "new_installer": false,
+  "new_public_downloads": false,
+  "new_credentials_access": false,
+  "new_whisper_inference": false
+}

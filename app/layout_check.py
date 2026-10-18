@@ -76,8 +76,13 @@ def run(config_path):
         q.observe(dict(event='error',message='Offline analysis failure'));q.worker_finished(1,False)
         failed=q.model.get(identity)
         assert failed['status']=='failed' and failed['error_phase']=='analyzing' and not failed.get('path')
-        q.model.remove_records([identity]);window.active_job={}
+        q.selected_ids={identity};q.error('Old failure');q.remove_selected()
+        assert window.operation_state=='idle' and q.notice.isHidden()
+        window.set_busy(False)
+        assert window.resume_button.isHidden() and not window.resume_button.isEnabled()
+        window.active_job={}
         vimeo_checks.append('queue_analysis_failure_without_download')
+        vimeo_checks.append('cleared_error_and_no_invalid_resume_action')
     url='http://127.0.0.1:9/fixture.mp4';window.pending_url=url;window.url.setText(url)
     window.handle_event(dict(event='catalog',catalog=catalog))
     ids=q.model.add([url+'?item='+str(i) for i in range(3)],q.policy())

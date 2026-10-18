@@ -111,7 +111,7 @@ class QueueFile:
         for path in paths:
             try:
                 queue = cls.load(path)
-                if queue.state['status'] in ('pending', 'running', 'cancelled') or any(item['status'] != 'verified' for item in queue.state['items']): return queue
+                if any(item['status'] != 'verified' for item in queue.state['items']): return queue
             except (OSError, ValueError, KeyError): continue
         return None
 

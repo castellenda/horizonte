@@ -18,6 +18,13 @@ def fixture():
 
 
 class VimeoURLs(unittest.TestCase):
+    def test_exact_reported_url_becomes_simple_url_before_native_call(self):
+        self.assertEqual(normalize_url('https://vimeo.com/826026805?fi=pl&fe=sh'),
+                         'https://vimeo.com/826026805')
+        logs=[];ydl=Mock();ydl.extract_info.return_value=fixture()
+        extract_metadata(ydl,SHARED,log=logs.append)
+        ydl.extract_info.assert_called_once_with(SIMPLE,download=False)
+        self.assertIn('Destino efetivo yt-dlp Vimeo: '+SIMPLE,logs)
     def test_only_observed_sharing_pairs_are_removed(self):
         for suffix in ('?fi=pl&fe=sh','?fe=sh&fi=pl','?fi=pl','?fe=sh','?fi=pl&fi=pl&fe=sh'):
             self.assertEqual(normalize_url(SIMPLE+suffix),SIMPLE)
@@ -80,14 +87,16 @@ class VimeoURLs(unittest.TestCase):
         self.assertEqual(catalog['extraction_url'],SIMPLE)
 
     def test_queue_download_reuses_metadata_and_keeps_transfer_failure_terminal(self):
-        with tempfile.TemporaryDirectory() as folder, patch('yt_dlp.YoutubeDL') as factory, patch('app.worker.emit'):
-            ydl=factory.return_value.__enter__.return_value
-            ydl.extract_info.return_value=fixture()
-            ydl.process_ie_result.side_effect=RuntimeError('owned transfer stop')
-            with self.assertRaisesRegex(RuntimeError,'owned transfer stop'):
-                execute(dict(action='queued_download',url=SHARED,kind='video',container='mp4',height=360,destination=folder))
-            ydl.extract_info.assert_called_once_with(SIMPLE,download=False)
-            self.assertEqual(ydl.process_ie_result.call_count,1)
+        for action in ('queued_download','download'):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as folder, patch('yt_dlp.YoutubeDL') as factory, patch('app.worker.emit'):
+                ydl=factory.return_value.__enter__.return_value
+                ydl.extract_info.return_value=fixture()
+                ydl.process_ie_result.side_effect=RuntimeError('owned transfer stop')
+                with self.assertRaisesRegex(RuntimeError,'owned transfer stop'):
+                    execute(dict(action=action,url=SHARED,kind='video',container='mp4',height=360,destination=folder,
+                                 plan=dict(format='owned',expect_video=True,expect_audio=True)))
+                ydl.extract_info.assert_called_once_with(SIMPLE,download=False)
+                self.assertEqual(ydl.process_ie_result.call_count,1)
 
     def test_transcription_analysis_uses_same_normalization(self):
         with tempfile.TemporaryDirectory() as folder, patch('yt_dlp.YoutubeDL') as factory:
