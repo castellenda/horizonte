@@ -1,0 +1,270 @@
+{
+  "version": "0.9.3",
+  "status": "local_test_candidate_not_distribution_approved",
+  "baseline": "v0.9.2-source-checkpoint",
+  "baseline_commit": "cc39491dd2e43b7656c0e013f4d14dbbe8029e96",
+  "unit_tests": {
+    "total": 224,
+    "passed": 223,
+    "skipped": 1,
+    "focused_installer_reexecution": 6
+  },
+  "installer": {
+    "installer": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\distribuicao-0.9.3\\HorizonteDownloader-Setup-0.9.3.exe",
+    "installation": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\installer-0.9.3\\installed",
+    "passed": true,
+    "public_downloads": 0,
+    "checks": {
+      "per_user_install": true,
+      "three_browsers_both_registry_views": true,
+      "installed_payload_matches_all_files": 2132,
+      "installed_without_development_path": true,
+      "host_without_development_path": true,
+      "start_menu_and_optional_desktop_shortcuts": true,
+      "windows_uninstaller_registered_per_user": true,
+      "running_host_blocks_install_without_termination": 7,
+      "reinstall_repairs_file_and_registration": true,
+      "closed_app_started_and_local_download_completed_with_state_restored": true,
+      "uninstall_preserves_foreign_registration_and_owned_media": true
+    },
+    "browsers": {
+      "brave": {
+        "executed": true,
+        "returncode": 0
+      },
+      "edge": {
+        "executed": true,
+        "returncode": 0
+      },
+      "chrome": {
+        "executed": false,
+        "reason": "Chrome requires manual Load unpacked activation in a separate test profile; not claimed passed."
+      }
+    },
+    "registrations_restored": true,
+    "user_state_files_unchanged": true,
+    "user_state_files_checked": 2
+  },
+  "browsers": {
+    "brave": {
+      "base": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-0.9.3\\frozen-1792358922190",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "extension_version": "0.9.3",
+      "public_requests": 0,
+      "native_popup": false,
+      "closed": "APP_CLOSED",
+      "open_only": {
+        "accepted": "OPENED",
+        "url_filled": true,
+        "no_download": true
+      },
+      "current_tab_detected": false,
+      "popup_api_error": "Toolbar popup unavailable in automated session; use the same popup document in a tab",
+      "file_actions": {
+        "reveal": "FILE_OPENED",
+        "focused": false,
+        "play": "FILE_OPENED"
+      },
+      "passed": true,
+      "rows": 7,
+      "history": 3,
+      "states": [
+        "analyzing",
+        "waiting",
+        "downloading",
+        "pending_analysis",
+        "processing",
+        "completed",
+        "cancelled",
+        "failed"
+      ],
+      "progress_samples": [
+        {
+          "id": "f36e7a22b457482fa64df376f25b6fb2",
+          "title": "Owned one (1)",
+          "state": "downloading",
+          "percent": 71.42857142857143,
+          "format": "MP4",
+          "resolution": null,
+          "size_bytes": null,
+          "available": false,
+          "missing": false,
+          "actions": [
+            "cancel",
+            "task_open"
+          ]
+        },
+        {
+          "id": "147fd8907dbb4a20b61ed00f9c1e5556",
+          "title": "Owned two (1)",
+          "state": "downloading",
+          "percent": 77.77777777777779,
+          "format": "MP4",
+          "resolution": null,
+          "size_bytes": null,
+          "available": false,
+          "missing": false,
+          "actions": [
+            "cancel",
+            "task_open"
+          ]
+        },
+        {
+          "id": "147fd8907dbb4a20b61ed00f9c1e5556",
+          "title": "Owned two (1)",
+          "state": "downloading",
+          "percent": 68.88888888888889,
+          "format": "MP4",
+          "resolution": null,
+          "size_bytes": null,
+          "available": false,
+          "missing": false,
+          "actions": [
+            "cancel",
+            "task_open"
+          ]
+        },
+        {
+          "id": "147fd8907dbb4a20b61ed00f9c1e5556",
+          "title": "Owned two (1)",
+          "state": "downloading",
+          "percent": 67.74193548387096,
+          "format": "MP4",
+          "resolution": null,
+          "size_bytes": null,
+          "available": false,
+          "missing": false,
+          "actions": [
+            "cancel",
+            "task_open"
+          ]
+        },
+        {
+          "id": "147fd8907dbb4a20b61ed00f9c1e5556",
+          "title": "Owned two (1)",
+          "state": "downloading",
+          "percent": 67.74193548387096,
+          "format": "MP4",
+          "resolution": null,
+          "size_bytes": null,
+          "available": false,
+          "missing": false,
+          "actions": [
+            "cancel",
+            "task_open"
+          ]
+        },
+        {
+          "id": "147fd8907dbb4a20b61ed00f9c1e5556",
+          "title": "Owned two (1)",
+          "state": "downloading",
+          "percent": 67.74193548387096,
+          "format": "MP4",
+          "resolution": null,
+          "size_bytes": null,
+          "available": false,
+          "missing": false,
+          "actions": [
+            "cancel",
+            "task_open"
+          ]
+        }
+      ],
+      "http_requests": 35,
+      "invalid": "INVALID_MESSAGE",
+      "errors": []
+    },
+    "edge": {
+      "base": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-0.9.3\\frozen-1792359019313",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "extension_version": "0.9.3",
+      "public_requests": 0,
+      "native_popup": false,
+      "closed": "APP_CLOSED",
+      "open_only": {
+        "accepted": "OPENED",
+        "url_filled": true,
+        "no_download": true
+      },
+      "current_tab_detected": false,
+      "rendered_colors": {
+        "waiting": "rgb(137, 153, 173)",
+        "analyzing": "rgb(98, 197, 232)",
+        "downloading": "rgb(83, 143, 255)",
+        "processing": "rgb(230, 182, 94)",
+        "completed": "rgb(85, 226, 171)",
+        "failed": "rgb(237, 112, 122)",
+        "cancelled": "rgb(102, 115, 130)"
+      },
+      "folder": {
+        "opened": true,
+        "focused": false
+      },
+      "passed": true,
+      "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "states": [
+        "analyzing",
+        "waiting",
+        "downloading",
+        "processing",
+        "completed"
+      ],
+      "history": 1,
+      "http_requests": 8
+    },
+    "cold_start": {
+      "base": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-0.9.3\\frozen-1792359059707",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "extension_version": "0.9.3",
+      "public_requests": 0,
+      "native_popup": false,
+      "closed": "APP_CLOSED",
+      "passed": true,
+      "normal_start": true,
+      "pid": 54324,
+      "task_id": "2b6fc420040c46e48259d3902e7fd8a2",
+      "source_url": "http://127.0.0.1:55129/watch/closed-normal",
+      "states": [
+        "analyzing",
+        "waiting",
+        "downloading",
+        "completed"
+      ],
+      "http_requests": 8
+    }
+  },
+  "restoration": {
+    "restored": true,
+    "files": {
+      "multi-downloads.json": "0cebbca352615a061d4481bbb52335e98773c4db80a9a8b5ce5ba91ba43f5f4e",
+      "downloads.sqlite3": "3458c72c3507f4fd6005fabe58fbcf9ac5acd7e9c6264266cd2f0b9ad47fe8eb"
+    },
+    "protection_directory": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-0.9.3\\normal-preserved-758f8f9e8f664dc885c09d7515fa606c",
+    "cold_start_passed": true
+  },
+  "preserved_files_sha256": {
+    "requirements.lock.txt": "a06d95456a7f0040705fa34bbd430e26f5a11ff2af27da01b3b7f9e9d04eb4c3",
+    "app/worker.py": "dd97650e53ce0ccce67483efe874881afe78e72a4d44dd4b81fbd5891992c7dc",
+    "app/transcription.py": "0baff6df96006a4e7c9b8d7f1ccc5a555a54400fb23f108934e309c98d54e0ee",
+    "app/vimeo.py": "be8e4d366e3a10ba63897ab0164e24c9282bf652bdceb018bf58d768923788ba",
+    "app/copy_feedback.py": "eb91e2e53449cb84a1230f3afd7ec2384deb67b850143d197da0d8e35883f23d",
+    "app/transcription_view.py": "e686a9741d9f0578a11c2ce21fc51081d5e83b34c6cf73ee14284b55bd9ff659",
+    "companion/protocol.py": "12797ee3eb3c879a4fdb942b2df69e88cb150d5c3da80afd28c6605e0216a311",
+    "companion/extension/popup.html": "eb7b932c74721f4301b3d3a3defa7ba3753f19569ac1b35a4078b8614971d7df",
+    "companion/extension/popup.css": "d4b7a4f60213cb00325aabe9a59d4196a074ec78cbd227a0d370afd2fbe86faa",
+    "companion/extension/popup.js": "c582af3de5b0005535e8bdc9186af9536479fbbc746252626be9a530c7c6b4db",
+    "companion/extension/background.js": "51dfb17c88332178922dc358ee50ce0667076eb30e75e570d56e4cabcbb731f7"
+  },
+  "controlled_http_requests": 51,
+  "verified_local_files": 5,
+  "public_download_tests": 0,
+  "pending": [
+    "Manual toolbar popup activation/current-tab detection in Brave, Chrome and Edge; automated tests used popup.html in separate test-profile tabs.",
+    "Chrome activation/Native Messaging was not executed for 0.9.3.",
+    "Explorer foreground focus returned false; shell actions were accepted, manual focus/playback confirmation remains pending.",
+    "Clean Windows/another computer test not available in this session.",
+    "No new full Whisper inference or public-provider regression runs; engines/model and both latest visual fixes preserved byte-for-byte.",
+    "Corresponding FFmpeg/Qt/PySide6 sources review remains incomplete in installer/license-audit.json; candidate is not approved to forward to a friend."
+  ],
+  "automation_note": "Initial toolbar popup automation timed out. Only the browser integration was resumed in tab mode; install/repair tests were not repeated."
+}

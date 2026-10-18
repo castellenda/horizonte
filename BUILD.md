@@ -1,3 +1,17 @@
+# Build 0.9.3
+
+Usar a branch update/0.9.3 e o checkpoint indicado na raiz. Fluxo incremental existente, sem atualizar dependências:
+
+```
+.venv\Scripts\python.exe tools/build_companion.py --version 0.9.3
+.venv\Scripts\python.exe tools/build_code_update.py --version 0.9.3 --output-dir dist/HorizonteDownloader-0.9.3
+.venv\Scripts\python.exe tools/build_installer.py --version 0.9.3 --candidate --output-dir distribuicao-0.9.3
+```
+
+A configuração nova é installer/HorizonteDownloader-0.9.3.iss. O template version_info.txt da compilação histórica é convertido para metadados 0.9.3.0 pelo build incremental; não usar o template antigo diretamente como metadado da entrega. Um único setup EXE, SHA-256 e BUILD.json; recursos imutáveis reaproveitados por links NTFS, catálogos independentes. Requer a distribuição-base auditada no mesmo volume; numa máquina de build nova é necessário coletar os recursos primeiro, conforme seção histórica abaixo.
+
+A opção --candidate mantém a barreira de auditoria de fontes correspondentes. Não declarar o pacote aprovado para redistribuição enquanto installer/license-audit.json registrar pendência. O instalador não foi assinado.
+
 # 0.9.2 — cores de Transcrever pendentes de empacotamento
 
 Nenhum EXE, modelo ou instalador foi gerado para a correção das barras. A futura compilação 0.9.3 deverá partir da fonte com as cores independentes e o ajuste de Copiado! do commit 2c94d15. Distribuições anteriores e build-source-manifest.json preservados. Consulte checkpoints/v0.9.2/transcription-stage-colors.json.

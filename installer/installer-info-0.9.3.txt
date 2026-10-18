@@ -1,0 +1,10 @@
+Horizonte Downloader 0.9.3 — beta privada de teste
+
+Instalação completa por usuário para Windows 10 (19045+) e Windows 11 x64.
+Não exige Python separado. A GPU NVIDIA é opcional e depende de um driver compatível; o processamento em CPU continua disponível.
+
+O Companion será incluído e seu host será registrado para Brave, Chrome e Edge. Para ativar a extensão, abra Configurações > Instalar Companion no Horizonte e siga os passos do navegador. Nenhuma política ou configuração de segurança será modificada automaticamente.
+
+Fila, histórico, preferências e mídias pessoais serão preservados na atualização e desinstalação. Feche o Horizonte e o popup do Companion antes de atualizar ou remover.
+
+Esta candidata ainda não possui assinatura digital. Verifique a origem e o SHA-256 antes de executar. Não desative as proteções do Windows. Consulte o README e o relatório para os limites da validação desta candidata.

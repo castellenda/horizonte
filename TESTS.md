@@ -1,3 +1,11 @@
+# Validação 0.9.3
+
+Resultados atuais e pendências: RELEASE-0.9.3.md e checkpoints/v0.9.3/validation.json. Suíte local: 224 casos, 223 aprovados e um skip; seis casos específicos do instalador foram reexecutados depois da conferência de versão.
+
+Reprodução do ciclo real: tools/validate_installer_093.py. Usa instalação QA isolada, atalhos/AppId próprios, snapshots seletivos dos registros do host e restauração em finally. Confere todos os arquivos instalados contra payload-manifest, execução sem Python externo no PATH, reparo, bloqueio de atualização com host ativo e remoção com preservação de dados/registros de outra instalação. Browsers usam perfis novos e mídia HTTP de loopback; não extrapolar para testes públicos.
+
+O teste opcional integrado de início com app fechado protege apenas multi-downloads.json e downloads.sqlite3, exige ausência de outros processos Horizonte, recusa sobrescrever mudanças concorrentes e confere os hashes da restauração. Não repetir em uso normal do aplicativo. O Chrome exige ativação manual em perfil separado; não contornar esse requisito nem forçar políticas. Windows limpo e aprovação manual externa permanecem pendentes quando não executados.
+
 # 0.9.2 — cores independentes de extração/transcrição
 
 21 testes locais aprovados: sete novos em test_transcription_stage_colors.py, dez existentes em test_v081.py e quatro em test_copy_feedback_cursor.py. Eventos simulados de análise opcional, arquivo local, progresso conhecido/desconhecido, GPU/CPU, conclusão/exportação, falha, cancelamento, nova operação e encerramento inesperado. Comparação dos pixels reais das barras confirmou extração amarela, áudio concluído verde e transcrição azul. Cópia/foco/animação preservados. Sem rede pública, inferência, novo EXE ou instalador. Logs em data/transcription-colors-092.

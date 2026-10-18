@@ -18,11 +18,12 @@ def register(base=None,remove=False):
         manifest.write_text(json.dumps(data,indent=2),encoding='utf-8')
     for prefix in PREFIXES:
         key=prefix+'\\NativeMessagingHosts\\'+HOST_NAME
-        if remove:
-            try:
-                with winreg.OpenKey(winreg.HKEY_CURRENT_USER,key) as handle:current=winreg.QueryValueEx(handle,'')[0]
-                if Path(current).resolve()==manifest:winreg.DeleteKey(winreg.HKEY_CURRENT_USER,key)
-            except FileNotFoundError:pass
-        else:
-            with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_WRITE) as handle:
-                winreg.SetValueEx(handle,'',0,winreg.REG_SZ,str(manifest))
+        for view in (winreg.KEY_WOW64_32KEY,winreg.KEY_WOW64_64KEY):
+            if remove:
+                try:
+                    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_READ|view) as handle:current=winreg.QueryValueEx(handle,'')[0]
+                    if Path(current).resolve()==manifest:winreg.DeleteKeyEx(winreg.HKEY_CURRENT_USER,key,view,0)
+                except FileNotFoundError:pass
+            else:
+                with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_WRITE|view) as handle:
+                    winreg.SetValueEx(handle,'',0,winreg.REG_SZ,str(manifest))

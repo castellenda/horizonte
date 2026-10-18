@@ -1,5 +1,6 @@
 """Local activation guidance, explicit browser choice, no policy installation."""
 from pathlib import Path
+import os
 import subprocess
 import sys
 from PySide6.QtCore import QUrl
@@ -19,7 +20,8 @@ def extension_directory():return root()/'companion/extension'
 def browsers():
     local=known_folder('localappdata')
     relative={'Brave':'BraveSoftware/Brave-Browser/Application/brave.exe','Chrome':'Google/Chrome/Application/chrome.exe','Edge':'Microsoft/Edge/Application/msedge.exe'}
-    return {name:next((base/part for base in (Path('C:/Program Files'),Path('C:/Program Files (x86)'),local) if (base/part).is_file()),None) for name,part in relative.items()}
+    bases=(Path(os.environ.get('ProgramFiles','C:/Program Files')),Path(os.environ.get('ProgramFiles(x86)','C:/Program Files (x86)')),local)
+    return {name:next((base/part for base in bases if (base/part).is_file()),None) for name,part in relative.items()}
 
 class CompanionAssistant(QDialog):
     def __init__(self,window):
@@ -39,8 +41,11 @@ class CompanionAssistant(QDialog):
     def prepare_host(self):
         executable=root()/'companion/HorizonteCompanionHost.exe'
         if executable.is_file():
-            result=subprocess.run([str(executable),'--register'],capture_output=True,timeout=15,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-            self.status.setText(self.words[10 if result.returncode==0 else 9])
+            try:
+                result=subprocess.run([str(executable),'--register'],capture_output=True,timeout=15,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+                self.status.setText(self.words[10 if result.returncode==0 else 9])
+            except (OSError,subprocess.TimeoutExpired):self.status.setText(self.words[9])
+        else:self.status.setText(self.words[9])
     def open_browser(self):
         name=self.browser.currentText();path=self.installed.get(name)
         if path:subprocess.Popen([str(path),('brave' if name=='Brave' else 'edge' if name=='Edge' else 'chrome')+'://extensions/'])

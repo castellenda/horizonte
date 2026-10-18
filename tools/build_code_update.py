@@ -13,7 +13,7 @@ def inputs():
     return {p.relative_to(ROOT).as_posix():digest(p) for p in files if p.is_file()}
 before=inputs()
 parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dist/HorizonteDownloader-0.8.2')
-parser.add_argument('--version',choices=('0.8.2','0.9','0.9.1','0.9.2'),default='0.8.2')
+parser.add_argument('--version',choices=('0.8.2','0.9','0.9.1','0.9.2','0.9.3'),default='0.8.2')
 args=parser.parse_args();distribution=(ROOT/args.output_dir).resolve()
 if not distribution.is_relative_to((ROOT/'dist').resolve()) or distribution==(ROOT/'dist').resolve():raise RuntimeError('Build output must be a distribution inside dist.')
 distribution.mkdir(parents=True,exist_ok=True)
@@ -38,9 +38,9 @@ if not spec.is_file():spec=ROOT.parent/'HorizonteDownloader-0.8.2.spec'
 source=spec.read_text(encoding='utf-8')
 assert 'exclude_binaries=True' in source
 source=source[:source.index('coll = COLLECT(')]
-if args.version in ('0.9','0.9.1','0.9.2'):
+if args.version in ('0.9','0.9.1','0.9.2','0.9.3'):
     source=source.replace("name='HorizonteDownloader-0.8.2'",f"name='HorizonteDownloader-{args.version}'")
-    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2') else '(0,9,0,1)').replace('(0,8,2,0)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2') else '(0,9,0,0)').replace('0.8.2.2',args.version+'.0' if args.version in ('0.9.1','0.9.2') else '0.9.0.1').replace('0.8.2',args.version)
+    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2','0.9.3') else '(0,9,0,1)').replace('(0,8,2,0)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2','0.9.3') else '(0,9,0,0)').replace('0.8.2.2',args.version+'.0' if args.version in ('0.9.1','0.9.2','0.9.3') else '0.9.0.1').replace('0.8.2',args.version)
     version_path=ROOT/f'build-native-host/version-{args.version}.txt';version_path.parent.mkdir(exist_ok=True)
     version_path.write_text(version,encoding='utf-8')
     source=source.replace(str(ROOT/'installer/version_info.txt').replace('\\','/'),str(version_path).replace('\\','/'))
@@ -52,7 +52,7 @@ assert output.is_file()
 assert inputs()==before,'Source changed during compilation; rebuild before packaging.'
 shutil.copy2(output,distribution/output.name)
 shutil.copytree(ROOT/'translations',distribution/'_internal/translations',dirs_exist_ok=True)
-if args.version in ('0.9','0.9.1','0.9.2'):
+if args.version in ('0.9','0.9.1','0.9.2','0.9.3'):
     companion=distribution/'companion';companion.mkdir(exist_ok=True)
     shutil.copytree(ROOT/'companion/extension',companion/'extension',dirs_exist_ok=True)
     shutil.copy2(ROOT/f'dist/companion-{args.version}/HorizonteCompanionHost.exe',companion/'HorizonteCompanionHost.exe')

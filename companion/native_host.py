@@ -35,10 +35,10 @@ def dispatch(request):
     # Test state overrides must never make a headless fixture look connected.
     os.environ.pop('DOWNLOADER_DATA',None)
     application=(base/config['application']).resolve()
-    if application.name!='HorizonteDownloader-0.9.2.exe' or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
+    if application.name!='HorizonteDownloader-0.9.3.exe' or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
     try:return verified_exchange(request,application)
     except (OSError,TimeoutError):
-        if request['command'] in ('ping','status'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.2')
+        if request['command'] in ('ping','status'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.3')
     subprocess.Popen([str(application),'--companion-start'],cwd=application.parent,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True)
     for _ in range(60):

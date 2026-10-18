@@ -11,10 +11,10 @@ from companion.identity import EXTENSION_ID
 from companion.protocol import HOST_NAME
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--register',action='store_true');parser.add_argument('--version',choices=('0.9.2',),default='0.9.2');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--register',action='store_true');parser.add_argument('--version',choices=('0.9.2','0.9.3'),default='0.9.3');args=parser.parse_args()
     output=ROOT/f'dist/companion-{args.version}';output.mkdir(parents=True,exist_ok=True)
     version_path=ROOT/f'build-native-host/host-version-{args.version}.txt';version_path.parent.mkdir(exist_ok=True)
-    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)','(0,9,2,0)').replace('(0,8,2,0)','(0,9,2,0)').replace('0.8.2.2','0.9.2.0').replace('0.8.2','0.9.2').replace('HorizonteDownloader-0.9.2.exe','HorizonteCompanionHost.exe')
+    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','')).replace('(0,8,2,0)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','')).replace('0.8.2.2',args.version+'.0').replace('0.8.2',args.version).replace(f'HorizonteDownloader-{args.version}.exe','HorizonteCompanionHost.exe')
     version_path.write_text(version,encoding='utf-8')
     subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--onefile','--console','--noupx',
         '--name','HorizonteCompanionHost','--version-file',str(version_path),'--paths',str(ROOT),'--distpath',str(output),

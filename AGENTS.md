@@ -1,3 +1,7 @@
+# 0.9.3 — instalador integrado, candidata de teste
+
+Branch update/0.9.3, sobre v0.9.2-source-checkpoint (cc39491). As duas correções visuais da 0.9.2 estão incluídas no novo EXE. Consulte RELEASE-0.9.3.md e checkpoints/v0.9.3/validation.json para resultados e limites reais. Instalador Inno por usuário, AppId estável HorizonteDownloader.Private e pasta LocalAppData/Programs/Horizonte Downloader. Host registra três navegadores nas duas vistas HKCU; Brave também usa a chave compartilhada Chrome. ID da extensão preservado por manifest.key. Sem alteração de motores. Não remover a barreira de fontes correspondentes em installer/license-audit.json. Portáteis anteriores preservados; instalação de QA utiliza AppId/pasta/atalhos próprios e restaura registros. Checkpoints históricos abaixo não descrevem o estado atual.
+
 # 0.9.2 — cores independentes das etapas de Transcrever
 
 Correção somente na apresentação de app/transcription_view.py, sobre 2c94d15. Checkpoint mais recente: checkpoints/v0.9.2/transcription-stage-colors.json. Mantém o ajuste Copiado! anterior sem alteração. Sem build ou instalador; as duas correções visuais de fonte aguardam a futura compilação 0.9.3. Não confundir o EXE antigo 0.9.2 com a fonte corrigida.

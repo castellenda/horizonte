@@ -1,3 +1,9 @@
+# 0.9.3 — candidata de instalação
+
+Base final 0.9.2: cc39491 / v0.9.2-source-checkpoint. A atualização inclui ambas as últimas correções visuais e preserva seus arquivos por hash. Leia RELEASE-0.9.3.md para o estado real da entrega. Não confundir candidata tecnicamente testada nesta máquina com aprovação em outro computador ou liberação da auditoria de fontes correspondentes.
+
+Instalação normal: LocalAppData/Programs/Horizonte Downloader. Dados existentes continuam em LocalAppData/Horizonte Downloader 0.9, sem migração. A remoção não apaga dados nem mídia e só remove registros do host ainda pertencentes à instalação. Não há encerramento automático de processos, instalação forçada de extensão ou mudança de política do navegador.
+
 # 0.9.2 — barras de Transcrever por etapa (somente código)
 
 Análise azul-claro, extração/preparação amarela, transcrição azul, etapa confirmada concluída verde, erro vermelho e cancelamento cinza-escuro. As duas barras são independentes; progresso de bytes a 100% não é confundido com conclusão verificada da etapa e transcrição a 100% só fica verde após complete. Percentuais conhecidos e desconhecidos preservados; Analisar continua opcional e não inicia transcrição. Copiado!, backend, layout, versão e Companion inalterados. 21 testes focados aprovados. Checkpoint: checkpoints/v0.9.2/transcription-stage-colors.json. Sem recompilação; o EXE anterior não incorpora estas mudanças.
