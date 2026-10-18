@@ -234,7 +234,7 @@ class DownloadQueueView(QFrame):
         else:title=(self.window.catalog or {}).get('title') or job['url']
         identity=self.model.add([settings['url']],settings,title)[0]
         self.model.update(identity,status='running')
-        self.active_id=identity;self.phase='downloading';self.completion=None;self.analysis=None;self.worker_error=''
+        self.active_id=identity;self.phase='starting';self.completion=None;self.analysis=None;self.worker_error=''
         self.refresh()
 
     def schedule(self):
@@ -248,6 +248,7 @@ class DownloadQueueView(QFrame):
             if not item:
                 self.auto_run = False; self.refresh(); return
             self.active_id = item['id']; self.completion = None; self.worker_error = ''
+            self.phase='analyzing' if item['job']['action']=='queued_download' and not item.get('manifest') else 'starting'
             self.transfer={}
             self.analysis=None
             self.window.queue_directory = None
@@ -257,13 +258,13 @@ class DownloadQueueView(QFrame):
             self.window.progress.setRange(0, 0)
             self.refresh()
             if item.get('manifest'):
-                self.phase='downloading'
+                self.phase='starting'
                 self.window.start_job(dict(action='playlist_download',manifest=item['manifest']))
             elif item['job']['action']=='queued_download':
                 self.phase='analyzing'
                 self.window.start_job(dict(action='analyze',url=item['url'],scope=item['job'].get('scope','auto')))
             else:
-                self.phase='downloading'
+                self.phase='starting'
                 self.window.start_job(copy.deepcopy(item['job']))
         except (OSError, ValueError, KeyError) as exc:
             advance = False
@@ -316,7 +317,8 @@ class DownloadQueueView(QFrame):
 
     def start_prepared(self,identity,job):
         if self.active_id!=identity or self.window._closing:return
-        self.phase='downloading';self.analysis=None
+        self.phase='starting';self.analysis=None
+        self.refresh()
         try:self.window.start_job(job)
         except (OSError,ValueError,KeyError) as exc:
             self.worker_error=str(exc);self.worker_finished(-1,False)
@@ -346,6 +348,7 @@ class DownloadQueueView(QFrame):
                 except (OSError,ValueError,KeyError) as exc:self.worker_error=str(exc)
             status = 'completed' if self.completion else 'cancelled' if cancelled else 'failed'
             values = dict(status=status, percent=100 if self.completion else None,
+                          error_phase=self.phase if status == 'failed' else None,
                           error='' if status != 'failed' else self.worker_error or tr('Processo encerrado sem resultado.'))
             if self.completion:
                 values.update(path=self.completion['path'],completed_at=datetime.now(timezone.utc).isoformat())
@@ -394,7 +397,9 @@ class DownloadQueueView(QFrame):
     def status_text(self, item):
         titles=dict(pending=tr('Aguardando'),running=tr('Baixando'),completed=tr('Concluído'),failed=tr('Falhou'),cancelled=tr('Cancelado'))
         if item['id']==self.active_id and self.phase=='analyzing':return tr('Analisando…')
-        if item['id']==self.active_id and self.phase in ('processing','prepared'):return tr('Processando…')
+        if item['id']==self.active_id and self.phase in ('prepared','starting'):return tr('Preparando download…')
+        if item['id']==self.active_id and self.phase=='processing':return tr('Processando…')
+        if item['status']=='failed' and item.get('error_phase')=='analyzing':return tr('Falha na análise')
         return titles[item['status']]
 
     def set_filter(self,value):
@@ -488,7 +493,12 @@ class DownloadQueueView(QFrame):
         for key,title in (('all','Todos'),('active','Em andamento'),('completed','Concluídos')):
             number=len(all_items) if key=='all' else counts['pending']+counts['running'] if key=='active' else counts['completed']
             self.filter_buttons[key].setText(tr(title)+f' ({number})')
-        summary=tr('{running} baixando · {pending} aguardando · {completed} concluídos').format(**counts)
+        transfer_counts=dict(counts)
+        if self.active_id and self.phase in ('analyzing','prepared','starting','processing'):
+            transfer_counts['running']=max(0,counts['running']-1)
+        summary=tr('{running} baixando · {pending} aguardando · {completed} concluídos').format(**transfer_counts)
+        if self.active_id and transfer_counts['running']!=counts['running']:
+            summary+=' · '+self.status_text(self.model.get(self.active_id))
         if counts['failed']:summary+=' · '+tr('{count} com erro').format(count=counts['failed'])
         if counts['cancelled']:summary+=' · '+tr('{count} cancelados').format(count=counts['cancelled'])
         self.summary.setText(summary);self.summary.setVisible(bool(all_items))

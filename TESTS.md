@@ -1,3 +1,9 @@
+## Correção Vimeo/prévia — 18/10/2026
+
+Suíte local 159 testes: 158 aprovados, um skip (data/vimeo-082-diagnostic/unit.log). Após ajuste final dos indicadores vazios e dois casos adicionais de término de worker, dez casos de test_vimeo_preview.py aprovados (preview-final.log). Existem 161 casos; não houve execução integral de 161. Os 13 testes da política Vimeo passaram, incluindo preservação de parâmetros/headers, limite de tentativas, privacidade/DRM, falha de transferência e cancelamento.
+
+Uma análise fonte e uma no EXE 0.8.2 existente: original falha no cliente web, player funciona até 1080p. Uma transferência fonte em 360p, 13.197.689 bytes, AV1/AAC, FFprobe/decode completos aprovados. Sem novos ensaios públicos de YouTube/X, cookies, inferência ou compilação. Não repetir consultas por rotina. Relatório VIMEO-PREVIEW-0.8.2.md; resumo checkpoints/v0.8.2-vimeo-preview/validation.json. Para repetir apenas regressões locais, usar `.venv/Scripts/python.exe -m unittest discover -s tests -p test_vimeo_preview.py -v` com ambiente Qt offscreen e dados temporários isolados.
+
 ## Validação atual — 0.8.2
 
 151 casos na suíte completa: 150 aprovados, um ignorado. Oito novos casos cobrem gerenciamento seguro, persistência, FIFO versus exibição, prévia sem nova extração e seleção por mouse. Fonte e EXE passaram em 27 combinações de idioma/tamanho/escala cada: 1920×1080 e 1366×768 nos quatro idiomas, Qt 100/125/150%, mais 850×600 em três escalas. São 189 inspeções de menus por artefato. Limites: tela virtual/offscreen e emulação Qt; escalas nativas do Windows ainda pendentes.

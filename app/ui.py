@@ -77,6 +77,10 @@ class Window(QMainWindow):
         self.current_history_id = None
         self.completed_history_ids = {}
         self.preview_token = 0
+        self.url_revision = 0
+        self.analysis_revision = None
+        self.pending_url = None
+        self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
         self.setWindowTitle('Horizonte Downloader 0.8.2')
@@ -201,13 +205,16 @@ class Window(QMainWindow):
     def display_preview(self, catalog, source_url=None):
         """Present metadata already returned by the worker; never re-extract it."""
         self.displayed_catalog=catalog
+        self.preview_state = 'ready' if catalog else 'idle'
         visible=bool(catalog)
         self.preview_metadata.setVisible(visible);self.thumbnail.setVisible(visible)
+        for widget in (self.author,self.details,self.file_size,self.platform):
+            widget.setVisible(visible)
         self.title.setProperty('i18n_verbatim',bool(catalog))
         self.author.setProperty('i18n_verbatim',bool(catalog))
         self.preview_token += 1
         token = self.preview_token
-        if catalog.get('title'):self.title.setText(catalog['title'])
+        self.title.setText(catalog.get('title') or tr('Seu próximo download começa com um link.'))
         self.title.setToolTip(catalog.get('title', self.title.text()))
         self.author.setText(catalog.get('author') or (tr('Autor não informado') if catalog else tr('A prévia aparecerá depois da análise.')))
         self.author.setToolTip(self.author.text())
@@ -223,6 +230,28 @@ class Window(QMainWindow):
                 if hasattr(self,'download_queue'):self.download_queue.refresh()
             self.thumbnails.load(thumbnail, loaded)
         else: self.thumbnails.cancel()
+
+    def reset_preview(self, state='idle'):
+        """Invalidate metadata and image callbacks without touching a running job."""
+        self.catalog = None; self.catalog_url = None; self.playlist = None
+        self.rows = []; self.table.setRowCount(0); self.playlist_table.setRowCount(0)
+        self.selection_summary.setText(''); self.validation.hide()
+        self.playlist_panel.hide()
+        self.display_preview({})
+        self.file_size.setText('')
+        self.preview_state = state
+        if state in ('pending', 'loading', 'error'):
+            self.preview_metadata.show()
+            self.title.setText(tr('Analisando o vídeo…') if state == 'loading' else
+                               tr('Não foi possível analisar o endereço. Consulte os detalhes da operação.') if state == 'error' else
+                               tr('A prévia aparecerá depois da análise.'))
+            self.title.setToolTip(''); self.author.setText(''); self.author.setToolTip('')
+            self.details.setText(''); self.platform.setText('')
+        self.download_button.setEnabled(False)
+
+    def current_analysis(self):
+        return (self.analysis_revision == self.url_revision
+                and self.pending_url == self.url.text().strip())
 
     def update_preview_size(self):
         if not hasattr(self, 'file_size'): return
@@ -334,8 +363,12 @@ class Window(QMainWindow):
         else:self.url.setText(text)
 
     def url_changed(self):
-        self.download_button.setEnabled(False)
         self.auto_timer.stop()
+        self.url_revision += 1
+        self.reset_preview('pending' if self.url.text().strip() else 'idle')
+        if not self.busy():
+            self.operation_state = 'idle'
+            self.sync_operation_view()
 
     def auto_analyze(self):
         if self.busy() or self.url.text().strip() == self.catalog_url: return
@@ -567,8 +600,7 @@ class Window(QMainWindow):
         self.analysis_options.show();self.analysis_options.set_open(True)
         self.playlist = None; self.playlist_panel.hide(); self.advanced.show()
         self.queue_label.hide(); self.queue_progress.hide()
-        self.catalog_url = None; self.catalog = None; self.rebuild_qualities()
-        self.title.setProperty('i18n_verbatim',False);self.title.setToolTip('');self.title.setText(tr('Analisando o vídeo…')); self.details.setText(message(''))
+        self.reset_preview('loading'); self.rebuild_qualities()
         self.stage.setText(tr('Analisando o link…')); self.progress.setRange(0, 0)
         self.pending_url = url
         self.start_job({'action': 'analyze', 'url': url, 'scope': scope})
@@ -604,6 +636,8 @@ class Window(QMainWindow):
         self.job_path = jobs / (uuid.uuid4().hex + '.json')
         self.job_path.write_text(json.dumps(job), encoding='utf-8')
         self.active_job = dict(job); self.operation_key = self.job_path.stem; self.history_error = ''
+        if job['action'] == 'analyze':
+            self.analysis_revision = self.url_revision
         self.current_history_id = None; self.completed_history_ids = {}
         self.operation_state = 'analyzing' if job['action'] == 'analyze' else 'downloading'
         self.buffer = ''; self.received_result = False; self.cancelled = False
@@ -642,6 +676,12 @@ class Window(QMainWindow):
             self.received_result=True
             return
         event = item['event']
+        if (self.active_job.get('action') == 'analyze' and not self.download_queue.active_id
+                and not self.current_analysis()):
+            # A -> B -> A also invalidates A's first request, even with the same URL.
+            if event in ('catalog', 'playlist', 'error'): self.received_result = True
+            if event == 'log': self.log.appendPlainText(message(item['message']))
+            return
         if event == 'playlist':
             self.received_result = True; self.catalog = None
             self.show_playlist(item['playlist'])
@@ -719,6 +759,8 @@ class Window(QMainWindow):
             self.open_button.setEnabled(True); self.folder_button.setEnabled(True)
         elif event == 'error':
             self.received_result = True; self.stage.setText(tr('Não foi possível concluir. Consulte os detalhes da operação.'))
+            if self.active_job.get('action') == 'analyze' and not self.download_queue.active_id:
+                self.reset_preview('error')
             self.log.appendPlainText(message(item['message'])); self.log.appendPlainText(message(item.get('detail', '')))
         elif event == 'log': self.log.appendPlainText(message(item['message']))
         states = {'catalog':'ready', 'playlist':'ready', 'progress':'downloading', 'stage':'processing',
@@ -742,9 +784,16 @@ class Window(QMainWindow):
         elif not self.received_result:
             self.stage.setText(message(f"{tr('Processo encerrado sem resultado (código ')}{code}). Consulte os detalhes."))
         self.queue_active = False
+        if (self.active_job.get('action') == 'analyze' and not self.download_queue.active_id
+                and self.current_analysis() and (self.cancelled or not self.received_result or code != 0)):
+            self.reset_preview('pending' if self.cancelled else 'error')
+            self.operation_state = 'cancelled' if self.cancelled else 'error'
         self.refresh_resume()
         if self.cancelled: self.operation_state = 'cancelled'
         elif not self.received_result: self.operation_state = 'error'
+        if (self.active_job.get('action') == 'analyze' and not self.download_queue.active_id
+                and not self.current_analysis()):
+            self.operation_state = 'idle'
         self.sync_operation_view()
         self.download_queue.worker_finished(code,self.cancelled)
 

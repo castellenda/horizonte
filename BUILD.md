@@ -1,3 +1,7 @@
+## Investigação Vimeo/prévia — 18/10/2026
+
+Alterações somente em fonte na branch fix/0.8.2-vimeo-preview; não gerar build/instalador automaticamente. Nenhuma dependência alterada. EXE 0.8.2 existente c7eba51a82edc01fb01260dea9546012fc534d9c50c0554d57404d77bc8e6aa4 analisou o Vimeo informado com sucesso pela rota do player. A nova correção de prévia não foi empacotada. Catálogos de idioma foram atualizados apenas para traduzir Falha na análise. Detalhes/evidências: VIMEO-PREVIEW-0.8.2.md. Os manifestos e comandos de build abaixo continuam referentes à entrega anterior preservada.
+
 ## Compilação atual — 0.8.2
 
 Executável em dist/HorizonteDownloader-0.8.2/HorizonteDownloader-0.8.2.exe; instalador candidato em distribuicao-0.8.2 (EXE + dois .bin). Versão 0.8.2.0, AppId e pasta próprios, sem instalação automática. As seções abaixo sobre entregas 0.8.1 são históricas. Use os comandos atuais a partir da raiz:

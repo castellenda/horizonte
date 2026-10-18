@@ -1,0 +1,160 @@
+{
+  "date": "2026-10-18",
+  "base_commit": "e4285a910d0ae08d8e7433107eb7d1e8c496101f",
+  "branch": "fix/0.8.2-vimeo-preview",
+  "status": "source correction, not packaged",
+  "checkpoint_before_edit": {
+    "passed": true,
+    "files": 239
+  },
+  "public_probes": {
+    "source_metadata": {
+      "time": "2026-10-18T00:25:29.980216-03:00",
+      "yt_dlp": "2026.08.19",
+      "url": "https://vimeo.com/826026805",
+      "cookies_used": false,
+      "download_executed": false,
+      "analysis_passed": true,
+      "events": [
+        {
+          "event": "log",
+          "message": "Analisando Vimeo pelo endereço original."
+        },
+        {
+          "event": "log",
+          "message": "O extrator informou uma incompatibilidade do cliente web; tentando o player público do mesmo vídeo."
+        },
+        {
+          "event": "log",
+          "message": "Analisando Vimeo pelo player público compatível."
+        },
+        {
+          "event": "catalog",
+          "id": "826026805",
+          "title": "Generation Vimeo - Celebrating 15 Years of Staff Picks",
+          "extraction_url": "https://player.vimeo.com/video/826026805",
+          "formats": 20,
+          "heights": [
+            240,
+            360,
+            720,
+            1080
+          ]
+        }
+      ]
+    },
+    "existing_frozen_metadata": {
+      "time": "2026-10-18T00:25:53.894699-03:00",
+      "yt_dlp": "2026.08.19",
+      "url": "https://vimeo.com/826026805",
+      "cookies_used": false,
+      "download_executed": false,
+      "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.8.2\\HorizonteDownloader-0.8.2.exe",
+      "exit_code": 0,
+      "analysis_passed": true,
+      "events": [
+        {
+          "event": "log",
+          "message": "Analisando Vimeo pelo endereço original."
+        },
+        {
+          "event": "log",
+          "message": "O extrator informou uma incompatibilidade do cliente web; tentando o player público do mesmo vídeo."
+        },
+        {
+          "event": "log",
+          "message": "Analisando Vimeo pelo player público compatível."
+        },
+        {
+          "event": "catalog",
+          "id": "826026805",
+          "title": "Generation Vimeo - Celebrating 15 Years of Staff Picks",
+          "extraction_url": "https://player.vimeo.com/video/826026805",
+          "formats": 22,
+          "heights": [
+            240,
+            360,
+            540,
+            720,
+            1080
+          ]
+        }
+      ]
+    },
+    "source_download": {
+      "time": "2026-10-18T00:27:06.995169-03:00",
+      "yt_dlp": "2026.08.19",
+      "url": "https://vimeo.com/826026805",
+      "cookies_used": false,
+      "download_executed": true,
+      "analysis_passed": false,
+      "download_passed": true,
+      "events": [
+        {
+          "event": "log",
+          "message": "Analisando Vimeo pelo endereço original."
+        },
+        {
+          "event": "log",
+          "message": "O extrator informou uma incompatibilidade do cliente web; tentando o player público do mesmo vídeo."
+        },
+        {
+          "event": "log",
+          "message": "Analisando Vimeo pelo player público compatível."
+        },
+        {
+          "event": "complete",
+          "verification": {
+            "bytes": 13197689,
+            "duration": "159.125333",
+            "height": 360,
+            "video": [
+              "av1"
+            ],
+            "audio": [
+              "aac"
+            ],
+            "start_delta_seconds": 0.0,
+            "decoded_without_errors": true,
+            "sync_note": "Timestamps inspecionados; sincronismo perceptivo exige reprodução."
+          }
+        }
+      ]
+    }
+  },
+  "tests": {
+    "full_suite": {
+      "total": 159,
+      "passed": 158,
+      "skipped": 1,
+      "log": "data/vimeo-082-diagnostic/unit.log"
+    },
+    "final_focused": {
+      "total": 10,
+      "passed": 10,
+      "log": "data/vimeo-082-diagnostic/preview-final.log",
+      "four_language_error_label": true
+    },
+    "existing_test_total": 161,
+    "full_161_rerun": false
+  },
+  "limits": {
+    "new_executable": false,
+    "new_installer": false,
+    "cookies_accessed": false,
+    "dependency_update": false,
+    "youtube_online_tests": false,
+    "x_online_tests": false,
+    "whisper_inference_repeated": false,
+    "terminal_error_without_player_reproduced": false,
+    "network_egress_measured": false
+  },
+  "source_hashes": {
+    "app/vimeo.py": "66ef0d0bf1d694fa62d9295b98d94e8c450ce02833e4da18c123bea8e95b747e",
+    "app/ui.py": "b7e5bc92c7787970e02e0c806b608e4e0751a36921d4cb4bd15dd0369e8a3025",
+    "app/queue_view.py": "a4345a4ea4a76726f73a6180cab0060d2d751bebc5323d94eb4da0d3aeab9db5",
+    "app/worker.py": "7f5ff9850c1f883401a14eccb23a7dfe20eda7c66f177b1058da6f757b54754e",
+    "tests/test_vimeo_preview.py": "814fd5c3119cb58ae20a2f1afe6c4a57a2a96e39f7cfda350b0276f85e2b0c4c",
+    "tools/diagnose_vimeo_082.py": "46af31f3c322cd303dffb3531b9a57e7732750ec1fcd1244651e1810898bb24a"
+  }
+}

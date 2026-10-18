@@ -99,5 +99,10 @@ def extract_metadata(ydl, url, check_cancelled=lambda: None, log=lambda message:
                 continue
             if status == 503:
                 raise RuntimeError('Vimeo temporariamente indisponível (HTTP 503). Tente novamente mais tarde.') from exc
+            if 'the web client only works when logged-in' in message:
+                if fallback and used_fallback:
+                    log('A análise pelo player também falhou; nenhuma transferência foi iniciada.')
+                elif not fallback:
+                    log('O endereço contém parâmetros ou não é um link público simples; foi preservado sem conversão automática para o player.')
             raise
     raise RuntimeError('O limite de tentativas de análise do Vimeo foi atingido.')

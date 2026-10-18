@@ -1,3 +1,9 @@
+## Correção em fonte — Vimeo/prévia, 18/10/2026
+
+Branch fix/0.8.2-vimeo-preview sobre e4285a9/v0.8.2-candidate, checkpoint inicial íntegro (239 arquivos). Consulte VIMEO-PREVIEW-0.8.2.md e checkpoints/v0.8.2-vimeo-preview/validation.json. Análise Vimeo original → player aprovada em fonte e EXE existente; um download fonte 360p/AV1/AAC completo, 13.197.689 bytes, decodificado sem erros. O erro terminal sem fallback informado pelo usuário não se reproduziu no EXE conferido; não atribuir causa sem evidência. Nenhuma troca de extrator/dependência/cookie.
+
+Fonte corrige invalidação da prévia, callbacks atrasados e estados da fila. Suíte 159: 158 aprovados/um skip; revisão final com dez casos focados aprovada (161 casos existentes, sem alegar execução integral de 161). EXE/setup anteriores preservados e não incluem a correção. Sem recompilação/instalador nesta investigação. CHECKPOINT.json continua identificando a base binária anterior; diferenças de fonte nesta branch são intencionais. Outros motores e layout preservados, sem novos ensaios públicos de YouTube/X ou inferência Whisper.
+
 ## Estado atual — 0.8.2
 
 Branch update/0.8.2, base 7b98b8840b13cf3b2d2e85c1c30144f4c9f6305a / v0.8.1-youtube-test-candidate. Fonte 0.8.2 e artefatos candidatos gerados; aprovação visual do usuário pendente. Consulte RELEASE-0.8.2.md e checkpoints/v0.8.2/validation.json antes de retomar. O usuário relatou que o acesso da 0.8.1 voltou; não houve novos testes no YouTube nesta atualização e a causa do bloqueio não foi comprovada.

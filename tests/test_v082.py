@@ -102,7 +102,11 @@ class Management(unittest.TestCase):
         item=self.q.model.items[0];self.assertEqual(item['thumbnail'],catalog['thumbnail'])
         self.assertEqual(item['author'],'Autor');self.assertNotIn('formats',item)
         self.assertNotIn('catalog',item['job']);self.assertEqual(item['job']['action'],'download')
-        self.assertEqual(self.w.title.toolTip(),catalog['title'])
+        # Enqueuing clears the input. Metadata stays on the queue record, while
+        # the input preview must no longer describe the removed URL.
+        self.assertNotEqual(self.w.title.toolTip(),catalog['title'])
+        self.assertEqual(self.w.preview_state,'idle')
+        self.assertTrue(self.w.thumbnail.image.isNull())
 
     def test_popup_mouse_selection_reaches_second_option(self):
         from PySide6.QtCore import Qt
