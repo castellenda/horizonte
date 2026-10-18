@@ -43,7 +43,7 @@ def build_interface(self, Collapsible):
     self.brand_mark=BrandMark(52); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignTop)
     names=QVBoxLayout(); names.setSpacing(0)
     names.addWidget(label('Horizonte','brandName')); names.addWidget(label('Downloader','brandSub'))
-    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.9'),'version')); brand.addLayout(names,1)
+    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.9.1'),'version')); brand.addLayout(names,1)
     sidebar.addLayout(brand); sidebar.addSpacing(38)
     navigation=QVBoxLayout(); navigation.setContentsMargins(16,0,16,0); navigation.setSpacing(10)
     self.nav_buttons={}; self.nav_group=QButtonGroup(self)
@@ -271,6 +271,10 @@ def build_interface(self, Collapsible):
     settings_fields.addWidget(self.interface_language,0,Qt.AlignmentFlag.AlignLeft)
     settings_fields.addWidget(label(tr('A alteração de idioma é aplicada imediatamente.'),'muted'))
     settings_fields.addWidget(button(tr('Preparar extensão para navegador'),'link',self.open_companion_assistant))
+    self.companion_auto=QCheckBox(tr('Iniciar automaticamente downloads enviados pela extensão'))
+    self.companion_auto.setChecked(self.store.get('companion_auto_start','1')=='1')
+    self.companion_auto.toggled.connect(lambda checked:self.store.set('companion_auto_start','1' if checked else '0'))
+    settings_fields.addWidget(self.companion_auto)
     settings.addWidget(settings_card); settings.addStretch(1)
     self.settings_scroll=QScrollArea();self.settings_scroll.setWidgetResizable(True);self.settings_scroll.setWidget(self.settings_page)
     self.pages.addWidget(self.settings_scroll)
@@ -279,7 +283,7 @@ def build_interface(self, Collapsible):
     self.about_page=QWidget(); self.about_page.setObjectName('mainPage')
     about=QVBoxLayout(self.about_page); about.setContentsMargins(30,26,30,24); about.setSpacing(20)
     about.addWidget(label(tr('Sobre'),'pageTitle')); about.addWidget(BrandMark(88))
-    about.addWidget(label('Horizonte Downloader 0.9','operationTitle'))
+    about.addWidget(label('Horizonte Downloader 0.9.1','operationTitle'))
     description=label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs.\n'

@@ -41,7 +41,7 @@ class CompanionQueue(unittest.TestCase):
         self.assertEqual(len(self.w.download_queue.model.items),1)
     def test_default_preferences_copied_and_add_during_active_is_serial(self):
         q=self.w.download_queue;self.w.destination.setText(str(Path(self.temp.name)/'chosen'))
-        one=self.bridge.handle(request());q.model.begin();q.active_id=one['task_ids'][0]
+        one=self.bridge.handle(request());q.model.update(one['task_ids'][0],companion_hold=False);q.model.begin();q.active_id=one['task_ids'][0]
         two=self.bridge.handle(request(identity='c'*32));self.assertTrue(two['ok'])
         self.assertEqual(sum(i['status']=='running' for i in q.model.items),1)
         self.assertEqual(q.model.items[1]['job']['destination'],self.w.destination.text())
@@ -58,10 +58,11 @@ class CompanionQueue(unittest.TestCase):
 
     def test_external_enqueue_updates_visible_rows_without_starting_worker(self):
         q=self.w.download_queue;q.user_paused=False
+        self.w.store.set('companion_auto_start','0')
         with patch.object(self.w,'start_job') as start:
             result=self.bridge.handle(request(url='https://example.invalid/visible-queue'))
             self.app.processEvents()
         self.assertTrue(result['ok']);self.assertEqual(result['pending'],1)
-        self.assertEqual(q.table.rowCount(),1);self.assertTrue(q.user_paused)
+        self.assertEqual(q.table.rowCount(),1);self.assertFalse(q.user_paused)
         self.assertFalse(q.auto_run);self.assertIsNone(q.active_id)
         self.assertEqual(q.model.items[0]['status'],'pending');start.assert_not_called()

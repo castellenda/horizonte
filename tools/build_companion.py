@@ -11,16 +11,19 @@ from companion.identity import EXTENSION_ID
 from companion.protocol import HOST_NAME
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--register',action='store_true');args=parser.parse_args()
-    output=ROOT/'dist/companion-0.9';output.mkdir(parents=True,exist_ok=True)
+    parser=argparse.ArgumentParser();parser.add_argument('--register',action='store_true');parser.add_argument('--version',choices=('0.9','0.9.1'),default='0.9.1');args=parser.parse_args()
+    output=ROOT/f'dist/companion-{args.version}';output.mkdir(parents=True,exist_ok=True)
+    version_path=ROOT/f'build-native-host/host-version-{args.version}.txt';version_path.parent.mkdir(exist_ok=True)
+    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)','(0,9,1,0)').replace('(0,8,2,0)','(0,9,1,0)').replace('0.8.2.2','0.9.1.0').replace('0.8.2','0.9.1').replace('HorizonteDownloader-0.9.1.exe','HorizonteCompanionHost.exe')
+    version_path.write_text(version,encoding='utf-8')
     subprocess.run([sys.executable,'-m','PyInstaller','--noconfirm','--onefile','--console','--noupx',
-        '--name','HorizonteCompanionHost','--paths',str(ROOT),'--distpath',str(output),
+        '--name','HorizonteCompanionHost','--version-file',str(version_path),'--paths',str(ROOT),'--distpath',str(output),
         '--workpath',str(ROOT/'build-native-host'),'--specpath',str(ROOT/'build-native-host'),
         str(ROOT/'companion/host_entry.py')],cwd=ROOT,check=True)
     manifest=dict(name=HOST_NAME,description='Horizonte Downloader Companion',path=str(output/'HorizonteCompanionHost.exe'),
                   type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/'])
     path=output/(HOST_NAME+'.json');path.write_text(json.dumps(manifest,indent=2),encoding='utf-8')
-    (output/'host_config.json').write_text(json.dumps(dict(application='../HorizonteDownloader-0.9/HorizonteDownloader-0.9.exe')),encoding='utf-8')
+    (output/'host_config.json').write_text(json.dumps(dict(application=f'../HorizonteDownloader-{args.version}/HorizonteDownloader-{args.version}.exe')),encoding='utf-8')
     if args.register:
         import winreg
         for prefix in ('Software\\Google\\Chrome','Software\\BraveSoftware\\Brave-Browser','Software\\Microsoft\\Edge'):

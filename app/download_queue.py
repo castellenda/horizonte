@@ -78,7 +78,7 @@ class DownloadQueue:
         self.items = items
         if external_receipts is not None:self.external_receipts=external_receipts
 
-    def add(self, urls, job, title=None, scopes=None, external_request=None):
+    def add(self, urls, job, title=None, scopes=None, external_request=None, hold=False):
         if external_request:
             identity,digest=external_request
             existing=self.external_receipts.get(identity)
@@ -96,6 +96,7 @@ class DownloadQueue:
             if scopes is not None:settings['scope']=scopes[index]
             item = dict(id=uuid.uuid4().hex, url=url, title=title or url, job=settings,
                         status='pending', percent=None, error='', path=None)
+            if hold:item['companion_hold']=True
             self.validate(item)
             added.append(item)
         receipts=None
@@ -120,7 +121,7 @@ class DownloadQueue:
         if self.active:
             return None
         item = next((item for item in self.items if item['status'] == 'pending'), None)
-        if item:
+        if item and not item.get('companion_hold'):
             self.update(item['id'], status='running', percent=None, error='')
             return self.get(item['id'])
 

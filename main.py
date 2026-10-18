@@ -2,6 +2,9 @@ import sys
 
 
 if __name__ == '__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--companion-flow-check':
+        from app.companion_flow_check import run
+        raise SystemExit(run(sys.argv[2]))
     if len(sys.argv) == 3 and sys.argv[1] == '--vimeo-flow-check':
         from app.vimeo_flow_check import run
         raise SystemExit(run(sys.argv[2]))

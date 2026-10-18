@@ -41,7 +41,7 @@ class CleanInterfaceTests(unittest.TestCase):
         self.assertEqual([w.quality.itemData(i) for i in range(w.quality.count())], [None, 1080, 720])
         self.assertEqual(w.table.rowCount(), len(w.catalog['formats']))
         self.assertTrue(w.download_button.isEnabled())
-        self.assertEqual(w.windowTitle(), 'Horizonte Downloader 0.9')
+        self.assertEqual(w.windowTitle(), 'Horizonte Downloader 0.9.1')
 
     def test_simple_choice_starts_best_exact_plan_without_touching_advanced_table(self):
         w = self.window

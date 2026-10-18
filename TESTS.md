@@ -1,3 +1,7 @@
+# Companion 0.9.1
+
+202 casos: 201 aprovados/um skip. Depois 27 testes Companion aprovados. Fonte/EXE: HTTP próprio, análise/download/processamento/conclusão, FIFO/pausa/preferência, popup renderizado, encerramento/reabertura, arquivos verificados, shell de pasta/player, erro/cancelamento/retry e reinício. Cold start normal validado via host; dois estados originais restaurados por SHA-256. Brave completo e Edge Native/download local; Chrome e interação de toolbar estão delimitados em RELEASE-0.9.1.md. Nenhum teste YouTube/Vimeo/X ou inferência nova. Logs/evidências em data/companion-0.9.1.
+
 ## Vimeo r2 — 18/10/2026
 
 Primeiro, suíte local 176 testes: 175 aprovados/um skip (21,732 s). Após teste adicional de playlist cancelada já verificada e ampliação do teste de download direto, os 26 casos focados test_vimeo*.py passaram; existem 177 casos, sem alegar nova execução integral de 177. Cobrem URL exata, preservação de acesso, análise, fila, download e transcrição, limpeza de erros e retomada. Logs em data/vimeo-r2/{unit.log,focused.log}.

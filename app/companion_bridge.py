@@ -81,7 +81,7 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version='0.9',protocol=1,
+        common=dict(connected=True,pending=pending,app_version='0.9.1',protocol=1,capabilities=['task_status','task_actions','auto_start'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
         if command=='ping':
@@ -96,10 +96,16 @@ class CompanionServer(QObject):
             if mixed_video_playlist(request['url']):return response(request,False,'CHOICE_REQUIRED',**common)
             # Same policy snapshot, persistence, planner and serial scheduler as
             # an internal addition. No extractor runs in the IPC handler.
-            ids=q.add([request['url']],q.policy(),external_request=(request['id'],digest),start=False)
-            window.navigate('download')
+            # False preserves scheduler state, including an intentional pause;
+            # it must not stop an active queue when auto-start is disabled.
+            auto=window.store.get('companion_auto_start','1')=='1' and not q.user_paused
+            ids=q.add([request['url']],q.policy(),external_request=(request['id'],digest),start=None,hold=not auto)
+            if auto:q.auto_run=True;q.refresh();q.schedule()
             common['pending']=sum(item['status']=='pending' for item in q.model.items)
             return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,**common)
+        if command in ('status','cancel','retry','reveal','play','task_open'):
+            from .companion_tasks import handle_task
+            return handle_task(window,request,common)
         focus_window(window)
         if command=='assistant':window.open_companion_assistant()
         if command=='open':

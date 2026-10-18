@@ -1,3 +1,7 @@
+# Build 0.9.1
+
+`tools/build_companion.py --version 0.9.1` e `tools/build_code_update.py --version 0.9.1 --output-dir dist/HorizonteDownloader-0.9.1`. Aplicativo/host FileVersion 0.9.1.0; extensão 0.9.1, ID estável. Recursos reutilizados por links NTFS, traduções independentes; predecessoras preservadas. Sem setup. Runtime offline e casos no EXE real conferidos. Consulte RELEASE-0.9.1.md.
+
 ## Build Vimeo r2 — 18/10/2026
 
 Nova candidata dist/HorizonteDownloader-0.8.2-vimeo-r2/HorizonteDownloader-0.8.2.exe, FileVersion 0.8.2.2 (produto 0.8.2), SHA-256 0e5308083962c6e1bfad40c7cc33d3680d621716fc183f74bf2a9cb7b1c91c54. Build incremental com --output-dir dist/HorizonteDownloader-0.8.2-vimeo-r2, fingerprint confere e recursos imutáveis reutilizados; predecessora ce9a6c0c preservada. Dois fluxos públicos do EXE real aprovados; detalhes curtos no checkpoint v0.8.2-vimeo-r2-candidate. Nenhum instalador, dependência ou recurso visual alterado. Entradas de inspeção --layout-check (offline) e --vimeo-flow-check (validação pública explícita, não repetir automaticamente) são apenas ferramentas de QA.

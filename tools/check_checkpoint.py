@@ -60,6 +60,7 @@ def main():
     if args.artifacts:
         manifest = json.loads((ROOT / recorded['artifacts_manifest']).read_text(encoding='utf-8'))
         paths = [(recorded['executable'], recorded['executable_sha256'])]
+        paths += list(recorded.get('additional_artifacts',{}).items())
         paths += [(recorded.get('installer_directory', 'distribuicao') + '/' + row['file'], row['sha256'])
                   for row in manifest['parts']]
         for name, digest in paths:

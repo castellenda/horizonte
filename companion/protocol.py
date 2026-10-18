@@ -12,14 +12,18 @@ MAX_AGE=7*86400
 HOST_NAME='com.horizonte.downloader'
 
 def validate(message,now=None):
-    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url'}:
+    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url','task_id'}:
         raise ValueError('INVALID_MESSAGE')
     if type(message.get('v')) is not int or message['v']!=VERSION:raise ValueError('PROTOCOL_VERSION')
     if not isinstance(message.get('id'),str) or not re.fullmatch(r'[a-f0-9]{32}',message['id']):raise ValueError('INVALID_ID')
     current=time.time() if now is None else now
     created=message.get('created')
     if type(created) is not int or not current-MAX_AGE<=created<=current+300:raise ValueError('EXPIRED_REQUEST')
-    if message.get('command') not in ('ping','enqueue','open','activate','assistant'):raise ValueError('INVALID_COMMAND')
+    task_commands=('status','cancel','retry','reveal','play','task_open')
+    if message.get('command') not in ('ping','enqueue','open','activate','assistant',*task_commands):raise ValueError('INVALID_COMMAND')
+    if message['command'] in task_commands:
+        if not isinstance(message.get('task_id'),str) or not re.fullmatch(r'[a-f0-9]{32}',message['task_id']):raise ValueError('INVALID_ID')
+    elif 'task_id' in message:raise ValueError('INVALID_MESSAGE')
     if message['command'] in ('enqueue','open'):
         url=message.get('url')
         if not isinstance(url,str) or not 1<=len(url)<=8192 or any(ord(c)<32 for c in url):raise ValueError('INVALID_URL')

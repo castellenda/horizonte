@@ -1,3 +1,7 @@
+# 0.9.1 — Companion
+
+Branch feature/0.9.1-companion sobre 61ed832. Candidata portátil dist/HorizonteDownloader-0.9.1, extensão e host correspondentes; nenhum instalador. Leia RELEASE-0.9.1.md e checkpoints/v0.9.1/validation.json. Preferência auto-start padrão ligada, pausa/FIFO e recibos preservados; card consulta worker real por ID. Dados da família 0.9 mantidos. Não reative o fixture antigo nem repita testes públicos. Checkpoint anterior abaixo é histórico.
+
 # Companion portátil 0.9 — continuidade
 
 Branch feature/0.9-companion sobre v0.8.2-vimeo-r2-candidate. Candidata em dist/HorizonteDownloader-0.9; sem instalador. Leia COMPANION-INTEGRATION-FIX.md e checkpoints/v0.9-companion-integration/validation.json. Host agora atende o EXE visível, não o fixture. Não reative o override data_directory antigo; fila auxiliar preservada com 12 pendentes. A 0.8.2 anterior não contém o receptor e permanece preservada. CHECKPOINT.json abaixo ainda descreve essa base histórica.

@@ -22,7 +22,7 @@ class DownloadQueueView(QFrame):
         super().__init__()
         self.window = window
         self.auto_run = False
-        self.user_paused = False
+        self.user_paused = window.store.get('queue_user_paused','0')=='1'
         self.active_id = None
         self.completion = None
         self.worker_error = ''
@@ -198,18 +198,18 @@ class DownloadQueueView(QFrame):
         except (OSError, ValueError, KeyError) as exc:
             self.error(str(exc))
 
-    def add(self, urls, job, title=None, scopes=None, metadata=None, external_request=None, start=True):
-        identities=self.model.add(urls, job, title, scopes=scopes,external_request=external_request)
+    def add(self, urls, job, title=None, scopes=None, metadata=None, external_request=None, start=True, hold=False):
+        identities=self.model.add(urls, job, title, scopes=scopes,external_request=external_request,hold=hold)
         if metadata:
             for identity in identities:self.save_metadata(identity,metadata)
         self.window.store.set('destination',job['destination'])
         self.window.analysis_options.set_open(False)
         self.window.analysis_options.hide()
         self.window.clear_operation_feedback()
-        if not start:
+        if start is False:
             self.user_paused = True
             self.auto_run = False
-        elif not self.user_paused: self.auto_run = True
+        elif start and not self.user_paused: self.auto_run = True
         self.notice.hide(); self.refresh(); self.table.scrollToTop(); self.schedule()
         QTimer.singleShot(0, lambda: self.window.download_scroll.ensureWidgetVisible(self, 0, 16))
         return identities
@@ -358,7 +358,8 @@ class DownloadQueueView(QFrame):
             if self.completion:
                 values.update(path=self.completion['path'],completed_at=datetime.now(timezone.utc).isoformat())
                 verification=self.completion.get('verification',{})
-                values.update(size_bytes=verification.get('bytes'),resolution=verification.get('height'))
+                values.update(size_bytes=verification.get('bytes'),resolution=verification.get('height'),
+                              verified=bool(verification.get('decoded_without_errors') and code==0 and not cancelled))
                 metadata=self.completion.get('metadata',{})
                 if metadata.get('thumbnail_url'):values['thumbnail']=metadata['thumbnail_url']
             try: self.model.update(self.active_id, **values)
@@ -369,6 +370,13 @@ class DownloadQueueView(QFrame):
 
     def toggle(self):
         self.auto_run = not self.auto_run; self.user_paused = not self.auto_run
+        self.window.store.set('queue_user_paused','1' if self.user_paused else '0')
+        if self.auto_run and self.model:
+            import copy
+            items=copy.deepcopy(self.model.items)
+            for item in items:item.pop('companion_hold',None)
+            try:self.model.commit(items)
+            except OSError as exc:self.auto_run=False;self.user_paused=True;self.error(str(exc))
         self.refresh(); self.schedule()
 
     def selected_id(self):

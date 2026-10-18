@@ -30,3 +30,9 @@ class Protocol(unittest.TestCase):
         value=request('enqueue','https://example.invalid/one')
         other=dict(value,url='https://example.invalid/two')
         self.assertNotEqual(fingerprint(value),fingerprint(other))
+    def test_task_commands_are_identifier_only(self):
+        for command in ('status','cancel','retry','reveal','play','task_open'):
+            value=dict(request(command),task_id='b'*32)
+            self.assertEqual(validate(value),value)
+            for extra in (dict(task_id='../media.mp4'),dict(path='C:/Windows/notepad.exe'),dict(url='https://example.org')):
+                with self.assertRaises(ValueError):validate({**value,**extra})

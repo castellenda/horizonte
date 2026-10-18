@@ -1,0 +1,7 @@
+{
+  "parts": [],
+  "artifacts": {
+    "dist/HorizonteDownloader-0.9.1/HorizonteDownloader-0.9.1.exe": "d16a7673b8c09a403cadf8c89332ad6b8a0cedcf37947f8f3ae56b253c44c378",
+    "dist/HorizonteDownloader-0.9.1/companion/HorizonteCompanionHost.exe": "1cda8cb2f545ed54552a38375e4a38118541b356bdba91e6bde8efc3ebcba906"
+  }
+}
