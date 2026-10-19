@@ -1,5 +1,7 @@
 """Pure offline regression tests; no ML inference, public requests or Qt."""
 import copy
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -7,6 +9,7 @@ from pathlib import Path
 
 from experiments.diarization095.document import attribute,assemble,rename,render_txt,timecode,aligned_segment
 from experiments.diarization095.storage import StageStore
+from experiments.diarization095.backends import emit
 
 
 def turn(a,b,label):return dict(start=a,end=b,speaker_id=label)
@@ -83,6 +86,13 @@ class DocumentTests(unittest.TestCase):
 
 
 class AlignmentTests(unittest.TestCase):
+    def test_pyannote_numpy_progress_counters_are_serializable(self):
+        import numpy as np
+        stream=io.StringIO()
+        with contextlib.redirect_stdout(stream):emit('diarization',np.int64(1),np.int64(43))
+        value=json.loads(stream.getvalue())
+        self.assertEqual((value['completed'],value['total']),(1,43))
+
     def test_numeric_unsupported_word_has_no_authoritative_timestamp(self):
         raw=dict(start=0,end=3,text='Ano 2026')
         result=aligned_segment(raw,dict(word_segments=[dict(word='Ano',start=.2,end=.7,score=.8),

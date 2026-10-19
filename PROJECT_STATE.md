@@ -1,3 +1,7 @@
+# 0.9.5 — prova de conceito Community-1 funcional
+
+Acesso autorizado confirmado; modelo oficial baixado, hashes registrados, sem alterações de dependências. Seis testes sintéticos Community-1 em GPU/CPU e cinco minutos de podcast natural autorizados executados. Contagens 1/2/3 corretas nas amostras sintéticas; sobreposição exige revisão e teve um erro por frase. Podcast 05:00–10:00: dois locutores estimados, 130 segmentos, 789 palavras e 17 segmentos ambíguos/sobrepostos. TXT/JSON com tempos do episódio em data/diarization-095/runs/podcast-pedro-paulo-gpu. Ver RELEASE-0.9.5-COMMUNITY1.md. Critério técnico demonstrado; precisão natural não validada por anotação humana. App/EXE continuam 0.9.4; nenhum build ou UI nova. Corrigido contador NumPy apenas no experimento. Histórico/checkpoints iniciais preservados.
+
 # 0.9.5 — etapa técnica isolada, validação parcial
 
 Branch experiment/0.9.5-diarization sobre 66c0d5d. Nenhum arquivo de produção alterado; app e EXE continuam 0.9.4. Protótipo real reutiliza app.transcription.execute, alinha palavras em português com WhisperX e exporta TXT/JSON. Ambiente Python/PyTorch separado, modelo Turbo original reutilizado. Community-1 não executado por falta de cópia autorizada/aceite Hugging Face; alternativa WeSpeaker executada e reprovada por excesso de grupos. Critério de sucesso de diarização ainda pendente. Consulte RELEASE-0.9.5-STAGE1.md e checkpoints/v0.9.5-stage1/validation.json. Não gerar instalador ou integrar UI antes da validação restante. Dados reais de teste local em data/diarization-095, fora do Git.

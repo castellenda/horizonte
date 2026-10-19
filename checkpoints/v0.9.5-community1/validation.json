@@ -1,0 +1,542 @@
+{
+  "status": "Functional isolated proof of concept; natural audio quality needs human review",
+  "poc_success_criterion_demonstrated": true,
+  "production_integration": false,
+  "new_build": false,
+  "new_installer": false,
+  "unit_tests": {
+    "run": 20,
+    "passed": 20
+  },
+  "authentication": {
+    "whoami_same_environment": true,
+    "model_access_confirmed": true,
+    "credential_cache_outside_project": true,
+    "credentials_in_code_or_logs": false,
+    "git_credential_helper_used": false
+  },
+  "model": {
+    "repository": "pyannote/speaker-diarization-community-1",
+    "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+    "license": "CC-BY-4.0",
+    "files": {
+      "README.md": {
+        "bytes": 9978,
+        "sha256": "2db91f9265bd81f1653ff088b5bff22bf6aebebea03328513af65501643f8a31"
+      },
+      "config.yaml": {
+        "bytes": 444,
+        "sha256": "5ce2bfa9a938dc132cec1172592d65173cbb8f444ea1e4133f10f9391de155be"
+      },
+      "embedding/README.md": {
+        "bytes": 938,
+        "sha256": "fa9e5105ae95edb231d841476cdb91eef4be0621c372ed4f7d3421294b5f8ad7"
+      },
+      "embedding/pytorch_model.bin": {
+        "bytes": 26646242,
+        "sha256": "6f10ff60898a1d185fa22e1d11e0bfa8a92efec811f11bca48cb8cafebefd929"
+      },
+      "plda/README.md": {
+        "bytes": 220,
+        "sha256": "e1316dbbeb3261431478d48ceebbd4bba395c3587e7b80c254dbab00f1209d0a"
+      },
+      "plda/plda.npz": {
+        "bytes": 133852,
+        "sha256": "9b77bcd840692710dd3496f62ecfeed8d8e5f002fd991b785079b244eab7d255"
+      },
+      "plda/xvec_transform.npz": {
+        "bytes": 134376,
+        "sha256": "325f1ce8e48f7e55e9c8aa47e05d2766b7c48c4b25b8de8dd751e7a4cc5fbe8f"
+      },
+      "segmentation/pytorch_model.bin": {
+        "bytes": 5906507,
+        "sha256": "7ad24338d844fb95985486eb1a464e32d229f6d7a03c9abe60f978bacf3f816e"
+      }
+    },
+    "credentials_saved_in_project": false,
+    "existing_embedding_reused": false
+  },
+  "synthetic_runs": [
+    {
+      "duration": 23.2714375,
+      "reference_speakers": 1,
+      "estimated_speakers": 1,
+      "phrase_majority_mismatches": 0,
+      "phrases_with_multiple_clusters": 0,
+      "word_edit_distance": 0,
+      "reference_word_count": 38,
+      "alignment_words": 38,
+      "aligned_words": 38,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 0,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.08305180002935231,
+          "wall_seconds": 0.27643790002912283,
+          "peak_process_tree_rss_bytes": 59150336,
+          "sampled_gpu_device_peak_used_mib": 2056,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.2014652999932878,
+          "wall_seconds": 2.460677499999292,
+          "peak_process_tree_rss_bytes": 1674633216,
+          "sampled_gpu_device_peak_used_mib": 4554,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 7.713720100000501,
+          "wall_seconds": 8.491573699982837,
+          "peak_process_tree_rss_bytes": 1897877504,
+          "sampled_gpu_device_peak_used_mib": 3639,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 9.113604700018186,
+          "wall_seconds": 9.989043000037782,
+          "peak_process_tree_rss_bytes": 1698992128,
+          "sampled_gpu_device_peak_used_mib": 4443,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      },
+      "case": "single",
+      "device": "cuda",
+      "synthetic": true,
+      "overlap_flagged_segments": 0
+    },
+    {
+      "duration": 51.2013125,
+      "reference_speakers": 2,
+      "estimated_speakers": 2,
+      "phrase_majority_mismatches": 0,
+      "phrases_with_multiple_clusters": 0,
+      "word_edit_distance": 0,
+      "reference_word_count": 77,
+      "alignment_words": 77,
+      "aligned_words": 77,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 0,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.08694499998819083,
+          "wall_seconds": 0.2711777999647893,
+          "peak_process_tree_rss_bytes": 53391360,
+          "sampled_gpu_device_peak_used_mib": 2055,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.4981085999752395,
+          "wall_seconds": 2.773024099995382,
+          "peak_process_tree_rss_bytes": 1807114240,
+          "sampled_gpu_device_peak_used_mib": 4553,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 8.144126099999994,
+          "wall_seconds": 8.934725200000685,
+          "peak_process_tree_rss_bytes": 1883000832,
+          "sampled_gpu_device_peak_used_mib": 4043,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 9.341435000009369,
+          "wall_seconds": 10.27638090000255,
+          "peak_process_tree_rss_bytes": 1680498688,
+          "sampled_gpu_device_peak_used_mib": 4484,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      },
+      "case": "two",
+      "device": "cuda",
+      "synthetic": true,
+      "overlap_flagged_segments": 0
+    },
+    {
+      "duration": 59.789625,
+      "reference_speakers": 3,
+      "estimated_speakers": 3,
+      "phrase_majority_mismatches": 0,
+      "phrases_with_multiple_clusters": 1,
+      "word_edit_distance": 17,
+      "reference_word_count": 94,
+      "alignment_words": 84,
+      "aligned_words": 83,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 0,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.09074249997502193,
+          "wall_seconds": 0.2768353000283241,
+          "peak_process_tree_rss_bytes": 56221696,
+          "sampled_gpu_device_peak_used_mib": 2055,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.5702277999953367,
+          "wall_seconds": 2.789767500013113,
+          "peak_process_tree_rss_bytes": 1740546048,
+          "sampled_gpu_device_peak_used_mib": 4553,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 8.029634799982887,
+          "wall_seconds": 8.743280599999707,
+          "peak_process_tree_rss_bytes": 2089029632,
+          "sampled_gpu_device_peak_used_mib": 4049,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 9.211588600010145,
+          "wall_seconds": 10.196302800031845,
+          "peak_process_tree_rss_bytes": 1699926016,
+          "sampled_gpu_device_peak_used_mib": 4484,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      },
+      "case": "three",
+      "device": "cuda",
+      "synthetic": true,
+      "overlap_flagged_segments": 0
+    },
+    {
+      "duration": 23.2714375,
+      "reference_speakers": 2,
+      "estimated_speakers": 2,
+      "phrase_majority_mismatches": 1,
+      "phrases_with_multiple_clusters": 3,
+      "word_edit_distance": 20,
+      "reference_word_count": 57,
+      "alignment_words": 39,
+      "aligned_words": 39,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 4,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.08360640000319108,
+          "wall_seconds": 0.2678682000259869,
+          "peak_process_tree_rss_bytes": 51134464,
+          "sampled_gpu_device_peak_used_mib": 2055,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.2660537000047043,
+          "wall_seconds": 2.478741600003559,
+          "peak_process_tree_rss_bytes": 1712402432,
+          "sampled_gpu_device_peak_used_mib": 4547,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 7.811955599987414,
+          "wall_seconds": 8.638144100026693,
+          "peak_process_tree_rss_bytes": 1906819072,
+          "sampled_gpu_device_peak_used_mib": 3610,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 8.934225199976936,
+          "wall_seconds": 9.87862309999764,
+          "peak_process_tree_rss_bytes": 1698291712,
+          "sampled_gpu_device_peak_used_mib": 4437,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      },
+      "case": "overlap",
+      "device": "cuda",
+      "synthetic": true,
+      "overlap_flagged_segments": 4
+    },
+    {
+      "duration": 406.1105,
+      "reference_speakers": 2,
+      "estimated_speakers": 2,
+      "phrase_majority_mismatches": 0,
+      "phrases_with_multiple_clusters": 0,
+      "word_edit_distance": 5,
+      "reference_word_count": 616,
+      "alignment_words": 621,
+      "aligned_words": 621,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 0,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.11933230003342032,
+          "wall_seconds": 0.2799494999926537,
+          "peak_process_tree_rss_bytes": 63442944,
+          "sampled_gpu_device_peak_used_mib": 2046,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 6.634749600023497,
+          "wall_seconds": 6.843798399961088,
+          "peak_process_tree_rss_bytes": 1766662144,
+          "sampled_gpu_device_peak_used_mib": 4547,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 12.726407600042876,
+          "wall_seconds": 13.604955700051505,
+          "peak_process_tree_rss_bytes": 1854390272,
+          "sampled_gpu_device_peak_used_mib": 4038,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 11.586980000021867,
+          "wall_seconds": 12.495272899977863,
+          "peak_process_tree_rss_bytes": 1721085952,
+          "sampled_gpu_device_peak_used_mib": 4477,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      },
+      "case": "long",
+      "device": "cuda",
+      "synthetic": true,
+      "overlap_flagged_segments": 0
+    },
+    {
+      "duration": 51.2013125,
+      "reference_speakers": 2,
+      "estimated_speakers": 2,
+      "phrase_majority_mismatches": 0,
+      "phrases_with_multiple_clusters": 0,
+      "word_edit_distance": 0,
+      "reference_word_count": 77,
+      "alignment_words": 77,
+      "aligned_words": 77,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 0,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.08418870001332834,
+          "wall_seconds": 0.22733929997775704,
+          "peak_process_tree_rss_bytes": 35667968,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 8.266311199986376,
+          "wall_seconds": 8.406682000029832,
+          "peak_process_tree_rss_bytes": 1742864384,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 9.030517200008035,
+          "wall_seconds": 9.811966800014488,
+          "peak_process_tree_rss_bytes": 2305626112,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 15.25372730003437,
+          "wall_seconds": 16.160481000028085,
+          "peak_process_tree_rss_bytes": 3455684608,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      },
+      "case": "two",
+      "device": "cpu",
+      "synthetic": true,
+      "overlap_flagged_segments": 0
+    }
+  ],
+  "natural_podcast": {
+    "local_only": true,
+    "source_original_preserved": true,
+    "analyzed_start": 300,
+    "analyzed_end": 600,
+    "analyzed_seconds": 300,
+    "estimated_speakers": 2,
+    "segments": 130,
+    "words": 789,
+    "aligned_words": 789,
+    "ambiguous_segments": 17,
+    "overlap_flagged_segments": 17,
+    "raw_asr_text_preserved": true,
+    "timestamp_bounds_verified": true,
+    "human_accuracy_not_measured": true,
+    "metrics": {
+      "extraction": {
+        "seconds": 0.10876059997826815,
+        "wall_seconds": 0.28259820002131164,
+        "peak_process_tree_rss_bytes": 65576960,
+        "sampled_gpu_device_peak_used_mib": 2052,
+        "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+      },
+      "asr": {
+        "seconds": 6.886798200022895,
+        "wall_seconds": 7.143661700014491,
+        "peak_process_tree_rss_bytes": 1699082240,
+        "sampled_gpu_device_peak_used_mib": 4553,
+        "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+      },
+      "alignment": {
+        "seconds": 14.980429999995977,
+        "wall_seconds": 15.742652199987788,
+        "peak_process_tree_rss_bytes": 1878212608,
+        "sampled_gpu_device_peak_used_mib": 4105,
+        "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+      },
+      "diarization": {
+        "seconds": 11.171544399985578,
+        "wall_seconds": 12.090719199972227,
+        "peak_process_tree_rss_bytes": 1759666176,
+        "sampled_gpu_device_peak_used_mib": 4487,
+        "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+      }
+    },
+    "exports": [
+      "data/diarization-095/runs/podcast-pedro-paulo-gpu/Pedro Paulo - teste 05m00-10m00.txt",
+      "data/diarization-095/runs/podcast-pedro-paulo-gpu/Pedro Paulo - teste 05m00-10m00.json"
+    ],
+    "original_sha256": "e2b2320835a9d776ae538a40dc39a3048f120464fe16ca9982e175231f3dee7e",
+    "clip_sha256": "f8503f4f6502db3498e0cfe822ca9bc079a677483cdedf96eb8924e62f4286ed"
+  },
+  "fix": "Convert NumPy progress counters to native JSON numbers in experimental backend only.",
+  "preservation": {
+    "app/worker.py": {
+      "sha256": "dd97650e53ce0ccce67483efe874881afe78e72a4d44dd4b81fbd5891992c7dc",
+      "matches_initial_checkpoint": true
+    },
+    "app/transcription.py": {
+      "sha256": "0baff6df96006a4e7c9b8d7f1ccc5a555a54400fb23f108934e309c98d54e0ee",
+      "matches_initial_checkpoint": true
+    },
+    "app/storage.py": {
+      "sha256": "21eab2187c07deb30b896157f2b5064b45ff2f04251c9473b200c7ca0c568561",
+      "matches_initial_checkpoint": true
+    },
+    "app/download_queue.py": {
+      "sha256": "f264eefb5eac4d58fa40ea3a3f35cd67d4c838befde7c67cd82521b5b72721e6",
+      "matches_initial_checkpoint": true
+    },
+    "app/paths.py": {
+      "sha256": "82bc346ead650a51076ac51b0805ab0e0bf0580f17f2237adb59bb2607a2eebd",
+      "matches_initial_checkpoint": true
+    },
+    "app/theme.py": {
+      "sha256": "a4973e452f356547819e8510a3e0836cf3c7e028ccc41b6ecae56e2bca1e88a9",
+      "matches_initial_checkpoint": true
+    },
+    "app/copy_feedback.py": {
+      "sha256": "eb91e2e53449cb84a1230f3afd7ec2384deb67b850143d197da0d8e35883f23d",
+      "matches_initial_checkpoint": true
+    },
+    "app/companion_bridge.py": {
+      "sha256": "c0c337448a16e81c6f191bf8d4b2c3ac22f53978bbade520921b65f26d9f7745",
+      "matches_initial_checkpoint": true
+    },
+    "assets/horizonte-logo.svg": {
+      "sha256": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+      "matches_initial_checkpoint": true
+    },
+    "assets/horizonte.ico": {
+      "sha256": "2e2bd24cba25b6819a68c3ea5aee709e80d382c8cd9f1e5dfa647ccace73845d",
+      "matches_initial_checkpoint": true
+    },
+    "assets/horizonte.png": {
+      "sha256": "4ff7bf53c57b1fc413adce14ca7dd7394e6fc66dfbfc1635b6dad89d13cc0e28",
+      "matches_initial_checkpoint": true
+    },
+    "companion/__init__.py": {
+      "sha256": "03b0614188081595f7e78782407220b76e28cb3c12565ae17ee096d59dfeb043",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/background.js": {
+      "sha256": "51dfb17c88332178922dc358ee50ce0667076eb30e75e570d56e4cabcbb731f7",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/icon128.png": {
+      "sha256": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/icon16.png": {
+      "sha256": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/icon32.png": {
+      "sha256": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/icon48.png": {
+      "sha256": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/logo.svg": {
+      "sha256": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/manifest.json": {
+      "sha256": "35321dd9692b341376788131bc65d7e38ebaf6bb4c372a4589916073d7b8764d",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/messages.js": {
+      "sha256": "0ccdd688d157f0dacdeb09b9c0be30826bd3a5d27ab3d48799758511978b9537",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/popup.css": {
+      "sha256": "d4b7a4f60213cb00325aabe9a59d4196a074ec78cbd227a0d370afd2fbe86faa",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/popup.html": {
+      "sha256": "eb7b932c74721f4301b3d3a3defa7ba3753f19569ac1b35a4078b8614971d7df",
+      "matches_initial_checkpoint": true
+    },
+    "companion/extension/popup.js": {
+      "sha256": "c582af3de5b0005535e8bdc9186af9536479fbbc746252626be9a530c7c6b4db",
+      "matches_initial_checkpoint": true
+    },
+    "companion/host_entry.py": {
+      "sha256": "e9a79e7025e947f678abbaf5eb6d73ca86e24ad2b019a8ce1a37200fdf7dec54",
+      "matches_initial_checkpoint": true
+    },
+    "companion/identity.py": {
+      "sha256": "14fefcbef8d8daa1c785697727ec78a66632178cefe5275749909fbf7ce0cb54",
+      "matches_initial_checkpoint": true
+    },
+    "companion/install.py": {
+      "sha256": "ba9daea78d27dc52f2aa8c5f60199fd80235843275e39477b6de2b6dbedc6172",
+      "matches_initial_checkpoint": true
+    },
+    "companion/native_host.py": {
+      "sha256": "5a133c1b6b98ec5941c1d47e348d44958a0ec3889497ffeeffbd87ebc2208489",
+      "matches_initial_checkpoint": true
+    },
+    "companion/protocol.py": {
+      "sha256": "12797ee3eb3c879a4fdb942b2df69e88cb150d5c3da80afd28c6605e0216a311",
+      "matches_initial_checkpoint": true
+    },
+    "companion/windows.py": {
+      "sha256": "55a91c097c203ce177fbe2cc45f90fd6a571363afd2064169dba9c133e0024ce",
+      "matches_initial_checkpoint": true
+    },
+    "requirements.lock.txt": {
+      "sha256": "a06d95456a7f0040705fa34bbd430e26f5a11ff2af27da01b3b7f9e9d04eb4c3",
+      "matches_initial_checkpoint": true
+    },
+    "models/model-manifest.json": {
+      "sha256": "b6b54e2d1406076b0a004468aebfcd3c157dfec95ac5b2f435327ae268896183",
+      "matches_initial_checkpoint": true
+    },
+    "dist\\HorizonteDownloader-0.9.4\\HorizonteDownloader-0.9.3.exe": {
+      "sha256": "b3faecce39d6bbfd8fe362d0682d1e7f0b3658842b47840af125f0cc0272acb7",
+      "matches_initial_checkpoint": true
+    }
+  },
+  "limitations": [
+    "Natural podcast speaker count is an estimate, not manually annotated ground truth.",
+    "No human word timing annotation; absolute temporal precision not measured.",
+    "Overlap synthetic sample has one phrase-majority mismatch and ASR errors.",
+    "Three-voice synthetic fixture mixes Portuguese and English with ASR language pt.",
+    "Previous cancel/resume test reused ASR successfully; Community-1 mid-inference cancellation not newly tested.",
+    "GPU device memory samples include other processes.",
+    "Only five minutes of the natural episode were analyzed; no full-episode claim.",
+    "No changes to application 0.9.4, Whisper Turbo, Companion or stable dependencies."
+  ]
+}

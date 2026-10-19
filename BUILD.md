@@ -1,3 +1,7 @@
+# Community-1 0.9.5 — somente fonte e modelos experimentais
+
+O protótipo Community-1 foi exercido sem nova compilação. Nenhuma dependência foi instalada/atualizada nesta validação: hf.exe e huggingface_hub 0.36.2 já existiam em data/diarization-095/env. Login padrão no cache dedicado LocalAppData/HorizonteDownloader-Diarization/huggingface, fora do projeto; inferência offline usa data/diarization-095/models/community-1. Não colocar cache de credenciais em Git/instalador. Relatório detalhado em RELEASE-0.9.5-COMMUNITY1.md; executáveis continuam preservados 0.9.4/anteriores.
+
 # Experimento 0.9.5 — sem build
 
 Não compilar EXE/instalador nesta etapa. Ambiente isolado data/diarization-095/env; requisitos exclusivamente em experiments/diarization095/requirements*.txt. Consulte o README desse pacote para comandos locais, modelos e acesso autorizado Community-1. App/.venv/modelo Turbo/artefatos anteriores preservados. Componentes novos não integram a distribuição. O adaptador Community-1 ainda depende de validação real.

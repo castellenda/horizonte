@@ -1,6 +1,7 @@
 """Real local backends, executed in separate processes to isolate CUDA DLLs."""
 import gc
 import math
+import numbers
 import os
 import time
 import uuid
@@ -18,6 +19,13 @@ def check(config):
 
 def emit(stage, completed=None, total=None, **extra):
     import json
+    # pyannote hooks may pass NumPy counters; keep wire events numeric JSON
+    # without importing NumPy or changing the production transcription engine.
+    def scalar(value):
+        if isinstance(value,numbers.Integral):return int(value)
+        if isinstance(value,numbers.Real):return float(value)
+        return value
+    completed,total=scalar(completed),scalar(total)
     print(json.dumps(dict(event='progress',stage=stage,completed=completed,total=total,**extra),
                      ensure_ascii=True),flush=True)
 
