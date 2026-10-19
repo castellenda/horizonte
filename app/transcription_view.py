@@ -223,13 +223,12 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 'diarization':'Identificando locutores…','association':'Associando falas e locutores…','export':'Finalizando e exportando…'}
             stage=event['stage'];percent=event.get('percent');self.status.setText(tr(titles.get(stage,'Processando…')))
             bar=self.audio if stage=='extraction' else self.transcription
-            if bar is self.transcription:colorize(self.audio,'completed');self.audio.setRange(0,100);self.audio.setValue(100)
             self.progress_stage=bar;colorize(bar,'processing');bar.setRange(0,0 if percent is None else 100)
             if percent is not None:bar.setValue(round(percent))
+            if event.get('completed'):colorize(bar,'completed')
             self.ring_value=percent
             if bar is self.transcription:self.stage_labels[1].setText(tr(titles.get(stage,'Processando…')))
         elif name=='device':
-            colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'processing')
             self.processor_label.show()
             self.processor_label.setText(message(('CPU — o processamento poderá ser mais demorado' if event['device']=='cpu' else 'GPU NVIDIA')+' · '+event['compute_type']))
             self.log.appendPlainText(message(f"Processamento: {event['device']} / {event['compute_type']}"))
@@ -259,10 +258,16 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 self.load_project(event['project_path']);self.paths=list(event['paths'])+[event['project_path']]
         elif name in ('error','cancelled'):
             self.color_stage_failure('failed' if name=='error' else 'cancelled')
-            self.result=True;self.status.setText(message(event['message']))
+            text=event['message']
+            if name=='error' and 'No module named ' in text:
+                self.log.appendPlainText(text)
+                text=tr('Não foi possível carregar uma dependência de extração. Consulte os detalhes da operação.')
+            self.result=True;self.status.setText(message(text))
+        elif name=='runtime_dependency':
+            self.log.appendPlainText('URL extraction: '+json.dumps({key:event[key] for key in ('python','pid','yt_dlp_version','yt_dlp_module')},ensure_ascii=False))
         elif name=='log':self.log.appendPlainText(message(event['message']))
         if name=='stage' and event['message'].startswith(('Analisando','Carregando Whisper','CPU:')):self.ring_value=None
-        elif name=='audio_progress':self.ring_value=0
+        elif name=='audio_progress':self.ring_value=event.get('percent')
         elif name=='transcription_progress':self.ring_value=event.get('percent')
         elif name=='complete':self.ring_value=100
         elif name=='analyzed':self.ring_value=0;self.progress_stage=self.transcription
@@ -286,7 +291,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
 
     def finished(self,code,status=None):
         if not self.process:return
-        self.read();self.read_error();process=self.process;self.process=None;self.timer.stop();self.tick();self.audio.setRange(0,100)
+        self.read();self.read_error();process=self.process;self.process=None;self.timer.stop();self.tick()
         try:cleanup_media(self.task_id)
         except (OSError,ValueError) as exc:self.log.appendPlainText(message(tr('Limpeza pendente: ')+str(exc)))
         if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'));self.color_stage_failure('cancelled')

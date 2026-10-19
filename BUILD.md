@@ -1,3 +1,7 @@
+# Candidata 0.9.5 — correção de URL
+
+Usar o mesmo build incremental com --version 0.9.5 --output-dir dist/HorizonteDownloader-0.9.5-url-fix. Recursos imutáveis reutilizados por links NTFS, sem instalador. advanced-runtime.json mantém workspace absoluto existente. Somente extração de URL delegada a .venv/Scripts/python.exe -m app.transcription_source; a inferência avançada continua no ambiente isolado. Não instalar yt-dlp no Python global/experimental para contornar a causa. EXE real e runtime original passaram nos diagnósticos offline de yt-dlp/EJS/Node. Evidências em checkpoints/v0.9.5-url-fix.
+
 # Build 0.9.5 — candidata de integração, sem instalador
 
 Autorizado pela etapa 2: `.venv\Scripts\python.exe tools/build_code_update.py --version 0.9.5 --output-dir dist/HorizonteDownloader-0.9.5-stage2`. Compila somente código e reutiliza recursos imutáveis por links NTFS; catálogos de tradução independentes. Product/FileVersion 0.9.5.0, basename histórico HorizonteDownloader-0.9.3.exe preservado. `advanced-runtime.json` na pasta do EXE contém `workspace` absoluto da fonte existente. O runtime experimental, modelos e Python original não são copiados; não mudar/remover essas pastas durante o teste. Nenhum novo download ou alteração de dependências. Estado da candidata em candidate-state, separado da instalação estável. O usuário não precisa autenticar/configurar Python novamente nesta máquina; distribuição para terceiros requer futura montagem de runtime privado e avisos/licenças, sem embutir credenciais.

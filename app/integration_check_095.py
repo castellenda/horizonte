@@ -15,7 +15,7 @@ def run(config):
     app=QApplication([]);app.setStyle('Fusion');app.setStyleSheet(STYLE)
     w=Window();w.resize(1448,1000);w.show();w.navigate('transcribe');p=w.transcription_page
     report=dict(frozen=bool(getattr(sys,'frozen',False)),executable=sys.executable,cases=[],passed=False)
-    events=[];handler=p.handle_event;heartbeats=[];last=[time.monotonic()]
+    events=[];handler=p.handle_event;heartbeats=[];last=[time.monotonic()];server=None
     def beat():
         now=time.monotonic();heartbeats.append(now-last[0]);last[0]=now
     timer=QTimer();timer.setInterval(50);timer.timeout.connect(beat);timer.start()
@@ -35,12 +35,21 @@ def run(config):
         (base/'validation.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
     try:
         runtime=configuration();workspace=Path(runtime['workspace']);exports=base/'exports';exports.mkdir(exist_ok=True)
+        if cfg.get('local_http'):
+            import functools,http.server,threading
+            class Handler(http.server.SimpleHTTPRequestHandler):
+                def log_message(self,*args):pass
+            server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(workspace/'data/diarization-095/fixtures')))
+            threading.Thread(target=server.serve_forever,daemon=True).start()
+            local_url=f'http://127.0.0.1:{server.server_port}/two.wav'
         p.destination.setText(str(exports));p.source.setCurrentIndex(p.source.findData('local'))
         for spec in cfg.get('cases',[]):
             name=spec['name'];events.clear();start=time.monotonic();before_ticks=len(heartbeats)
             audio=workspace/'data/diarization-095/fixtures'/f"{spec.get('fixture','two')}.wav"
             if spec.get('podcast'):audio=Path(cfg['podcast'])
             p.local_path=str(audio);p.local_file.setText(audio.name)
+            p.source.setCurrentIndex(p.source.findData('url' if spec.get('url') else 'local'))
+            if spec.get('url'):p.url.setText(local_url)
             p.device.setCurrentIndex(p.device.findData(spec.get('device','cuda')))
             p.language.setCurrentIndex(p.language.findData(spec.get('language')))
             p.identify_speakers.setChecked(spec.get('speakers',True));p.include_timecodes.setChecked(spec.get('timecodes',True))
@@ -58,6 +67,9 @@ def run(config):
                 assert cached.read_bytes()==before and cached.stat().st_mtime_ns==stamp,'Resume recomputed ASR'
             completed=[e for e in events if e['event']=='complete']
             assert completed,(name,p.status.text(),p.log.toPlainText())
+            if spec.get('url') and spec.get('speakers',True):
+                dependency=[e for e in events if e['event']=='runtime_dependency']
+                assert len(dependency)==1 and dependency[0]['python']==runtime['asr_python'],dependency
             advanced=spec.get('speakers',True) or spec.get('timecodes',True)
             row=dict(name=name,seconds=round(time.monotonic()-start,3),advanced=advanced,ui_ticks=len(heartbeats)-before_ticks,
                 project=str(p.project_path) if p.project_path else None,paths=p.paths)
@@ -100,6 +112,25 @@ def run(config):
             else:assert p.project is None
             (base/f'{name}-events.json').write_text(json.dumps(events,ensure_ascii=False,indent=2),encoding='utf-8')
             report['cases'].append(row);checkpoint()
+        if cfg.get('dependency_failure'):
+            events.clear();p.source.setCurrentIndex(p.source.findData('url'));p.url.setText(local_url)
+            p.identify_speakers.setChecked(True);p.include_timecodes.setChecked(True)
+            wrong=dict(runtime,asr_python=runtime['python'])
+            with patch('app.advanced_runtime.configuration',return_value=wrong):p.start_button.click()
+            wait_until(lambda:not p.busy())
+            assert any(e['event']=='error' for e in events)
+            assert (p.audio.property('taskState'),p.transcription.property('taskState'))==('failed','waiting')
+            assert p.audio.value()==0 and p.transcription.value()==0
+            assert 'No module named' in p.log.toPlainText() and 'No module named' not in p.status.text()
+            w.grab().save(str(base/'dependency-failure.png'));report['dependency_failure_states_verified']=True
+        if cfg.get('download'):
+            w.navigate('download');w.destination.setText(str(exports/'download'))
+            w.url.setText(local_url)
+            w.start_job(dict(action='queued_download',url=local_url,destination=str(exports/'download'),kind='audio',container='original',height=None))
+            wait_until(lambda:not w.busy(),60)
+            assert w.last_path and Path(w.last_path).is_file(),w.stage.text()
+            report['normal_download']=dict(path=w.last_path,bytes=Path(w.last_path).stat().st_size)
+            w.navigate('transcribe')
         if cfg.get('project'):p.load_project(cfg['project'])
         if cfg.get('visual',True):
             for language in ('pt_BR','en','es','de'):
@@ -118,6 +149,7 @@ def run(config):
         report['error']=traceback.format_exc();report['status']=p.status.text();report['log']=p.log.toPlainText();checkpoint()
         return 1
     finally:
+        if server:server.shutdown();server.server_close()
         timer.stop()
         if p.busy():p.cancel();wait_until(lambda:not p.busy(),30)
         w.close();app.processEvents()

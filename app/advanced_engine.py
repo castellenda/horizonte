@@ -53,7 +53,7 @@ def execute(job):
         else:
             a,b=value.get('completed'),value.get('total')
             percent=min(100,max(0,a/b*100)) if a is not None and b and b>0 else None
-        emit('advanced_progress',stage=stage,percent=percent,substage=value.get('substage'))
+        emit('advanced_progress',stage=stage,percent=percent,substage=value.get('substage'),completed=value['event'] in ('complete','cached'))
     try:
         os.environ.update(environment(str(work)))
         import torch
@@ -63,7 +63,10 @@ def execute(job):
         source_info=read(metadata_file) if metadata_file.exists() else None
         if not source_info or (not (work/'extraction.sha256').exists() and not Path(source_info['input']).is_file()):
             media=task/'media';media.mkdir(exist_ok=True)
-            audio,metadata=extract_audio(dict(job,action='transcribe'),media,emit,check)
+            if job.get('source','url')=='url':
+                from .transcription_source import extract_in_runtime
+                audio,metadata=extract_in_runtime(job,settings,task,emit,check)
+            else:audio,metadata=extract_audio(dict(job,action='transcribe'),media,emit,check)
             offset=float(options.get('start') or 0);end=options.get('end')
             duration=metadata.get('duration')
             if duration and (offset>=duration or (end is not None and end>duration+.1)):
@@ -131,7 +134,9 @@ def main():
     except Exception as exc:
         # All advanced inference is offline; do not emit arbitrary environment,
         # credential cache or HTTP diagnostics into the application log.
-        emit('error',message=str(exc));return 1
+        import traceback
+        emit('log',message=traceback.format_exc())
+        emit('error',message=('Não foi possível carregar uma dependência de extração. Consulte os detalhes da operação.' if isinstance(exc,ImportError) else str(exc)));return 1
 
 
 if __name__=='__main__':sys.exit(main())

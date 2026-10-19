@@ -1,3 +1,7 @@
+# 0.9.5 — regressão yt-dlp corrigida
+
+A candidata inicial da integração chamava extract_audio no Python experimental, sem yt_dlp. Corrigido encaminhando somente essa etapa ao Python original .venv; o modo simples compilado já continha a dependência. Corrigidos os estados de progresso, preservando valores reais e erro técnico nos detalhes. Fonte e EXE passaram nos quatro fluxos URL/local simples/avançado, download normal e falha controlada. Nenhum teste público no YouTube, pacote instalado, mudança de modelo, Companion ou instalador. Consulte RELEASE-0.9.5-URL-FIX.md e checkpoints/v0.9.5-url-fix.
+
 # 0.9.5 — etapa 2: integração na aba Transcrever
 
 Base aprovada da prova de conceito: 6194bc8 / v0.9.5-community1-poc-candidate. Integração incremental na branch feature/0.9.5-advanced-transcription. RELEASE-0.9.5-STAGE2.md e checkpoints/v0.9.5-stage2/validation.json descrevem testes reais, limites e arquivos. Opções de locutores/timecodes, trecho com offset absoluto, participantes e revisão sem ML, cópia e exportação estruturada. Simples permanece sem alinhamento/diarização. 0.9.4 e setup existente 0.9.3 preservados; nunca houve setup 0.9.4. Nenhuma alteração no Companion ou nas dependências estáveis. Candidata usa runtime/modelos locais existentes por configuração explícita e estado próprio; não mover apenas o EXE para outro computador. Inferência avançada offline; cache de autenticação não é consultado. Seções abaixo são histórico e não revogam a autorização da etapa 2.

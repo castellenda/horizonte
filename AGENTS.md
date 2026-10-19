@@ -1,3 +1,7 @@
+# 0.9.5 — correção pontual de runtime por URL
+
+Base a028639, branch fix/0.9.5-url-runtime. Consulte RELEASE-0.9.5-URL-FIX.md e checkpoints/v0.9.5-url-fix. Extração avançada por URL agora delegada a .venv pelo módulo transcription_source; o ambiente ML continua sem yt-dlp e inalterado. Informação de dispositivo não conclui etapas. Candidata dist/HorizonteDownloader-0.9.5-url-fix; sem instalador, registro ou alteração de Companion. Testes de URL somente HTTP em 127.0.0.1, incluindo EXE real, e falha de importação controlada. Não confundir com a candidata anterior.
+
 # 0.9.5 — integração avançada, etapa 2
 
 O usuário aprovou a prova de conceito Community-1 e autorizou integração real na UI, superando as restrições históricas abaixo. Branch feature/0.9.5-advanced-transcription; base 6194bc8. Consultar RELEASE-0.9.5-STAGE2.md e checkpoints/v0.9.5-stage2/validation.json. Opções desligadas preservam o motor simples; opções avançadas usam os mesmos backends experimentais em processos isolados, offline, sem reinstalação. Candidata de teste em dist/HorizonteDownloader-0.9.5-stage2, estado/IPC separado e advanced-runtime.json apontando para o workspace existente; não é pacote portátil para outra máquina. Não alterar registro/host/Companion/instalação estável nem gerar instalador nesta etapa. Alinhador validado somente para áudio PT; interface tem quatro idiomas. Dados/modelos/env/credenciais não entram no Git. Não confundir checkpoint técnico com aprovação humana da integração.

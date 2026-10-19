@@ -17,6 +17,27 @@ class AdvancedUI(unittest.TestCase):
         self.assertEqual((p.transcription.maximum(),p.transcription.value()),(100,100))
         self.assertEqual(p.ring_value,100)
 
+    def test_device_does_not_complete_audio_and_dependency_error_is_failed_at_zero(self):
+        p=self.w.transcription_page
+        p.handle_event(dict(event='device',device='cuda',compute_type='float16'))
+        self.assertEqual(p.audio.property('taskState'),'waiting')
+        p.handle_event(dict(event='error',message="No module named 'yt_dlp'"))
+        self.assertEqual((p.audio.property('taskState'),p.transcription.property('taskState')),('failed','waiting'))
+        self.assertEqual((p.audio.value(),p.transcription.value()),(0,0))
+        self.assertIn("No module named 'yt_dlp'",p.log.toPlainText())
+        self.assertNotIn('No module named',p.status.text())
+
+    def test_completed_preparation_requires_success_and_failure_keeps_real_percent(self):
+        p=self.w.transcription_page
+        p.handle_event(dict(event='advanced_progress',stage='extraction',percent=47,completed=False))
+        self.assertEqual(p.audio.property('taskState'),'processing')
+        p.handle_event(dict(event='error',message='Owned error'))
+        self.assertEqual((p.audio.value(),p.ring_value),(47,47))
+        p.handle_event(dict(event='advanced_progress',stage='extraction',percent=100,completed=True))
+        p.handle_event(dict(event='advanced_progress',stage='alignment',percent=None))
+        p.handle_event(dict(event='error',message='Owned alignment error'))
+        self.assertEqual((p.audio.property('taskState'),p.transcription.property('taskState')),('completed','failed'))
+
     def test_missing_advanced_models_leave_simple_mode_available(self):
         p=self.w.transcription_page
         with patch('app.advanced_runtime.configuration',side_effect=ValueError('missing')):
