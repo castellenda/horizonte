@@ -279,6 +279,7 @@ def execute(job,emit):
                 try:
                     segments,info=model.transcribe(str(chunk),language=job.get('language') or None,beam_size=5,
                                                    vad_filter=True,condition_on_previous_text=False)
+                    if job.get('advanced_metadata'):state['language']=info.language
                     for segment in segments:
                         check(); a=max(0,begin+segment.start); b=min(duration,begin+segment.end)
                         midpoint=(a+b)/2

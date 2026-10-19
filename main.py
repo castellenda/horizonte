@@ -1,7 +1,18 @@
 import sys
 
+# The private integration candidate has its own state/IPC namespace; the
+# installed stable app and its Companion registration remain untouched.
+if getattr(sys,'frozen',False):
+    import os
+    from pathlib import Path
+    if (Path(sys.executable).parent/'advanced-runtime.json').is_file():
+        os.environ.setdefault('DOWNLOADER_DATA',str(Path(sys.executable).parent/'candidate-state'))
+
 
 if __name__ == '__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--integration-check-095':
+        from app.integration_check_095 import run
+        raise SystemExit(run(sys.argv[2]))
     if len(sys.argv)==3 and sys.argv[1]=='--visual-check-094':
         from app.visual_check_094 import run
         raise SystemExit(run(sys.argv[2]))

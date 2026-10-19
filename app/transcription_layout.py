@@ -101,7 +101,10 @@ def build(page,window):
     p.destination.textChanged.connect(p.destination.setToolTip)
     p.destination.setToolTip(p.destination.text());p.fields.append(destination_block)
     for i,widget in enumerate(p.fields):p.controls_grid.addWidget(widget,i//2,i%2)
-    form.addLayout(p.controls_grid);form.addStretch(1)
+    form.addLayout(p.controls_grid)
+    from .advanced_controls import build_options
+    build_options(p,form)
+    form.addStretch(1)
     p.start_button=compact(button(tr('Transcrever'),'waveform',lambda:p.start('transcribe'),True),48);form.addWidget(p.start_button)
     p.start_button.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
     p.cancel_button=compact(button(tr('Cancelar'),'close',p.cancel),40);p.cancel_button.setEnabled(False)
@@ -137,6 +140,8 @@ def build(page,window):
     p.preview=QPlainTextEdit();p.preview.setReadOnly(True);p.preview.setPlaceholderText(tr('O texto transcrito aparecerá aqui.'));p.preview.setMinimumHeight(220)
     p.preview.setStyleSheet('QPlainTextEdit{padding:12px;font-size:14px;}');text.addWidget(p.preview,1)
     p.preview.textChanged.connect(lambda:p.copy_button.setEnabled(bool(p.preview.toPlainText())))
+    from .advanced_controls import build_result
+    build_result(p,text)
     from .copy_feedback import CopyFeedback
     p.copy_feedback=CopyFeedback(p.viewport())
     from .ui import Collapsible
@@ -152,6 +157,7 @@ def build(page,window):
 def resize(page):
     p=page
     if not hasattr(p,'columns'):return
+    if hasattr(p,'expected_speakers'):p.expected_speakers.setSpecialValueText(tr('Automático'))
     wide=p.viewport().width()>=1030
     p.columns.setDirection(QBoxLayout.Direction.LeftToRight if wide else QBoxLayout.Direction.TopToBottom)
     p.columns.setStretch(0,5 if wide else 0);p.columns.setStretch(1,7 if wide else 1)

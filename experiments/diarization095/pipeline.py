@@ -28,21 +28,24 @@ def environment(run):
                 PYTHONUTF8='1',PYTHONUNBUFFERED='1')
 
 
-def invoke(stage,config,store):
+def invoke(stage,config,store,on_event=None):
+    def notify(value):
+        if on_event:on_event(value)
+        else:print(json.dumps(value),flush=True)
     cached=store.cached(stage)
     if cached is not None:
         if stage=='extraction':
             audio=Path(config['run'])/'audio.wav'
             if not audio.is_file() or sha(audio)!=cached['result']['audio_sha256']:
                 raise ValueError('Prepared audio missing or changed; use a new run directory.')
-        print(json.dumps(dict(event='cached',stage=stage)),flush=True)
+        notify(dict(event='cached',stage=stage))
         return cached
-    interpreter=(ROOT/'.venv/Scripts/python.exe' if stage in ('extraction','asr')
+    interpreter=(Path(config.get('asr_python',ROOT/'.venv/Scripts/python.exe')) if stage in ('extraction','asr')
                  else Path(config['experimental_python']))
     job=Path(config['run'])/'config.json';atomic(job,config)
     result=Path(config['run'])/(stage+'.pending.json')
     log=Path(config['run'])/(stage+'.events.jsonl')
-    started=time.perf_counter();peak=0;cancelled=False;gpu_samples=[];last_gpu_sample=0
+    started=time.perf_counter();peak=0;cancelled=False;gpu_samples=[];last_gpu_sample=0;log_position=0;pending=''
     import psutil
     with log.open('w',encoding='utf-8') as stream:
         process=subprocess.Popen([str(interpreter),str(Path(__file__)),
@@ -52,6 +55,14 @@ def invoke(stage,config,store):
         monitor=psutil.Process(process.pid)
         try:
             while process.poll() is None:
+                if on_event:
+                    with log.open('r',encoding='utf-8',errors='replace') as reader:
+                        reader.seek(log_position);pending+=reader.read();log_position=reader.tell()
+                    while '\n' in pending:
+                        line,pending=pending.split('\n',1)
+                        try:value=json.loads(line)
+                        except (ValueError,TypeError):continue
+                        if value.get('event')=='progress':on_event(value)
                 with contextlib.suppress(psutil.Error):
                     peak=max(peak,sum(p.memory_info().rss for p in [monitor]+monitor.children(recursive=True)))
                 if config['device']=='cuda' and time.monotonic()-last_gpu_sample>=1:
@@ -74,14 +85,14 @@ def invoke(stage,config,store):
                 time.sleep(.1)
         finally:
             if process.poll() is None:process.kill();process.wait()
-    if cancelled:raise InterruptedError('Cancelled; remove the run/cancel marker to resume.')
+    if cancelled or (Path(config['run'])/'cancel').exists():raise InterruptedError('Cancelled; remove the run/cancel marker to resume.')
     if process.returncode or not result.is_file():
         raise RuntimeError(f'{stage} failed (exit {process.returncode}). See {log}')
     value=read(result);value.update(wall_seconds=time.perf_counter()-started,peak_process_tree_rss_bytes=peak,
                                    sampled_gpu_device_peak_used_mib=max(gpu_samples) if gpu_samples else None,
                                    gpu_measurement_scope='whole GPU including other processes; sampled, not exclusive')
     store.save(stage,value);result.unlink()
-    print(json.dumps(dict(event='complete',stage=stage,seconds=value['seconds'],peak_rss_bytes=peak)),flush=True)
+    notify(dict(event='complete',stage=stage,seconds=value['seconds'],peak_rss_bytes=peak))
     return value
 
 

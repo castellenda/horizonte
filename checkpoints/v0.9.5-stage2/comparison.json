@@ -1,0 +1,88 @@
+{
+  "cases": [
+    {
+      "name": "two",
+      "original_segments": 9,
+      "integrated_segments": 9,
+      "original_words": 77,
+      "integrated_words": 77,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "single",
+      "original_segments": 4,
+      "integrated_segments": 4,
+      "original_words": 38,
+      "integrated_words": 38,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "three",
+      "original_segments": 10,
+      "integrated_segments": 10,
+      "original_words": 84,
+      "integrated_words": 84,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "overlap",
+      "original_segments": 6,
+      "integrated_segments": 6,
+      "original_words": 39,
+      "integrated_words": 39,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "long",
+      "original_segments": 81,
+      "integrated_segments": 81,
+      "original_words": 621,
+      "integrated_words": 621,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "two-cpu",
+      "original_segments": 9,
+      "integrated_segments": 9,
+      "original_words": 77,
+      "integrated_words": 77,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "podcast",
+      "original_segments": 130,
+      "integrated_segments": 130,
+      "original_words": 789,
+      "integrated_words": 789,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    }
+  ]
+}

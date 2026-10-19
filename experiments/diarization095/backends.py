@@ -37,8 +37,11 @@ def prepare(config):
     path=Path(config['run'])/'audio.wav'
     temporary=path.with_name('audio.pending.wav')
     check(config)
-    run_process([ffmpeg,'-nostdin','-v','error','-y','-i',config['input'],
-                 '-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',str(temporary)],lambda:check(config))
+    arguments=[ffmpeg,'-nostdin','-v','error','-y']
+    if config.get('clip_start'):arguments+=['-ss',str(config['clip_start'])]
+    arguments+=['-i',config['input']]
+    if config.get('clip_end') is not None:arguments+=['-t',str(config['clip_end']-config.get('clip_start',0))]
+    run_process(arguments+['-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',str(temporary)],lambda:check(config))
     with wave.open(str(temporary),'rb') as source:
         duration=source.getnframes()/source.getframerate()
         if duration<=0:raise ValueError('No audio samples')
@@ -56,6 +59,7 @@ def recognize(config):
     job=dict(id=identifier,source='local',file=str(Path(config['run'])/'audio.wav'),
              destination=str(Path(config['run'])/'simple'),language=config['language'],
              device=config['device'],output='both',action='transcribe')
+    if config.get('capture_language'):job['advanced_metadata']=True
     device={}
     def forward(event,**value):
         if (Path(config['run'])/'cancel').exists():
@@ -69,7 +73,7 @@ def recognize(config):
     (task_directory(identifier)/'cancel').unlink(missing_ok=True)
     execute(job,forward)
     state=read(task_directory(identifier)/'checkpoint.json')
-    return dict(segments=state['segments'],language=config['language'],duration=state['duration'],
+    return dict(segments=state['segments'],language=state.get('language') or config['language'],duration=state['duration'],
                 engine='existing app.transcription.execute / faster-whisper Turbo',**device)
 
 
@@ -122,7 +126,8 @@ def diarize(config):
         check(config);emit('diarization',completed,total,substage=step_name)
     audio=dict(waveform=load_wave(config),sample_rate=16000)
     check(config)
-    output=pipeline(audio,hook=hook)
+    options={'num_speakers':int(config['num_speakers'])} if config.get('num_speakers') else {}
+    output=pipeline(audio,hook=hook,**options)
     def rows(annotation):
         return [dict(start=float(span.start),end=float(span.end),speaker_id=str(label))
                 for span,_,label in annotation.itertracks(yield_label=True)]

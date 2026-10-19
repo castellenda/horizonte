@@ -18,15 +18,17 @@ from .interface import button,label,compact
 from .segmented import SourceSwitch
 from .selectors import ComboBox as QComboBox
 from .status_palette import colorize
+from .advanced_controls import AdvancedControls
 
 
-class TranscriptionPage(QScrollArea):
+class TranscriptionPage(AdvancedControls,QScrollArea):
     def __init__(self,window):
         super().__init__();self.window=window;self.process=None;self.paths=[];self.task_id=None
         self.buffer='';self.result=False;self.cancelled=False;self.started=0;self.elapsed_stage='';self.eta=None;self.local_path=None;self.metadata_event=None
         self.setWidgetResizable(True);self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         from .transcription_layout import build
         build(self,window)
+        self.init_advanced()
         self.timer=QTimer(self);self.timer.setInterval(500);self.timer.timeout.connect(self.tick)
         self.pending=None;self.refresh_resume()
         self.source.currentIndexChanged.connect(self.change_source)
@@ -65,6 +67,7 @@ class TranscriptionPage(QScrollArea):
         colorize(self.audio,'waiting');colorize(self.transcription,'waiting')
         self.progress_stage=self.audio
         self.ring_value=0
+        if hasattr(self,'stage_labels'):self.stage_labels[1].setText(tr('Transcrição: ').rstrip(': '))
 
     def show_stage_color(self,text):
         # Interpret original worker stage messages before presentation translation.
@@ -152,21 +155,39 @@ class TranscriptionPage(QScrollArea):
                 job=dict(id=uuid.uuid4().hex,action=action,url=url,destination=destination,
                          language=self.language.currentData(),device=self.device.currentData(),output=self.output.currentData(),source=source)
                 if source=='local':job['file']=self.local_path
+                if action=='transcribe' and (self.identify_speakers.isChecked() or self.include_timecodes.isChecked()):
+                    from .advanced_runtime import configuration
+                    job.update(advanced=True,advanced_options=self.advanced_settings(),advanced_runtime=configuration(),data_directory=str(data_dir()))
+            elif job.get('advanced'):
+                from .advanced_runtime import configuration
+                job['advanced_runtime']=configuration();job['data_directory']=str(data_dir())
+                self.identify_speakers.setChecked(job['advanced_options']['speakers']);self.include_timecodes.setChecked(job['advanced_options']['timecodes'])
+                options=job['advanced_options'];self.expected_speakers.setValue(options.get('speakers_expected',0))
+                self.range_enabled.setChecked(bool(options.get('start') or options.get('end') is not None))
+                from .transcription_project import timestamp
+                self.range_start.setText(timestamp(options.get('start',0),True).split('.')[0])
+                self.range_end.setText(timestamp(options['end'],True).split('.')[0] if options.get('end') is not None else '')
             self.task_id=job['id'];task=task_directory(self.task_id);task.mkdir(exist_ok=True)
             (task/'cancel').unlink(missing_ok=True)
             jobs=data_dir()/'jobs';jobs.mkdir(exist_ok=True);self.job_path=jobs/('transcription-'+uuid.uuid4().hex+'.json');atomic_json(self.job_path,job)
             self.window.store.set('transcription_destination',job['destination'])
         except (OSError,ValueError) as exc:self.status.setText(message(str(exc)));return
         self.buffer='';self.result=False;self.cancelled=False;self.paths=[];self.started=time.monotonic();self.eta=None
+        self.reset_project();self.current_advanced=bool(job.get('advanced'))
         self.reset_stage_colors();self.audio.setRange(0,100);self.transcription.setRange(0,100)
         self.preview.clear();self.copy_button.setEnabled(False);self.log.clear();self.audio.setValue(0);self.transcription.setValue(0);self.audio_label.setText(message(self.audio_prefix()+'0%'));self.transcription_label.setText(message('Transcrição: 0%'));self.folder_button.setEnabled(False)
         self.process=QProcess(self);self.process.readyReadStandardOutput.connect(self.read)
         self.process.readyReadStandardError.connect(self.read_error);self.process.finished.connect(self.finished)
         self.process.errorOccurred.connect(self.process_error)
         self.lock(True);self.status.setText(message('Iniciando…'));self.timer.start()
-        args=['--transcribe-worker',str(self.job_path)]
-        if not getattr(sys,'frozen',False):args.insert(0,str(root()/'main.py'))
-        self.process.start(sys.executable,args)
+        if job.get('advanced'):
+            runtime=job['advanced_runtime']
+            self.process.setWorkingDirectory(runtime['workspace'])
+            self.process.start(runtime['python'],['-m','app.advanced_engine',str(self.job_path)])
+        else:
+            args=['--transcribe-worker',str(self.job_path)]
+            if not getattr(sys,'frozen',False):args.insert(0,str(root()/'main.py'))
+            self.process.start(sys.executable,args)
 
     def process_error(self,error):
         if error==QProcess.ProcessError.FailedToStart:
@@ -175,6 +196,7 @@ class TranscriptionPage(QScrollArea):
     def lock(self,busy):
         for widget in (self.url,self.language,self.device,self.output,self.destination,self.choose_button,self.analyze_button,self.start_button,self.source,self.local_file,self.choose_file_button):widget.setEnabled(not busy)
         self.cancel_button.setEnabled(busy);self.resume_button.setEnabled(not busy and bool(self.pending))
+        self.lock_advanced(busy)
 
     def tick(self):
         self.timing.setVisible(bool(self.started))
@@ -196,6 +218,16 @@ class TranscriptionPage(QScrollArea):
         name=event['event']
         if name=='metadata':self.metadata_event=event;self.render_metadata()
         elif name=='stage':self.status.setText(message(event['message']));self.show_stage_color(event['message'])
+        elif name=='advanced_progress':
+            titles={'extraction':'Preparando o áudio…','transcription':'Transcrevendo…','alignment':'Alinhando palavras…',
+                'diarization':'Identificando locutores…','association':'Associando falas e locutores…','export':'Finalizando e exportando…'}
+            stage=event['stage'];percent=event.get('percent');self.status.setText(tr(titles.get(stage,'Processando…')))
+            bar=self.audio if stage=='extraction' else self.transcription
+            if bar is self.transcription:colorize(self.audio,'completed');self.audio.setRange(0,100);self.audio.setValue(100)
+            self.progress_stage=bar;colorize(bar,'processing');bar.setRange(0,0 if percent is None else 100)
+            if percent is not None:bar.setValue(round(percent))
+            self.ring_value=percent
+            if bar is self.transcription:self.stage_labels[1].setText(tr(titles.get(stage,'Processando…')))
         elif name=='device':
             colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'processing')
             self.processor_label.show()
@@ -218,9 +250,13 @@ class TranscriptionPage(QScrollArea):
             self.result=True;self.status.setText(message(tr('Arquivo analisado. Escolha as opções e clique em Transcrever.') if self.source.currentData()=='local' else tr('Link analisado. Escolha as opções e clique em Transcrever.')))
         elif name=='complete':
             colorize(self.audio,'completed');colorize(self.transcription,'completed')
+            self.transcription.setRange(0,100)
+            self.stage_labels[1].setText(tr('Transcrição: ').rstrip(': '))
             self.audio.setRange(0,100);self.audio.setValue(100);self.result=True;self.paths=event['paths'];self.status.setText(tr('Transcrição concluída com sucesso.'))
             self.transcription_label.setText(message('Transcrição: 100%'));self.preview.show();self.copy_button.show();self.preview.setPlainText(event['preview']);self.transcription.setValue(100);self.folder_button.setEnabled(True)
             self.log.appendPlainText(message('\n'.join(self.paths)))
+            if event.get('project_path'):
+                self.load_project(event['project_path']);self.paths=list(event['paths'])+[event['project_path']]
         elif name in ('error','cancelled'):
             self.color_stage_failure('failed' if name=='error' else 'cancelled')
             self.result=True;self.status.setText(message(event['message']))

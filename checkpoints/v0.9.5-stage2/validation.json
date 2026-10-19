@@ -1,0 +1,573 @@
+{
+  "base_commit": "6194bc832c0a4ea17347841dd0b82a9712e307c7",
+  "unit_tests": {
+    "run": 265,
+    "passed": 264,
+    "skipped": 1,
+    "skip_reason": "Compatibility shim is applicable only to CPython 3.10.0/3.10.1; runtime is 3.12.14."
+  },
+  "source_ui": {
+    "passed": true,
+    "review": true
+  },
+  "compiled_matrix": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "simple",
+        "seconds": 5.265,
+        "advanced": false,
+        "ui_ticks": 84
+      },
+      {
+        "name": "two",
+        "seconds": 25.125,
+        "advanced": true,
+        "ui_ticks": 401,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.08502679999219254,
+            "wall_seconds": 0.2660467999521643,
+            "peak_process_tree_rss_bytes": 54358016,
+            "sampled_gpu_device_peak_used_mib": 2477,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.6510685000102967,
+            "wall_seconds": 2.904147399996873,
+            "peak_process_tree_rss_bytes": 1740058624,
+            "sampled_gpu_device_peak_used_mib": 4947,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 8.205443200014997,
+            "wall_seconds": 8.998040999984369,
+            "peak_process_tree_rss_bytes": 2110369792,
+            "sampled_gpu_device_peak_used_mib": 4465,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 9.601346800045576,
+            "wall_seconds": 10.46925669995835,
+            "peak_process_tree_rss_bytes": 1684029440,
+            "sampled_gpu_device_peak_used_mib": 4915,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        },
+        "review_save_reopen_copy_exports_sample": true
+      },
+      {
+        "name": "single",
+        "seconds": 24.031,
+        "advanced": true,
+        "ui_ticks": 384,
+        "speakers": 1,
+        "segments": 4,
+        "words": 38,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.08555530000012368,
+            "wall_seconds": 0.27509660000214353,
+            "peak_process_tree_rss_bytes": 59207680,
+            "sampled_gpu_device_peak_used_mib": 2485,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.236864200036507,
+            "wall_seconds": 2.484130199998617,
+            "peak_process_tree_rss_bytes": 1694445568,
+            "sampled_gpu_device_peak_used_mib": 4976,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 7.89470349997282,
+            "wall_seconds": 8.669452400004957,
+            "peak_process_tree_rss_bytes": 2043797504,
+            "sampled_gpu_device_peak_used_mib": 3863,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 9.175998299964704,
+            "wall_seconds": 10.19421130005503,
+            "peak_process_tree_rss_bytes": 1709559808,
+            "sampled_gpu_device_peak_used_mib": 4732,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      },
+      {
+        "name": "three",
+        "seconds": 25.265,
+        "advanced": true,
+        "ui_ticks": 404,
+        "speakers": 3,
+        "segments": 10,
+        "words": 84,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.08886670001083985,
+            "wall_seconds": 0.2778397999936715,
+            "peak_process_tree_rss_bytes": 63610880,
+            "sampled_gpu_device_peak_used_mib": 2358,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.7617947999970056,
+            "wall_seconds": 3.019234300008975,
+            "peak_process_tree_rss_bytes": 1686786048,
+            "sampled_gpu_device_peak_used_mib": 4839,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 8.019724000012502,
+            "wall_seconds": 8.780327900021803,
+            "peak_process_tree_rss_bytes": 1913499648,
+            "sampled_gpu_device_peak_used_mib": 4325,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 9.391606400022283,
+            "wall_seconds": 10.588692300021648,
+            "peak_process_tree_rss_bytes": 1700569088,
+            "sampled_gpu_device_peak_used_mib": 5058,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      },
+      {
+        "name": "overlap",
+        "seconds": 27.0,
+        "advanced": true,
+        "ui_ticks": 432,
+        "speakers": 2,
+        "segments": 6,
+        "words": 39,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.0968725000275299,
+            "wall_seconds": 0.28260299999965355,
+            "peak_process_tree_rss_bytes": 49410048,
+            "sampled_gpu_device_peak_used_mib": 2570,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.548727899964433,
+            "wall_seconds": 2.8198513999814168,
+            "peak_process_tree_rss_bytes": 1741455360,
+            "sampled_gpu_device_peak_used_mib": 5088,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 9.791207100031897,
+            "wall_seconds": 10.653439300018363,
+            "peak_process_tree_rss_bytes": 2085654528,
+            "sampled_gpu_device_peak_used_mib": 4183,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 9.66602869995404,
+            "wall_seconds": 10.558532600000035,
+            "peak_process_tree_rss_bytes": 1698709504,
+            "sampled_gpu_device_peak_used_mib": 4876,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      },
+      {
+        "name": "timecodes-only",
+        "seconds": 14.719,
+        "advanced": true,
+        "ui_ticks": 235,
+        "speakers": 0,
+        "segments": 4,
+        "words": 38,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.08772889996180311,
+            "wall_seconds": 0.26952829997753724,
+            "peak_process_tree_rss_bytes": 50610176,
+            "sampled_gpu_device_peak_used_mib": 2487,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.2548340000212193,
+            "wall_seconds": 2.5006252999883145,
+            "peak_process_tree_rss_bytes": 1664339968,
+            "sampled_gpu_device_peak_used_mib": 4992,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 8.566695899993647,
+            "wall_seconds": 9.397691700025462,
+            "peak_process_tree_rss_bytes": 1908645888,
+            "sampled_gpu_device_peak_used_mib": 4310,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      },
+      {
+        "name": "long",
+        "seconds": 37.672,
+        "advanced": true,
+        "ui_ticks": 603,
+        "speakers": 2,
+        "segments": 81,
+        "words": 621,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.1239639000268653,
+            "wall_seconds": 0.27975320001132786,
+            "peak_process_tree_rss_bytes": 64471040,
+            "sampled_gpu_device_peak_used_mib": 2483,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 6.457769799977541,
+            "wall_seconds": 6.712569199968129,
+            "peak_process_tree_rss_bytes": 1719439360,
+            "sampled_gpu_device_peak_used_mib": 4804,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 13.576400200021453,
+            "wall_seconds": 14.341040199971758,
+            "peak_process_tree_rss_bytes": 2068340736,
+            "sampled_gpu_device_peak_used_mib": 4416,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 12.54386150004575,
+            "wall_seconds": 13.709872699982952,
+            "peak_process_tree_rss_bytes": 1722519552,
+            "sampled_gpu_device_peak_used_mib": 4865,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      },
+      {
+        "name": "two-cpu",
+        "seconds": 38.906,
+        "advanced": true,
+        "ui_ticks": 622,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.08922800002619624,
+            "wall_seconds": 0.22273259999928996,
+            "peak_process_tree_rss_bytes": 34881536,
+            "sampled_gpu_device_peak_used_mib": null,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 8.57246319996193,
+            "wall_seconds": 8.76349649997428,
+            "peak_process_tree_rss_bytes": 1693999104,
+            "sampled_gpu_device_peak_used_mib": null,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 9.891154299955815,
+            "wall_seconds": 10.762802299985196,
+            "peak_process_tree_rss_bytes": 2301874176,
+            "sampled_gpu_device_peak_used_mib": null,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 15.60775999998441,
+            "wall_seconds": 16.646684799983632,
+            "peak_process_tree_rss_bytes": 3457581056,
+            "sampled_gpu_device_peak_used_mib": null,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      },
+      {
+        "name": "cancel-resume",
+        "seconds": 27.984,
+        "advanced": true,
+        "ui_ticks": 448,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.08873860002495348,
+            "wall_seconds": 0.26788140001008287,
+            "peak_process_tree_rss_bytes": 54312960,
+            "sampled_gpu_device_peak_used_mib": 2403,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.647510799986776,
+            "wall_seconds": 2.8965698999818414,
+            "peak_process_tree_rss_bytes": 1793908736,
+            "sampled_gpu_device_peak_used_mib": 4768,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 8.256133599963505,
+            "wall_seconds": 9.081220299995039,
+            "peak_process_tree_rss_bytes": 1986969600,
+            "sampled_gpu_device_peak_used_mib": 4316,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 9.858202200033702,
+            "wall_seconds": 10.909324399952311,
+            "peak_process_tree_rss_bytes": 1703030784,
+            "sampled_gpu_device_peak_used_mib": 4871,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      },
+      {
+        "name": "podcast",
+        "seconds": 40.203,
+        "advanced": true,
+        "ui_ticks": 642,
+        "speakers": 2,
+        "segments": 130,
+        "words": 789,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.3244224000372924,
+            "wall_seconds": 0.4720194999827072,
+            "peak_process_tree_rss_bytes": 83288064,
+            "sampled_gpu_device_peak_used_mib": 2458,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 7.420438700006343,
+            "wall_seconds": 7.704228599963244,
+            "peak_process_tree_rss_bytes": 1801572352,
+            "sampled_gpu_device_peak_used_mib": 5013,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 15.960066600004211,
+            "wall_seconds": 16.851621499983594,
+            "peak_process_tree_rss_bytes": 2094067712,
+            "sampled_gpu_device_peak_used_mib": 4482,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 11.529448699962813,
+            "wall_seconds": 12.501120000029914,
+            "peak_process_tree_rss_bytes": 1757593600,
+            "sampled_gpu_device_peak_used_mib": 4854,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      }
+    ],
+    "visual_language_size_cases": 8,
+    "max_ui_heartbeat_gap_seconds": 0.141
+  },
+  "final_exe_recheck": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "simple-final",
+        "seconds": 3.125,
+        "advanced": false,
+        "ui_ticks": 49
+      },
+      {
+        "name": "two-final",
+        "seconds": 24.844,
+        "advanced": true,
+        "ui_ticks": 398,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.0886991000152193,
+            "wall_seconds": 0.2754998999880627,
+            "peak_process_tree_rss_bytes": 60657664,
+            "sampled_gpu_device_peak_used_mib": 2424,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.646072899980936,
+            "wall_seconds": 2.8929902000236325,
+            "peak_process_tree_rss_bytes": 1764454400,
+            "sampled_gpu_device_peak_used_mib": 4793,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 7.993217499984894,
+            "wall_seconds": 8.75256489997264,
+            "peak_process_tree_rss_bytes": 1894547456,
+            "sampled_gpu_device_peak_used_mib": 4225,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 9.387033300008625,
+            "wall_seconds": 10.361867100000381,
+            "peak_process_tree_rss_bytes": 1680846848,
+            "sampled_gpu_device_peak_used_mib": 4672,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        },
+        "review_save_reopen_copy_exports_sample": true
+      }
+    ],
+    "visual_language_size_cases": 8,
+    "max_ui_heartbeat_gap_seconds": 0.156
+  },
+  "comparison_to_approved_poc": [
+    {
+      "name": "two",
+      "original_segments": 9,
+      "integrated_segments": 9,
+      "original_words": 77,
+      "integrated_words": 77,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "single",
+      "original_segments": 4,
+      "integrated_segments": 4,
+      "original_words": 38,
+      "integrated_words": 38,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "three",
+      "original_segments": 10,
+      "integrated_segments": 10,
+      "original_words": 84,
+      "integrated_words": 84,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "overlap",
+      "original_segments": 6,
+      "integrated_segments": 6,
+      "original_words": 39,
+      "integrated_words": 39,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "long",
+      "original_segments": 81,
+      "integrated_segments": 81,
+      "original_words": 621,
+      "integrated_words": 621,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "two-cpu",
+      "original_segments": 9,
+      "integrated_segments": 9,
+      "original_words": 77,
+      "integrated_words": 77,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    },
+    {
+      "name": "podcast",
+      "original_segments": 130,
+      "integrated_segments": 130,
+      "original_words": 789,
+      "integrated_words": 789,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    }
+  ],
+  "memory": {
+    "exit_code": 0,
+    "seconds": 31.156,
+    "sampled_peak_tree_rss_bytes": 2466213888,
+    "samples": 155,
+    "scope": "GUI, adapter and worker process tree; RSS sum, shared pages may count more than once"
+  },
+  "podcast_original_sha256": "e2b2320835a9d776ae538a40dc39a3048f120464fe16ca9982e175231f3dee7e",
+  "podcast_original_preserved": true,
+  "preserved_hashes": {
+    "app/catalog.py": "f940b7493fbbf5b462e4ca05b5d6e89f7e0d146e4e34e82531d8b825e6b2182b",
+    "app/copy_feedback.py": "eb91e2e53449cb84a1230f3afd7ec2384deb67b850143d197da0d8e35883f23d",
+    "app/vimeo.py": "be8e4d366e3a10ba63897ab0164e24c9282bf652bdceb018bf58d768923788ba",
+    "app/worker.py": "dd97650e53ce0ccce67483efe874881afe78e72a4d44dd4b81fbd5891992c7dc",
+    "companion/__init__.py": "03b0614188081595f7e78782407220b76e28cb3c12565ae17ee096d59dfeb043",
+    "companion/extension/background.js": "51dfb17c88332178922dc358ee50ce0667076eb30e75e570d56e4cabcbb731f7",
+    "companion/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+    "companion/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+    "companion/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+    "companion/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+    "companion/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+    "companion/extension/manifest.json": "35321dd9692b341376788131bc65d7e38ebaf6bb4c372a4589916073d7b8764d",
+    "companion/extension/messages.js": "0ccdd688d157f0dacdeb09b9c0be30826bd3a5d27ab3d48799758511978b9537",
+    "companion/extension/popup.css": "d4b7a4f60213cb00325aabe9a59d4196a074ec78cbd227a0d370afd2fbe86faa",
+    "companion/extension/popup.html": "eb7b932c74721f4301b3d3a3defa7ba3753f19569ac1b35a4078b8614971d7df",
+    "companion/extension/popup.js": "c582af3de5b0005535e8bdc9186af9536479fbbc746252626be9a530c7c6b4db",
+    "companion/host_entry.py": "e9a79e7025e947f678abbaf5eb6d73ca86e24ad2b019a8ce1a37200fdf7dec54",
+    "companion/identity.py": "14fefcbef8d8daa1c785697727ec78a66632178cefe5275749909fbf7ce0cb54",
+    "companion/install.py": "ba9daea78d27dc52f2aa8c5f60199fd80235843275e39477b6de2b6dbedc6172",
+    "companion/native_host.py": "5a133c1b6b98ec5941c1d47e348d44958a0ec3889497ffeeffbd87ebc2208489",
+    "companion/protocol.py": "12797ee3eb3c879a4fdb942b2df69e88cb150d5c3da80afd28c6605e0216a311",
+    "companion/windows.py": "55a91c097c203ce177fbe2cc45f90fd6a571363afd2064169dba9c133e0024ce",
+    "models/model-manifest.json": "b6b54e2d1406076b0a004468aebfcd3c157dfec95ac5b2f435327ae268896183",
+    "requirements.lock.txt": "a06d95456a7f0040705fa34bbd430e26f5a11ff2af27da01b3b7f9e9d04eb4c3",
+    "dist/HorizonteDownloader-0.9.4/HorizonteDownloader-0.9.3.exe": "b3faecce39d6bbfd8fe362d0682d1e7f0b3658842b47840af125f0cc0272acb7",
+    "dist/HorizonteDownloader-0.9.4/companion/HorizonteCompanionHost.exe": "00d46a621d9fc535159ed9ee30dc9995c3cbab25c0b64be768bb4c6d36de5230",
+    "dist/HorizonteDownloader-0.9.4/companion/host_config.json": "094c05115737d7fe8f4b0afba1aa16ca60a324204f357504cbd56aeb0fda7dac",
+    "dist/HorizonteDownloader-0.9.4/companion/extension/manifest.json": "35321dd9692b341376788131bc65d7e38ebaf6bb4c372a4589916073d7b8764d",
+    "dist/HorizonteDownloader-0.9.4/LEIA-ME-0.9.4.txt": "62451077ec037b3afd185e05f0a0dec9ac001f9fa353ca5886eda7b135c67631",
+    "dist/HorizonteDownloader-0.9.3/HorizonteDownloader-0.9.3.exe": "7f73faa30e4e8f159a10c9884712f8476d794d67e44c77c6fd7413235f5a6c67",
+    "distribuicao-0.9.3/HorizonteDownloader-Setup-0.9.3.exe": "14cb43e713b68e91e2b0216b1e5005ca613bd6e59d824246ded8c635b8a66cc8"
+  },
+  "evidence_hashes": {
+    "data/integration-095/frozen/validation.json": "a46149170724c44ff614840f02bfe4052168aed53bf3cc8ab0b504edde18fb1c",
+    "data/integration-095/frozen/comparison.json": "cfc7f8c80f9e8694081ebef46739fb573553b46df145b1cc9ef8fc3424600236",
+    "data/integration-095/final-exe/validation.json": "8ac401414fe0743f6120b7bf627dfd6e5023034a797580a11d7b15e175c1c9ae",
+    "data/integration-095/unit-tests-delivery.log": "ea7a151752321dcd89fe2bd61b5adf8c024ded8fda698c970fcb6f64e97f484a",
+    "data/integration-095/final-memory.json": "8b19a432570f4b0efed1025acc62ef4454ee71b61aa9d3d3b94e1b8407cd9eb5"
+  },
+  "public_media_requests": 0,
+  "models_downloaded": 0,
+  "new_installer": false,
+  "limitations": [
+    "Advanced alignment validated for Portuguese audio only; simple transcription unchanged.",
+    "Human WER/DER and physical multi-monitor/DPI testing not performed.",
+    "Synthetic overlap retains known PoC errors; identical is not perfect.",
+    "Only podcast minutes 05:00–10:00 analyzed, not the full episode.",
+    "Player dispatch mocked after real WAV sample creation; human listening remains pending.",
+    "Test candidate uses pre-existing local external runtime; standalone redistribution is not packaged.",
+    "Stage GPU memory is whole-device sampling, includes unrelated processes.",
+    "Process-tree RSS sums shared pages; sampled values are not exclusive allocation or guaranteed maxima.",
+    "Cancellation tested before alignment and resumed cached ASR; mid-kernel Community-1 interruption not measured."
+  ]
+}

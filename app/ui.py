@@ -88,7 +88,7 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader 0.9.4')
+        self.setWindowTitle('Horizonte Downloader 0.9.5 — candidata de teste')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -121,6 +121,8 @@ class Window(QMainWindow):
         self._layout_mode=None;self.apply_layout_size()
         self.transcription_page.update_layout_size()
         self.transcription_page.render_metadata()
+        self.transcription_page.render_project()
+        self.transcription_page.update_progress_values()
         self.download_queue.refresh()
 
     def busy(self):
