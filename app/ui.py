@@ -873,6 +873,7 @@ class Window(QMainWindow):
             QMessageBox.information(self, tr('Operação em andamento'), translate_dialog_message(tr('Cancele a operação antes de fechar o aplicativo.')))
             event.ignore(); return
         self.save_settings_destination()
+        self.transcription_page.review_player.close_player()
         self._closing = True
         self.thumbnails.close(); self.store.db.close(); event.accept()
 

@@ -1,3 +1,7 @@
+# 0.9.5 — nova Transcrever e revisão contextual
+
+Autorização explícita do prompt e imagem atuais supera a restrição histórica de manter o layout anterior: três áreas (configuração/texto/revisão) e faixa de progresso. Base bea8c49, branch feature/0.9.5-transcription-review. Ler RELEASE-0.9.5-TRANSCRIPTION-REVIEW.md e checkpoints/v0.9.5-transcription-review. ReviewPlayer usa FFmpeg existente + Windows MCI, sem QtMultimedia/dependência nova; prévia por quadros, não vídeo contínuo. Texto revisado em camada separada e modo simples usa segmentos ASR existentes, sem alinhamento/diarização. URL simples retém sua mídia própria para revisão; jamais mover/apagar arquivo original local. Não alterar Companion, Native Messaging, modelos ou extratores. Candidata dist/HorizonteDownloader-0.9.5-transcription-review, sem instalador.
+
 # 0.9.5 — correção pontual de runtime por URL
 
 Base a028639, branch fix/0.9.5-url-runtime. Consulte RELEASE-0.9.5-URL-FIX.md e checkpoints/v0.9.5-url-fix. Extração avançada por URL agora delegada a .venv pelo módulo transcription_source; o ambiente ML continua sem yt-dlp e inalterado. Informação de dispositivo não conclui etapas. Candidata dist/HorizonteDownloader-0.9.5-url-fix; sem instalador, registro ou alteração de Companion. Testes de URL somente HTTP em 127.0.0.1, incluindo EXE real, e falha de importação controlada. Não confundir com a candidata anterior.

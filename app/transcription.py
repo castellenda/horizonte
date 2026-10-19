@@ -240,6 +240,12 @@ def execute(job,emit):
             probe=json.loads(run_process([ffprobe,'-v','error','-show_format','-of','json',str(audio)],check))
             duration=float(probe['format']['duration'])
         if not math.isfinite(duration) or duration<=0: raise ValueError('Duração do áudio inválida.')
+        if job.get('review_audio') and job.get('source','url')=='url':
+            review=task/'review'
+            if review.is_symlink():raise ValueError('Pasta temporária insegura.')
+            review.mkdir(exist_ok=True)
+            retained=review/(uuid.uuid4().hex+audio.suffix)
+            audio=audio.replace(retained)
         model_path=configure_runtime()
         if not (model_path/'model.bin').is_file(): raise RuntimeError('Modelo Whisper Turbo ausente. Reinstale a distribuição completa da versão 0.7.')
         import ctranslate2
@@ -299,9 +305,10 @@ def execute(job,emit):
             emit('transcription_progress',percent=end/duration*100,elapsed=time.monotonic()-started,eta=None)
         check(); emit('stage',message='Exportando e verificando a transcrição…')
         outputs=export_outputs(job['destination'],metadata['title'],identifier,state['segments'],job['output'])
+        review_result=(dict(review_segments=state['segments'],review_source=dict(kind=job.get('source','url'),file=str(audio),title=metadata['title'])) if job.get('review_audio') else {})
         emit('complete',paths=outputs,title=metadata['title'],duration=duration,device=device,compute_type=compute,
              elapsed=time.monotonic()-started,segments=len(state['segments']),
-             preview='\n'.join(s['text'] for s in state['segments'])[:250000])
+             preview='\n'.join(s['text'] for s in state['segments'])[:250000],**review_result)
         (task/'done').write_text('verified',encoding='ascii')
     finally:
         cleanup_media(identifier)

@@ -1,0 +1,432 @@
+{
+  "base_commit": "bea8c493de8b82a3e1cfaa9232b8afd4ce9f8bb7",
+  "unit_tests": {
+    "total": 277,
+    "passed": 276,
+    "skipped": 1,
+    "skip_reason": "CPython 3.10.0/3.10.1 compatibility only"
+  },
+  "compiled_flows": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "simple-url",
+        "seconds": 3.797,
+        "advanced": false,
+        "ui_ticks": 60
+      },
+      {
+        "name": "advanced-url",
+        "seconds": 19.375,
+        "advanced": true,
+        "ui_ticks": 310,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.07092169998213649,
+            "wall_seconds": 0.18850930000189692,
+            "peak_process_tree_rss_bytes": 11304960,
+            "sampled_gpu_device_peak_used_mib": 2461,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.2369363000034355,
+            "wall_seconds": 2.420422099996358,
+            "peak_process_tree_rss_bytes": 1616060416,
+            "sampled_gpu_device_peak_used_mib": 4955,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 5.726157600001898,
+            "wall_seconds": 6.543912000022829,
+            "peak_process_tree_rss_bytes": 1901383680,
+            "sampled_gpu_device_peak_used_mib": 4449,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 6.30848840001272,
+            "wall_seconds": 7.330900900007691,
+            "peak_process_tree_rss_bytes": 1663832064,
+            "sampled_gpu_device_peak_used_mib": 4891,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        },
+        "review_save_reopen_copy_exports_sample": true
+      },
+      {
+        "name": "simple-local",
+        "seconds": 2.734,
+        "advanced": false,
+        "ui_ticks": 43
+      },
+      {
+        "name": "advanced-local",
+        "seconds": 18.031,
+        "advanced": true,
+        "ui_ticks": 288,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.06653889996232465,
+            "wall_seconds": 0.17796100000850856,
+            "peak_process_tree_rss_bytes": 11280384,
+            "sampled_gpu_device_peak_used_mib": 2461,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.474343999987468,
+            "wall_seconds": 2.6996052999747917,
+            "peak_process_tree_rss_bytes": 1601708032,
+            "sampled_gpu_device_peak_used_mib": 4959,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 5.501800799975172,
+            "wall_seconds": 6.288035700039472,
+            "peak_process_tree_rss_bytes": 1997189120,
+            "sampled_gpu_device_peak_used_mib": 4253,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 6.205135299998801,
+            "wall_seconds": 7.121653400012292,
+            "peak_process_tree_rss_bytes": 1664188416,
+            "sampled_gpu_device_peak_used_mib": 4893,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      },
+      {
+        "name": "cancel-resume",
+        "seconds": 21.094,
+        "advanced": true,
+        "ui_ticks": 338,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "metrics": {
+          "extraction": {
+            "seconds": 0.06701990001602098,
+            "wall_seconds": 0.16783859999850392,
+            "peak_process_tree_rss_bytes": 10985472,
+            "sampled_gpu_device_peak_used_mib": 2461,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "asr": {
+            "seconds": 2.4148826000164263,
+            "wall_seconds": 2.6116644999710843,
+            "peak_process_tree_rss_bytes": 1663709184,
+            "sampled_gpu_device_peak_used_mib": 4959,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "alignment": {
+            "seconds": 5.400405000022147,
+            "wall_seconds": 6.168750100012403,
+            "peak_process_tree_rss_bytes": 1870651392,
+            "sampled_gpu_device_peak_used_mib": 4445,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          },
+          "diarization": {
+            "seconds": 6.027636100014206,
+            "wall_seconds": 6.874889600032475,
+            "peak_process_tree_rss_bytes": 1685024768,
+            "sampled_gpu_device_peak_used_mib": 4893,
+            "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+          }
+        }
+      }
+    ],
+    "dependency_failure_states_verified": true,
+    "normal_download_bytes": 1638486,
+    "normal_download_sha256": "eee98160b0aa7083779df1af9fef67aafec224a2366cc0517112cb86c7545327",
+    "max_gui_heartbeat_gap_seconds": 0.094
+  },
+  "compiled_review": {
+    "shipping-review": {
+      "passed": true,
+      "frozen": true,
+      "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.5-transcription-review\\HorizonteDownloader-0.9.3.exe",
+      "real_local_frame": true,
+      "real_context_audio_seconds": 2.969,
+      "native_audio": {
+        "passed": true,
+        "position_ms": 576,
+        "absolute_begin": 300.0
+      },
+      "exact_group_and_utterance_selection": true,
+      "review_edit_undo_names_assign_merge_copy_exports_save_reopen": true,
+      "screens": [
+        {
+          "language": "pt_BR",
+          "width": 1672,
+          "mode": "three"
+        },
+        {
+          "language": "pt_BR",
+          "width": 1448,
+          "mode": "three"
+        },
+        {
+          "language": "pt_BR",
+          "width": 1100,
+          "mode": "two"
+        },
+        {
+          "language": "pt_BR",
+          "width": 850,
+          "mode": "stack"
+        },
+        {
+          "language": "en",
+          "width": 1672,
+          "mode": "three"
+        },
+        {
+          "language": "en",
+          "width": 1448,
+          "mode": "three"
+        },
+        {
+          "language": "en",
+          "width": 1100,
+          "mode": "two"
+        },
+        {
+          "language": "en",
+          "width": 850,
+          "mode": "stack"
+        },
+        {
+          "language": "es",
+          "width": 1672,
+          "mode": "three"
+        },
+        {
+          "language": "es",
+          "width": 1448,
+          "mode": "three"
+        },
+        {
+          "language": "es",
+          "width": 1100,
+          "mode": "two"
+        },
+        {
+          "language": "es",
+          "width": 850,
+          "mode": "stack"
+        },
+        {
+          "language": "de",
+          "width": 1672,
+          "mode": "three"
+        },
+        {
+          "language": "de",
+          "width": 1448,
+          "mode": "three"
+        },
+        {
+          "language": "de",
+          "width": 1100,
+          "mode": "two"
+        },
+        {
+          "language": "de",
+          "width": 850,
+          "mode": "stack"
+        }
+      ]
+    },
+    "shipping-simple-review": {
+      "passed": true,
+      "frozen": true,
+      "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.5-transcription-review\\HorizonteDownloader-0.9.3.exe",
+      "real_local_frame": true,
+      "real_context_audio_seconds": 8.35,
+      "native_audio": {
+        "passed": true,
+        "position_ms": 565,
+        "absolute_begin": 0
+      },
+      "exact_group_and_utterance_selection": true,
+      "review_edit_undo_names_assign_merge_copy_exports_save_reopen": true,
+      "screens": [
+        {
+          "language": "pt_BR",
+          "width": 1672,
+          "mode": "three"
+        },
+        {
+          "language": "pt_BR",
+          "width": 1448,
+          "mode": "three"
+        },
+        {
+          "language": "pt_BR",
+          "width": 1100,
+          "mode": "two"
+        },
+        {
+          "language": "pt_BR",
+          "width": 850,
+          "mode": "stack"
+        },
+        {
+          "language": "en",
+          "width": 1672,
+          "mode": "three"
+        },
+        {
+          "language": "en",
+          "width": 1448,
+          "mode": "three"
+        },
+        {
+          "language": "en",
+          "width": 1100,
+          "mode": "two"
+        },
+        {
+          "language": "en",
+          "width": 850,
+          "mode": "stack"
+        },
+        {
+          "language": "es",
+          "width": 1672,
+          "mode": "three"
+        },
+        {
+          "language": "es",
+          "width": 1448,
+          "mode": "three"
+        },
+        {
+          "language": "es",
+          "width": 1100,
+          "mode": "two"
+        },
+        {
+          "language": "es",
+          "width": 850,
+          "mode": "stack"
+        },
+        {
+          "language": "de",
+          "width": 1672,
+          "mode": "three"
+        },
+        {
+          "language": "de",
+          "width": 1448,
+          "mode": "three"
+        },
+        {
+          "language": "de",
+          "width": 1100,
+          "mode": "two"
+        },
+        {
+          "language": "de",
+          "width": 850,
+          "mode": "stack"
+        }
+      ]
+    }
+  },
+  "source_flows_passed": true,
+  "source_review_passed": true,
+  "comparison_to_approved_poc": [
+    {
+      "name": "two",
+      "original_segments": 9,
+      "integrated_segments": 9,
+      "original_words": 77,
+      "integrated_words": 77,
+      "text_identical": true,
+      "overlap_ambiguity_identical": true,
+      "segment_speakers_identical_after_label_mapping": true,
+      "max_word_time_difference_seconds": 0.0,
+      "max_turn_time_difference_seconds": 0.0
+    }
+  ],
+  "whisper_constructor_and_transcribe_arguments_unchanged": true,
+  "podcast_original_preserved": true,
+  "podcast_original_sha256": "e2b2320835a9d776ae538a40dc39a3048f120464fe16ca9982e175231f3dee7e",
+  "preserved_source_hashes": {
+    "app/advanced_engine.py": "d892d1859a04790940ac053fd2662ee560835dff70e1eee6c06dd2241b81c46f",
+    "app/advanced_runtime.py": "1b178b77c46f504039075a88dab8be66b6e56ec4ae0586382db091b1d7271bc3",
+    "app/catalog.py": "f940b7493fbbf5b462e4ca05b5d6e89f7e0d146e4e34e82531d8b825e6b2182b",
+    "app/copy_feedback.py": "eb91e2e53449cb84a1230f3afd7ec2384deb67b850143d197da0d8e35883f23d",
+    "app/download_queue.py": "f264eefb5eac4d58fa40ea3a3f35cd67d4c838befde7c67cd82521b5b72721e6",
+    "app/runtime.py": "585cbdef9c3932128eb14f882f53ffe83b7308eb26d7cea0698d170228a3701f",
+    "app/storage.py": "21eab2187c07deb30b896157f2b5064b45ff2f04251c9473b200c7ca0c568561",
+    "app/transcription_source.py": "6c09ef4902e6e553f8285516f59be0f7fa5a79fece6aba9c78bbae815459a80f",
+    "app/worker.py": "dd97650e53ce0ccce67483efe874881afe78e72a4d44dd4b81fbd5891992c7dc",
+    "assets/horizonte-logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+    "assets/horizonte.ico": "2e2bd24cba25b6819a68c3ea5aee709e80d382c8cd9f1e5dfa647ccace73845d",
+    "assets/horizonte.png": "4ff7bf53c57b1fc413adce14ca7dd7394e6fc66dfbfc1635b6dad89d13cc0e28",
+    "companion/__init__.py": "03b0614188081595f7e78782407220b76e28cb3c12565ae17ee096d59dfeb043",
+    "companion/extension/background.js": "51dfb17c88332178922dc358ee50ce0667076eb30e75e570d56e4cabcbb731f7",
+    "companion/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+    "companion/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+    "companion/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+    "companion/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+    "companion/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+    "companion/extension/manifest.json": "35321dd9692b341376788131bc65d7e38ebaf6bb4c372a4589916073d7b8764d",
+    "companion/extension/messages.js": "0ccdd688d157f0dacdeb09b9c0be30826bd3a5d27ab3d48799758511978b9537",
+    "companion/extension/popup.css": "d4b7a4f60213cb00325aabe9a59d4196a074ec78cbd227a0d370afd2fbe86faa",
+    "companion/extension/popup.html": "eb7b932c74721f4301b3d3a3defa7ba3753f19569ac1b35a4078b8614971d7df",
+    "companion/extension/popup.js": "c582af3de5b0005535e8bdc9186af9536479fbbc746252626be9a530c7c6b4db",
+    "companion/host_entry.py": "e9a79e7025e947f678abbaf5eb6d73ca86e24ad2b019a8ce1a37200fdf7dec54",
+    "companion/identity.py": "14fefcbef8d8daa1c785697727ec78a66632178cefe5275749909fbf7ce0cb54",
+    "companion/install.py": "ba9daea78d27dc52f2aa8c5f60199fd80235843275e39477b6de2b6dbedc6172",
+    "companion/native_host.py": "5a133c1b6b98ec5941c1d47e348d44958a0ec3889497ffeeffbd87ebc2208489",
+    "companion/protocol.py": "12797ee3eb3c879a4fdb942b2df69e88cb150d5c3da80afd28c6605e0216a311",
+    "companion/windows.py": "55a91c097c203ce177fbe2cc45f90fd6a571363afd2064169dba9c133e0024ce",
+    "experiments/diarization095/README.md": "2829f93d57f9e5ebf6ce3a099d2524483875ae561ca5d95676a71c6fae2236e4",
+    "experiments/diarization095/__init__.py": "80dc564ffe96769d7665625762c2867f8e28608da8929177672ba8deb8f02a41",
+    "experiments/diarization095/backends.py": "219d8c3835b6bb60b7f0113755de4336eaf47b61057aa622d8cbc9669de7ec06",
+    "experiments/diarization095/document.py": "a561aeaefbaea097c2364df20fcd4b6b436fd8822f31ba4ab0d350d64bb76103",
+    "experiments/diarization095/evaluate.py": "987f6b775eb47a965fccc6fe6cf43a03bf21b53b11eaab21062edb1fb5dd4aa6",
+    "experiments/diarization095/fixtures.py": "4471f42cca4a54c606f47e12e07e3a4565f6b95f56678cf2794cd5feb21bcff0",
+    "experiments/diarization095/make_fixtures.ps1": "7d9f80faaab5c7bff7e36de01d72c0b7811810c4d1faba3ef8d8b9a402612e71",
+    "experiments/diarization095/pipeline.py": "6f2eca6c1e718594d34608372a9eaf3dc8e63dfeedd7030e91bbcf2b2589e461",
+    "experiments/diarization095/prepare_community.py": "2a22864a8d484292ff41df0d9c760131fba7c6c57bb1023d300d904343512d08",
+    "experiments/diarization095/prepare_models.py": "e73387f40401d2177db29177c4d914434d68fa917d6da5bbecdf739338774309",
+    "experiments/diarization095/record_community_results.py": "bbc16ecba92888472dd0c4eb4421557ae915cb9a00120be97ceefc933dec62ec",
+    "experiments/diarization095/record_results.py": "cc0808c35c28373b391c9bcd7a20eba71e0b74ba82f9c6d1ded1df97d36cade5",
+    "experiments/diarization095/requirements-resolved.txt": "a72690055eb84d040a8045605c9268efd761ee37b9df7ea90577d7b9a17e4d85",
+    "experiments/diarization095/requirements.txt": "823bbe7e5770f32cf81d68c60dde09b8e6e9c85ff6523bb7f8190b086212cb52",
+    "experiments/diarization095/storage.py": "a56eacc6f953c78f7ff753d2580f2810c3a0b35bb392f773a1d1cd17041472a0",
+    "experiments/diarization095/validate.py": "ec2c611535fc94fed90b0114ab1eeda84604a4cc1a07f1d2e60e3c8f0889c5b1",
+    "experiments/diarization095/validate_recovery.py": "e2667e70a0ae4b1a9fa024ed45af75059ee9cd7c744fffd7cb3bc388e16182b1",
+    "models/model-manifest.json": "b6b54e2d1406076b0a004468aebfcd3c157dfec95ac5b2f435327ae268896183",
+    "requirements.lock.txt": "a06d95456a7f0040705fa34bbd430e26f5a11ff2af27da01b3b7f9e9d04eb4c3"
+  },
+  "public_media_requests": 0,
+  "models_downloaded": 0,
+  "packages_installed": 0,
+  "installer_generated": false,
+  "evidence_hashes": {
+    "data/review-095/shipping-flows/validation.json": "f50653b8cc556954e0fa5af804e29cb690c806b928a3f17182cf455679b558e6",
+    "data/review-095/shipping-review/validation.json": "da110800b23eed00c7d6560871fbe7a118f8461c23854e902fd85dcdd4d396e1",
+    "data/review-095/shipping-simple-review/validation.json": "a42849249bcd002f350061cdf42939098cfc32995db134fcb2c49d5977669fd6",
+    "data/review-095/unit-shipping.log": "8858cf506489d4e33c61ff6bbbf407a5f665165099845c940e44010a7fd0766b",
+    "data/review-095/PREVIA-0.9.5.png": "8ad55cc4519fa24287902c4a5600b817fba0fc95ef7ec09775fc9189e922854d"
+  },
+  "limitations": [
+    "Video preview uses frames at selected positions/about every 2 seconds, not continuous video.",
+    "Audio generated and played via Windows MCI with real device clock; no human intelligibility or frame-perfect assessment.",
+    "Four logical window sizes and four UI languages tested; physical multi-monitor/DPI testing pending.",
+    "Only local and loopback media tested; public YouTube/platform restrictions not retested.",
+    "Forced alignment remains validated for Portuguese; simple review uses original ASR segment timing without extra ML.",
+    "Candidate reuses existing local runtime/models; not a standalone package for another PC.",
+    "Review media/checkpoints retained locally; do not remove referenced data when a saved result needs playback."
+  ]
+}

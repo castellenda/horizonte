@@ -1,3 +1,7 @@
+# 0.9.5 — nova interface e revisão funcional
+
+Base da correção yt-dlp bea8c49 preservada. Nova candidata em dist/HorizonteDownloader-0.9.5-transcription-review, três áreas com reorganização responsiva; texto único, seleção por ID/posição UTF-16, edição/desfazer/exportação sem repetir ML e player local com relógio real Windows. Arquivos originais/tempos/palavras preservados. Modo simples continua sem recursos ML extras, mas pode revisar seus segmentos existentes. URL simples retém áudio temporário próprio; o modo avançado continua na configuração já validada. Prévia de vídeo por quadros e áudio interno, sem QtMultimedia novo. Relatório e evidências em RELEASE-0.9.5-TRANSCRIPTION-REVIEW.md / checkpoints/v0.9.5-transcription-review. Sem instalador/registro/alteração Companion.
+
 # 0.9.5 — regressão yt-dlp corrigida
 
 A candidata inicial da integração chamava extract_audio no Python experimental, sem yt_dlp. Corrigido encaminhando somente essa etapa ao Python original .venv; o modo simples compilado já continha a dependência. Corrigidos os estados de progresso, preservando valores reais e erro técnico nos detalhes. Fonte e EXE passaram nos quatro fluxos URL/local simples/avançado, download normal e falha controlada. Nenhum teste público no YouTube, pacote instalado, mudança de modelo, Companion ou instalador. Consulte RELEASE-0.9.5-URL-FIX.md e checkpoints/v0.9.5-url-fix.

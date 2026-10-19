@@ -167,6 +167,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 from .transcription_project import timestamp
                 self.range_start.setText(timestamp(options.get('start',0),True).split('.')[0])
                 self.range_end.setText(timestamp(options['end'],True).split('.')[0] if options.get('end') is not None else '')
+            if job.get('action')=='transcribe' and not job.get('advanced'):job['review_audio']=True
             self.task_id=job['id'];task=task_directory(self.task_id);task.mkdir(exist_ok=True)
             (task/'cancel').unlink(missing_ok=True)
             jobs=data_dir()/'jobs';jobs.mkdir(exist_ok=True);self.job_path=jobs/('transcription-'+uuid.uuid4().hex+'.json');atomic_json(self.job_path,job)
@@ -200,7 +201,9 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
 
     def tick(self):
         self.timing.setVisible(bool(self.started))
-        if self.started:self.timing.setText(message(f"{tr('Tempo decorrido: ')}{duration_label(time.monotonic() - self.started)}"+(f"{tr(' · Restante estimado: ')}{duration_label(self.eta)}" if self.eta else '')))
+        if self.started:
+            title=tr('Restante da etapa (estimado): ') if getattr(self,'current_advanced',False) else tr(' · Restante estimado: ').strip(' ·')+' '
+            self.timing.setText(tr('Tempo decorrido: ')+duration_label(time.monotonic()-self.started)+'\n'+title+(duration_label(self.eta) if self.eta is not None else '—'))
 
     def read_error(self):
         if self.process:self.log.appendPlainText(message(bytes(self.process.readAllStandardError()).decode('utf-8','replace')))
@@ -222,6 +225,10 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             titles={'extraction':'Preparando o áudio…','transcription':'Transcrevendo…','alignment':'Alinhando palavras…',
                 'diarization':'Identificando locutores…','association':'Associando falas e locutores…','export':'Finalizando e exportando…'}
             stage=event['stage'];percent=event.get('percent');self.status.setText(tr(titles.get(stage,'Processando…')))
+            now=time.monotonic();key=(stage,event.get('substage'));previous=getattr(self,'advanced_observation',None);self.eta=None
+            if previous and previous[0]==key and percent is not None and previous[1] is not None and 0<percent<100 and percent>previous[1]:
+                self.eta=(now-previous[2])*(100-percent)/(percent-previous[1])
+            self.advanced_observation=(key,percent,now)
             bar=self.audio if stage=='extraction' else self.transcription
             self.progress_stage=bar;colorize(bar,'processing');bar.setRange(0,0 if percent is None else 100)
             if percent is not None:bar.setValue(round(percent))
@@ -256,6 +263,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             self.log.appendPlainText(message('\n'.join(self.paths)))
             if event.get('project_path'):
                 self.load_project(event['project_path']);self.paths=list(event['paths'])+[event['project_path']]
+            elif event.get('review_segments'):
+                self.load_simple_result(event)
         elif name in ('error','cancelled'):
             self.color_stage_failure('failed' if name=='error' else 'cancelled')
             text=event['message']

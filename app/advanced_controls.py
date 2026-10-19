@@ -1,16 +1,14 @@
 """Compact advanced controls added to the existing transcription columns."""
-import json
-import uuid
 from pathlib import Path
-from PySide6.QtCore import QProcess,QUrl,Qt
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QCheckBox,QSpinBox,
-    QLineEdit,QFileDialog,QInputDialog,QLabel,QSizePolicy)
+    QLineEdit,QFileDialog,QInputDialog,QSizePolicy)
 from .interface import button,compact,label
 from .selectors import ComboBox
 from .i18n import tr,message
-from .paths import data_dir,media_tools
+from .paths import data_dir
 from . import transcription_project as project_data
+from .transcription_review import ReviewControls
 
 
 def build_options(p,form):
@@ -35,14 +33,19 @@ def build_options(p,form):
     p.speaker_box=QWidget();p.speaker_box.setMinimumWidth(0);speakers=QVBoxLayout(p.speaker_box);speakers.setContentsMargins(0,0,0,0);speakers.setSpacing(6)
     speakers.addWidget(label(tr('Participantes detectados'),'fieldLabel'))
     p.speaker_select=ComboBox();p.speaker_select.setMinimumWidth(0);p.speaker_select.setProperty('i18n_native_names',True)
-    p.speaker_select.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.speaker_select.setFixedHeight(34);speakers.addWidget(p.speaker_select)
+    p.speaker_select.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.speaker_select.setFixedHeight(40);speakers.addWidget(p.speaker_select)
+    p.speaker_select.setStyleSheet('QComboBox{padding:5px 26px 5px 8px;}')
+    p.participant_name=label('','muted');p.participant_name.setWordWrap(True);p.participant_name.setProperty('i18n_verbatim',True);speakers.addWidget(p.participant_name)
+    p.participant_name.setTextFormat(Qt.TextFormat.PlainText)
+    p.speaker_select.currentTextChanged.connect(p.participant_name.setText)
+    p.speaker_select.currentTextChanged.connect(lambda text:p.participant_name.setVisible(p.speaker_select.fontMetrics().horizontalAdvance(text)>max(20,p.speaker_select.width()-38)))
     actions=QGridLayout();speakers.addLayout(actions)
     p.rename_button=compact(button(tr('Renomear'),'file',p.rename_speaker),30)
-    p.listen_button=compact(button(tr('Ouvir trecho'),'play',p.listen_speaker),30)
     p.merge_button=compact(button(tr('Unir locutores'),'repeat',p.merge_speakers),30)
     p.undo_button=compact(button(tr('Desfazer revisão'),'repeat',p.undo_review),30)
-    for index,control in enumerate((p.rename_button,p.listen_button,p.merge_button,p.undo_button)):actions.addWidget(control,index//2,index%2)
+    actions.addWidget(p.rename_button,0,0);actions.addWidget(p.merge_button,0,1)
     form.addWidget(p.speaker_box);p.speaker_box.hide()
+    form.addWidget(p.undo_button);p.undo_button.hide()
     for control in (p.identify_speakers,p.include_timecodes):control.toggled.connect(p.advanced_options_changed)
 
 
@@ -61,9 +64,10 @@ def build_result(p,text):
     text.addWidget(p.review_toolbar)
 
 
-class AdvancedControls:
+class AdvancedControls(ReviewControls):
     def init_advanced(self):
         self.project=None;self.project_path=None;self.block_segments=[];self.sample_process=None
+        self.init_review()
         self.advanced_options_changed();self.lock_advanced(False)
 
     def advanced_options_changed(self,*args):
@@ -76,6 +80,7 @@ class AdvancedControls:
                 configuration();self.advanced_available.setText(tr('Recursos avançados disponíveis localmente.'))
             except (OSError,ValueError,KeyError):self.advanced_available.setText(tr('Recursos avançados indisponíveis. A transcrição simples continua disponível.'))
         else:self.advanced_available.setText(tr('Transcrição simples. Recursos avançados são opcionais.'))
+        self.advanced_available.setVisible(enabled and self.advanced_available.text()==tr('Recursos avançados indisponíveis. A transcrição simples continua disponível.'))
         self.update_layout_size()
 
     def advanced_settings(self):
@@ -92,28 +97,43 @@ class AdvancedControls:
                         self.correct_button,self.save_result_button,self.export_result_button):control.setEnabled(bool(self.project) and not busy)
         self.expected_speakers.setEnabled(self.identify_speakers.isChecked() and not busy)
         self.range_enabled.setEnabled((self.identify_speakers.isChecked() or self.include_timecodes.isChecked()) and not busy)
+        self.revision_text.setReadOnly(busy or len(self.review_ids)!=1)
+        self.apply_text_button.setEnabled(bool(self.project) and len(self.review_ids)==1 and not busy)
+        self.utterance_select.setEnabled(bool(self.project) and not busy)
+        context=self.review_player.context
+        self.listen_button.setEnabled(bool(self.project) and not busy and bool(context and context['audio'].is_file()) and self.review_player.process is None)
 
     def reset_project(self):
+        self.reset_review()
         self.project=None;self.project_path=None;self.block_segments=[];self.speaker_box.hide();self.copy_options.hide()
+        self.undo_button.hide()
         self.lock_advanced(self.busy())
 
     def load_project(self,path):
         value=project_data.load(path)
+        if not self.project or self.project['id']!=value['id']:self.reset_review()
         self.project=value;self.project_path=Path(path)
         self.view_speakers.setChecked(bool(value['options'].get('speakers')))
+        self.view_speakers.setEnabled(bool(value['document']['speakers']))
         self.view_timecodes.setChecked(bool(value['options'].get('timecodes')))
         self.copy_options.show();self.render_project();self.lock_advanced(self.busy())
         self.folder_button.setEnabled(True);self.paths=[str(path)];self.preview.show()
+        self.view_timecodes.setToolTip(tr('No modo simples, os tempos vêm do reconhecimento; não há alinhamento adicional.') if not value['options'].get('speakers') and value['document']['metadata'].get('timing_method') else '')
+        if not self.busy():
+            from .status_palette import colorize
+            self.started=0;self.eta=None;self.timing.hide()
+            for bar in (self.audio,self.transcription):bar.setRange(0,100);bar.setValue(100);colorize(bar,'completed')
+            self.ring_value=100;self.progress_stage=self.transcription;self.update_progress_values()
 
     def render_project(self,*args):
         if not getattr(self,'project',None):return
-        text,self.block_segments=project_data.render(self.project,self.view_speakers.isChecked(),self.view_timecodes.isChecked(),tr)
-        self.preview.setPlainText(text)
+        self.render_review()
         previous=self.speaker_select.currentData();self.speaker_select.clear()
         for identifier in project_data.active_speakers(self.project):self.speaker_select.addItem(project_data.name(self.project,identifier,tr),identifier)
         self.speaker_select.setCurrentIndex(max(0,self.speaker_select.findData(previous)))
         self.speaker_box.setVisible(bool(self.project['document']['speakers']))
         self.undo_button.setEnabled(bool(self.project['history']) and not self.busy())
+        self.undo_button.setVisible(bool(self.project['history']))
         self.update_layout_size()
 
     def review_change(self):
@@ -136,17 +156,19 @@ class AdvancedControls:
 
     def correct_speaker(self):
         if not self.project:return
-        block=self.preview.textCursor().blockNumber()
-        if block>=len(self.block_segments):return
-        identifiers=self.block_segments[block]
+        self.review_cursor();identifiers=list(self.review_ids)
+        if not identifiers:return
+        if not self.project['document']['speakers']:
+            self.focus_identifiers(identifiers);self.revision_text.setFocus();return
         if len(identifiers)>1:
             by_id={row['id']:row for row in self.project['document']['segments']}
             descriptions=[tr('Todas as falas do parágrafo')]+[
-                project_data.timestamp(by_id[key]['start'],True)+' · '+by_id[key]['text'][:90] for key in identifiers]
+                project_data.timestamp(by_id[key]['start'],True)+' · '+project_data.text_for(self.project,by_id[key])[:90] for key in identifiers]
             choice,ok=QInputDialog.getItem(self,tr('Corrigir fala'),tr('Fala a corrigir'),descriptions,0,False)
             if not ok:return
             index=descriptions.index(choice)
             if index:identifiers=[identifiers[index-1]]
+        self.focus_identifiers(identifiers)
         candidates=[None]+project_data.active_speakers(self.project)
         choices=[tr('Locutor indefinido')]+[project_data.name(self.project,key,tr)+' ['+key+']' for key in candidates[1:]]
         text,ok=QInputDialog.getItem(self,tr('Corrigir fala'),tr('Locutor desta fala'),choices,0,False)
@@ -158,6 +180,7 @@ class AdvancedControls:
     def save_project(self):
         if not self.project:return
         try:
+            self.commit_review_drafts()
             project_data.save(self.project,self.project_path);self.status.setText(tr('Resultado salvo com as revisões.'))
         except (OSError,ValueError) as exc:self.status.setText(message(str(exc)))
 
@@ -176,25 +199,10 @@ class AdvancedControls:
         target=Path(path)
         if target.suffix.lower()!='.'+kind:target=Path(str(target)+'.'+kind)
         try:
+            self.commit_review_drafts()
             project_data.export(self.project,target,kind,self.view_speakers.isChecked(),self.view_timecodes.isChecked(),tr)
             self.paths.append(str(target));self.status.setText(tr('Resultado exportado.'))
         except (OSError,ValueError) as exc:self.status.setText(message(str(exc)))
 
     def listen_speaker(self):
-        if not self.project or self.sample_process:return
-        segment=project_data.sample(self.project,self.speaker_select.currentData())
-        if not segment:self.status.setText(tr('Nenhum trecho representativo disponível.'));return
-        source=self.project['source'];audio=Path(source.get('sample_audio') or '')
-        offset=source.get('sample_audio_offset',0)
-        if not audio.is_file():audio=Path(source.get('file') or '');offset=0
-        if not audio.is_file():self.status.setText(tr('Áudio de origem indisponível para ouvir.'));return
-        destination=data_dir()/'transcription/samples';destination.mkdir(parents=True,exist_ok=True)
-        target=destination/(uuid.uuid4().hex+'.wav')
-        process=QProcess(self);self.sample_process=process;self.listen_button.setEnabled(False)
-        def finished(code,*args):
-            self.sample_process=None;process.deleteLater();self.listen_button.setEnabled(True)
-            if code or not target.is_file() or not QDesktopServices.openUrl(QUrl.fromLocalFile(str(target))):
-                self.status.setText(tr('Não foi possível reproduzir o trecho.'))
-        process.finished.connect(finished)
-        process.start(media_tools()[0],['-nostdin','-v','error','-n','-ss',str(max(0,segment['start']-offset)),
-            '-i',str(audio),'-t',str(min(8,segment['end']-segment['start'])),'-vn','-ac','1','-ar','16000',str(target)])
+        self.listen_selected()

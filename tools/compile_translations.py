@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil,subprocess,sys,xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[1]
 directory=ROOT/'translations';catalog={}
-for line in '\n'.join(path.read_text(encoding='utf-8') for path in (directory/'catalog.tsv',directory/'advanced.tsv') if path.is_file()).splitlines():
+for line in '\n'.join(path.read_text(encoding='utf-8') for path in (directory/'catalog.tsv',directory/'advanced.tsv',directory/'review.tsv') if path.is_file()).splitlines():
     if not line:continue
     fields=[field.replace('\\n','\n') for field in line.split('¦')]
     assert len(fields)==4 and all(fields),line

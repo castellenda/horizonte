@@ -105,11 +105,13 @@ def run(config):
                     p.view_speakers.setChecked(False);p.view_timecodes.setChecked(False);assert p.copy_text()
                     plain=app.clipboard().text();assert 'Participante de teste' not in plain and '→' not in plain
                     p.view_speakers.setChecked(True);p.view_timecodes.setChecked(True)
-                    with patch('app.advanced_controls.QDesktopServices.openUrl',return_value=True) as opened:
-                        p.listen_button.click();wait_until(lambda:p.sample_process is None,30)
-                        assert opened.called,'Sample did not dispatch to player'
+                    p.review_player.prepare(play=False)
+                    wait_until(lambda:p.review_player.process is None and p.review_player.clip is not None,30)
+                    assert p.review_player.clip.is_file(),'In-app preview audio not prepared'
                     row['review_save_reopen_copy_exports_sample']=True
-            else:assert p.project is None
+            else:
+                assert p.project and not p.project['options']['speakers'] and not p.project['options']['timecodes']
+                assert not any(e['event']=='advanced_progress' for e in events),'Simple mode invoked advanced pipeline'
             (base/f'{name}-events.json').write_text(json.dumps(events,ensure_ascii=False,indent=2),encoding='utf-8')
             report['cases'].append(row);checkpoint()
         if cfg.get('dependency_failure'):

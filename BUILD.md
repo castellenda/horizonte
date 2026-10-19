@@ -1,3 +1,7 @@
+# Build 0.9.5 — revisão contextual
+
+Comando incremental: .venv\Scripts\python.exe tools/build_code_update.py --version 0.9.5 --output-dir dist/HorizonteDownloader-0.9.5-transcription-review. Recursos e host existentes do checkpoint verificado são reutilizados quando a antiga pasta temporária 0.8.1 não existir, sem recompor dependências. Recursos imutáveis por links NTFS; traduções independentes. Nenhum pacote instalado; áudio usa Windows winmm e FFmpeg já disponível. Copiar advanced-runtime.json com workspace absoluto existente; estado próprio em candidate-state. Basename legado HorizonteDownloader-0.9.3.exe, produto 0.9.5; usar o launcher Abrir Horizonte 0.9.5.cmd. Sem instalador, registro ou novo host.
+
 # Candidata 0.9.5 — correção de URL
 
 Usar o mesmo build incremental com --version 0.9.5 --output-dir dist/HorizonteDownloader-0.9.5-url-fix. Recursos imutáveis reutilizados por links NTFS, sem instalador. advanced-runtime.json mantém workspace absoluto existente. Somente extração de URL delegada a .venv/Scripts/python.exe -m app.transcription_source; a inferência avançada continua no ambiente isolado. Não instalar yt-dlp no Python global/experimental para contornar a causa. EXE real e runtime original passaram nos diagnósticos offline de yt-dlp/EJS/Node. Evidências em checkpoints/v0.9.5-url-fix.

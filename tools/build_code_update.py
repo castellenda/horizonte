@@ -18,9 +18,16 @@ parser.add_argument('--version',choices=('0.8.2','0.9','0.9.1','0.9.2','0.9.3','
 args=parser.parse_args();exe_version='0.9.3' if args.version in ('0.9.4','0.9.5') else args.version;distribution=(ROOT/args.output_dir).resolve()
 if not distribution.is_relative_to((ROOT/'dist').resolve()) or distribution==(ROOT/'dist').resolve():raise RuntimeError('Build output must be a distribution inside dist.')
 distribution.mkdir(parents=True,exist_ok=True)
+def checkpoint_distribution():
+    recorded=json.loads((ROOT/'CHECKPOINT.json').read_text(encoding='utf-8'))
+    executable=(ROOT/recorded['executable']).resolve()
+    if not executable.is_relative_to((ROOT/'dist').resolve()) or not executable.is_file() or digest(executable)!=recorded['executable_sha256']:
+        raise RuntimeError('Checkpoint executable is unavailable or changed; cannot reuse its resources.')
+    return executable.parent,recorded
 if not (distribution/'_internal/python312.dll').is_file():
     resource=ROOT/'dist/HorizonteDownloader-0.8.1-youtube-test/_internal'
-    if not resource.is_dir():raise RuntimeError('Run build_exe.py to collect a fresh dependency bundle.')
+    if not resource.is_dir():resource=checkpoint_distribution()[0]/'_internal'
+    if not (resource/'python312.dll').is_file():raise RuntimeError('Verified dependency bundle unavailable; no dependencies were downloaded.')
     required=sum(p.stat().st_size for p in resource.rglob('*') if p.is_file())
     if shutil.disk_usage(ROOT).free < 3500*1024*1024:
         raise RuntimeError('EspaÃ§o insuficiente para preservar a 0.8 e gerar a distribuiÃ§Ã£o 0.8.2.')
@@ -57,7 +64,12 @@ shutil.copytree(ROOT/'translations',distribution/'_internal/translations',dirs_e
 if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5'):
     companion=distribution/'companion';companion.mkdir(exist_ok=True)
     shutil.copytree(ROOT/'companion/extension',companion/'extension',dirs_exist_ok=True)
-    shutil.copy2(ROOT/f'dist/companion-{exe_version}/HorizonteCompanionHost.exe',companion/'HorizonteCompanionHost.exe')
+    host=ROOT/f'dist/companion-{exe_version}/HorizonteCompanionHost.exe'
+    if not host.is_file():
+        baseline,recorded=checkpoint_distribution();host=baseline/'companion/HorizonteCompanionHost.exe'
+        expected={value for key,value in recorded.get('additional_artifacts',{}).items() if key.endswith('/companion/HorizonteCompanionHost.exe')}
+        if not host.is_file() or digest(host) not in expected:raise RuntimeError('Verified existing Companion host unavailable; no host was rebuilt.')
+    shutil.copy2(host,companion/'HorizonteCompanionHost.exe')
     (companion/'host_config.json').write_text(json.dumps(dict(application=f'../HorizonteDownloader-{exe_version}.exe')),encoding='utf-8')
 (ROOT/'build-source-manifest.json').write_text(json.dumps(dict(source_files=before,exe_sha256=digest(output),executable=str(distribution/output.name),dependencies_reused_without_changes=True),indent=2),encoding='utf-8')
 print('Recompiled executable: '+str(output))

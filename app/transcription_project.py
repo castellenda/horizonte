@@ -59,6 +59,8 @@ def validate(project):
         canonical(project,source)
     for identifier,label in project['edits']['assignments'].items():
         if identifier not in ids or (label is not None and label not in speakers):raise ValueError('Correção de fala inválida.')
+    for identifier,text in project['edits'].get('texts',{}).items():
+        if identifier not in ids or not isinstance(text,str) or not text.strip():raise ValueError('Texto de revisão inválido.')
     return project
 
 
@@ -113,6 +115,15 @@ def assign(project,identifiers,label):
     for identifier in identifiers:project['edits']['assignments'][identifier]=label
 
 
+def edit_text(project,identifier,text):
+    if identifier not in {s['id'] for s in project['document']['segments']} or not text.strip():raise ValueError('Selecione uma fala e informe o texto.')
+    snapshot(project,'text',segment_id=identifier)
+    project['edits'].setdefault('texts',{})[identifier]=text.strip()
+
+
+def text_for(project,segment):return project['edits'].get('texts',{}).get(segment['id'],segment['text'])
+
+
 def merge(project,source,target):
     source,target=canonical(project,source),canonical(project,target)
     if source==target:return
@@ -138,11 +149,11 @@ def groups(project):
         label=effective(project,segment)
         reviewed=segment['id'] in project['edits']['assignments']
         ambiguous=bool(segment.get('ambiguous')) and not reviewed
-        row=dict(start=segment['start'],end=segment['end'],text=segment['text'],speaker_id=label,
+        row=dict(start=segment['start'],end=segment['end'],text=text_for(project,segment),speaker_id=label,
             overlap=bool(segment.get('overlap')),ambiguous=ambiguous,reviewed=reviewed,
             candidates=segment.get('candidates',[]),ids=[segment['id']])
         previous=result[-1] if result else None
-        if (previous and label is not None and previous['speaker_id']==label and not (row['overlap'] or row['ambiguous'] or
+        if (previous and (label is not None or not project['options'].get('speakers')) and previous['speaker_id']==label and not (row['overlap'] or row['ambiguous'] or
                 previous['overlap'] or previous['ambiguous']) and 0<=row['start']-previous['end']<=1.5 and
                 row['end']-previous['start']<=45 and len(previous['text'])+len(row['text'])<1000):
             previous['text']+=' '+row['text'];previous['end']=row['end'];previous['ids']+=row['ids']
@@ -172,6 +183,34 @@ def render(project,speakers=True,timecodes=True,translate=lambda s:s):
     return '\n\n'.join(lines),mapping
 
 
+def render_review(project,speakers=True,timecodes=True,translate=lambda s:s):
+    """One flowing document; UTF-16 Qt offsets point to exact original utterances."""
+    def size(value):return len(value.encode('utf-16-le'))//2
+    chunks=[];spans=[];headers=[];blocks=[];position=0
+    by_id={row['id']:row for row in project['document']['segments']}
+    for group in groups(project):
+        if chunks:chunks.append('\n\n');position+=2;blocks.append([])
+        prefix=[]
+        if timecodes:prefix.append('['+timestamp(group['start'],True)+' → '+timestamp(group['end'],True)+']')
+        if speakers:
+            value=name(project,group['speaker_id'],translate)
+            if group['ambiguous'] and group['candidates']:value+=' ('+' / '.join(dict.fromkeys(name(project,c['speaker_id'],translate) for c in group['candidates']))+')'
+            prefix.append(value+':')
+        if group['overlap'] and (speakers or timecodes):prefix.append('['+translate('Sobreposição')+']')
+        heading=' '.join(prefix)
+        group_start=position
+        if heading:
+            headers.append(dict(start=position,end=position+size(heading),speaker_id=group['speaker_id']))
+            chunks.append(heading+' ');position+=size(heading)+1
+        for index,identifier in enumerate(group['ids']):
+            if index:chunks.append(' ');position+=1
+            text=text_for(project,by_id[identifier]);start=position;chunks.append(text);position+=size(text)
+            spans.append(dict(id=identifier,start=start,end=position,group_start=group_start,group_end=None,group_ids=group['ids']))
+        for span in spans[-len(group['ids']):]:span['group_end']=position
+        blocks.extend([group['ids']]*(group['text'].count('\n')+1))
+    return ''.join(chunks),spans,headers,blocks
+
+
 def export(project,path,kind,speakers=True,timecodes=True,translate=lambda s:s):
     path=Path(path)
     if path.exists():raise FileExistsError('O arquivo já existe. Escolha outro nome.')
@@ -183,7 +222,7 @@ def export(project,path,kind,speakers=True,timecodes=True,translate=lambda s:s):
             a,b=segment['start'],segment['end']
             if b<=a:continue
             label=name(project,effective(project,segment),translate)
-            content=(label+': ' if speakers else '')+segment['text']
+            content=(label+': ' if speakers else '')+text_for(project,segment)
             if segment.get('overlap'):content='['+translate('Sobreposição')+'] '+content
             blocks.append(f"{index}\n{timestamp(a,kind=='vtt')} --> {timestamp(b,kind=='vtt')}\n{content}")
         text=('WEBVTT\n\n' if kind=='vtt' else '')+'\n\n'.join(blocks)+'\n'

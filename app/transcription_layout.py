@@ -2,13 +2,23 @@
 from PySide6.QtCore import Qt,QRectF,QTimer
 from PySide6.QtGui import QColor,QPainter,QPen
 from PySide6.QtWidgets import (QWidget,QFrame,QVBoxLayout,QHBoxLayout,QGridLayout,
-    QBoxLayout,QLineEdit,QPlainTextEdit,QProgressBar,QSizePolicy)
+    QBoxLayout,QLineEdit,QPlainTextEdit,QProgressBar,QSizePolicy,QStyle,QStylePainter,QStyleOptionComboBox)
 from .interface import label,button,compact
 from .selectors import ComboBox
 from .segmented import SourceSwitch
 from .paths import default_download_dir
 from .i18n import tr,message
 from .status_palette import COLORS
+
+
+class ContentCombo(ComboBox):
+    def __init__(self,display):super().__init__();self.display=display
+    def paintEvent(self,event):
+        option=QStyleOptionComboBox();self.initStyleOption(option)
+        text=tr(self.display[self.currentData()]) if self.currentData() in self.display else self.currentText()
+        rect=self.style().subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,self)
+        option.currentText=self.fontMetrics().elidedText(text,Qt.TextElideMode.ElideRight,max(20,rect.width()-4))
+        painter=QStylePainter(self);painter.drawComplexControl(QStyle.ComplexControl.CC_ComboBox,option);painter.drawControl(QStyle.ControlElement.CE_ComboBoxLabel,option)
 
 
 class ProgressRing(QWidget):
@@ -57,10 +67,11 @@ def build(page,window):
     p=page
     body=QWidget();body.setObjectName('mainPage');p.setWidget(body)
     p.page_box=box=QVBoxLayout(body);box.setContentsMargins(24,22,24,20);box.setSpacing(14)
-    box.addWidget(label(tr('Transcrever'),'pageTitle'))
-    subtitle=label(tr('Converta vídeos em texto com IA de forma rápida e precisa.'),'pageSubtitle');subtitle.setWordWrap(True);box.addWidget(subtitle)
     p.columns=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.columns.setSpacing(16);box.addLayout(p.columns,1)
     p.input_panel,form=frame();p.columns.addWidget(p.input_panel,5)
+    form.setSpacing(8);form.setContentsMargins(14,12,14,12)
+    form.addWidget(label(tr('Transcrever'),'pageTitle'))
+    subtitle=label(tr('Converta vídeos em texto com IA de forma rápida e precisa.'),'pageSubtitle');subtitle.setWordWrap(True);form.addWidget(subtitle)
     form.addWidget(label(tr('1. Selecione a fonte'),'title'))
     p.source=SourceSwitch();form.addWidget(p.source,0,Qt.AlignmentFlag.AlignLeft)
     p.input_label=label('','fieldLabel');p.input_label.hide()
@@ -77,8 +88,8 @@ def build(page,window):
     p.metadata.setProperty('i18n_verbatim',True);p.metadata.setWordWrap(True);p.metadata.setMinimumWidth(0);form.addWidget(p.metadata)
     p.metadata.setStyleSheet('padding:10px;border:1px solid #304b5b;border-radius:8px;background:#10202b;')
     form.addSpacing(6);form.addWidget(label(tr('2. Configurações da transcrição'),'title'))
-    p.language=ComboBox();p.language.addItem(tr('Detectar idioma automaticamente'),None);p.language.addItem(tr('Português brasileiro'),'pt')
-    p.device=ComboBox()
+    p.language=ContentCombo({None:'Automático','pt':'Português (Brasil)'});p.language.addItem(tr('Detectar idioma automaticamente'),None);p.language.addItem(tr('Português brasileiro'),'pt')
+    p.device=ContentCombo({'auto':'Auto (GPU/CPU)','cuda':'GPU NVIDIA','cpu':'CPU'})
     for title,value in ((tr('Automático (GPU/CPU)'),'auto'),(tr('GPU NVIDIA (CPU alternativa)'),'cuda'),(tr('CPU'),'cpu')):p.device.addItem(title,value)
     p.output=ComboBox()
     for title,value in ((tr('TXT e SRT'),'both'),(tr('Somente TXT'),'txt'),(tr('Somente SRT'),'srt')):p.output.addItem(title,value)
@@ -122,8 +133,10 @@ def build(page,window):
     p.operation,progress=frame('progressCard');result.addWidget(p.operation)
     p.progress_row=QHBoxLayout();p.progress_row.setSpacing(12);progress.addLayout(p.progress_row)
     p.ring=ProgressRing();p.ring_value=0;p.progress_row.addWidget(p.ring,0,Qt.AlignmentFlag.AlignVCenter)
-    content=QVBoxLayout();content.setSpacing(8);p.progress_row.addLayout(content,1)
-    p.status=label(tr('Pronto para transcrever'),'operationTitle');p.status.setWordWrap(True);p.status.setMinimumWidth(0);content.addWidget(p.status)
+    p.progress_contents=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.progress_contents.setSpacing(14);p.progress_row.addLayout(p.progress_contents,1)
+    status_box=QVBoxLayout();p.progress_contents.addLayout(status_box,4)
+    p.status=label(tr('Pronto para transcrever'),'operationTitle');p.status.setWordWrap(True);p.status.setMinimumWidth(0);p.status.setStyleSheet('font-size:17px;font-weight:600;');status_box.addWidget(p.status)
+    content=QVBoxLayout();content.setSpacing(5);p.progress_contents.addLayout(content,6)
     p.audio_label=label('Extração de áudio: 0%','fieldLabel');p.audio_label.hide()
     p.transcription_label=label('Transcrição: 0%','fieldLabel');p.transcription_label.hide()
     p.audio=QProgressBar();p.transcription=QProgressBar();p.audio_percent=label('0%','muted');p.transcription_percent=label('0%','muted')
@@ -132,25 +145,31 @@ def build(page,window):
         row=QHBoxLayout();heading=label(title.rstrip(': '),'fieldLabel');heading.setWordWrap(True);row.addWidget(heading,1);row.addWidget(percent);content.addLayout(row)
         bar.setRange(0,100);bar.setValue(0);bar.setTextVisible(False);bar.setFixedHeight(10);content.addWidget(bar)
         state=label(tr('Aguardando'),'muted');content.addWidget(state);p.stage_labels.append(heading);p.stage_states.append(state)
-    p.timing=label('','muted');p.timing.setWordWrap(True);p.timing.hide();progress.addWidget(p.timing)
+    p.timing=label('','muted');p.timing.setWordWrap(True);p.timing.hide();status_box.addWidget(p.timing)
     p.processor_label=label('','muted');p.processor_label.setWordWrap(True);p.processor_label.hide()
-    p.text_card,text=frame();result.addWidget(p.text_card,1)
+    p.results_row=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.results_row.setSpacing(14);result.addLayout(p.results_row,1)
+    p.text_card,text=frame();p.results_row.addWidget(p.text_card,7)
     head=QHBoxLayout();p.text_title=label(tr('Texto transcrito'),'title');head.addWidget(p.text_title,1)
     p.copy_button=compact(button(tr('Copiar texto'),'file',p.copy_text),32);p.copy_button.setEnabled(False);head.addWidget(p.copy_button);text.addLayout(head)
+    p.search_text=QLineEdit();p.search_text.setMinimumWidth(0);p.search_text.setPlaceholderText(tr('Buscar no texto…'));p.search_text.setFixedHeight(34);p.search_text.returnPressed.connect(p.find_in_text);text.addWidget(p.search_text)
+    p.search_text.setStyleSheet('QLineEdit{padding:5px 8px;font-size:13px;}')
     p.preview=QPlainTextEdit();p.preview.setReadOnly(True);p.preview.setPlaceholderText(tr('O texto transcrito aparecerá aqui.'));p.preview.setMinimumHeight(220)
     p.preview.setStyleSheet('QPlainTextEdit{padding:12px;font-size:14px;}');text.addWidget(p.preview,1)
     p.preview.textChanged.connect(lambda:p.copy_button.setEnabled(bool(p.preview.toPlainText())))
     from .advanced_controls import build_result
     build_result(p,text)
+    p.review_panel,review=frame();p.results_row.addWidget(p.review_panel,4)
+    from .transcription_review import build_review
+    build_review(p,review);review.addStretch(1)
     from .copy_feedback import CopyFeedback
     p.copy_feedback=CopyFeedback(p.viewport())
     from .ui import Collapsible
     p.operation_details=Collapsible(tr('Detalhes da operação'));p.details_button=p.operation_details.toggle
-    p.details_button.setParent(p.text_card);p.secondary_row=QHBoxLayout();p.secondary_row.addStretch(1);p.secondary_row.addWidget(p.details_button);text.addLayout(p.secondary_row)
+    p.details_button.setParent(p.review_panel);p.secondary_row=QHBoxLayout();p.secondary_row.addStretch(1);p.secondary_row.addWidget(p.details_button);review.addLayout(p.secondary_row)
     p.operation_details.body.addWidget(p.processor_label)
-    info=label(tr('Modelo Turbo incluído (aproximadamente 1,6 GB). O reconhecimento roda neste computador.\nEm falhas de GPU, tentaremos quantização e CPU. O áudio temporário é apagado ao terminar ou cancelar.'),'muted');info.setWordWrap(True);p.operation_details.body.addWidget(info)
+    info=label(tr('Whisper Turbo local. A mídia de revisão fica neste computador para reabrir e ouvir trechos.'),'muted');info.setWordWrap(True);p.operation_details.body.addWidget(info)
     p.log=QPlainTextEdit();p.log.setReadOnly(True);p.log.setMinimumHeight(90);p.log.setMaximumHeight(150);p.operation_details.body.addWidget(p.log)
-    p.details_button.toggled.connect(p.operation_details.setVisible);p.operation_details.hide();text.addWidget(p.operation_details)
+    p.details_button.toggled.connect(p.operation_details.setVisible);p.operation_details.hide();review.addWidget(p.operation_details)
     p.reset_stage_colors();p.audio.valueChanged.connect(p.update_progress_values);p.transcription.valueChanged.connect(p.update_progress_values)
 
 
@@ -158,21 +177,30 @@ def resize(page):
     p=page
     if not hasattr(p,'columns'):return
     if hasattr(p,'expected_speakers'):p.expected_speakers.setSpecialValueText(tr('Automático'))
-    wide=p.viewport().width()>=1030
+    if hasattr(p,'participant_name'):
+        name=p.speaker_select.currentText();p.participant_name.setVisible(bool(name) and p.speaker_select.fontMetrics().horizontalAdvance(name)>max(20,p.speaker_select.width()-38))
+    available=p.viewport().width();wide=available>=820;three=available>=1080
+    p.layout_mode='three' if three else 'two' if wide else 'stack'
     p.columns.setDirection(QBoxLayout.Direction.LeftToRight if wide else QBoxLayout.Direction.TopToBottom)
-    p.columns.setStretch(0,5 if wide else 0);p.columns.setStretch(1,7 if wide else 1)
-    width=p.input_panel.width();single=width<370
+    p.columns.setStretch(0,3 if three else 4 if wide else 0);p.columns.setStretch(1,9 if three else 7 if wide else 1)
+    p.results_row.setDirection(QBoxLayout.Direction.LeftToRight if three else QBoxLayout.Direction.TopToBottom)
+    p.results_row.setStretch(0,7 if three else 1);p.results_row.setStretch(1,4 if three else 0)
+    p.progress_contents.setDirection(QBoxLayout.Direction.LeftToRight if p.result_panel.width()>=700 else QBoxLayout.Direction.TopToBottom)
+    width=p.input_panel.width();single=width<285
     if getattr(p,'single_fields',None)!=single:
         p.single_fields=single
         for widget in p.fields:p.controls_grid.removeWidget(widget)
         for i,widget in enumerate(p.fields):p.controls_grid.addWidget(widget,i if single else i//2,0 if single else i%2)
     p.source.update_size()
-    p.url_row.setDirection(QBoxLayout.Direction.TopToBottom if width<370 else QBoxLayout.Direction.LeftToRight)
-    p.actions_row.setDirection(QBoxLayout.Direction.TopToBottom if width<370 else QBoxLayout.Direction.LeftToRight)
+    p.url_row.setDirection(QBoxLayout.Direction.TopToBottom if width<285 else QBoxLayout.Direction.LeftToRight)
+    p.analyze_button.setText(tr('Analisar') if width<350 else tr('Analisar link'))
+    p.choose_file_button.setText('' if width<350 else tr('Escolher arquivo'));p.choose_file_button.setToolTip(tr('Escolher arquivo'));p.choose_file_button.setAccessibleName(tr('Escolher arquivo'))
+    p.actions_row.setDirection(QBoxLayout.Direction.TopToBottom if width<285 else QBoxLayout.Direction.LeftToRight)
     p.choose_button.setText(tr('Escolher pasta') if not wide and width>=500 else '')
-    p.ring.setFixedSize(76 if p.result_panel.width()<540 else 100,76 if p.result_panel.width()<540 else 100)
-    p.preview.setMinimumHeight(300 if wide else 240)
+    p.ring.setFixedSize(76,76)
+    p.preview.setMinimumHeight(500 if three else 350)
     p.result_panel.setMinimumHeight(0 if wide else 600)
     for combo in (p.language,p.device,p.output):
+        combo.setStyleSheet('QComboBox{padding:4px 22px 4px 7px;font-size:12px;}')
         combo.setToolTip(message(combo.currentText()))
         combo.view().setMinimumWidth(max(combo.fontMetrics().horizontalAdvance(combo.itemText(i))+60 for i in range(combo.count())))

@@ -10,6 +10,9 @@ if getattr(sys,'frozen',False):
 
 
 if __name__ == '__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--review-check-095':
+        from app.review_check_095 import run
+        raise SystemExit(run(sys.argv[2]))
     if len(sys.argv)==3 and sys.argv[1]=='--integration-check-095':
         from app.integration_check_095 import run
         raise SystemExit(run(sys.argv[2]))

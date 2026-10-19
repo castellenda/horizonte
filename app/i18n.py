@@ -7,7 +7,7 @@ LANGUAGES=(('pt_BR','Português (Brasil)'),('en','English'),('es','Español'),('
 _locale='pt_BR';_translators=[]
 _base=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))/'translations'
 CATALOG={}
-for line in '\n'.join(path.read_text(encoding='utf-8') for path in (_base/'catalog.tsv',_base/'advanced.tsv') if path.is_file()).splitlines():
+for line in '\n'.join(path.read_text(encoding='utf-8') for path in (_base/'catalog.tsv',_base/'advanced.tsv',_base/'review.tsv') if path.is_file()).splitlines():
     if not line:continue
     source,en,es,de=(part.replace('\\n','\n') for part in line.split('¦'))
     CATALOG[source]={'en':en,'es':es,'de':de}
