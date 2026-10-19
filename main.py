@@ -2,6 +2,9 @@ import sys
 
 
 if __name__ == '__main__':
+    if len(sys.argv)==3 and sys.argv[1]=='--visual-check-094':
+        from app.visual_check_094 import run
+        raise SystemExit(run(sys.argv[2]))
     if len(sys.argv)==3 and sys.argv[1]=='--visual-check-092':
         from app.visual_check_092 import run
         raise SystemExit(run(sys.argv[2]))

@@ -1,3 +1,7 @@
+# 0.9.4 — candidata visual
+
+Branch update/0.9.4 sobre d5be55c / v0.9.3-installer-candidate. Consulte RELEASE-0.9.4.md e checkpoints/v0.9.4. Transcrever responsivo, anel real, ajustes visuais Histórico/Baixar; nenhum motor, dado persistido ou arquivo Companion alterado. EXE tem produto 0.9.4.0, mas mantém nome HorizonteDownloader-0.9.3.exe para compatibilidade com o host estrito existente. Pasta dist/HorizonteDownloader-0.9.4. Nenhum instalador ou registro novo. Não apontar a extensão para esta pasta nem sobrescrever a 0.9.3 sem promoção explícita após aprovação visual. Não iniciar 0.9.5.
+
 # 0.9.3 — instalador integrado, candidata de teste
 
 Branch update/0.9.3, sobre v0.9.2-source-checkpoint (cc39491). As duas correções visuais da 0.9.2 estão incluídas no novo EXE. Consulte RELEASE-0.9.3.md e checkpoints/v0.9.3/validation.json para resultados e limites reais. Instalador Inno por usuário, AppId estável HorizonteDownloader.Private e pasta LocalAppData/Programs/Horizonte Downloader. Host registra três navegadores nas duas vistas HKCU; Brave também usa a chave compartilhada Chrome. ID da extensão preservado por manifest.key. Sem alteração de motores. Não remover a barreira de fontes correspondentes em installer/license-audit.json. Portáteis anteriores preservados; instalação de QA utiliza AppId/pasta/atalhos próprios e restaura registros. Checkpoints históricos abaixo não descrevem o estado atual.

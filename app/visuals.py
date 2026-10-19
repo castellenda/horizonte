@@ -89,6 +89,9 @@ def icon(name, color='#a4b6ca', size=24):
         polygon(p,[(7,4),(21,12),(7,20)],color)
     elif name=='repeat':
         p.drawArc(QRectF(4,4,16,16),-45*16,285*16); line(3,4,3,10); line(3,10,9,10)
+    elif name=='redownload':
+        p.drawArc(QRectF(4,4,16,16),25*16,300*16)
+        line(19.2,8.6,19.2,3.8);line(19.2,8.6,14.4,8.6)
     elif name=='trash':
         line(4,6,20,6); line(9,3,15,3); line(7,6,8,21); line(8,21,16,21); line(16,21,17,6)
         line(10,10,10.5,17); line(14,10,13.5,17)

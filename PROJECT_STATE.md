@@ -1,3 +1,7 @@
+# 0.9.4 — interface para aprovação
+
+Base 0.9.3 preservada. Nova organização em duas colunas na aba Transcrever (vertical abaixo de 1030 px de viewport), anel amarelo com percentual do worker, estados independentes, texto prioritário, Cancelar vermelho, um Abrir pasta e detalhes discretos. Histórico: limpar na linha informativa e ícone circular próprio de redownload. Baixar: somente botão redundante de histórico removido. Modelos/motores/protocolo/Companion e dados persistidos inalterados. Testes e limites em RELEASE-0.9.4.md; aprovação do usuário pendente.
+
 # 0.9.3 — candidata de instalação
 
 Base final 0.9.2: cc39491 / v0.9.2-source-checkpoint. A atualização inclui ambas as últimas correções visuais e preserva seus arquivos por hash. Leia RELEASE-0.9.3.md para o estado real da entrega. Não confundir candidata tecnicamente testada nesta máquina com aprovação em outro computador ou liberação da auditoria de fontes correspondentes.

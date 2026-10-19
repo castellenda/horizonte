@@ -1,3 +1,9 @@
+# Validação 0.9.4
+
+229 testes locais: 228 aprovados/um skip; cinco casos visuais reexecutados após os ajustes finais. EXE real: 36 combinações de 4 idiomas × 3 janelas (1448x1000, 1100x800, 850x600) × 3 escalas Qt (100/150/200%), estados conhecidos/indeterminados/completo/falha/cancelamento, centro do anel e ausência de rolagem horizontal. A troca de idioma de um rótulo foi corrigida e a matriz final repetida.
+
+Worker compilado: transcrição local real com TXT/SRT, cópia, navegação/idioma durante operação e original preservado; URL HTTP própria com cancelamento, um bloco preservado e retomada sem repeti-lo, exportação e limpeza de temporários. Seleção de arquivo e abertura de pasta exercidas por mocks das funções originais, sem alegar diálogo nativo/manual. Sem YouTube ou outros provedores públicos. QA: app/visual_check_094.py e tools/validate_v094_*.py. Evidências compactas em checkpoints/v0.9.4; aprovação visual e DPI físico/Windows 10 pendentes.
+
 # Validação 0.9.3
 
 Resultados atuais e pendências: RELEASE-0.9.3.md e checkpoints/v0.9.3/validation.json. Suíte local: 224 casos, 223 aprovados e um skip; seis casos específicos do instalador foram reexecutados depois da conferência de versão.

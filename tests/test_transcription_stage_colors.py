@@ -38,13 +38,13 @@ class TranscriptionStageColors(unittest.TestCase):
         self.event('audio_progress',percent=100)
         self.assertEqual(self.states(),('processing','waiting'))
         self.event('stage',message='Carregando Whisper Turbo na GPU…')
-        self.assertEqual(self.states(),('completed','downloading'))
+        self.assertEqual(self.states(),('completed','processing'))
         self.event('transcription_progress',percent=63,eta=2)
         self.assertEqual((p.audio_percent.text(),p.transcription_percent.text()),('100%','63%'))
-        self.assertIn('#538FFF',p.transcription.styleSheet())
+        self.assertIn('#E6B65E',p.transcription.styleSheet())
         self.event('transcription_progress',percent=100)
         self.event('stage',message='Exportando e verificando a transcrição…')
-        self.assertEqual(self.states(),('completed','downloading'))
+        self.assertEqual(self.states(),('completed','processing'))
         self.event('complete',paths=[],preview='Owned local text')
         self.assertEqual(self.states(),('completed','completed'))
         self.assertTrue(all('#55E2AB' in bar.styleSheet() for bar in (p.audio,p.transcription)))
@@ -58,7 +58,7 @@ class TranscriptionStageColors(unittest.TestCase):
         self.assertEqual((p.audio.maximum(),p.audio_percent.text()),(100,'47%'))
         self.event('transcription_progress',percent=None)
         self.assertEqual((p.transcription.maximum(),p.transcription_percent.text()),(0,'—'))
-        self.assertEqual(self.states(),('completed','downloading'))
+        self.assertEqual(self.states(),('completed','processing'))
         self.event('transcription_progress',percent=28)
         self.assertEqual((p.transcription.maximum(),p.transcription_percent.text()),(100,'28%'))
 
@@ -83,7 +83,7 @@ class TranscriptionStageColors(unittest.TestCase):
         self.assertEqual(self.states(),('completed','waiting'))
         self.event('stage',message='CPU: o processamento poderá ser mais demorado.')
         self.event('device',device='cpu',compute_type='int8')
-        self.assertEqual(self.states(),('completed','downloading'))
+        self.assertEqual(self.states(),('completed','processing'))
         p.reset_stage_colors();self.assertEqual(self.states(),('waiting','waiting'))
 
     def test_unexpected_worker_exit_marks_only_active_stage_failed(self):
@@ -100,6 +100,6 @@ class TranscriptionStageColors(unittest.TestCase):
         image=p.audio.grab().toImage()
         self.assertEqual(image.pixelColor(image.width()//10,image.height()//2).name().upper(),'#E6B65E')
         self.event('transcription_progress',percent=63)
-        for bar,expected in [(p.audio,'#55E2AB'),(p.transcription,'#538FFF')]:
+        for bar,expected in [(p.audio,'#55E2AB'),(p.transcription,'#E6B65E')]:
             image=bar.grab().toImage()
             self.assertEqual(image.pixelColor(image.width()//10,image.height()//2).name().upper(),expected)

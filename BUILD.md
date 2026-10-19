@@ -1,3 +1,7 @@
+# Build 0.9.4 — candidata visual sem instalador
+
+Comando: `.venv\Scripts\python.exe tools/build_code_update.py --version 0.9.4 --output-dir dist/HorizonteDownloader-0.9.4`. Reutiliza o host e a extensão 0.9.3 existentes, por cópia exata; não executar build_companion nem registrar host. Nome nativo do EXE preservado como HorizonteDownloader-0.9.3.exe; ProductVersion 0.9.4 e FileVersion 0.9.4.0. Isso permite futura promoção no caminho esperado pelo host sem mudar Native Messaging. Nesta entrega o registro continua ligado à instalação anterior; a pasta nova é apenas candidata visual. Nenhum instalador 0.9.4 gerado; setup 0.9.3 preservado. Recursos imutáveis compartilhados por NTFS e traduções independentes.
+
 # Build 0.9.3
 
 Usar a branch update/0.9.3 e o checkpoint indicado na raiz. Fluxo incremental existente, sem atualizar dependências:

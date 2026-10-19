@@ -13,8 +13,8 @@ def inputs():
     return {p.relative_to(ROOT).as_posix():digest(p) for p in files if p.is_file()}
 before=inputs()
 parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dist/HorizonteDownloader-0.8.2')
-parser.add_argument('--version',choices=('0.8.2','0.9','0.9.1','0.9.2','0.9.3'),default='0.8.2')
-args=parser.parse_args();distribution=(ROOT/args.output_dir).resolve()
+parser.add_argument('--version',choices=('0.8.2','0.9','0.9.1','0.9.2','0.9.3','0.9.4'),default='0.8.2')
+args=parser.parse_args();exe_version='0.9.3' if args.version=='0.9.4' else args.version;distribution=(ROOT/args.output_dir).resolve()
 if not distribution.is_relative_to((ROOT/'dist').resolve()) or distribution==(ROOT/'dist').resolve():raise RuntimeError('Build output must be a distribution inside dist.')
 distribution.mkdir(parents=True,exist_ok=True)
 if not (distribution/'_internal/python312.dll').is_file():
@@ -38,24 +38,25 @@ if not spec.is_file():spec=ROOT.parent/'HorizonteDownloader-0.8.2.spec'
 source=spec.read_text(encoding='utf-8')
 assert 'exclude_binaries=True' in source
 source=source[:source.index('coll = COLLECT(')]
-if args.version in ('0.9','0.9.1','0.9.2','0.9.3'):
-    source=source.replace("name='HorizonteDownloader-0.8.2'",f"name='HorizonteDownloader-{args.version}'")
-    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2','0.9.3') else '(0,9,0,1)').replace('(0,8,2,0)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2','0.9.3') else '(0,9,0,0)').replace('0.8.2.2',args.version+'.0' if args.version in ('0.9.1','0.9.2','0.9.3') else '0.9.0.1').replace('0.8.2',args.version)
+if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4'):
+    source=source.replace("name='HorizonteDownloader-0.8.2'",f"name='HorizonteDownloader-{exe_version}'")
+    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2','0.9.3','0.9.4') else '(0,9,0,1)').replace('(0,8,2,0)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2','0.9.3','0.9.4') else '(0,9,0,0)').replace('0.8.2.2',args.version+'.0' if args.version in ('0.9.1','0.9.2','0.9.3','0.9.4') else '0.9.0.1').replace('0.8.2',args.version)
+    version=version.replace(f'HorizonteDownloader-{args.version}.exe',f'HorizonteDownloader-{exe_version}.exe')
     version_path=ROOT/f'build-native-host/version-{args.version}.txt';version_path.parent.mkdir(exist_ok=True)
     version_path.write_text(version,encoding='utf-8')
     source=source.replace(str(ROOT/'installer/version_info.txt').replace('\\','/'),str(version_path).replace('\\','/'))
 target=ROOT/'transcription-code-only.spec';target.write_text(source,encoding='utf-8')
 from PyInstaller.__main__ import run
 run(['--noconfirm','--workpath',str(ROOT/'build-code'),'--distpath',str(ROOT/'code-build'),str(target)])
-output=ROOT/f'build-code/transcription-code-only/HorizonteDownloader-{args.version}.exe'
+output=ROOT/f'build-code/transcription-code-only/HorizonteDownloader-{exe_version}.exe'
 assert output.is_file()
 assert inputs()==before,'Source changed during compilation; rebuild before packaging.'
 shutil.copy2(output,distribution/output.name)
 shutil.copytree(ROOT/'translations',distribution/'_internal/translations',dirs_exist_ok=True)
-if args.version in ('0.9','0.9.1','0.9.2','0.9.3'):
+if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4'):
     companion=distribution/'companion';companion.mkdir(exist_ok=True)
     shutil.copytree(ROOT/'companion/extension',companion/'extension',dirs_exist_ok=True)
-    shutil.copy2(ROOT/f'dist/companion-{args.version}/HorizonteCompanionHost.exe',companion/'HorizonteCompanionHost.exe')
-    (companion/'host_config.json').write_text(json.dumps(dict(application=f'../HorizonteDownloader-{args.version}.exe')),encoding='utf-8')
+    shutil.copy2(ROOT/f'dist/companion-{exe_version}/HorizonteCompanionHost.exe',companion/'HorizonteCompanionHost.exe')
+    (companion/'host_config.json').write_text(json.dumps(dict(application=f'../HorizonteDownloader-{exe_version}.exe')),encoding='utf-8')
 (ROOT/'build-source-manifest.json').write_text(json.dumps(dict(source_files=before,exe_sha256=digest(output),executable=str(distribution/output.name),dependencies_reused_without_changes=True),indent=2),encoding='utf-8')
 print('Recompiled executable: '+str(output))

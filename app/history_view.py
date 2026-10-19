@@ -15,9 +15,9 @@ class HistoryPage(QWidget):
         head=QHBoxLayout()
         title=QLabel(tr('Histórico')); title.setObjectName('pageTitle'); head.addWidget(title,1)
         self.clear_button=QPushButton(tr('Limpar histórico'));self.clear_button.setIcon(icon('trash'))
-        self.clear_button.clicked.connect(self.clear_history);head.addWidget(self.clear_button)
+        self.clear_button.clicked.connect(self.clear_history)
         layout.addLayout(head)
-        self.caption=QLabel(); self.caption.setWordWrap(True); self.caption.setObjectName('pageSubtitle'); layout.addWidget(self.caption)
+        self.caption=QLabel(); self.caption.setWordWrap(True); self.caption.setObjectName('pageSubtitle'); info=QHBoxLayout();info.addWidget(self.caption,1);info.addWidget(self.clear_button,0,Qt.AlignmentFlag.AlignVCenter);layout.addLayout(info)
         self.scroll=QScrollArea(); self.scroll.setWidgetResizable(True)
         self.body=QWidget(); self.items=QVBoxLayout(self.body); self.items.setContentsMargins(0,12,0,0); self.items.setSpacing(12)
         self.scroll.setWidget(self.body); layout.addWidget(self.scroll,1)
@@ -81,7 +81,7 @@ class HistoryPage(QWidget):
                 ('folder',tr('Abrir pasta'),self.window.open_history_folder),
                 ('repeat',tr('Baixar novamente'),self.window.redownload_history),
                 ('trash',tr('Remover do histórico'),self.window.remove_history)):
-            button=QPushButton(); button.setIcon(icon(key)); button.setIconSize(QSize(20,20))
+            button=QPushButton(); button.setIcon(icon('redownload' if key=='repeat' else key)); button.setIconSize(QSize(20,20))
             button.setObjectName('historyAction'); button.setFixedSize(36,36)
             button.setAccessibleName(label); button.setToolTip(message(label))
             button.clicked.connect(lambda checked=False, item=record, fn=callback: fn(item))

@@ -302,7 +302,7 @@ Adicione de 1 a 100 links, um por linha.¦Add 1 to 100 links, one per line.¦Añ
 A fila atingiu o limite de 500 itens. Limpe os finalizados.¦The queue has reached 500 items. Clear finished items.¦La cola alcanzó 500 elementos. Limpia los finalizados.¦Die Warteschlange enthält 500 Einträge. Abgeschlossene entfernen.
 Adicione vídeos individuais à fila. Para playlists, use a análise de playlist.¦Add individual videos to the queue. For playlists, use playlist analysis.¦Añade vídeos individuales a la cola. Para listas, usa el análisis de playlist.¦Einzelne Videos hinzufügen. Für Playlists die Playlist-Analyse verwenden.
 Título¦Title¦Título¦Titel
-VERSÃO 0.9.3¦VERSION 0.9.3¦VERSIÓN 0.9.3¦VERSION 0.9.3
+VERSÃO 0.9.4¦VERSION 0.9.4¦VERSIÓN 0.9.4¦VERSION 0.9.4
 Vídeos e playlists em uma única fila.¦Videos and playlists in one queue.¦Vídeos y listas en una sola cola.¦Videos und Playlists in einer Warteschlange.
 Colar vários links de uma vez¦Paste multiple links¦Pegar varios enlaces¦Mehrere Links einfügen
 Preferências para os próximos itens¦Preferences for new items¦Preferencias para nuevos elementos¦Einstellungen für neue Einträge
@@ -345,3 +345,9 @@ Não foi possível copiar.¦Could not copy.¦No se pudo copiar.¦Kopieren fehlge
 
 Extensão para navegador¦Browser extension¦Extensión del navegador¦Browser-Erweiterung
 Instalar Companion¦Install Companion¦Instalar Companion¦Companion installieren
+
+Converta vídeos em texto com IA de forma rápida e precisa.¦Convert videos to text with AI, quickly and accurately.¦Convierte vídeos en texto con IA de forma rápida y precisa.¦Videos mit KI schnell und präzise in Text umwandeln.
+1. Selecione a fonte¦1. Select the source¦1. Selecciona la fuente¦1. Quelle auswählen
+2. Configurações da transcrição¦2. Transcription settings¦2. Configuración de transcripción¦2. Transkriptionseinstellungen
+Texto transcrito¦Transcript¦Texto transcrito¦Transkribierter Text
+Transcrição¦Transcription¦Transcripción¦Transkription

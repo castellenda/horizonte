@@ -86,8 +86,7 @@ class DownloadQueueView(QFrame):
         self.toggle_button = button(tr('Iniciar fila'), 'play', self.toggle)
         self.remove_button = button(tr('Remover aguardando'), 'trash', self.remove_selected)
         self.clear_button = button(tr('Limpar concluídos'), 'trash', self.clear_finished)
-        self.history_button=button(tr('Limpar histórico'),'history',lambda:self.window.history_page.clear_history())
-        for widget in (self.toggle_button, self.remove_button, self.clear_button,self.history_button):
+        for widget in (self.toggle_button, self.remove_button, self.clear_button):
             compact(widget); self.actions.addWidget(widget)
         self.actions.addStretch()
         self.selection_count=label('','muted');self.selection_count.setProperty('i18n_verbatim',True)
@@ -574,7 +573,6 @@ class DownloadQueueView(QFrame):
         self.toggle_button.setEnabled(any(item['status']=='pending' for item in all_items) or self.active_id is not None)
         self.clear_button.setEnabled(counts['completed']>0)
         self.remove_button.show();self.add_button.setEnabled(self.model is not None)
-        count=self.window.store.history_count();self.history_button.setText(tr('Limpar histórico')+f' ({count})');self.history_button.setEnabled(count>0)
         self.cancel_button.setVisible(bool(self.active_id));self.cancel_button.setEnabled(self.window.busy())
         self.window.add_url_button.setEnabled(self.model is not None)
         self.update_actions()
@@ -590,5 +588,5 @@ class DownloadQueueView(QFrame):
         from PySide6.QtWidgets import QBoxLayout
         self.table.setColumnWidth(1,max(160,min(230,self.width()//4)))
         needed=sum(widget.fontMetrics().horizontalAdvance(widget.text())+58 for widget in
-                   (self.toggle_button,self.remove_button,self.clear_button,self.history_button))+60
+                   (self.toggle_button,self.remove_button,self.clear_button))+60
         self.actions.setDirection(QBoxLayout.Direction.TopToBottom if self.width()<needed else QBoxLayout.Direction.LeftToRight)

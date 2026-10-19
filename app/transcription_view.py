@@ -25,86 +25,13 @@ class TranscriptionPage(QScrollArea):
         super().__init__();self.window=window;self.process=None;self.paths=[];self.task_id=None
         self.buffer='';self.result=False;self.cancelled=False;self.started=0;self.elapsed_stage='';self.eta=None;self.local_path=None;self.metadata_event=None
         self.setWidgetResizable(True);self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        body=QWidget();body.setObjectName('mainPage');self.setWidget(body)
-        box=QVBoxLayout(body);box.setContentsMargins(30,22,30,20);box.setSpacing(12)
-        box.addWidget(label(tr('Transcrever'),'pageTitle'))
-        subtitle=label(tr('Whisper Turbo local · áudio temporário · TXT e SRT'),'pageSubtitle');subtitle.setWordWrap(True);box.addWidget(subtitle)
-        panel=QFrame();panel.setObjectName('panel');form=QVBoxLayout(panel);form.setContentsMargins(18,14,18,14);form.setSpacing(8)
-        self.source=SourceSwitch();form.addWidget(self.source,0,Qt.AlignmentFlag.AlignLeft)
-        self.input_label=label('','fieldLabel');self.input_label.hide()
-        self.url=QLineEdit();self.url.setPlaceholderText(tr('Cole o link de um vídeo individual'));self.url.setMinimumHeight(50);self.url_row=QHBoxLayout();self.url_row.addWidget(self.url,1)
-        self.analyze_button=button(tr('Analisar link'),'search',lambda:self.start('analyze'))
-        self.local_file=QLineEdit();self.local_file.setReadOnly(True);self.local_file.setPlaceholderText(tr('Nenhum arquivo selecionado'));self.local_file.setMinimumHeight(50);self.url_row.addWidget(self.local_file,1)
-        self.choose_file_button=button(tr('Escolher arquivo'),'file',self.choose_file)
-        self.url_row.addWidget(self.analyze_button);self.url_row.addWidget(self.choose_file_button);form.addLayout(self.url_row)
-        for widget in (self.url,self.local_file):widget.setProperty('compact',True);widget.setFixedHeight(44)
-        compact(self.analyze_button,44);compact(self.choose_file_button,44)
-        self.metadata=label(tr('Título, duração e plataforma aparecerão após a análise.'),'muted');self.metadata.setProperty('i18n_verbatim',True);self.metadata.setWordWrap(True);form.addWidget(self.metadata)
-        self.language=QComboBox();self.language.addItem(tr('Detectar idioma automaticamente'),None);self.language.addItem(tr('Português brasileiro'),'pt')
-        self.device=QComboBox()
-        for title,value in [(tr('Automático (GPU/CPU)'),'auto'),(tr('GPU NVIDIA (CPU alternativa)'),'cuda'),(tr('CPU'),'cpu')]:self.device.addItem(title,value)
-        self.output=QComboBox()
-        for title,value in [(tr('TXT e SRT'),'both'),(tr('Somente TXT'),'txt'),(tr('Somente SRT'),'srt')]:self.output.addItem(title,value)
-        self.controls_row=QHBoxLayout();self.controls_row.setSpacing(12)
-        for title,widget in [(tr('Idioma'),self.language),(tr('Processamento'),self.device),(tr('Exportar como'),self.output)]:
-            widget.setProperty('compact',True);widget.setFixedHeight(36);widget.setMinimumWidth(0);widget.setMinimumContentsLength(0)
-            widget.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
-            column=QVBoxLayout();column.setSpacing(5);column.addWidget(label(title,'fieldLabel'));column.addWidget(widget);self.controls_row.addLayout(column)
-        self.controls_row.addStretch()
-        form.addLayout(self.controls_row)
-        form.addWidget(label(tr('Pasta de destino'),'fieldLabel'))
-        self.destination=QLineEdit(window.store.get('transcription_destination',str(default_download_dir()/'Transcrições')));self.destination.setMinimumHeight(44);self.destination_row=QHBoxLayout();self.destination_row.addWidget(self.destination,1)
-        self.choose_button=button(tr('Escolher pasta'),'folder',self.choose);self.destination_row.addWidget(self.choose_button);form.addLayout(self.destination_row)
-        compact(self.choose_button);self.destination.setProperty('compact',True);self.destination.setFixedHeight(36)
-        info=label(tr('Modelo Turbo incluído (aproximadamente 1,6 GB). O reconhecimento roda neste computador.\n'
-                   'Em falhas de GPU, tentaremos quantização e CPU. O áudio temporário é apagado ao terminar ou cancelar.'),'muted')
-        info.setWordWrap(True);form.addWidget(info);box.addWidget(panel)
-        self.operation=operation=QFrame();operation.setObjectName('progressCard');progress=QVBoxLayout(operation);progress.setContentsMargins(18,14,18,14);progress.setSpacing(8)
-        self.status=label(tr('Pronto para transcrever'),'operationTitle');self.status.setWordWrap(True);progress.addWidget(self.status)
-        self.audio_label=label('Extração de áudio: 0%','fieldLabel')
-        self.audio_percent=label('0%','fieldLabel');self.audio_percent.setAlignment(Qt.AlignmentFlag.AlignRight)
-        audio_heading=QHBoxLayout();audio_heading.addWidget(self.audio_label,1);audio_heading.addWidget(self.audio_percent);progress.addLayout(audio_heading)
-        self.transcription_label=label('Transcrição: 0%','fieldLabel')
-        self.audio=QProgressBar();self.audio.setFormat('Extração de áudio: %p%');self.audio.setRange(0,100);self.audio.setTextVisible(False);progress.addWidget(self.audio)
-        self.transcription_percent=label('0%','fieldLabel');self.transcription_percent.setAlignment(Qt.AlignmentFlag.AlignRight)
-        transcript_heading=QHBoxLayout();transcript_heading.addWidget(self.transcription_label,1);transcript_heading.addWidget(self.transcription_percent);progress.addLayout(transcript_heading)
-        self.transcription=QProgressBar();self.transcription.setFormat('Transcrição: %p%');self.transcription.setTextVisible(False);progress.addWidget(self.transcription)
-        self.reset_stage_colors()
-        self.audio.valueChanged.connect(self.update_progress_values);self.transcription.valueChanged.connect(self.update_progress_values)
-        self.timing=label('','muted');self.timing.setWordWrap(True)
-        self.processor_label=label('','muted');self.processor_label.setWordWrap(True)
-        self.timing.hide();self.processor_label.hide()
-        timing_row=QHBoxLayout();timing_row.addWidget(self.timing,1);timing_row.addWidget(self.processor_label);progress.addLayout(timing_row)
-        self.start_button=button(tr('Transcrever'),'waveform',lambda:self.start('transcribe'),True)
-        self.cancel_button=button(tr('Cancelar'),'close',self.cancel);self.cancel_button.setEnabled(False)
-        self.resume_button=button(tr('Retomar tarefa'),'repeat',self.resume)
-        self.actions_row=QHBoxLayout();self.actions_row.setSpacing(12)
-        from PySide6.QtWidgets import QSizePolicy
-        for widget in (self.start_button,self.cancel_button,self.resume_button):
-            compact(widget,40);widget.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed);self.actions_row.addWidget(widget,1)
-        progress.addLayout(self.actions_row)
-        divider=QFrame();divider.setObjectName('separator');divider.setFixedHeight(1);progress.addWidget(divider)
-        self.secondary_row=QHBoxLayout();self.secondary_row.setSpacing(16)
-        self.folder_button=compact(button(tr('Abrir pasta'),'folder',self.open_folder),32);self.folder_button.setEnabled(False);self.secondary_row.addWidget(self.folder_button)
-        divider=QFrame();divider.setObjectName('separator');divider.setFixedWidth(1);divider.setFixedHeight(32);self.secondary_row.addWidget(divider)
-        progress.addLayout(self.secondary_row)
-        self.preview=QPlainTextEdit();self.preview.setReadOnly(True);self.preview.setPlaceholderText(tr('O texto transcrito aparecerá aqui.'));self.preview.setMinimumHeight(160);self.preview.hide();progress.addWidget(self.preview)
-        self.copy_button=button(tr('Copiar texto'),'file',self.copy_text);self.copy_button.hide();progress.addWidget(self.copy_button)
-        from .copy_feedback import CopyFeedback
-        self.copy_feedback=CopyFeedback(self.viewport())
-        self.log=QPlainTextEdit();self.log.setReadOnly(True);self.log.setMaximumHeight(140);self.log.hide()
-        from .ui import Collapsible
-        self.operation_details=Collapsible(tr('Detalhes da operação'))
-        self.details_button=self.operation_details.toggle;self.secondary_row.addWidget(self.details_button);self.secondary_row.addStretch()
-        self.operation_details.body.addWidget(self.log);self.log.show()
-        # Only the content is placed below the actions; its toggle stays alongside Abrir pasta.
-        self.details_button.toggled.connect(self.operation_details.setVisible);self.operation_details.hide()
-        progress.addWidget(self.operation_details)
-        box.addWidget(operation);box.addStretch()
+        from .transcription_layout import build
+        build(self,window)
         self.timer=QTimer(self);self.timer.setInterval(500);self.timer.timeout.connect(self.tick)
         self.pending=None;self.refresh_resume()
         self.source.currentIndexChanged.connect(self.change_source)
         for combo in (self.language,self.device,self.output):combo.currentIndexChanged.connect(self.update_layout_size)
+        self.url.textChanged.connect(self.clear_metadata)
         self.change_source()
 
     def resizeEvent(self,event):
@@ -126,10 +53,18 @@ class TranscriptionPage(QScrollArea):
     def update_progress_values(self,*args):
         for bar,value in ((self.audio,self.audio_percent),(self.transcription,self.transcription_percent)):
             value.setText(f'{max(0,bar.value())}%' if bar.maximum() else '—')
+        if hasattr(self,'ring'):
+            state=self.progress_stage.property('taskState') or 'waiting'
+            self.ring.present(self.ring_value,state)
+            states={'waiting':tr('Aguardando'),'analyzing':tr('Analisando…'),'downloading':tr('Baixando'),'processing':tr('Processando…'),'completed':tr('Concluído'),'failed':tr('Falhou'),'cancelled':tr('Cancelado')}
+            for bar,label in zip((self.audio,self.transcription),self.stage_states):
+                label.setText(states[bar.property('taskState') or 'waiting'])
+            self.stage_labels[0].setText(self.audio_prefix().rstrip(': '))
 
     def reset_stage_colors(self):
         colorize(self.audio,'waiting');colorize(self.transcription,'waiting')
         self.progress_stage=self.audio
+        self.ring_value=0
 
     def show_stage_color(self,text):
         # Interpret original worker stage messages before presentation translation.
@@ -140,31 +75,14 @@ class TranscriptionPage(QScrollArea):
             self.progress_stage=self.audio;colorize(self.audio,'processing')
         elif text.startswith(('Carregando Whisper','CPU:','Transcrevendo bloco','Exportando e verificando')):
             colorize(self.audio,'completed')
-            self.progress_stage=self.transcription;colorize(self.transcription,'downloading')
+            self.progress_stage=self.transcription;colorize(self.transcription,'processing')
 
     def color_stage_failure(self,state):
         if self.progress_stage.property('taskState')!='completed':colorize(self.progress_stage,state)
 
     def update_layout_size(self,*args):
-        if not hasattr(self,'controls_row'):return
-        self.source.update_size()
-        widgets=(self.language,self.device,self.output)
-        widths=[max(widget.fontMetrics().horizontalAdvance(widget.itemText(i)) for i in range(widget.count()))+88 for widget in widgets]
-        available=max(0,self.viewport().width()-104)
-        vertical=sum(widths)+24>available
-        self.controls_row.setDirection(QBoxLayout.Direction.TopToBottom if vertical else QBoxLayout.Direction.LeftToRight)
-        for index,(widget,width) in enumerate(zip(widgets,widths)):
-            self.controls_row.setStretch(index,0)
-            widget.setFixedWidth(min(width,available) if vertical else width)
-        self.controls_row.setStretch(3,0 if vertical else 1)
-        for widget in (self.language,self.device,self.output):
-            widget.setToolTip(message(widget.currentText()))
-            widget.view().setMinimumWidth(max(widget.fontMetrics().horizontalAdvance(widget.itemText(i))+60 for i in range(widget.count())))
-        needed=sum(widget.sizeHint().width() for widget in (self.start_button,self.cancel_button,self.resume_button))+24
-        self.actions_row.setDirection(QBoxLayout.Direction.TopToBottom if available<needed else QBoxLayout.Direction.LeftToRight)
-        # URL/analysis and destination remain full-width rows at notebook sizes.
-        narrow=self.viewport().width()<560
-        for row in (self.url_row,self.destination_row):row.setDirection(QBoxLayout.Direction.TopToBottom if narrow else QBoxLayout.Direction.LeftToRight)
+        from .transcription_layout import resize
+        resize(self)
 
     def change_source(self):
         local=self.source.currentData()=='local'
@@ -172,6 +90,9 @@ class TranscriptionPage(QScrollArea):
         self.local_file.setVisible(local);self.choose_file_button.setVisible(local)
         self.input_label.setText(message(tr('Arquivo local') if local else tr('Link do vídeo')))
         self.metadata_event=None;self.render_metadata();self.update_layout_size()
+
+    def clear_metadata(self):
+        if not self.busy():self.metadata_event=None;self.render_metadata()
 
     def choose_file(self):
         filters=tr('Arquivos de áudio e vídeo')+' (*.mp4 *.mkv *.mov *.webm *.avi *.mp3 *.wav *.m4a *.flac *.opus);;'+tr('Todos os arquivos')+' (*)'
@@ -205,7 +126,7 @@ class TranscriptionPage(QScrollArea):
                     if job.get('action')=='transcribe' and not (path.parent/'done').exists() and task_directory(job['id'])==path.parent:
                         self.pending=job;break
                 except (OSError,ValueError,KeyError):continue
-        self.resume_button.setEnabled(bool(self.pending) and not self.busy())
+        self.resume_button.setEnabled(bool(self.pending) and not self.busy());self.resume_button.setVisible(bool(self.pending))
 
     def resume(self):
         if not self.pending:return
@@ -238,7 +159,7 @@ class TranscriptionPage(QScrollArea):
         except (OSError,ValueError) as exc:self.status.setText(message(str(exc)));return
         self.buffer='';self.result=False;self.cancelled=False;self.paths=[];self.started=time.monotonic();self.eta=None
         self.reset_stage_colors();self.audio.setRange(0,100);self.transcription.setRange(0,100)
-        self.preview.clear();self.preview.hide();self.copy_button.hide();self.log.clear();self.audio.setValue(0);self.transcription.setValue(0);self.audio_label.setText(message(self.audio_prefix()+'0%'));self.transcription_label.setText(message('Transcrição: 0%'));self.folder_button.setEnabled(False)
+        self.preview.clear();self.copy_button.setEnabled(False);self.log.clear();self.audio.setValue(0);self.transcription.setValue(0);self.audio_label.setText(message(self.audio_prefix()+'0%'));self.transcription_label.setText(message('Transcrição: 0%'));self.folder_button.setEnabled(False)
         self.process=QProcess(self);self.process.readyReadStandardOutput.connect(self.read)
         self.process.readyReadStandardError.connect(self.read_error);self.process.finished.connect(self.finished)
         self.process.errorOccurred.connect(self.process_error)
@@ -276,7 +197,7 @@ class TranscriptionPage(QScrollArea):
         if name=='metadata':self.metadata_event=event;self.render_metadata()
         elif name=='stage':self.status.setText(message(event['message']));self.show_stage_color(event['message'])
         elif name=='device':
-            colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'downloading')
+            colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'processing')
             self.processor_label.show()
             self.processor_label.setText(message(('CPU — o processamento poderá ser mais demorado' if event['device']=='cpu' else 'GPU NVIDIA')+' · '+event['compute_type']))
             self.log.appendPlainText(message(f"Processamento: {event['device']} / {event['compute_type']}"))
@@ -287,7 +208,7 @@ class TranscriptionPage(QScrollArea):
                 self.audio.setValue(round(event['percent']));self.audio_label.setText(message(self.audio_prefix()+f"{event['percent']:.0f}%"))
             else:self.audio_label.setText(message(self.audio_prefix()+human_bytes(event.get('downloaded',0))))
         elif name=='transcription_progress':
-            colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'downloading')
+            colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'processing')
             self.audio.setRange(0,100);self.audio.setValue(100);self.eta=event.get('eta');self.audio_label.setText(message(self.audio_prefix()+'100%'))
             percent=event.get('percent');self.transcription.setRange(0,100 if percent is not None else 0)
             if percent is not None:self.transcription.setValue(round(percent))
@@ -297,13 +218,19 @@ class TranscriptionPage(QScrollArea):
             self.result=True;self.status.setText(message(tr('Arquivo analisado. Escolha as opções e clique em Transcrever.') if self.source.currentData()=='local' else tr('Link analisado. Escolha as opções e clique em Transcrever.')))
         elif name=='complete':
             colorize(self.audio,'completed');colorize(self.transcription,'completed')
-            self.result=True;self.paths=event['paths'];self.status.setText(tr('Transcrição concluída com sucesso.'))
+            self.audio.setRange(0,100);self.audio.setValue(100);self.result=True;self.paths=event['paths'];self.status.setText(tr('Transcrição concluída com sucesso.'))
             self.transcription_label.setText(message('Transcrição: 100%'));self.preview.show();self.copy_button.show();self.preview.setPlainText(event['preview']);self.transcription.setValue(100);self.folder_button.setEnabled(True)
             self.log.appendPlainText(message('\n'.join(self.paths)))
         elif name in ('error','cancelled'):
             self.color_stage_failure('failed' if name=='error' else 'cancelled')
             self.result=True;self.status.setText(message(event['message']))
         elif name=='log':self.log.appendPlainText(message(event['message']))
+        if name=='stage' and event['message'].startswith(('Analisando','Carregando Whisper','CPU:')):self.ring_value=None
+        elif name=='audio_progress':self.ring_value=0
+        elif name=='transcription_progress':self.ring_value=event.get('percent')
+        elif name=='complete':self.ring_value=100
+        elif name=='analyzed':self.ring_value=0;self.progress_stage=self.transcription
+        if name=='error':self.details_button.setChecked(True)
         self.update_progress_values()
 
     def cancel(self):
@@ -328,7 +255,7 @@ class TranscriptionPage(QScrollArea):
         except (OSError,ValueError) as exc:self.log.appendPlainText(message(tr('Limpeza pendente: ')+str(exc)))
         if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'));self.color_stage_failure('cancelled')
         elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'));self.color_stage_failure('failed')
-        self.job_path.unlink(missing_ok=True);process.deleteLater();self.lock(False);self.refresh_resume()
+        self.job_path.unlink(missing_ok=True);process.deleteLater();self.lock(False);self.refresh_resume();self.update_progress_values()
 
     def open_folder(self):
         existing=next((Path(p) for p in self.paths if Path(p).is_file()),None)

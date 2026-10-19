@@ -1,0 +1,433 @@
+{
+  "version": "0.9.4",
+  "baseline_commit": "d5be55c6b20f4c5dc680153c8f31b35864e9e451",
+  "approval": "Visual candidate, pending user approval",
+  "unit_tests": {
+    "total": 229,
+    "passed": 228,
+    "skipped": 1,
+    "final_focused_reexecution": 5
+  },
+  "frozen_visual_matrices": {
+    "1": {
+      "passed": true,
+      "frozen": true,
+      "cases": [
+        {
+          "language": "pt_BR",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        }
+      ]
+    },
+    "1.5": {
+      "passed": true,
+      "frozen": true,
+      "cases": [
+        {
+          "language": "pt_BR",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        }
+      ]
+    },
+    "2": {
+      "passed": true,
+      "frozen": true,
+      "cases": [
+        {
+          "language": "pt_BR",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1448,
+          "height": 1000,
+          "viewport": 1190,
+          "wide": true,
+          "ring_center_delta": 1,
+          "preview_height": 472,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1100,
+          "height": 800,
+          "viewport": 867,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 850,
+          "height": 600,
+          "viewport": 651,
+          "wide": false,
+          "ring_center_delta": 1,
+          "preview_height": 240,
+          "horizontal_scroll": 0
+        }
+      ]
+    }
+  },
+  "real_local_transcription": {
+    "passed": true,
+    "frozen_worker": true,
+    "native_dialog_function_called_with_mock_selection": true,
+    "local_file_analyzed": true,
+    "actual_transcription_completed": true,
+    "language_changed_during_operation": true,
+    "navigation_kept_worker_running": true,
+    "source_preserved": true,
+    "heartbeat_count": 130,
+    "preview_copied": true,
+    "folder_action_dispatched": true,
+    "capture": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\qa\\0.9.4\\local-ui-frozen.png",
+    "paths": [
+      "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\v094-local-ui-frozen\\exports\\Podcast — áudio 東京 [bebd4d4cc03445e5b9e9cfc328ee15b3].txt",
+      "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\v094-local-ui-frozen\\exports\\Podcast — áudio 東京 [bebd4d4cc03445e5b9e9cfc328ee15b3].srt"
+    ]
+  },
+  "real_loopback_url_cancel_resume": {
+    "frozen_worker": true,
+    "passed": true,
+    "cancelled_during_transcription": true,
+    "preserved_blocks": 1,
+    "resumed_without_repeating_committed_blocks": true,
+    "temporary_media_cleaned": true,
+    "heartbeat_events": 146,
+    "copy_text_passed": true,
+    "export_paths": [
+      "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\transcription-ui-v094-frozen\\exports\\podcast [a866597ee3834cf7adba49607139b7d9].txt",
+      "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\transcription-ui-v094-frozen\\exports\\podcast [a866597ee3834cf7adba49607139b7d9].srt"
+    ],
+    "capture": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\qa\\0.9.4\\transcription-complete-frozen.png"
+  },
+  "public_queries": 0,
+  "installer_generated": false,
+  "companion_or_registry_changed": false,
+  "pending": [
+    "Visual approval by user, physical DPI/multiple monitors and Windows 10 not exercised.",
+    "No public provider tests or repeat browser registration/activation. Existing 0.9.3 registration continues targeting its installation, not this separate candidate folder.",
+    "Metadata preview uses title/platform/duration from the existing worker; no thumbnail query or fictitious image added.",
+    "Long values use existing dropdowns, tooltips and path-field horizontal scrolling; no horizontal page scrolling."
+  ]
+}
