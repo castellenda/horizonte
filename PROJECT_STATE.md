@@ -1,3 +1,7 @@
+# 0.9.5 — etapa técnica isolada, validação parcial
+
+Branch experiment/0.9.5-diarization sobre 66c0d5d. Nenhum arquivo de produção alterado; app e EXE continuam 0.9.4. Protótipo real reutiliza app.transcription.execute, alinha palavras em português com WhisperX e exporta TXT/JSON. Ambiente Python/PyTorch separado, modelo Turbo original reutilizado. Community-1 não executado por falta de cópia autorizada/aceite Hugging Face; alternativa WeSpeaker executada e reprovada por excesso de grupos. Critério de sucesso de diarização ainda pendente. Consulte RELEASE-0.9.5-STAGE1.md e checkpoints/v0.9.5-stage1/validation.json. Não gerar instalador ou integrar UI antes da validação restante. Dados reais de teste local em data/diarization-095, fora do Git.
+
 # 0.9.4 — interface para aprovação
 
 Base 0.9.3 preservada. Nova organização em duas colunas na aba Transcrever (vertical abaixo de 1030 px de viewport), anel amarelo com percentual do worker, estados independentes, texto prioritário, Cancelar vermelho, um Abrir pasta e detalhes discretos. Histórico: limpar na linha informativa e ícone circular próprio de redownload. Baixar: somente botão redundante de histórico removido. Modelos/motores/protocolo/Companion e dados persistidos inalterados. Testes e limites em RELEASE-0.9.4.md; aprovação do usuário pendente.

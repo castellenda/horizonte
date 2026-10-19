@@ -1,3 +1,7 @@
+# 0.9.5 — etapa 1 experimental, sem integração
+
+Pedido explícito do usuário autorizou iniciar a 0.9.5 a partir de 66c0d5d / v0.9.4-visual-candidate, superando a restrição histórica abaixo. Branch experiment/0.9.5-diarization. Leia experiments/diarization095/README.md, RELEASE-0.9.5-STAGE1.md e checkpoints/v0.9.5-stage1. Aplicativo/Companion/layout e .venv permanecem exatamente 0.9.4; nenhum build. Protótipo isolado em experiments/diarization095, ambiente/modelos/resultados ignorados em data/diarization-095. ASR/alinhamento/exportação/retomada executados. Diarização NÃO aprovada: Community-1 depende de cópia local autorizada; alternativa pública WeSpeaker fragmentou excessivamente as vozes. Não apresentar a etapa como concluída ou integrar o backend alternativo à UI. Não ler tokens pessoais; preparador Community-1 é somente para execução interativa do usuário após aceite. Checkpoint experimental não constitui aprovação ou liberação para distribuição.
+
 # 0.9.4 — candidata visual
 
 Branch update/0.9.4 sobre d5be55c / v0.9.3-installer-candidate. Consulte RELEASE-0.9.4.md e checkpoints/v0.9.4. Transcrever responsivo, anel real, ajustes visuais Histórico/Baixar; nenhum motor, dado persistido ou arquivo Companion alterado. EXE tem produto 0.9.4.0, mas mantém nome HorizonteDownloader-0.9.3.exe para compatibilidade com o host estrito existente. Pasta dist/HorizonteDownloader-0.9.4. Nenhum instalador ou registro novo. Não apontar a extensão para esta pasta nem sobrescrever a 0.9.3 sem promoção explícita após aprovação visual. Não iniciar 0.9.5.

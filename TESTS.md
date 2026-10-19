@@ -1,3 +1,7 @@
+# Validação 0.9.5 etapa 1 — parcial
+
+19 testes unitários offline em tests/test_diarization095.py aprovados. Seis execuções preliminares reais sintéticas (1/2/3 vozes, sobreposição, retorno da mesma voz, áudio repetido de 406 s), duas execuções finais CPU/GPU, cancelamento durante inicialização do alinhador e retomada com SHA/mtime ASR preservados. Pip check aprovado. TXT/JSON gerados, palavras reconhecidas preservadas, intervalos verificados dentro da gravação. Não há anotação humana por palavra; não alegar precisão absoluta dos timestamps. Community-1 não foi executado: acesso autorizado pendente. Alternativa WeSpeaker reprovada (1/2/3 vozes → 3/7/8 grupos). Resultado técnico de execução não equivale a aprovação de diarização. Sem novos testes YouTube ou build. Evidências em checkpoints/v0.9.5-stage1/validation.json e RELEASE-0.9.5-STAGE1.md. Fingerprints de produção/Companion e EXE 0.9.4 preservados.
+
 # Validação 0.9.4
 
 229 testes locais: 228 aprovados/um skip; cinco casos visuais reexecutados após os ajustes finais. EXE real: 36 combinações de 4 idiomas × 3 janelas (1448x1000, 1100x800, 850x600) × 3 escalas Qt (100/150/200%), estados conhecidos/indeterminados/completo/falha/cancelamento, centro do anel e ausência de rolagem horizontal. A troca de idioma de um rótulo foi corrigida e a matriz final repetida.

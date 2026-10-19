@@ -1,0 +1,493 @@
+{
+  "status": "Partial: ASR/alignment/exports functional; diarization not accepted",
+  "success_criterion_met": false,
+  "unit_tests": {
+    "run": 19,
+    "passed": 19
+  },
+  "real_runs": [
+    {
+      "phase": "matrix-v1",
+      "case": "single",
+      "device": "cuda",
+      "execution_exit": 0,
+      "wall_seconds": 21.07245720003266,
+      "duration": 23.2714375,
+      "reference_speakers": 1,
+      "estimated_speakers": 3,
+      "word_edit_distance": 0,
+      "reference_word_count": 38,
+      "wer": 0.0,
+      "alignment_words": 38,
+      "aligned_words": 38,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 2,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.09919380000792444,
+          "wall_seconds": 0.2865393999963999,
+          "peak_process_tree_rss_bytes": 40271872,
+          "sampled_gpu_device_peak_used_mib": 2317,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.2268242000136524,
+          "wall_seconds": 2.4774419000023045,
+          "peak_process_tree_rss_bytes": 1839890432,
+          "sampled_gpu_device_peak_used_mib": 4813,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 7.593564399983734,
+          "wall_seconds": 8.375863799999934,
+          "peak_process_tree_rss_bytes": 2099814400,
+          "sampled_gpu_device_peak_used_mib": 4099,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 8.142762399977073,
+          "wall_seconds": 9.042758900031913,
+          "peak_process_tree_rss_bytes": 1436254208,
+          "sampled_gpu_device_peak_used_mib": 2789,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      }
+    },
+    {
+      "phase": "matrix-v1",
+      "case": "two",
+      "device": "cuda",
+      "execution_exit": 0,
+      "wall_seconds": 21.639847999962512,
+      "duration": 51.2013125,
+      "reference_speakers": 2,
+      "estimated_speakers": 7,
+      "word_edit_distance": 0,
+      "reference_word_count": 77,
+      "wer": 0.0,
+      "alignment_words": 77,
+      "aligned_words": 77,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 6,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.09831520001171157,
+          "wall_seconds": 0.2772032999782823,
+          "peak_process_tree_rss_bytes": 37158912,
+          "sampled_gpu_device_peak_used_mib": 2315,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.4385297000408173,
+          "wall_seconds": 2.693319700018037,
+          "peak_process_tree_rss_bytes": 1680674816,
+          "sampled_gpu_device_peak_used_mib": 4813,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 7.950818000012077,
+          "wall_seconds": 8.70183099998394,
+          "peak_process_tree_rss_bytes": 1932251136,
+          "sampled_gpu_device_peak_used_mib": 4301,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 8.144720400043298,
+          "wall_seconds": 9.056124299997464,
+          "peak_process_tree_rss_bytes": 1437896704,
+          "sampled_gpu_device_peak_used_mib": 2787,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      }
+    },
+    {
+      "phase": "matrix-v1",
+      "case": "two",
+      "device": "cpu",
+      "execution_exit": 0,
+      "wall_seconds": 27.557004099944606,
+      "duration": 51.2013125,
+      "reference_speakers": 2,
+      "estimated_speakers": 7,
+      "word_edit_distance": 0,
+      "reference_word_count": 77,
+      "wer": 0.0,
+      "alignment_words": 77,
+      "aligned_words": 77,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 6,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.10177030001068488,
+          "wall_seconds": 0.33027299999957904,
+          "peak_process_tree_rss_bytes": 37031936,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 7.741483899997547,
+          "wall_seconds": 7.89712670003064,
+          "peak_process_tree_rss_bytes": 1680359424,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 9.029784100013785,
+          "wall_seconds": 9.812726699979976,
+          "peak_process_tree_rss_bytes": 2302259200,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 7.783104399975855,
+          "wall_seconds": 8.591950100031681,
+          "peak_process_tree_rss_bytes": 854953984,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      }
+    },
+    {
+      "phase": "matrix-v1",
+      "case": "three",
+      "device": "cuda",
+      "execution_exit": 0,
+      "wall_seconds": 21.95581230003154,
+      "duration": 59.789625,
+      "reference_speakers": 3,
+      "estimated_speakers": 8,
+      "word_edit_distance": 17,
+      "reference_word_count": 94,
+      "wer": 0.18085106382978725,
+      "alignment_words": 84,
+      "aligned_words": 83,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 8,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.10426599998027086,
+          "wall_seconds": 0.28276470000855625,
+          "peak_process_tree_rss_bytes": 37027840,
+          "sampled_gpu_device_peak_used_mib": 2311,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.5948641000431962,
+          "wall_seconds": 2.8827565000392497,
+          "peak_process_tree_rss_bytes": 1797517312,
+          "sampled_gpu_device_peak_used_mib": 4809,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 7.987782599986531,
+          "wall_seconds": 8.755852399975993,
+          "peak_process_tree_rss_bytes": 1870995456,
+          "sampled_gpu_device_peak_used_mib": 4307,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 8.282738099980634,
+          "wall_seconds": 9.121918500051834,
+          "peak_process_tree_rss_bytes": 1439006720,
+          "sampled_gpu_device_peak_used_mib": 2787,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      }
+    },
+    {
+      "phase": "matrix-v1",
+      "case": "overlap",
+      "device": "cuda",
+      "execution_exit": 0,
+      "wall_seconds": 21.168656900001224,
+      "duration": 23.2714375,
+      "reference_speakers": 2,
+      "estimated_speakers": 7,
+      "word_edit_distance": 20,
+      "reference_word_count": 57,
+      "wer": 0.3508771929824561,
+      "alignment_words": 39,
+      "aligned_words": 39,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 3,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.1008797999820672,
+          "wall_seconds": 0.2768449999857694,
+          "peak_process_tree_rss_bytes": 36843520,
+          "sampled_gpu_device_peak_used_mib": 2313,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.2798892999999225,
+          "wall_seconds": 2.5807635000091977,
+          "peak_process_tree_rss_bytes": 1667182592,
+          "sampled_gpu_device_peak_used_mib": 4811,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 7.640023900021333,
+          "wall_seconds": 8.375770500046201,
+          "peak_process_tree_rss_bytes": 1942372352,
+          "sampled_gpu_device_peak_used_mib": 4001,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 8.10127869999269,
+          "wall_seconds": 9.014214600028936,
+          "peak_process_tree_rss_bytes": 1432956928,
+          "sampled_gpu_device_peak_used_mib": 2787,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      }
+    },
+    {
+      "phase": "matrix-v1",
+      "case": "long",
+      "device": "cuda",
+      "execution_exit": 0,
+      "wall_seconds": 30.239952399977483,
+      "duration": 406.1105,
+      "reference_speakers": 2,
+      "estimated_speakers": 7,
+      "word_edit_distance": 5,
+      "reference_word_count": 616,
+      "wer": 0.008116883116883116,
+      "alignment_words": 621,
+      "aligned_words": 621,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 25,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.12564079998992383,
+          "wall_seconds": 0.28029159997822717,
+          "peak_process_tree_rss_bytes": 39489536,
+          "sampled_gpu_device_peak_used_mib": 2313,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 6.211088599986397,
+          "wall_seconds": 6.531448699999601,
+          "peak_process_tree_rss_bytes": 1780396032,
+          "sampled_gpu_device_peak_used_mib": 4907,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 11.73226129997056,
+          "wall_seconds": 12.523316500009969,
+          "peak_process_tree_rss_bytes": 2108092416,
+          "sampled_gpu_device_peak_used_mib": 4301,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 8.985293400008231,
+          "wall_seconds": 9.891362399968784,
+          "peak_process_tree_rss_bytes": 1464115200,
+          "sampled_gpu_device_peak_used_mib": 2787,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      }
+    },
+    {
+      "phase": "final",
+      "case": "two",
+      "device": "cuda",
+      "execution_exit": 0,
+      "wall_seconds": 21.770372800005134,
+      "duration": 51.2013125,
+      "reference_speakers": 2,
+      "estimated_speakers": 7,
+      "word_edit_distance": 0,
+      "reference_word_count": 77,
+      "wer": 0.0,
+      "alignment_words": 77,
+      "aligned_words": 77,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 6,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.1017856000107713,
+          "wall_seconds": 0.27329089998966083,
+          "peak_process_tree_rss_bytes": 36810752,
+          "sampled_gpu_device_peak_used_mib": 2310,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 2.4301929000066593,
+          "wall_seconds": 2.687702300027013,
+          "peak_process_tree_rss_bytes": 1664487424,
+          "sampled_gpu_device_peak_used_mib": 4808,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 7.820129200001247,
+          "wall_seconds": 8.646961999998894,
+          "peak_process_tree_rss_bytes": 2030157824,
+          "sampled_gpu_device_peak_used_mib": 4094,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 8.354010900016874,
+          "wall_seconds": 9.246973300003447,
+          "peak_process_tree_rss_bytes": 1437814784,
+          "sampled_gpu_device_peak_used_mib": 2775,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      }
+    },
+    {
+      "phase": "final",
+      "case": "two",
+      "device": "cpu",
+      "execution_exit": 0,
+      "wall_seconds": 28.383137200027704,
+      "duration": 51.2013125,
+      "reference_speakers": 2,
+      "estimated_speakers": 7,
+      "word_edit_distance": 0,
+      "reference_word_count": 77,
+      "wer": 0.0,
+      "alignment_words": 77,
+      "aligned_words": 77,
+      "raw_asr_text_preserved": true,
+      "aligned_intervals_within_recording": true,
+      "ambiguous_segments": 6,
+      "metrics": {
+        "extraction": {
+          "seconds": 0.10319969995180145,
+          "wall_seconds": 0.33008079999126494,
+          "peak_process_tree_rss_bytes": 37441536,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "asr": {
+          "seconds": 7.836186699976679,
+          "wall_seconds": 8.001364599971566,
+          "peak_process_tree_rss_bytes": 1691041792,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "alignment": {
+          "seconds": 9.218663800042123,
+          "wall_seconds": 10.120179000019561,
+          "peak_process_tree_rss_bytes": 2302029824,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        },
+        "diarization": {
+          "seconds": 8.160592000000179,
+          "wall_seconds": 9.000559000007343,
+          "peak_process_tree_rss_bytes": 855617536,
+          "sampled_gpu_device_peak_used_mib": null,
+          "gpu_measurement_scope": "whole GPU including other processes; sampled, not exclusive"
+        }
+      }
+    }
+  ],
+  "recovery": {
+    "passed": true,
+    "cancel_exit": 2,
+    "resume_exit": 0,
+    "cancelled_after": "ASR committed, during alignment startup",
+    "asr_sha256": "57975ef4cef580d56d05de5564f509ea5ea87218fe5ee85180c3566412796146",
+    "asr_hash_and_mtime_preserved": true,
+    "structured_outputs_after_resume": true,
+    "caveat": "Does not prove mid-kernel cancellation or Community-1 hooks; gated model unavailable."
+  },
+  "community_1": {
+    "executed": false,
+    "reason": "No authorized local model provided; Hugging Face acceptance required",
+    "official_repository": "pyannote/speaker-diarization-community-1",
+    "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+    "core_payload_bytes": 32821421
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "gpu_vram_mib": 24564,
+    "torch": "2.8.0+cu128",
+    "cuda": "12.8",
+    "pip_check": "passed",
+    "torchcodec": "Shared FFmpeg decoder unavailable; waveform tensor path tested instead."
+  },
+  "disk_bytes": {
+    "env": 8406229198,
+    "models": 1288782979,
+    "cache": 15204406,
+    "fixtures": 22293877
+  },
+  "model_provenance": {
+    "alignment": {
+      "repository": "jonatasgrosman/wav2vec2-large-xlsr-53-portuguese",
+      "revision": "634ac655299bcdc46c83bc01da9bab52d2987e4f",
+      "files": {
+        ".gitattributes": {
+          "bytes": 736,
+          "sha256": "989510633921a32875e2290fefbac3b82b1803a98c40d489ee3e7d7c47ae7d21"
+        },
+        "config.json": {
+          "bytes": 1777,
+          "sha256": "ea1d581f043b854671b11d6b7db606e1ec5aafbfdd6b964c3f2f5975e335761c"
+        },
+        "preprocessor_config.json": {
+          "bytes": 262,
+          "sha256": "ca5999a45e98bb76ea87a461ba28a23ad32a5bb9f733b8e0f6546ff38b6c612d"
+        },
+        "pytorch_model.bin": {
+          "bytes": 1262122456,
+          "sha256": "c244caf8395a0c333bdc877e7b62ce5efea12ad8cfec0851c0fe6efb844b834e"
+        },
+        "README.md": {
+          "bytes": 5304,
+          "sha256": "5c424dad4823466764c9dc9c2700f3eb399cf2cbcab3665045f43c1d0db282a8"
+        },
+        "special_tokens_map.json": {
+          "bytes": 85,
+          "sha256": "bb7068de1150661a10b55f9e4b12a0e77af8bf91f5e45e1b58afaf1d0e17f675"
+        },
+        "vocab.json": {
+          "bytes": 430,
+          "sha256": "66b0813833e1536fb028f675e10ceda8254e6ee400d8cfd48359f39982190696"
+        }
+      },
+      "license": "apache-2.0",
+      "token_used": false
+    },
+    "embedding": {
+      "repository": "pyannote/wespeaker-voxceleb-resnet34-LM",
+      "revision": "837717ddb9ff5507820346191109dc79c958d614",
+      "files": {
+        "config.yaml": {
+          "bytes": 221,
+          "sha256": "6ff718cff3c5d7a4493537ab7f4780cad7e3d32453f59099b4076aefa07a9974"
+        },
+        "pytorch_model.bin": {
+          "bytes": 26645418,
+          "sha256": "366edf44f4c80889a3eb7a9d7bdf02c4aede3127f7dd15e274dcdb826b143c56"
+        },
+        "README.md": {
+          "bytes": 3319,
+          "sha256": "ffc47d6f225a9341771a8304c0b8a354f706184956737661cb2c695e310551e3"
+        }
+      },
+      "license": "cc-by-4.0",
+      "token_used": false
+    }
+  },
+  "limitations": [
+    "All new speech tests are explicitly synthetic, not natural conversations.",
+    "WeSpeaker alternative over-split 1/2/3 actual synthetic voices into 3/7/8 clusters.",
+    "Alternative cannot detect overlap; exported overlap=null, not false.",
+    "No human word annotations; absolute timestamp accuracy not established.",
+    "GPU device samples include other processes; not exclusive model VRAM.",
+    "Community-1 CPU/GPU, overlap and cancellation hooks are NOT validated.",
+    "No YouTube/media download, desktop UI change, EXE rebuild or installer."
+  ]
+}
