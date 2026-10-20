@@ -119,7 +119,7 @@ class ReviewControls:
         self.review_mode.setCurrentIndex(self.review_mode.findData('selection'))
         self.revision_text.setPlainText(value['text']);self.revision_text.setReadOnly(self.busy());self.apply_text_button.setEnabled(not self.busy())
         self.setting_review=False
-        note=tr('Tempos alinhados das palavras.') if value['precise'] else tr('Sem alinhamento confiável. Para ouvir, escolha Timecode completo.')
+        note=(tr('Limites alinhados; há palavras intermediárias sem alinhamento confiável.') if value.get('partial') else tr('Tempos alinhados das palavras.')) if value['precise'] else tr('Sem alinhamento confiável. Para ouvir, escolha Timecode completo.')
         self.selection_info.setText(note);self.selection_kind.setText(tr('Trecho selecionado'));self.full_range_button.show()
         self.review_player.set_context(self.project['source'],value['start'],value['end'])
         self.review_player.allow_playback(value['precise'])

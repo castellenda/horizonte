@@ -1,7 +1,7 @@
 """Compact advanced controls added to the existing transcription columns."""
 from pathlib import Path
 from PySide6.QtCore import Qt,QSize,QRect
-from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QCheckBox,QSpinBox,
+from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QCheckBox,
     QLineEdit,QFileDialog,QInputDialog,QSizePolicy,QStyledItemDelegate,QToolButton)
 from .interface import button,compact,label
 from .selectors import ComboBox
@@ -18,6 +18,24 @@ class ParticipantDelegate(QStyledItemDelegate):
         return QSize(width,max(32,rect.height()+12))
 
 
+class SpeakerCount(ComboBox):
+    """Non-editable choices, retaining the job/resume integer value contract."""
+    def __init__(self):
+        super().__init__();self.setEditable(False)
+        self.addItem(tr('Automático'),0)
+        self.setProperty('i18n_native_names',True)
+        for count in range(1,100):self.addItem('',count)
+        self.retranslate()
+    def value(self):return self.currentData()
+    def setValue(self,value):self.setCurrentIndex(self.findData(max(0,min(99,int(value)))))
+    def retranslate(self):
+        from .i18n import locale
+        if getattr(self,'_locale',None)==locale():return
+        self._locale=locale()
+        self.setItemText(0,tr('Automático'))
+        for count in range(1,100):self.setItemText(count,tr('1 locutor') if count==1 else tr('{count} locutores').format(count=count))
+
+
 def build_options(p,form):
     outer=form
     p.advanced_fold=QToolButton();p.advanced_fold.setText(tr('Locutores e timecodes'));p.advanced_fold.setCheckable(True)
@@ -31,11 +49,13 @@ def build_options(p,form):
     p.identify_speakers=QCheckBox(tr('Identificar locutores'));p.include_timecodes=QCheckBox(tr('Incluir timecodes'))
     layout.addWidget(p.identify_speakers);layout.addWidget(p.include_timecodes)
     for control in (p.identify_speakers,p.include_timecodes):control.setStyleSheet('QCheckBox{font-size:13px;padding:2px;}')
-    row=QHBoxLayout();row.addWidget(label(tr('Locutores esperados'),'muted'),1)
-    p.expected_speakers=QSpinBox();p.expected_speakers.setRange(0,99);p.expected_speakers.setSpecialValueText(tr('Automático'));p.expected_speakers.setMaximumWidth(130)
+    row=QHBoxLayout();heading=label(tr('Locutores esperados'),'muted');heading.setWordWrap(True)
+    row.addWidget(heading,1)
+    p.expected_speakers=SpeakerCount();p.expected_speakers.setMinimumWidth(110);p.expected_speakers.setMaximumWidth(150)
     p.expected_speakers.setFixedHeight(32)
-    p.expected_speakers.setStyleSheet('QSpinBox{background:#0D1720;color:#E8F1FA;border:1px solid #344E60;border-radius:6px;padding:4px 18px 4px 8px;}QSpinBox:disabled{color:#667382;}')
-    row.addWidget(p.expected_speakers);layout.addLayout(row)
+    p.expected_speakers.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
+    p.expected_speakers.setStyleSheet('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}')
+    row.addWidget(p.expected_speakers,1);layout.addLayout(row)
     p.range_enabled=QCheckBox(tr('Processar trecho'));layout.addWidget(p.range_enabled)
     p.range_row=QWidget();times=QHBoxLayout(p.range_row);times.setContentsMargins(0,0,0,0)
     p.range_start=QLineEdit();p.range_start.setPlaceholderText(tr('Início HH:MM:SS'));p.range_start.setMinimumWidth(0)
@@ -79,7 +99,10 @@ def build_result(p,text):
     p.save_result_button=compact(button(tr('Salvar alterações'),'file',p.save_project),30)
     p.correct_button=compact(button(tr('Corrigir fala'),'file',p.correct_speaker),30)
     p.export_result_button=compact(button(tr('Exportar resultado'),'file',p.export_project),30)
-    for index,control in enumerate((p.open_result_button,p.save_result_button,p.correct_button,p.export_result_button)):grid.addWidget(control,index//2,index%2)
+    grid.setColumnStretch(0,1);grid.setColumnStretch(1,1)
+    for index,control in enumerate((p.open_result_button,p.correct_button,p.save_result_button,p.export_result_button)):
+        control.setFixedHeight(34);control.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
+        grid.addWidget(control,index//2,index%2)
     text.addWidget(p.review_toolbar)
 
 

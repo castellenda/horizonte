@@ -53,7 +53,7 @@ class ExactSelection(unittest.TestCase):
         for kind in ('missing','score','edited'):
             p=aligned();row=p['document']['segments'][0]
             if kind=='missing':row['words']=[]
-            if kind=='score':row['words'][1]['alignment_score']=.001
+            if kind=='score':row['words'][0]['alignment_score']=.001
             if kind=='edited':data.edit_text(p,row['id'],'Texto corrigido.')
             text,spans,*_=data.render_review(p);s=spans[0]
             value=ranges.selection(p,spans,s['start'],s['end'])

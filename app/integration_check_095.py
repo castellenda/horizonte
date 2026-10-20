@@ -21,9 +21,14 @@ def run(config):
     timer=QTimer();timer.setInterval(50);timer.timeout.connect(beat);timer.start()
     def event(value):
         events.append(copy.deepcopy(value));handler(value)
+        if cfg.get('capture_states') and value['event'] in ('download_progress','transcription_progress','advanced_progress'):
+            stage=value.get('stage',value['event'])
+            if stage not in captured_states:
+                captured_states.add(stage);target=base/('processing-'+stage+'.png');w.grab().save(str(target))
+                report.setdefault('processing_screens',[]).append(str(target))
         if cfg.get('cancel') and value['event']=='advanced_progress' and value['stage']=='alignment' and value.get('percent') is None and not p.cancelled:
             p.cancel()
-    p.handle_event=event
+    captured_states=set();p.handle_event=event
     def settle(ms=50):
         loop=QEventLoop();QTimer.singleShot(ms,loop.quit);loop.exec();app.processEvents()
     def wait_until(predicate,seconds=900):

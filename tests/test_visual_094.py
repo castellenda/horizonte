@@ -8,14 +8,18 @@ import test_companion_queue as base
 
 class Visual094(unittest.TestCase):
     setUpClass=classmethod(base.CompanionQueue.setUpClass.__func__)
-    setUp=base.CompanionQueue.setUp
+    def setUp(self):
+        base.CompanionQueue.setUp(self)
+        from app.ui import STYLE
+        self.w.setStyleSheet(STYLE)
     tearDown=base.CompanionQueue.tearDown
 
     def test_responsive_composition_and_ring_vertical_center(self):
         self.w.show();self.w.navigate('transcribe');p=self.w.transcription_page
         for width,height,wide in ((1448,1000,True),(1100,800,True),(850,600,False)):
             self.w.resize(width,height);QTest.qWait(30);p.update_layout_size();QTest.qWait(30)
-            self.assertEqual(p.columns.direction()==QBoxLayout.Direction.LeftToRight,wide)
+            self.assertEqual(not p.tabbed,wide)
+            self.assertEqual(p.columns.orientation(),Qt.Orientation.Horizontal)
             center=p.ring.mapTo(p.operation,QPoint(0,p.ring.height()//2)).y()
             self.assertLessEqual(abs(center-p.progress_row.geometry().center().y()),2)
             self.assertEqual(p.horizontalScrollBar().maximum(),0)

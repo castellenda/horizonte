@@ -96,10 +96,26 @@ def run(config):
                 expected=original_stream.readframes(round((group['end']-group['start'])*original_stream.getframerate()))
             with wave.open(str(player.clip),'rb') as clipped:actual=clipped.readframes(clipped.getnframes())
             assert expected==actual,'Actual podcast crop differs from aligned source'
-            if player.has_video:
-                player.frame_button.setChecked(True);player.toggle_frame();wait(lambda:player.frame is not None);assert not player.image.pixmap().isNull()
-            else:assert player.waveform.peaks and player.image.isHidden()
+            assert player.waveform.peaks and not hasattr(player,'image')
             report['existing_podcast_exact_pcm']=dict(start=group['start'],end=group['end'],offset=offset,sha256=hashlib.sha256(actual).hexdigest())
+        if cfg.get('alignment_project'):
+            # Read the user's saved result without changing it or rerunning ML.
+            real_path=Path(cfg['alignment_project']);before_hash=hashlib.sha256(real_path.read_bytes()).hexdigest()
+            existing=data.load(real_path);copy_path=base/'alignment-project.json';data.save(existing,copy_path);p.load_project(copy_path)
+            spans={s['id']:s for s in p.review_spans}
+            start=spans['utterance-52']['start'];end=spans['utterance-54']['end']
+            cursor=p.preview.textCursor();cursor.setPosition(start);cursor.setPosition(end,QTextCursor.MoveMode.KeepAnchor);p.preview.setTextCursor(cursor)
+            value=p.active_range;assert value['precise'] and value['partial']
+            assert (value['start'],value['end'])==(103.711,108.909)
+            prepare(existing['source'],value['start'],value['end'])
+            with wave.open(str(existing['source']['sample_audio']),'rb') as original_stream:
+                rate=original_stream.getframerate();offset=existing['source'].get('sample_audio_offset',0)
+                original_stream.setpos(round((value['start']-offset)*rate));expected=original_stream.readframes(round((value['end']-value['start'])*rate))
+            with wave.open(str(player.clip),'rb') as stream:actual=stream.readframes(stream.getnframes())
+            assert actual==expected
+            assert hashlib.sha256(real_path.read_bytes()).hexdigest()==before_hash
+            p.preview.ensureCursorVisible();settle();w.grab().save(str(base/'real-partial-alignment.png'))
+            report['real_partial_alignment']=dict(start=value['start'],end=value['end'],pcm_matches=True,original_sha256=before_hash)
         for language in ('pt_BR','en','es','de'):
             w.interface_language.setCurrentIndex(w.interface_language.findData(language))
             for width,height in ((1672,1040),(1448,1000),(1100,800),(850,600)):

@@ -12,14 +12,14 @@ def index(text,offset):
 
 
 def selection(project,spans,start,end):
-    rows={r['id']:r for r in project['document']['segments']};parts=[];words=[];precise=True
+    rows={r['id']:r for r in project['document']['segments']};parts=[];words=[];precise=True;edges=[];partial=False
     for span in spans:
         a,b=max(start,span['start']),min(end,span['end'])
         if b<=a:continue
         row=rows[span['id']];text=data.text_for(project,row)
         left,right=index(text,a-span['start']),index(text,b-span['start'])
         parts.append(dict(id=row['id'],start=left,end=right,before=text,text=text[left:right]))
-        hits=[];position=0;covered=set()
+        hits=[];position=0;covered=set();reliable=set()
         for word in row.get('words',[]):
             value=word.get('text',word.get('word','')).strip()
             found=text.find(value,position) if value else -1
@@ -31,13 +31,22 @@ def selection(project,spans,start,end):
             score=word.get('alignment_score',1)
             valid=(word.get('alignment_status')=='aligned' and all(isinstance(v,(int,float)) and math.isfinite(v) for v in (a,b,score))
                    and row['start']<=a<b<=row['end']+.01 and score>=.1)
-            if not valid:precise=False
-            else:hits.append((a,b))
-        if any(not text[i].isspace() and i not in covered for i in range(left,right)):precise=False
-        if text!=row['text'] or not hits:precise=False
+            if not valid:partial=True
+            else:
+                hits.append((a,b));reliable.update(range(max(left,found),min(right,position)))
+        selected=[i for i in range(left,right) if not text[i].isspace()]
+        if selected:
+            edges.append((selected[0] in reliable,selected[-1] in reliable))
+            if any(i not in covered for i in selected):partial=True
+        if text!=row['text']:precise=False
         words.extend(hits)
     identifiers=[p['id'] for p in parts]
     if not identifiers:return None
+    # Interior gaps/low scores do not discard reliable first/last word bounds.
+    # Uncertain edges, edited mappings or backwards/overlapping timings still
+    # require the explicit full-timecode action; no timestamps are invented.
+    precise=bool(precise and words and edges and edges[0][0] and edges[-1][1]
+                 and all(current[0]>=previous[1]-.01 for previous,current in zip(words,words[1:])))
     # Preserve the visual whitespace between body spans; headers are read-only.
     content='';by_id={s['id']:s for s in spans}
     for i,part in enumerate(parts):
@@ -46,7 +55,7 @@ def selection(project,spans,start,end):
             current=by_id[part['id']]
             content+=' ' if previous['group_ids']==current['group_ids'] else '\n\n'
         content+=part['text']
-    return dict(parts=parts,text=content,ids=identifiers,precise=bool(precise and words),
+    return dict(parts=parts,text=content,ids=identifiers,precise=precise,partial=bool(precise and partial),
         start=min(a for a,b in words) if precise and words else min(rows[i]['start'] for i in identifiers),
         end=max(b for a,b in words) if precise and words else max(rows[i]['end'] for i in identifiers))
 

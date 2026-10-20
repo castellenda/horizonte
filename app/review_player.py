@@ -1,10 +1,9 @@
-"""Local, asynchronous frame/audio preview. Existing FFmpeg + Windows MCI only."""
+"""Local, asynchronous audio review. Existing FFmpeg + Windows MCI only."""
 import array,ctypes,os,uuid,wave
 from pathlib import Path
 from PySide6.QtCore import QProcess,QTimer,Qt,Signal,QPointF
-from PySide6.QtGui import QPixmap,QPainter,QColor,QPen
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QSlider,QCheckBox,QSizePolicy
-from .selectors import ComboBox
+from PySide6.QtGui import QPainter,QColor,QPen
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QSlider,QCheckBox,QSizePolicy,QFrame,QPushButton,QButtonGroup
 from .interface import label,button,compact
 from .paths import data_dir,media_tools
 from .i18n import tr
@@ -95,50 +94,60 @@ class Waveform(QWidget):
         if self.peaks:self.seekRequested.emit(max(0,min(1,event.position().x()/max(1,self.width()))))
 
 
+class ContextSwitch(QFrame):
+    currentIndexChanged=Signal(int)
+    def __init__(self):
+        super().__init__();self._index=0;self.buttons=[];self.group=QButtonGroup(self)
+        row=QHBoxLayout(self);row.setContentsMargins(0,0,0,0);row.setSpacing(0)
+        for index,text in enumerate(('Sem contexto','Contexto de 2 segundos')):
+            control=QPushButton(tr(text));control.setCheckable(True);control.setMinimumWidth(0)
+            control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);control.setFixedHeight(32)
+            control.setStyleSheet('QPushButton{padding:3px;font-size:11px;border:1px solid #304B5B;border-radius:4px;} QPushButton:checked{background:#1B493F;color:#55E2AB;border-color:#55E2AB;}')
+            self.group.addButton(control,index);self.buttons.append(control);row.addWidget(control,1)
+        self.buttons[0].setChecked(True);self.group.idClicked.connect(self.setCurrentIndex)
+    def currentData(self):return (0,2)[self._index]
+    def currentIndex(self):return self._index
+    def setCurrentIndex(self,index):
+        if index not in (0,1):return
+        self.buttons[index].setChecked(True)
+        if self._index!=index:self._index=index;self.currentIndexChanged.emit(index)
+
+
 class ReviewPlayer(QWidget):
     positionChanged=Signal(float)
     prepared=Signal(str)
     def __init__(self,parent=None):
         super().__init__(parent);self.setMinimumWidth(0);self.device=WaveDevice();self.context=None
-        self.process=None;self.frame_process=None;self.clip=None;self.frame=None;self.loaded_key=None;self.playing=False
+        self.process=None;self.clip=None;self.loaded_key=None;self.playing=False
         self.begin=0;self.duration=0;self.generation=0;self.prepare_only=False;self.selection_playable=True
-        box=QVBoxLayout(self);box.setContentsMargins(0,0,0,0);box.setSpacing(8)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Maximum)
+        box=QVBoxLayout(self);box.setContentsMargins(0,0,0,0);box.setSpacing(5);box.setAlignment(Qt.AlignmentFlag.AlignTop)
         box.addWidget(label(tr('Revisão do trecho'),'title'))
-        self.image=QLabel(tr('Selecione uma fala para revisar.'));self.image.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.image.setMinimumHeight(145);self.image.setMaximumHeight(180);self.image.setMinimumWidth(0)
-        self.image.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-        self.image.setStyleSheet('background:#0B1721;border:1px solid #304B5B;border-radius:8px;color:#A8BDD0;')
-        self.image.setFixedHeight(100);box.addWidget(self.image);self.image.hide()
         self.caption=label(tr('Áudio local e prévia sincronizada.'),'muted');self.caption.setWordWrap(True);box.addWidget(self.caption)
         self.timeline=QSlider(Qt.Orientation.Horizontal);self.timeline.setEnabled(False);box.addWidget(self.timeline)
         self.timeline.setStyleSheet('QSlider::groove:horizontal{height:5px;background:#283C49;border-radius:2px;}QSlider::handle:horizontal{width:12px;margin:-5px 0;background:#55E2AB;border-radius:6px;}QSlider::sub-page:horizontal{background:#55E2AB;}QSlider::handle:horizontal:disabled{background:#667382;}')
         self.clock=label('00:00:00.000','muted');box.addWidget(self.clock)
         self.waveform=Waveform();self.waveform.setMinimumHeight(72);self.waveform.setMaximumHeight(88)
-        box.addWidget(self.waveform);self.waveform.seekRequested.connect(self.wave_seek)
+        box.insertWidget(1,self.waveform);self.waveform.seekRequested.connect(self.wave_seek)
         actions=QHBoxLayout();self.play_button=compact(button(tr('Ouvir trecho'),'play',self.toggle),34)
-        self.stop_button=compact(button(tr('Parar'),'close',self.stop),34);actions.addWidget(self.play_button);actions.addWidget(self.stop_button);box.addLayout(actions)
-        self.context_options=ComboBox();self.context_options.addItem(tr('Sem contexto'),0);self.context_options.addItem(tr('Contexto de 2 segundos'),2)
-        self.context_options.setFixedHeight(30);self.context_options.setMinimumWidth(0)
-        self.context_options.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
-        self.context_options.setStyleSheet('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}')
+        self.stop_button=compact(button(tr('Parar'),'close',self.stop),34)
+        for control in (self.play_button,self.stop_button):
+            control.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed);actions.addWidget(control,1)
+        box.addLayout(actions)
+        self.context_options=ContextSwitch();box.addWidget(self.context_options)
         self.continuous=QCheckBox(tr('Continuar após o intervalo'));box.addWidget(self.continuous)
         self.continuous.setStyleSheet('font-size:12px;')
         self.browser_button=compact(button(tr('Abrir na origem'),'link',self.open_browser),28);box.addWidget(self.browser_button);self.browser_button.hide()
         self.browser_button.setToolTip(tr('O navegador controla a reprodução; não há parada automática no fim da seleção.'))
         self.context_note=label('','muted');self.context_note.setWordWrap(True);box.addWidget(self.context_note)
-        options=QHBoxLayout();options.setSpacing(6);options.addWidget(self.context_options,1)
-        self.frame_button=compact(button(tr('Quadro do vídeo'),'video',self.toggle_frame),28)
-        self.frame_button.setCheckable(True);options.addWidget(self.frame_button);box.insertLayout(5,options)
-        self.frame_button.hide();self.context_note.hide()
-        box.removeWidget(self.waveform);box.insertWidget(2,self.waveform)
-        box.removeItem(actions);box.insertLayout(6,actions)
+        self.context_note.hide()
         self.caption.hide()
         self.caption.setStyleSheet('font-size:11px;');self.clock.setStyleSheet('font-size:12px;');self.context_note.setStyleSheet('font-size:11px;')
         self.continuous.setToolTip(tr('A reprodução contínua vai até o fim da mídia disponível.'))
         box.setSpacing(5)
         self.context_options.currentIndexChanged.connect(self.refresh_interval);self.continuous.toggled.connect(self.refresh_interval)
         self.timer=QTimer(self);self.timer.setInterval(80);self.timer.timeout.connect(self.tick)
-        self.frame_delay=QTimer(self);self.frame_delay.setSingleShot(True);self.frame_delay.setInterval(220);self.frame_delay.timeout.connect(self.prepare_selection)
+        self.preview_delay=QTimer(self);self.preview_delay.setSingleShot(True);self.preview_delay.setInterval(220);self.preview_delay.timeout.connect(self.prepare_selection)
         self.timeline.sliderReleased.connect(self.seek);self.play_button.setEnabled(False);self.stop_button.setEnabled(False)
 
     def set_context(self,source,start,end):
@@ -148,11 +157,6 @@ class ReviewPlayer(QWidget):
         if self.context and self.context['key']==key:return
         self.stop();self.generation+=1;self.context=dict(key=key,audio=audio,offset=offset,start=float(start),end=float(end),video=video)
         self.source_stamp=(audio.stat().st_size,audio.stat().st_mtime_ns) if audio.is_file() else None
-        self.frame_time=float(start)
-        if self.frame:self.frame.unlink(missing_ok=True)
-        self.frame=None;self.image.clear();self.image.setText(tr('Quadro do vídeo'))
-        self.has_video=video.is_file() and video.suffix.lower() in ('.mp4','.mkv','.mov','.webm','.avi','.m4v')
-        self.frame_button.setVisible(self.has_video);self.image.setVisible(self.has_video and self.frame_button.isChecked())
         self.play_button.setEnabled(audio.is_file());self.stop_button.setEnabled(False);self.timeline.setEnabled(False)
         self.loaded_key=None;self.waveform.peaks=[];self.waveform.update()
         from .transcription_project import timestamp
@@ -161,17 +165,12 @@ class ReviewPlayer(QWidget):
         self.caption.setVisible(not audio.is_file())
         self.context_note.hide();self.waveform.setToolTip(tr('Clique na forma de onda para navegar no intervalo.'))
         self.browser_button.setVisible(browser_url(source,start) is not None)
-        self.frame_delay.start()
+        self.preview_delay.start()
 
     def prepare_selection(self):
         if not self.context:return
         # Continuous mode may cover hours; prepare it only on explicit Play.
         if not self.playing and self.process is None and self.loaded_key!=self.context['key'] and not self.continuous.isChecked():self.prepare(False)
-        if self.has_video and self.frame_button.isChecked():self.make_frame()
-
-    def toggle_frame(self):
-        self.image.setVisible(self.has_video and self.frame_button.isChecked())
-        if self.frame_button.isChecked():self.make_frame()
 
     def open_browser(self):
         if not self.context:return
@@ -187,35 +186,6 @@ class ReviewPlayer(QWidget):
     def cache(self,suffix):
         folder=data_dir()/'review-player';folder.mkdir(parents=True,exist_ok=True)
         return folder/(uuid.uuid4().hex+suffix)
-
-    def make_frame(self,audio_only=False):
-        if not self.context:return
-        if self.frame_process:self.frame_process.kill()
-        c=self.context;video=c['video'];is_video=not audio_only and video.is_file() and video.suffix.lower() in ('.mp4','.mkv','.mov','.webm','.avi','.m4v')
-        source=video if is_video else c['audio']
-        if not source.is_file() or not is_video:return
-        target=self.cache('.png');process=QProcess(self);self.frame_process=process;generation=self.generation
-        args=['-nostdin','-v','error','-n','-ss',str(max(0,self.frame_time-(0 if is_video else c['offset']))),'-i',str(source)]
-        if is_video:args+=['-vf','scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2','-frames:v','1']
-        else:args+=['-t',str(max(.1,min(10,c['end']-c['start']))),'-filter_complex','showwavespic=s=640x220:colors=0x55E2AB','-frames:v','1']
-        def finish(code,*unused):
-            current=self.frame_process is process
-            if current:self.frame_process=None
-            if current and generation==self.generation and code==0 and target.is_file():
-                if self.frame:self.frame.unlink(missing_ok=True)
-                self.frame=target;self.repaint_frame()
-            else:
-                self.last_frame_error=bytes(process.readAllStandardError()).decode('utf-8','replace')
-                target.unlink(missing_ok=True)
-                if current and generation==self.generation:
-                    self.image.setText(tr('Prévia de imagem indisponível. O áudio continua disponível.'))
-            process.deleteLater()
-        process.finished.connect(finish);process.start(media_tools()[0],args+['-threads','1',str(target)])
-
-    def repaint_frame(self):
-        if self.frame and self.frame.is_file():
-            pixmap=QPixmap(str(self.frame));self.image.setPixmap(pixmap.scaled(max(100,self.image.width()-4),self.image.height()-4,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
-    def resizeEvent(self,event):super().resizeEvent(event);self.repaint_frame()
 
     def toggle(self):
         if not self.selection_playable:return
@@ -277,7 +247,7 @@ class ReviewPlayer(QWidget):
         except OSError as exc:self.fail(exc)
     def seek(self):
         if not self.clip or not self.context or self.loaded_key!=self.context['key']:return
-        seconds=self.begin+self.timeline.value()/1000;self.positionChanged.emit(seconds);self.update_frame_at(seconds,True)
+        seconds=self.begin+self.timeline.value()/1000;self.positionChanged.emit(seconds)
         from .transcription_project import timestamp
         self.clock.setText(timestamp(seconds,True));self.waveform.position=self.timeline.value()/max(1,self.timeline.maximum());self.waveform.update()
         if self.device.opened and not self.playing:self.device.close()
@@ -288,15 +258,10 @@ class ReviewPlayer(QWidget):
         try:
             position=self.device.position();self.timeline.setValue(position)
             from .transcription_project import timestamp
-            seconds=self.begin+position/1000;self.clock.setText(timestamp(seconds,True)+' / '+timestamp(self.begin+self.duration,True));self.positionChanged.emit(seconds);self.update_frame_at(seconds)
+            seconds=self.begin+position/1000;self.clock.setText(timestamp(seconds,True)+' / '+timestamp(self.begin+self.duration,True));self.positionChanged.emit(seconds)
             self.waveform.position=position/max(1,self.timeline.maximum());self.waveform.update()
             if self.device.mode()!='playing':self.playing=False;self.timer.stop();self.play_button.setText(tr('Reproduzir'))
         except OSError as exc:self.fail(exc)
-    def update_frame_at(self,seconds,force=False):
-        if self.context and self.context['video'].is_file() and self.context['video'].suffix.lower() in ('.mp4','.mkv','.mov','.webm','.avi','.m4v'):
-            if force or abs(seconds-self.frame_time)>=2:
-                self.frame_time=seconds
-                if self.frame_button.isChecked():self.make_frame()
     def fail(self,error):
         self.stop();self.play_button.setEnabled(bool(self.selection_playable and self.context and self.context['audio'].is_file()))
         self.caption.setText(tr('Não foi possível reproduzir o trecho.')+' '+str(error))
@@ -306,13 +271,12 @@ class ReviewPlayer(QWidget):
         self.stop_button.setEnabled(False)
         if self.process:self.process.kill();self.process=None;self.generation+=1
     def close_player(self):
-        self.stop();self.generation+=1;self.frame_delay.stop()
-        if self.frame_process:self.frame_process.kill();self.frame_process=None
-        for path in (self.clip,self.frame):
+        self.stop();self.generation+=1;self.preview_delay.stop()
+        for path in (self.clip,):
             if path:path.unlink(missing_ok=True)
-        self.clip=None;self.frame=None;self.loaded_key=None;self.context=None
+        self.clip=None;self.loaded_key=None;self.context=None
         self.browser_button.hide()
-        self.image.clear();self.image.hide();self.frame_button.hide();self.waveform.peaks=[];self.waveform.update();self.context_note.hide()
+        self.waveform.peaks=[];self.waveform.update();self.context_note.hide()
         self.selection_playable=True
 
     def allow_playback(self,allowed):

@@ -1,3 +1,7 @@
+# 0.9.8 — estabilização visual e alinhamento parcial
+
+Base 77236ff preservada por v0.9.7-candidate e v0.9.8-prechange. Trabalho incremental em update/0.9.8; capturas antes/depois em data/review-098, apresentadas ao usuário antes da compilação final. Consultar RELEASE-0.9.8.md e checkpoints/v0.9.8/validation.json para estado técnico, testes e limites reais. Não confundir revisão técnica das capturas com aprovação humana. Modelos/ambientes e versões anteriores preservados; Companion, downloads e histórico sem mudança de implementação.
+
 # 0.9.7 — candidata de UX/UI de Transcrever
 
 Diretório exclusivo dist/HorizonteDownloader-0.9.7; base 2d8262c preservada. Tela existente adaptada, texto prioritário, revisão sem waveform estático duplicado, abas compactas que reutilizam os mesmos widgets/estado, nomes completos e ações próximas. Áudio nativo/offsets e dados originais mantidos; seleção sem precisão requer escolha explícita do timecode completo. Ler RELEASE-0.9.7.md. Nenhum motor, modelo, extrator, Companion, registro ou instalador atualizado. Candidata usa ambientes existentes nesta máquina e dados isolados.

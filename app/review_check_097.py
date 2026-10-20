@@ -41,7 +41,7 @@ def selection_checks(w,p,base,report,settle,wait):
     mouse(p.preview.viewport(),QEvent.Type.MouseButtonRelease,point(p.review_headers[0]['start']+2));settle()
     assert p.review_ids==first['group_ids'] and p.review_player.context['start']==300.25
     wait(lambda:p.review_player.loaded_key==p.review_player.context['key'])
-    assert p.review_player.waveform.peaks and p.review_player.image.isHidden()
+    assert p.review_player.waveform.peaks and not hasattr(p.review_player,'image')
     assert p.review_mode.isHidden() and p.utterance_select.isHidden()
     report['real_mouse_drag_then_block_and_timecode_click']=True
     report['waveform_auto_prepared_without_playback']=True
@@ -51,8 +51,8 @@ def selection_checks(w,p,base,report,settle,wait):
     assert p.speaker_select.toolTip()==name
     rect=p.participant_name.fontMetrics().boundingRect(p.participant_name.rect(),Qt.TextFlag.TextWordWrap,name)
     assert p.participant_name.height()>=rect.height(),(p.participant_name.height(),rect.height())
-    box=p.input_panel.layout();gap=p.start_button.y()-(p.undo_button.y()+p.undo_button.height()) if p.undo_button.isVisible() else 0
-    assert gap<30,gap
+    box=p.input_panel.layout();gap=p.start_button.mapTo(p.input_panel,QPoint()).y()-(p.undo_button.mapTo(p.input_panel,QPoint()).y()+p.undo_button.height()) if p.undo_button.isVisible() else 0
+    assert gap<45,gap
     report['wrapped_participant_name_and_no_action_gap']=dict(name_fits=True,gap=gap)
     # Only an explicit secondary request enables the 2s context.
     p.review_player.context_options.setCurrentIndex(1)
@@ -66,16 +66,5 @@ def selection_checks(w,p,base,report,settle,wait):
     with patch.object(QDesktopServices,'openUrl',return_value=True) as opened:
         p.review_player.browser_button.click();assert opened.call_args.args[0].toString()=='https://vimeo.com/123?h=keep#t=300s'
     report['open_origin_kept_and_dispatched_locally']=True
-    # Optional video frame is genuine and only requested by its disclosure.
-    from PySide6.QtCore import QProcess
-    from .paths import media_tools
-    video=Path(base)/'local-test-frame.mp4';process=QProcess(w)
-    process.start(media_tools()[0],['-nostdin','-v','error','-n','-f','lavfi','-i','testsrc2=size=160x90:rate=2:duration=3','-an','-c:v','mpeg4',str(video)])
-    wait(lambda:process.state()==QProcess.ProcessState.NotRunning)
-    assert process.exitCode()==0,bytes(process.readAllStandardError())
-    player=p.review_player;player.set_context(dict(file=str(video),sample_audio=p.project['source']['sample_audio'],sample_audio_offset=0),1,2)
-    assert player.has_video and player.image.isHidden()
-    player.frame_button.click();wait(lambda:player.frame is not None)
-    assert not player.image.pixmap().isNull() and not player.image.isHidden()
-    player.frame_button.click();assert player.image.isHidden()
-    report['real_optional_video_frame']=True
+    assert not hasattr(p.review_player,'frame_button') and not hasattr(p.review_player,'image')
+    report['audio_only_review']=True

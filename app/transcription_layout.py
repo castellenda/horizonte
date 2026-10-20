@@ -2,7 +2,7 @@
 from PySide6.QtCore import Qt,QRectF,QTimer
 from PySide6.QtGui import QColor,QPainter,QPen
 from PySide6.QtWidgets import (QWidget,QFrame,QVBoxLayout,QHBoxLayout,QGridLayout,
-    QBoxLayout,QLineEdit,QPlainTextEdit,QProgressBar,QScrollArea,QLabel,QTabWidget,QSizePolicy,QStyle,QStylePainter,QStyleOptionComboBox)
+    QBoxLayout,QLineEdit,QPlainTextEdit,QProgressBar,QScrollArea,QLabel,QTabWidget,QSizePolicy,QStyle,QStylePainter,QStyleOptionComboBox,QSplitter,QLayout)
 from .interface import label,button,compact
 from .selectors import ComboBox
 from .segmented import SourceSwitch
@@ -74,12 +74,16 @@ def build(page,window):
     p=page
     body=QWidget();body.setObjectName('mainPage');p.setWidget(body)
     p.page_box=box=QVBoxLayout(body);box.setContentsMargins(14,12,14,12);box.setSpacing(10)
-    p.columns=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.columns.setSpacing(10);box.addLayout(p.columns,1)
-    p.input_panel,form=frame();p.input_scroller=scroller(p.input_panel);p.columns.addWidget(p.input_scroller,5)
+    p.columns=QSplitter(Qt.Orientation.Horizontal);p.columns.setHandleWidth(10);p.columns.setChildrenCollapsible(False);box.addWidget(p.columns,1)
+    p.input_panel,form=frame('inputStack');p.input_scroller=scroller(p.input_panel);p.columns.addWidget(p.input_scroller)
+    form.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
     p.input_panel.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-    form.setSpacing(6);form.setContentsMargins(12,10,12,10);form.setAlignment(Qt.AlignmentFlag.AlignTop)
+    form.setSpacing(10);form.setContentsMargins(0,0,0,0);form.setAlignment(Qt.AlignmentFlag.AlignTop)
     p.page_title=label(tr('Transcrever'),'pageTitle');p.page_title.setStyleSheet('font-size:27px;font-weight:650;');form.addWidget(p.page_title)
     p.subtitle=label(tr('Converta vídeos em texto com IA de forma rápida e precisa.'),'pageSubtitle');p.subtitle.setWordWrap(True);p.subtitle.setStyleSheet('font-size:12px;');form.addWidget(p.subtitle)
+    p.source_card,source_form=frame();form.addWidget(p.source_card)
+    source_form.setContentsMargins(12,10,12,10);source_form.setSpacing(8)
+    p.input_stack=form;form=source_form
     form.addWidget(label(tr('1. Selecione a fonte'),'title'))
     p.source=SourceSwitch();form.addWidget(p.source,0,Qt.AlignmentFlag.AlignLeft)
     for control in p.source.buttons:control.setStyleSheet('QPushButton#sourceSegment{font-size:12px;padding:3px 4px;}')
@@ -96,7 +100,9 @@ def build(page,window):
     p.metadata=label(tr('Título, duração e plataforma aparecerão após a análise.'),'muted')
     p.metadata.setProperty('i18n_verbatim',True);p.metadata.setWordWrap(True);p.metadata.setMinimumWidth(0);form.addWidget(p.metadata)
     p.metadata.setStyleSheet('font-size:12px;padding:6px;border:1px solid #304b5b;border-radius:6px;background:#10202b;')
-    form.addSpacing(2);form.addWidget(label(tr('2. Configurações da transcrição'),'title'))
+    p.settings_card,form=frame();p.input_stack.addWidget(p.settings_card)
+    form.setContentsMargins(12,10,12,10);form.setSpacing(8)
+    form.addWidget(label(tr('2. Configurações da transcrição'),'title'))
     p.language=ContentCombo({None:'Automático','pt':'Português (Brasil)'});p.language.addItem(tr('Detectar idioma automaticamente'),None);p.language.addItem(tr('Português brasileiro'),'pt')
     p.device=ContentCombo({'auto':'Auto (GPU/CPU)','cuda':'GPU NVIDIA','cpu':'CPU'})
     for title,value in ((tr('Automático (GPU/CPU)'),'auto'),(tr('GPU NVIDIA (CPU alternativa)'),'cuda'),(tr('CPU'),'cpu')):p.device.addItem(title,value)
@@ -124,7 +130,8 @@ def build(page,window):
     form.addLayout(p.controls_grid)
     from .advanced_controls import build_options
     build_options(p,form)
-    form.addSpacing(2)
+    p.action_card,form=frame();p.input_stack.addWidget(p.action_card)
+    form.setContentsMargins(12,10,12,10);form.setSpacing(6)
     p.start_button=compact(button(tr('Transcrever'),'waveform',lambda:p.start('transcribe'),True),40);form.addWidget(p.start_button)
     p.start_button.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
     p.cancel_button=compact(button(tr('Cancelar'),'close',p.cancel),34);p.cancel_button.setEnabled(False)
@@ -136,8 +143,9 @@ def build(page,window):
     for control in (p.cancel_button,p.folder_button):control.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
     p.actions_row=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.actions_row.setSpacing(10)
     p.actions_row.addWidget(p.cancel_button,1);p.actions_row.addWidget(p.folder_button,1);form.addLayout(p.actions_row)
-    p.resume_button=compact(button(tr('Retomar tarefa'),'repeat',p.resume),36);form.addWidget(p.resume_button)
-    p.result_panel=QWidget();p.result_panel.setMinimumWidth(0);p.columns.addWidget(p.result_panel,7)
+    p.resume_button=compact(button(tr('Retomar tarefa'),'repeat',p.resume),34);form.addWidget(p.resume_button)
+    p.resume_button.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
+    p.result_panel=QWidget();p.result_panel.setMinimumWidth(0);p.columns.addWidget(p.result_panel)
     p.result_layout=result=QVBoxLayout(p.result_panel);result.setContentsMargins(0,0,0,0);result.setSpacing(8)
     p.operation,progress=frame('progressCard');result.addWidget(p.operation)
     p.operation.setStyleSheet('QProgressBar{min-height:6px;max-height:6px;border-radius:3px;} QProgressBar::chunk{border-radius:3px;}')
@@ -158,8 +166,8 @@ def build(page,window):
         state=label(tr('Aguardando'),'muted');state.setStyleSheet('font-size:11px;');content.addWidget(state);p.stage_labels.append(heading);p.stage_states.append(state)
     p.timing=label('','muted');p.timing.setWordWrap(True);p.timing.hide();status_box.addWidget(p.timing)
     p.processor_label=label('','muted');p.processor_label.setWordWrap(True);p.processor_label.hide()
-    p.results_row=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.results_row.setSpacing(14);result.addLayout(p.results_row,1)
-    p.text_card,text=frame();p.results_row.addWidget(p.text_card,7)
+    p.results_row=QSplitter(Qt.Orientation.Horizontal);p.results_row.setHandleWidth(10);result.addWidget(p.results_row,1)
+    p.text_card,text=frame();p.results_row.addWidget(p.text_card);p.results_row.setCollapsible(0,False)
     text.setContentsMargins(10,10,10,10);text.setSpacing(6)
     head=QHBoxLayout();p.text_title=label(tr('Texto transcrito'),'title');head.addWidget(p.text_title,1)
     p.copy_button=compact(button(tr('Copiar texto'),'file',p.copy_text),32);p.copy_button.setEnabled(False);head.addWidget(p.copy_button);text.addLayout(head)
@@ -170,7 +178,12 @@ def build(page,window):
     p.preview.textChanged.connect(lambda:p.copy_button.setEnabled(bool(p.preview.toPlainText())))
     from .advanced_controls import build_result
     build_result(p,text)
-    p.review_panel,review=frame();p.review_scroller=scroller(p.review_panel);p.results_row.addWidget(p.review_scroller,4)
+    p.review_panel,review=frame();p.review_panel.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Maximum)
+    p.review_holder=QWidget();holder=QVBoxLayout(p.review_holder);holder.setContentsMargins(0,0,0,0)
+    holder.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize);holder.setAlignment(Qt.AlignmentFlag.AlignTop)
+    holder.addWidget(p.review_panel)
+    p.review_scroller=scroller(p.review_holder);p.results_row.addWidget(p.review_scroller)
+    review.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
     review.setContentsMargins(10,10,10,10);review.setSpacing(6);review.setAlignment(Qt.AlignmentFlag.AlignTop)
     from .transcription_review import build_review
     build_review(p,review)
@@ -193,14 +206,13 @@ def build(page,window):
 def resize(page):
     p=page
     if not hasattr(p,'columns'):return
-    if hasattr(p,'expected_speakers'):p.expected_speakers.setSpecialValueText(tr('Automático'))
+    if hasattr(p,'expected_speakers'):p.expected_speakers.retranslate()
     if hasattr(p,'participant_name'):
         name=p.speaker_select.currentText();p.participant_name.setVisible(bool(name) and p.speaker_select.fontMetrics().horizontalAdvance(name)>max(20,p.speaker_select.width()-38))
     available=p.viewport().width();wide=available>=760;three=available>=1120
     compact_mode=not wide
     if compact_mode!=p.tabbed:
         if compact_mode:
-            p.columns.removeWidget(p.input_scroller);p.results_row.removeWidget(p.text_card);p.results_row.removeWidget(p.review_scroller)
             p.result_layout.removeWidget(p.operation);p.page_box.insertWidget(0,p.operation)
             for control,title in ((p.text_card,'Texto'),(p.review_scroller,'Revisão'),(p.input_scroller,'Configurações')):p.compact_tabs.addTab(control,tr(title))
             p.compact_tabs.setCurrentIndex(0 if getattr(p,'project',None) else 2)
@@ -219,14 +231,18 @@ def resize(page):
     p.operation.setVisible(not compact_mode or p.busy() or not getattr(p,'project',None))
     p.subtitle.setVisible(three);p.page_title.setToolTip(tr('Converta vídeos em texto com IA de forma rápida e precisa.'))
     p.layout_mode='three' if three else 'two' if wide else 'stack'
-    p.columns.setDirection(QBoxLayout.Direction.LeftToRight if wide else QBoxLayout.Direction.TopToBottom)
-    p.columns.setStretch(0,3 if three else 3 if wide else 0);p.columns.setStretch(1,10 if three else 6 if wide else 1)
-    p.input_scroller.setMinimumWidth(294 if wide else 0);p.input_scroller.setMaximumWidth(330 if wide else 16777215)
+    p.columns.setStretchFactor(0,0);p.columns.setStretchFactor(1,1)
+    p.input_scroller.setMinimumWidth(290 if wide else 0);p.input_scroller.setMaximumWidth(390 if wide else 16777215)
     p.input_scroller.setMinimumHeight(0);p.input_scroller.setMaximumHeight(16777215)
-    p.results_row.setDirection(QBoxLayout.Direction.LeftToRight if three else QBoxLayout.Direction.TopToBottom)
-    p.results_row.setStretch(0,7 if three else 1);p.results_row.setStretch(1,4 if three else 0)
-    p.review_scroller.setMinimumWidth(285 if three else 0);p.review_scroller.setMaximumWidth(360 if three else 16777215)
-    p.review_scroller.setMinimumHeight(190 if wide and not three else 0);p.review_scroller.setMaximumHeight(230 if wide and not three else 16777215)
+    mode='three' if three else 'two' if wide else 'stack'
+    p.results_row.setOrientation(Qt.Orientation.Horizontal if three else Qt.Orientation.Vertical)
+    p.results_row.setStretchFactor(0,1);p.results_row.setStretchFactor(1,0)
+    p.review_scroller.setMinimumWidth(285 if three else 0);p.review_scroller.setMaximumWidth(440 if three else 16777215)
+    p.review_scroller.setMinimumHeight(0);p.review_scroller.setMaximumHeight(16777215)
+    if getattr(p,'splitter_mode',None)!=mode:
+        p.splitter_mode=mode
+        if wide:p.columns.setSizes([320,max(400,available-330)])
+        p.results_row.setSizes([max(400,available-650),330] if three else [500,190])
     p.progress_contents.setDirection(QBoxLayout.Direction.LeftToRight)
     width=p.input_scroller.viewport().width();single=width<285
     p.participant_actions.removeWidget(p.rename_button);p.participant_actions.removeWidget(p.merge_button)
@@ -245,13 +261,12 @@ def resize(page):
     p.review_player.waveform.setFixedHeight(72 if three or compact_mode else 44)
     p.preview.setMinimumHeight(240 if three else 190)
     p.result_panel.setMinimumHeight(0)
-    p.input_panel.layout().setSpacing(5 if available<1220 else 6)
+    # Let Qt negotiate height-for-width and scroll the actual content. Cached
+    # maximum heights calculated during resize used stale folded geometries.
     for panel in (p.input_panel,p.review_panel):
         for heading in panel.findChildren(QLabel):
-            heading.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-            if heading.wordWrap() and heading.isVisibleTo(panel):heading.setMinimumHeight(max(0,heading.heightForWidth(heading.width())))
-        layout=panel.layout();height=layout.totalHeightForWidth(panel.width()) if layout.hasHeightForWidth() else layout.sizeHint().height()
-        panel.setMaximumHeight(max(layout.minimumSize().height(),height))
+            policy=heading.sizePolicy();policy.setHorizontalPolicy(QSizePolicy.Policy.Ignored)
+            policy.setHeightForWidth(heading.wordWrap());heading.setSizePolicy(policy)
     for combo in (p.language,p.device,p.output):
         combo.setStyleSheet('QComboBox{padding:4px 22px 4px 7px;font-size:12px;}')
         combo.setToolTip(message(combo.currentText()))

@@ -1,3 +1,7 @@
+# 0.9.8 — candidata incremental
+
+Antes da compilação final: executar tools/visual_check_098.py com estado isolado e apresentar capturas Qt reais em 1672×1000, 1100×800 e 850×650. Usar tools/build_code_update.py --version 0.9.8 --output-dir dist/HorizonteDownloader-0.9.8 somente após essa apresentação e validação integrada. Pipeline reutiliza dependências imutáveis por links NTFS; não reinstalar modelos, alterar runtime ML ou gerar instalador. Nome/metadados do EXE 0.9.8; não sobrescrever entregas anteriores. Validação compilada usa --review-check-098 e --integration-check-095 com configuração local, dados isolados e diretórios de QA novos para não sobrescrever projetos anteriores do próprio teste.
+
 # Build 0.9.7 — candidata incremental
 
 .venv\Scripts\python.exe tools/build_code_update.py --version 0.9.7 --output-dir dist/HorizonteDownloader-0.9.7. EXE HorizonteDownloader-0.9.7.exe, arquivo 0.9.7.0 e produto 0.9.7. Reutilizar _internal imutável por links NTFS e copiar advanced-runtime.json existente; traduções independentes. Launcher Abrir Horizonte 0.9.7.cmd. Não reconstruir instalador ou Companion; instalação/registros anteriores preservados. Não reutilizar 0.9.7 para uma nova entrega diferente, nem apagar pastas anteriores.

@@ -1,0 +1,18 @@
+{
+  "version": "0.9.8",
+  "phase": "source-visual-review-before-final-build",
+  "base_commit": "77236ff83420b4b09f9b94f283fa4b57bcd6e53a",
+  "unit": {
+    "total": 313,
+    "passed": 312,
+    "skipped": 1
+  },
+  "targeted_098": {
+    "total": 17,
+    "passed": 17
+  },
+  "public_platform_requests": 0,
+  "source_flows_passed": true,
+  "screens_presented_before_build": true,
+  "compiled": false
+}

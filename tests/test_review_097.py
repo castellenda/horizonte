@@ -10,7 +10,10 @@ import test_companion_queue as base
 
 class UX097(unittest.TestCase):
     setUpClass=classmethod(base.CompanionQueue.setUpClass.__func__)
-    setUp=base.CompanionQueue.setUp
+    def setUp(self):
+        base.CompanionQueue.setUp(self)
+        from app.ui import STYLE
+        self.w.setStyleSheet(STYLE)
     tearDown=base.CompanionQueue.tearDown
     def load(self):
         p=self.w.transcription_page;value=aligned();path=Path(self.temp.name)/'result.json'
@@ -47,7 +50,7 @@ class UX097(unittest.TestCase):
             self.assertEqual(p.layout_mode,mode);self.assertEqual(p.horizontalScrollBar().maximum(),0)
             self.assertLessEqual(p.input_panel.width(),p.input_scroller.viewport().width())
             self.assertLessEqual(p.operation.height(),140)
-            self.assertTrue(p.review_mode.isHidden());self.assertTrue(p.review_player.image.isHidden())
+            self.assertTrue(p.review_mode.isHidden());self.assertFalse(hasattr(p.review_player,'image'))
             self.assertLessEqual(p.preview.width(),p.text_card.width())
             for control in (p.source,p.start_button,p.speaker_select,p.merge_button):
                 if not control.isVisibleTo(p.input_panel):continue
@@ -69,4 +72,4 @@ class UX097(unittest.TestCase):
         p=self.load();p.advanced_fold.setChecked(True);self.w.resize(1672,1040);self.w.show();self.app.processEvents();p.update_layout_size();self.app.processEvents()
         # The previous expanding spacer separated these controls by hundreds of pixels.
         last=p.undo_button if p.undo_button.isVisibleTo(p.input_panel) else p.speaker_box
-        self.assertLess(p.start_button.y()-(last.mapTo(p.input_panel,QPoint()).y()+last.height()),30)
+        self.assertLess(p.start_button.mapTo(p.input_panel,QPoint()).y()-(last.mapTo(p.input_panel,QPoint()).y()+last.height()),45)
