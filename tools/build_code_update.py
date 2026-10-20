@@ -3,7 +3,7 @@
 This is a PyInstaller source build, never a binary patch. No payload is changed
 until the caller copies the newly compiled EXE and refreshes its manifest.
 """
-import argparse,hashlib,json,os,shutil,sys
+import argparse,hashlib,json,os,re,shutil,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -14,10 +14,16 @@ def inputs():
     return {p.relative_to(ROOT).as_posix():digest(p) for p in files if p.is_file()}
 before=inputs()
 parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dist/HorizonteDownloader-0.8.2')
-parser.add_argument('--version',choices=('0.8.2','0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5'),default='0.8.2')
-args=parser.parse_args();exe_version='0.9.3' if args.version in ('0.9.4','0.9.5') else args.version;distribution=(ROOT/args.output_dir).resolve()
+parser.add_argument('--version',default='0.8.2')
+args=parser.parse_args()
+if not re.fullmatch(r'\d+\.\d+(?:\.\d+)?',args.version):parser.error('Invalid numeric application version')
+modern=tuple(map(int,args.version.split('.')))>=(0,9,6)
+if modern and len(args.version.split('.'))!=3:parser.error('A new release requires major.minor.patch')
+if modern and subprocess.run(['git','show-ref','--verify','--quiet',f'refs/tags/v{args.version}-candidate'],cwd=ROOT).returncode==0:raise RuntimeError('This version was already checkpointed; use the next sequential version.')
+exe_version='0.9.3' if args.version in ('0.9.4','0.9.5') else args.version;distribution=(ROOT/args.output_dir).resolve()
 if not distribution.is_relative_to((ROOT/'dist').resolve()) or distribution==(ROOT/'dist').resolve():raise RuntimeError('Build output must be a distribution inside dist.')
-distribution.mkdir(parents=True,exist_ok=True)
+if modern and distribution.exists():raise RuntimeError('A release directory already exists. Never overwrite a delivered version.')
+distribution.mkdir(parents=True,exist_ok=not modern)
 def checkpoint_distribution():
     recorded=json.loads((ROOT/'CHECKPOINT.json').read_text(encoding='utf-8'))
     executable=(ROOT/recorded['executable']).resolve()
@@ -46,9 +52,9 @@ if not spec.is_file():spec=ROOT.parent/'HorizonteDownloader-0.8.2.spec'
 source=spec.read_text(encoding='utf-8')
 assert 'exclude_binaries=True' in source
 source=source[:source.index('coll = COLLECT(')]
-if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5'):
+if modern or args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5'):
     source=source.replace("name='HorizonteDownloader-0.8.2'",f"name='HorizonteDownloader-{exe_version}'")
-    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5') else '(0,9,0,1)').replace('(0,8,2,0)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if args.version in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5') else '(0,9,0,0)').replace('0.8.2.2',args.version+'.0' if args.version in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5') else '0.9.0.1').replace('0.8.2',args.version)
+    version=(ROOT/'installer/version_info.txt').read_text(encoding='utf-8').replace('(0,8,2,2)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if modern or args.version in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5') else '(0,9,0,1)').replace('(0,8,2,0)',str(tuple(map(int,args.version.split('.')))+(0,)).replace(' ','') if modern or args.version in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5') else '(0,9,0,0)').replace('0.8.2.2',args.version+'.0' if modern or args.version in ('0.9.1','0.9.2','0.9.3','0.9.4','0.9.5') else '0.9.0.1').replace('0.8.2',args.version)
     version=version.replace(f'HorizonteDownloader-{args.version}.exe',f'HorizonteDownloader-{exe_version}.exe')
     version_path=ROOT/f'build-native-host/version-{args.version}.txt';version_path.parent.mkdir(exist_ok=True)
     version_path.write_text(version,encoding='utf-8')

@@ -108,6 +108,7 @@ def execute(job):
             timecode_reference='original_source',input_title=source_info['metadata']['title'])
         project_source=dict(kind=job.get('source'),file=job.get('file'),sample_audio=str(work/'audio.wav'),
             sample_audio_offset=offset,original_identity=job.get('file_identity'),title=source_info['metadata']['title'])
+        if job.get('source')=='url':project_source['url']=job['url']
         project=create(doc,project_source,options,job['id'])
         project_dir=data_dir()/'transcription/projects'/job['id'];project_dir.mkdir(parents=True,exist_ok=True)
         immutable=project_dir/'original.json'

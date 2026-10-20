@@ -1,3 +1,7 @@
+# 0.9.6 — estabilização da revisão e política sequencial
+
+Base dcc88e6 / v0.9.5-transcription-review-candidate preservada; branch fix/0.9.6-review-sync. Entrega nova exclusiva dist/HorizonteDownloader-0.9.6/HorizonteDownloader-0.9.6.exe. Ler RELEASE-0.9.6.md. Contexto desligado por padrão; seleção por posições UTF-16 e tempos por palavra somente quando confiáveis; correções em camada separada e waveform por amplitude real. Modelos/ambientes e protocolos/IDs preservados. Sem instalador, execução em segundo plano ou atualização automática. Candidata isolada, não substitui a instalação/registro do Companion. Política permanente em AGENTS.md e RELEASE_VERSIONS.md.
+
 # 0.9.5 — nova interface e revisão funcional
 
 Base da correção yt-dlp bea8c49 preservada. Nova candidata em dist/HorizonteDownloader-0.9.5-transcription-review, três áreas com reorganização responsiva; texto único, seleção por ID/posição UTF-16, edição/desfazer/exportação sem repetir ML e player local com relógio real Windows. Arquivos originais/tempos/palavras preservados. Modo simples continua sem recursos ML extras, mas pode revisar seus segmentos existentes. URL simples retém áudio temporário próprio; o modo avançado continua na configuração já validada. Prévia de vídeo por quadros e áudio interno, sem QtMultimedia novo. Relatório e evidências em RELEASE-0.9.5-TRANSCRIPTION-REVIEW.md / checkpoints/v0.9.5-transcription-review. Sem instalador/registro/alteração Companion.

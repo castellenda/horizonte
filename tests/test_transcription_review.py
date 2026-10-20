@@ -43,9 +43,12 @@ class ReviewUI(unittest.TestCase):
     def load(self):
         p=self.w.transcription_page;value=example();path=Path(self.temp.name)/'result.json';data.save(value,path);p.load_project(path);return p
 
-    def test_click_inside_group_maps_to_individual_time_and_text(self):
+    def test_full_timecode_uses_group_and_internal_list_keeps_individual(self):
         p=self.load();second=next(s for s in p.review_spans if s['id']=='2')
         cursor=p.preview.textCursor();cursor.setPosition(second['start']+2);p.preview.setTextCursor(cursor)
+        self.assertEqual(p.review_ids,['1','2']);self.assertEqual(p.review_player.context['start'],300)
+        index=next(i for i in range(p.utterance_select.count()) if p.utterance_select.itemData(i)==['2'])
+        p.utterance_select.setCurrentIndex(index)
         self.assertEqual(p.review_ids,['2']);self.assertEqual(p.revision_text.toPlainText(),'Texto dois.')
         self.assertEqual(p.review_player.context['start'],301.5)
         all_index=next(i for i in range(p.utterance_select.count()) if p.utterance_select.itemData(i)==['1','2'])

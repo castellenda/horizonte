@@ -97,8 +97,9 @@ class AdvancedControls(ReviewControls):
                         self.correct_button,self.save_result_button,self.export_result_button):control.setEnabled(bool(self.project) and not busy)
         self.expected_speakers.setEnabled(self.identify_speakers.isChecked() and not busy)
         self.range_enabled.setEnabled((self.identify_speakers.isChecked() or self.include_timecodes.isChecked()) and not busy)
-        self.revision_text.setReadOnly(busy or len(self.review_ids)!=1)
-        self.apply_text_button.setEnabled(bool(self.project) and len(self.review_ids)==1 and not busy)
+        editable=bool(self.active_range or len(self.review_ids)==1)
+        self.revision_text.setReadOnly(busy or not editable)
+        self.apply_text_button.setEnabled(bool(self.project) and editable and not busy)
         self.utterance_select.setEnabled(bool(self.project) and not busy)
         context=self.review_player.context
         self.listen_button.setEnabled(bool(self.project) and not busy and bool(context and context['audio'].is_file()) and self.review_player.process is None)
@@ -156,7 +157,8 @@ class AdvancedControls(ReviewControls):
 
     def correct_speaker(self):
         if not self.project:return
-        self.review_cursor();identifiers=list(self.review_ids)
+        if self.active_range:self.revision_text.setFocus();return
+        identifiers=list(self.review_ids)
         if not identifiers:return
         if not self.project['document']['speakers']:
             self.focus_identifiers(identifiers);self.revision_text.setFocus();return

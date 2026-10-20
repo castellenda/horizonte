@@ -7,26 +7,33 @@ from .interface import label,button,compact
 from .selectors import ComboBox
 from .i18n import tr
 from . import transcription_project as data
+from . import review_selection as ranges
 from .review_player import ReviewPlayer
 from .paths import data_dir
 
-COLORS=('#B9A1E8','#70D2B4','#7EC6E4','#E6BC7C','#E49BAF')
+COLORS=('#E98ACF','#E6B65E','#70D2B4','#B9A1E8','#F49B80')
 
 
 class SpeakerHighlighter(QSyntaxHighlighter):
     def __init__(self,document):super().__init__(document);self.headers={}
     def highlightBlock(self,text):
-        for start,length,color in self.headers.get(self.currentBlock().blockNumber(),[]):
-            style=QTextCharFormat();style.setForeground(QColor(color));style.setFontWeight(600);self.setFormat(start,length,style)
+        for start,length,color,kind in self.headers.get(self.currentBlock().blockNumber(),[]):
+            style=QTextCharFormat();style.setForeground(QColor(color));style.setFontWeight(500 if kind=='timecode' else 600);style.setFontItalic(kind=='timecode');self.setFormat(start,length,style)
 
 
 def build_review(p,box):
     p.review_player=ReviewPlayer();box.addWidget(p.review_player)
     p.listen_button=p.review_player.play_button
     box.addWidget(label(tr('Fala selecionada'),'title'))
+    p.review_mode=ComboBox();p.review_mode.addItem(tr('Timecode completo'),'full');p.review_mode.addItem(tr('Trecho selecionado'),'selection')
+    p.review_mode.setMinimumWidth(0);p.review_mode.setFixedHeight(34);box.addWidget(p.review_mode)
+    p.review_mode.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
+    p.review_mode.setStyleSheet('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}')
+    p.internal_button=compact(button(tr('Falas internas'),'info',lambda:None),28);p.internal_button.setCheckable(True);box.addWidget(p.internal_button)
     p.utterance_select=ComboBox();p.utterance_select.setProperty('i18n_native_names',True);p.utterance_select.setMinimumWidth(0)
     p.utterance_select.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.utterance_select.setFixedHeight(36);box.addWidget(p.utterance_select)
-    p.utterance_select.setStyleSheet('QComboBox{padding:5px 24px 5px 8px;font-size:12px;}')
+    p.utterance_select.setStyleSheet('QComboBox{padding:5px 24px 5px 8px;font-size:12px;}');p.utterance_select.hide()
+    p.internal_button.toggled.connect(p.utterance_select.setVisible)
     p.selection_info=label(tr('Clique no texto para localizar uma fala.'),'muted');p.selection_info.setWordWrap(True);box.addWidget(p.selection_info)
     p.selection_info.setTextFormat(Qt.TextFormat.PlainText)
     p.revision_text=QPlainTextEdit();p.revision_text.setMinimumWidth(0);p.revision_text.setMinimumHeight(80);p.revision_text.setMaximumHeight(150)
@@ -37,6 +44,8 @@ def build_review(p,box):
     p.utterance_select.currentIndexChanged.connect(p.review_choice)
     p.review_player.positionChanged.connect(p.playback_position)
     p.preview.cursorPositionChanged.connect(p.review_cursor)
+    p.preview.selectionChanged.connect(p.review_cursor)
+    p.review_mode.currentIndexChanged.connect(p.review_mode_changed)
     p.revision_text.textChanged.connect(p.remember_draft)
 
 
@@ -53,6 +62,7 @@ class ReviewControls:
 
     def init_review(self):
         self.review_spans=[];self.review_headers=[];self.review_ids=[];self.review_group=[];self.review_drafts={};self.setting_review=False
+        self.active_range=None;self.range_drafts={}
         self.highlighter=SpeakerHighlighter(self.preview.document());self.review_player.play_button.clicked.disconnect()
         self.review_player.play_button.clicked.connect(self.listen_speaker)
         self.utterance_select.setEnabled(False);self.apply_text_button.setEnabled(False);self.revision_text.setReadOnly(True)
@@ -65,36 +75,67 @@ class ReviewControls:
         with QSignalBlocker(self.preview):self.preview.setPlainText(text)
         headers={}
         for item in self.review_headers:
-            block=self.preview.document().findBlock(item['start']);number=block.blockNumber();color='#7EC6E4'
+            block=self.preview.document().findBlock(item['start']);number=block.blockNumber();color='#62C5E8' if item['kind']=='timecode' else '#A8BDD0'
             if item['speaker_id']:color=COLORS[(int(item['speaker_id'].rsplit('_',1)[1])-1)%len(COLORS)]
-            headers.setdefault(number,[]).append((item['start']-block.position(),item['end']-item['start'],color))
+            headers.setdefault(number,[]).append((item['start']-block.position(),item['end']-item['start'],color,item['kind']))
         self.highlighter.headers=headers;self.highlighter.rehighlight();self.setting_review=False
+        self.active_range=None
         if selected:self.focus_identifiers(selected,scroll=False)
         elif self.review_spans:self.focus_identifiers([self.review_spans[0]['id']],scroll=False)
         self.preview.setToolTip(tr('Clique em uma fala para revisar e ouvir o trecho correspondente.'))
 
     def reset_review(self):
-        self.review_player.close_player();self.review_spans=[];self.review_headers=[];self.review_ids=[];self.review_group=[];self.review_drafts={}
+        self.review_player.close_player();self.review_spans=[];self.review_headers=[];self.review_ids=[];self.review_group=[];self.review_drafts={};self.active_range=None;self.range_drafts={}
         self.setting_review=True;self.utterance_select.clear();self.revision_text.clear();self.setting_review=False
         self.highlighter.headers={};self.preview.setExtraSelections([]);self.selection_info.setText(tr('Clique no texto para localizar uma fala.'))
         self.apply_text_button.setEnabled(False);self.utterance_select.setEnabled(False)
 
     def remember_draft(self):
+        if not self.setting_review and self.active_range:
+            key=tuple((p['id'],p['start'],p['end']) for p in self.active_range['parts'])
+            self.range_drafts[key]=(self.active_range,self.revision_text.toPlainText());return
         if not self.setting_review and len(self.review_ids)==1:
             self.review_drafts[self.review_ids[0]]=self.revision_text.toPlainText()
+
+    def review_mode_changed(self,*args):
+        if self.setting_review or not self.project:return
+        if self.review_mode.currentData()=='full' and self.review_group:self.focus_identifiers(list(self.review_group))
+        else:self.review_cursor()
+
+    def select_range(self,value):
+        if self.active_range==value:return
+        self.select_review(value['ids'],next(s['group_ids'] for s in self.review_spans if s['id']==value['ids'][0]),force=True)
+        self.active_range=value;self.setting_review=True
+        self.review_mode.setCurrentIndex(self.review_mode.findData('selection'))
+        self.revision_text.setPlainText(value['text']);self.revision_text.setReadOnly(self.busy());self.apply_text_button.setEnabled(not self.busy())
+        self.setting_review=False
+        note=tr('Tempos alinhados das palavras.') if value['precise'] else tr('Sem alinhamento confiável para esta seleção. Reprodução pelo intervalo das falas; edição exata preservada.')
+        self.selection_info.setText(data.timestamp(value['start'],True)+' → '+data.timestamp(value['end'],True)+'\n'+note)
+        self.review_player.set_context(self.project['source'],value['start'],value['end'])
+        self.preview.setExtraSelections([]) # Keep the user's native text selection intact.
 
     def review_cursor(self):
         if self.setting_review or not self.project or not self.review_spans:return
         cursor=self.preview.textCursor();start,end=cursor.selectionStart(),cursor.selectionEnd()
+        if not cursor.hasSelection():
+            header=next((h for h in self.review_headers if h['kind']=='timecode' and h['start']<=start<h['end']),None)
+            if header:
+                with QSignalBlocker(self.review_mode):self.review_mode.setCurrentIndex(self.review_mode.findData('full'))
+                self.select_review(list(header['group_ids']),list(header['group_ids']),force=True);return
+        if cursor.hasSelection():
+            value=ranges.selection(self.project,self.review_spans,start,end)
+            if value:self.select_range(value);return
         hits=[s for s in self.review_spans if (s['end']>start and s['start']<end)] if cursor.hasSelection() else []
         if not hits:
             hit=next((s for s in self.review_spans if s['start']<=start<=s['end']),None)
             if hit is None:hit=next((s for s in self.review_spans if s['group_start']<=start<=s['group_end']),self.review_spans[-1])
             hits=[hit]
-        self.select_review([s['id'] for s in hits],hits[0]['group_ids'])
+        identifiers=list(hits[0]['group_ids']) if self.review_mode.currentData()=='full' else [s['id'] for s in hits]
+        self.select_review(identifiers,hits[0]['group_ids'],force=self.active_range is not None)
 
-    def select_review(self,identifiers,group):
-        if identifiers==self.review_ids and group==self.review_group:return
+    def select_review(self,identifiers,group,force=False):
+        if not force and identifiers==self.review_ids and group==self.review_group:return
+        self.active_range=None
         self.review_ids=list(identifiers);self.review_group=list(group);self.setting_review=True
         self.utterance_select.clear();by_id={row['id']:row for row in self.project['document']['segments']}
         if len(group)>1:self.utterance_select.addItem(tr('Todas as falas do parágrafo'),list(group))
@@ -130,31 +171,44 @@ class ReviewControls:
     def focus_identifiers(self,identifiers,scroll=True):
         spans=[s for s in self.review_spans if s['id'] in identifiers]
         if not spans:return
-        self.setting_review=True;cursor=self.preview.textCursor();cursor.setPosition(min(s['start'] for s in spans));cursor.setPosition(max(s['end'] for s in spans),QTextCursor.MoveMode.KeepAnchor)
+        self.setting_review=True
+        with QSignalBlocker(self.review_mode):self.review_mode.setCurrentIndex(self.review_mode.findData('full'))
+        cursor=self.preview.textCursor();cursor.setPosition(min(s['start'] for s in spans));cursor.setPosition(max(s['end'] for s in spans),QTextCursor.MoveMode.KeepAnchor)
         if not scroll:cursor.clearSelection()
         self.preview.setTextCursor(cursor);self.setting_review=False
-        self.select_review(list(identifiers),spans[0]['group_ids']);self.highlight_identifiers(identifiers)
+        self.select_review(list(identifiers),spans[0]['group_ids'],force=True);self.highlight_identifiers(identifiers)
         if scroll:self.preview.ensureCursorVisible();self.ensureWidgetVisible(self.preview)
 
     def apply_review_text(self):
-        if not self.project or len(self.review_ids)!=1:return
+        if not self.project:return
         try:
+            if self.active_range:
+                value=self.active_range;ranges.replace(self.project,value,self.revision_text.toPlainText())
+                key=tuple((p['id'],p['start'],p['end']) for p in value['parts']);self.range_drafts.pop(key,None);self.active_range=None;self.review_change();return
+            if len(self.review_ids)!=1:return
             key=self.review_ids[0];data.edit_text(self.project,key,self.revision_text.toPlainText());self.review_drafts.pop(key,None);self.review_change()
         except ValueError as exc:self.status.setText(str(exc))
 
     def commit_review_drafts(self):
         if not self.project:return
+        # Validate and commit as a transaction: conflicting stale ranges never
+        # partially overwrite another pending edit or the saved project.
+        import copy
+        candidate=copy.deepcopy(self.project)
+        for value,text in self.range_drafts.values():
+            if text!=value['text']:ranges.replace(candidate,value,text)
         by_id={row['id']:row for row in self.project['document']['segments']}
         for identifier,text in self.review_drafts.items():
             if identifier in by_id and text!=data.text_for(self.project,by_id[identifier]) and not text.strip():raise ValueError(tr('Selecione uma fala e informe o texto.'))
-        changed=False
+        changed=bool(candidate['edits']!=self.project['edits'])
         for identifier,text in self.review_drafts.items():
-            if identifier in by_id and text.strip()!=data.text_for(self.project,by_id[identifier]):data.edit_text(self.project,identifier,text);changed=True
-        self.review_drafts={}
+            if identifier in by_id and text.strip()!=data.text_for(candidate,by_id[identifier]):data.edit_text(candidate,identifier,text);changed=True
+        self.project=candidate;self.review_drafts={};self.range_drafts={}
         if changed:self.render_project()
 
     def playback_position(self,seconds):
         if not self.project:return
+        if self.active_range:return # Playback must not destroy free selection.
         rows=[r for r in self.project['document']['segments'] if r['start']<=seconds<r['end']]
         if rows:self.highlight_identifiers([r['id'] for r in rows])
 

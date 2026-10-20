@@ -24,3 +24,19 @@ Whisper Turbo local. A mídia de revisão fica neste computador para reabrir e o
 Áudio local e prévia sincronizada.¦Local audio and synchronized preview.¦Audio local y vista previa sincronizada.¦Lokales Audio und synchronisierte Vorschau.
 Texto de revisão inválido.¦Invalid revision text.¦Texto de revisión no válido.¦Ungültiger Korrekturtext.
 No modo simples, os tempos vêm do reconhecimento; não há alinhamento adicional.¦In simple mode, times come from speech recognition; no additional alignment is performed.¦En el modo simple, los tiempos proceden del reconocimiento; no se realiza alineación adicional.¦Im einfachen Modus stammen die Zeiten aus der Spracherkennung; es erfolgt keine zusätzliche Ausrichtung.
+Timecode completo¦Full timecode¦Código de tiempo completo¦Vollständiger Zeitabschnitt
+Trecho selecionado¦Selected text¦Texto seleccionado¦Markierter Text
+Falas internas¦Internal utterances¦Intervenciones internas¦Interne Äußerungen
+Sem contexto¦No context¦Sin contexto¦Ohne Kontext
+Contexto de 2 segundos¦2 seconds of context¦Contexto de 2 segundos¦2 Sekunden Kontext
+Continuar após o intervalo¦Continue after interval¦Continuar después del intervalo¦Nach dem Zeitabschnitt fortsetzen
+Intervalo selecionado¦Selected interval¦Intervalo seleccionado¦Ausgewählter Zeitabschnitt
+Reprodução¦Playback¦Reproducción¦Wiedergabe
+Tempos alinhados das palavras.¦Aligned word times.¦Tiempos de palabras alineadas.¦Ausgerichtete Wortzeiten.
+Sem alinhamento confiável para esta seleção. Reprodução pelo intervalo das falas; edição exata preservada.¦No reliable alignment for this selection. Playback uses utterance times; text editing stays exact.¦Sin alineación fiable para esta selección. Se reproducirá el intervalo de las intervenciones; la edición sigue siendo exacta.¦Keine zuverlässige Ausrichtung für diese Auswahl. Wiedergabe anhand der Äußerungszeiten; Textbearbeitung bleibt exakt.
+A mídia disponível não cobre o intervalo selecionado.¦Available media does not cover the selected interval.¦El medio disponible no cubre el intervalo seleccionado.¦Die verfügbaren Medien decken den ausgewählten Zeitabschnitt nicht ab.
+A seleção mudou. Selecione o trecho novamente.¦The selection changed. Select the text again.¦La selección cambió. Seleccione el texto de nuevo.¦Die Auswahl hat sich geändert. Markieren Sie den Text erneut.
+VERSÃO 0.9.6¦VERSION 0.9.6¦VERSIÓN 0.9.6¦VERSION 0.9.6
+A mídia de origem foi alterada. Reabra o resultado com a mídia correta.¦Source media changed. Reopen the result with the correct media.¦El medio de origen cambió. Abra el resultado con el medio correcto.¦Das Quellmedium wurde verändert. Öffnen Sie das Ergebnis mit dem richtigen Medium erneut.
+Abrir na origem¦Open original page¦Abrir página original¦Originalseite öffnen
+O navegador controla a reprodução; não há parada automática no fim da seleção.¦The browser controls playback; it will not stop automatically at the end of the selection.¦El navegador controla la reproducción; no se detendrá automáticamente al final de la selección.¦Der Browser steuert die Wiedergabe; sie endet nicht automatisch am Ende der Auswahl.

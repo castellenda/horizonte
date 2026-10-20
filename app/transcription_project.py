@@ -60,7 +60,7 @@ def validate(project):
     for identifier,label in project['edits']['assignments'].items():
         if identifier not in ids or (label is not None and label not in speakers):raise ValueError('Correção de fala inválida.')
     for identifier,text in project['edits'].get('texts',{}).items():
-        if identifier not in ids or not isinstance(text,str) or not text.strip():raise ValueError('Texto de revisão inválido.')
+        if identifier not in ids or not isinstance(text,str):raise ValueError('Texto de revisão inválido.')
     return project
 
 
@@ -190,17 +190,19 @@ def render_review(project,speakers=True,timecodes=True,translate=lambda s:s):
     by_id={row['id']:row for row in project['document']['segments']}
     for group in groups(project):
         if chunks:chunks.append('\n\n');position+=2;blocks.append([])
-        prefix=[]
-        if timecodes:prefix.append('['+timestamp(group['start'],True)+' → '+timestamp(group['end'],True)+']')
+        prefix=[];pieces=[];header_position=position
+        if timecodes:
+            value='['+timestamp(group['start'],True)+' → '+timestamp(group['end'],True)+']'
+            prefix.append(value);pieces.append(dict(start=header_position,end=header_position+size(value),speaker_id=None,kind='timecode'));header_position+=size(value)+1
         if speakers:
             value=name(project,group['speaker_id'],translate)
             if group['ambiguous'] and group['candidates']:value+=' ('+' / '.join(dict.fromkeys(name(project,c['speaker_id'],translate) for c in group['candidates']))+')'
-            prefix.append(value+':')
+            prefix.append(value+':');pieces.append(dict(start=header_position,end=header_position+size(value+':'),speaker_id=group['speaker_id'] if not group['ambiguous'] else None,kind='speaker'))
         if group['overlap'] and (speakers or timecodes):prefix.append('['+translate('Sobreposição')+']')
         heading=' '.join(prefix)
         group_start=position
         if heading:
-            headers.append(dict(start=position,end=position+size(heading),speaker_id=group['speaker_id']))
+            headers.extend(dict(piece,group_ids=group['ids']) for piece in pieces)
             chunks.append(heading+' ');position+=size(heading)+1
         for index,identifier in enumerate(group['ids']):
             if index:chunks.append(' ');position+=1

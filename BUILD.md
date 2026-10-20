@@ -1,3 +1,7 @@
+# Build 0.9.6 — nome e metadados coerentes
+
+.venv\Scripts\python.exe tools/build_code_update.py --version 0.9.6 --output-dir dist/HorizonteDownloader-0.9.6. EXE HorizonteDownloader-0.9.6.exe, produto 0.9.6, arquivo 0.9.6.0; não usar o basename antigo. Diretório novo obrigatório; nenhuma entrega anterior sobrescrita. Recursos imutáveis reutilizados por links NTFS, traduções próprias e advanced-runtime.json aponta aos ambientes existentes. Não recompilar host, extensão, modelos ou instalador. O host histórico exige basename 0.9.3: ele não é redistribuído com configuração incompatível na candidata 0.9.6; instalação/registro atuais permanecem inalterados. Não renomear à mão o EXE para satisfazer o host. Uma futura promoção do Companion deve receber sua versão e testes próprios preservando IDs/protocolo.
+
 # Build 0.9.5 — revisão contextual
 
 Comando incremental: .venv\Scripts\python.exe tools/build_code_update.py --version 0.9.5 --output-dir dist/HorizonteDownloader-0.9.5-transcription-review. Recursos e host existentes do checkpoint verificado são reutilizados quando a antiga pasta temporária 0.8.1 não existir, sem recompor dependências. Recursos imutáveis por links NTFS; traduções independentes. Nenhum pacote instalado; áudio usa Windows winmm e FFmpeg já disponível. Copiar advanced-runtime.json com workspace absoluto existente; estado próprio em candidate-state. Basename legado HorizonteDownloader-0.9.3.exe, produto 0.9.5; usar o launcher Abrir Horizonte 0.9.5.cmd. Sem instalador, registro ou novo host.
