@@ -1,3 +1,5 @@
+Checkpoint final `v0.9.8.3-final`, com mesma candidata compilada. Treze referências históricas da 0.9.5 (duas candidatas) e 0.9.6 já ausentes foram registradas como indisponíveis, preservando hashes e tags; nenhuma exclusão/reconstrução ou alteração do binário.
+
 # 0.9.8.3 — polimento de revisão
 
 Validação final: 346 casos (345 aprovados/um skip), 69 regressões finais; EXE real com os quatro flags QA de revisão e cinco fluxos de inferência local, retomada, download e falha controlada aprovados. Uma compilação incremental, sem instalador. Candidata dist/HorizonteDownloader-0.9.8.3; pendente aprovação humana.

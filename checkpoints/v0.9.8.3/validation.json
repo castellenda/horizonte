@@ -749,5 +749,21 @@
   "diagnostics_note": "Fixed legacy ux0982 cafe-count expectation before compilation. All optional review flags passed inside this EXE; no external QA patch or second compilation.",
   "installer_generated": false,
   "models_changed": false,
-  "companion_changed": false
+  "companion_changed": false,
+  "unavailable_inherited_artifacts": [
+    "dist/HorizonteDownloader-0.9.5-url-fix/advanced-runtime.json",
+    "dist/HorizonteDownloader-0.9.5-url-fix/Abrir Horizonte 0.9.5.cmd",
+    "dist/HorizonteDownloader-0.9.5-url-fix/LEIA-ME-0.9.5.txt",
+    "dist/HorizonteDownloader-0.9.5-url-fix/HorizonteDownloader-0.9.3.exe",
+    "dist/HorizonteDownloader-0.9.5-transcription-review/advanced-runtime.json",
+    "dist/HorizonteDownloader-0.9.5-transcription-review/Abrir Horizonte 0.9.5.cmd",
+    "dist/HorizonteDownloader-0.9.5-transcription-review/LEIA-ME-0.9.5.txt",
+    "dist/HorizonteDownloader-0.9.5-transcription-review/HorizonteDownloader-0.9.3.exe",
+    "dist/HorizonteDownloader-0.9.6/advanced-runtime.json",
+    "dist/HorizonteDownloader-0.9.6/Abrir Horizonte 0.9.6.cmd",
+    "dist/HorizonteDownloader-0.9.6/LEIA-ME-0.9.6.txt",
+    "dist/HorizonteDownloader-0.9.6/HorizonteDownloader-0.9.6.exe.sha256",
+    "dist/HorizonteDownloader-0.9.6/HorizonteDownloader-0.9.6.exe"
+  ],
+  "unavailable_note": "13 inherited references in 0.9.5-url-fix, 0.9.5-transcription-review and 0.9.6 were absent during final verification. No operation in this task deleted them. Original hashes retained; old tags immutable. The current 0.9.8.2 and 0.9.8.3 EXEs passed hashes; no reconstruction or binary change."
 }
