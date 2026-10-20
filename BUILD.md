@@ -1,5 +1,7 @@
 # Build 0.9.8.3 — candidata incremental única
 
+Executada uma compilação de código (~33s). EXE e metadados 0.9.8.3 conferidos; 2.009 arquivos imutáveis reutilizados e traduções independentes. Fonte do manifesto/EXE anterior preservados. QA de revisão completa e inferência real passaram no próprio EXE; não foi necessário helper externo nem segunda compilação.
+
 Após fonte/áudio nativo/layout aprovados tecnicamente e capturas apresentadas: tools/build_code_update.py --version 0.9.8.3 --output-dir dist/HorizonteDownloader-0.9.8.3. Metadados e nome 0.9.8.3, launcher Abrir Horizonte 0.9.8.3.cmd, runtime avançado existente, recursos imutáveis por links NTFS. Sem instalador. QA --review-check-098 com ux097/ux0981/ux0982/ux0983 e caminhos atuais de resultados locais; a expectativa antiga de café no QA 0.9.8.2 foi corrigida nesta fonte antes da compilação. Não modificar a candidata após gerar.
 
 # Build 0.9.8.2 — candidata incremental única

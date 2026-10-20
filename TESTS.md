@@ -1,5 +1,7 @@
 # Testes 0.9.8.3 — controles e áudio nativo
 
+Resultado final compilado: --review-check-098 com todos os flags passou, inclusive ux0982 corrigido na fonte antes de compilar. --integration-check-095 com cinco casos simples/avançado URL HTTP local/arquivo, cancelar/retomar, download e falha de dependência passou. Fonte: 346 casos, um skip; 69 regressões de revisão após ajuste final de disposição e 11 específicos antes do build. Relatórios brutos em data/review-0983 e resumo em checkpoints/v0.9.8.3.
+
 11 testes em test_review_0983 (incluindo cinco de seleção herdados), 69 regressões de revisão no ajuste final. Suíte 346 executados/345 aprovados/um skip. Fonte: --review-check-098 com ux0983 exercita mouse QtGui, clique/arraste em pausa e reprodução, MCI/offset real, relógio e waveform, início/fim, contexto, ícones; atribuição real por botão a participantes renomeados, Manter indefinido, salvar/reset/reabrir/exportar/desfazer e outras falas intocadas. tools/visual_check_0983.py verifica quatro idiomas × três janelas, escalas Qt 100/125/150%, sem editar o resultado original. Escalas são emulação, não monitores físicos. Fonte antiga 0.9.6 da amostra foi removida fora desta tarefa; usa-se o resultado atual da 0.9.8.2 com áudio disponível e mesmos limites reais de seleção 103.711–108.909.
 
 # Validação 0.9.8.2 — busca, participantes e indicadores
