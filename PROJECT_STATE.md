@@ -1,3 +1,7 @@
+# 0.9.8.2 — busca e nomes inline
+
+Atualização incremental sobre v0.9.8.1-checkpoint, branch fix/0.9.8.2. Busca com contador, destaques, anterior/próxima/Enter/Shift+Enter sem mudar a seleção de revisão. Renomeação inline, grade adaptativa 1–4 e lista rolável sem limite de detecção. Tempo estimado e ícones vetoriais de retorno. Candidata exclusiva dist/HorizonteDownloader-0.9.8.2; detalhes e limites em RELEASE-0.9.8.2.md. Versões anteriores e ambientes/modelos preservados.
+
 # 0.9.8.1 — acabamento e edição integral
 
 Candidata incremental sobre 7b77b90. Ver RELEASE-0.9.8.1.md e checkpoints/v0.9.8.1. Edição integral de timecode por IDs internos, opções manuais 0..4 sem cortar resultados automáticos, controles reorganizados e anel maior, numa única compilação de código. Base/artefatos 0.9.8 preservados; não alterar motores ou modelos, Companion ou histórico.

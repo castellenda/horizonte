@@ -87,6 +87,14 @@ def icon(name, color='#a4b6ca', size=24):
         line(3,7,3,5); line(3,5,9,5); line(9,5,11,7); line(11,7,20,7)
     elif name=='play':
         polygon(p,[(7,4),(21,12),(7,20)],color)
+    elif name=='undo':
+        path=QPainterPath();path.moveTo(4.5,16)
+        path.cubicTo(7,24,22,21,20.5,11)
+        path.cubicTo(19.5,3,10,2,5,6.5);p.drawPath(path)
+        line(6.2,2.5,5,6.5);line(5,6.5,9.5,7.7)
+    elif name in ('previous','next'):
+        if name=='previous':line(12,19,12,5);line(7,10,12,5);line(12,5,17,10)
+        else:line(12,5,12,19);line(7,14,12,19);line(12,19,17,14)
     elif name=='repeat':
         p.drawArc(QRectF(4,4,16,16),-45*16,285*16); line(3,4,3,10); line(3,10,9,10)
     elif name=='redownload':

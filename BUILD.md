@@ -1,3 +1,7 @@
+# Build 0.9.8.2 — candidata incremental única
+
+Usar tools/build_code_update.py --version 0.9.8.2 --output-dir dist/HorizonteDownloader-0.9.8.2 após validação da fonte e apresentação das capturas reais. Metadados 0.9.8.2; launcher Abrir Horizonte 0.9.8.2.cmd. Dependências imutáveis por links NTFS, traduções independentes e advanced-runtime.json existente. Não compilar instalador/Companion/modelos. QA compilado --review-check-098 com ux0982=true, estado isolado e saída inédita.
+
 # Build 0.9.8.1 — correção de quatro campos
 
 Uma única candidata após testes locais: tools/build_code_update.py --version 0.9.8.1 --output-dir dist/HorizonteDownloader-0.9.8.1. Pipeline aceita versão principal de três campos ou correção de quatro; FileVersion/ProductVersion corretos (0.9.8.1). Reutilizar recursos imutáveis por links NTFS e advanced-runtime.json existente, sem instalador ou reconstrução pesada. Executar --review-check-098 com ux0981=true e --integration-check-095, dados isolados. Capturas antes da compilação e depois no EXE real; nenhuma alteração posterior no código sem nova validação.

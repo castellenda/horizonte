@@ -32,7 +32,7 @@ def build_review(p,box):
     p.review_mode.hide() # The text selection is the mode; no redundant selector.
     p.selection_kind=label(tr('Timecode completo'),'muted');p.selection_kind.setStyleSheet('font-size:12px;color:#55E2AB;');box.addWidget(p.selection_kind)
     p.selection_actions=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.selection_actions.setSpacing(6);box.addLayout(p.selection_actions)
-    p.full_range_button=compact(button(tr('Timecode completo'),'repeat',p.full_review_range),30)
+    p.full_range_button=compact(button(tr('Timecode completo'),'undo',p.full_review_range),30)
     p.internal_button=compact(button(tr('Selecionar fala'),'info',lambda:None),30);p.internal_button.setCheckable(True)
     for control in (p.full_range_button,p.internal_button):
         control.setMinimumWidth(0);control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.selection_actions.addWidget(control,1)
@@ -92,12 +92,16 @@ class ReviewControls:
         self.active_range=None
         if selected:self.focus_identifiers(selected,scroll=False)
         elif self.review_spans:self.focus_identifiers(self.review_spans[0]['group_ids'],scroll=False)
+        from .transcript_search import rebuild
+        rebuild(self)
         self.preview.setToolTip(tr('Clique em uma fala para revisar e ouvir o trecho correspondente.'))
 
     def reset_review(self):
         self.review_player.close_player();self.review_spans=[];self.review_headers=[];self.review_ids=[];self.review_group=[];self.review_drafts={};self.active_range=None;self.full_edit_range=None;self.range_drafts={}
         self.setting_review=True;self.utterance_select.clear();self.revision_text.clear();self.setting_review=False
-        self.highlighter.headers={};self.preview.setExtraSelections([]);self.selection_info.setText(tr('Clique no texto para localizar uma fala.'))
+        self.highlighter.headers={};self.search_hits=[];self.search_active=-1;self.review_highlights=[];self.preview.setExtraSelections([]);self.selection_info.setText(tr('Clique no texto para localizar uma fala.'))
+        from .transcript_search import present
+        present(self)
         self.apply_text_button.setEnabled(False);self.utterance_select.setEnabled(False)
         self.selection_kind.setText(tr('Timecode completo'));self.full_range_button.setEnabled(False)
 
@@ -144,7 +148,7 @@ class ReviewControls:
         self.selection_info.setText(note);self.selection_kind.setText(tr('Trecho selecionado'));self.full_range_button.show()
         self.review_player.set_context(self.project['source'],value['start'],value['end'])
         self.review_player.allow_playback(value['precise']);self.update_correction_state()
-        self.preview.setExtraSelections([]) # Keep the user's native text selection intact.
+        self.set_review_highlights([]) # Keep the user's native text selection intact.
 
     def review_cursor(self):
         if self.setting_review or not self.project or not self.review_spans:return
@@ -205,7 +209,7 @@ class ReviewControls:
             if span['id'] not in identifiers:continue
             choice=QTextEdit.ExtraSelection();cursor=QTextCursor(self.preview.document());cursor.setPosition(span['start']);cursor.setPosition(span['end'],QTextCursor.MoveMode.KeepAnchor)
             choice.cursor=cursor;choice.format.setBackground(QColor('#28434E'));selected.append(choice)
-        self.preview.setExtraSelections(selected)
+        self.set_review_highlights(selected)
 
     def focus_identifiers(self,identifiers,scroll=True):
         spans=[s for s in self.review_spans if s['id'] in identifiers]
@@ -258,9 +262,10 @@ class ReviewControls:
             if row:self.focus_identifiers([row['id']])
         self.review_player.toggle()
 
-    def find_in_text(self):
-        query=self.search_text.text().strip()
-        if not query:return
-        if not self.preview.find(query):
-            cursor=self.preview.textCursor();cursor.movePosition(QTextCursor.MoveOperation.Start);self.preview.setTextCursor(cursor);self.preview.find(query)
-        self.preview.ensureCursorVisible()
+    def set_review_highlights(self,selections):
+        from .transcript_search import review_highlights
+        review_highlights(self,selections)
+
+    def find_in_text(self,direction=1):
+        from .transcript_search import navigate
+        navigate(self,direction)

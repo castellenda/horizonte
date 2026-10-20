@@ -1,3 +1,7 @@
+# Validação 0.9.8.2 — busca, participantes e indicadores
+
+Novos contratos test_review_0982 / app.review_check_0982: busca somente no corpo falado, contador/realces, navegação circular, acentos/emoji/UTF-16, seleção de revisão preservada, índice após correção; Enter/Shift+Enter em teclado Qt; 1.500 falas; nomes inline por Enter/foco, nomes semelhantes, vazios/obsoletos, salvar/reabrir/exportar/desfazer, uniões antigas, 1/2/3/4/7 e 13 participantes sem truncar detecção. Quatro idiomas × três janelas e escalas Qt 100/125/150%, anel preservado, tempo estimado indisponível após conclusão. tools/visual_check_0982.py usa fixture identificada e resultado real aberto somente para leitura. Não alegar emulação como DPI físico ou aprovação humana. Resultados definitivos em checkpoints/v0.9.8.2/validation.json.
+
 # 0.9.8.1 — edição integral e controles
 
 test_review_0981: edição de timecode agregado por IDs, original imutável, frases repetidas, rascunhos, seleção livre, salvar/reabrir/exportar, manual 0..4 sem truncar sete participantes já existentes, pasta compartilhada/reabertura visível, alinhamento e pixels do 100% centralizados dentro do anel 72px. Seleção sem alteração ou vazia não habilita Corrigir fala. QA congelado correction_checks via --review-check-098/ux0981 exercita os controles reais sem QtTest no payload. Testes visuais em três janelas e escalas Qt 100/125/150%, quatro idiomas na revisão nativa. Não atribuir simulação de escala a monitores físicos nem usar capturas fictícias.

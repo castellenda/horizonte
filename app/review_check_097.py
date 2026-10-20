@@ -47,13 +47,11 @@ def selection_checks(w,p,base,report,settle,wait):
     report['waveform_auto_prepared_without_playback']=True
     name='Participante com nome completo bastante longo para conferir quebra de linha e leitura integral'
     data.rename(p.project,'speaker_01',name);p.render_project();p.advanced_fold.setChecked(True);settle();p.update_layout_size();settle()
-    assert p.participant_name.text()==name and not p.participant_name.isHidden()
-    assert p.speaker_select.toolTip()==name
-    rect=p.participant_name.fontMetrics().boundingRect(p.participant_name.rect(),Qt.TextFlag.TextWordWrap,name)
-    assert p.participant_name.height()>=rect.height(),(p.participant_name.height(),rect.height())
+    field=p.participant_fields['speaker_01']
+    assert field.text()==name and field.toolTip()==name and not field.isReadOnly()
     box=p.input_panel.layout();gap=p.start_button.mapTo(p.input_panel,QPoint()).y()-(p.undo_button.mapTo(p.input_panel,QPoint()).y()+p.undo_button.height()) if p.undo_button.isVisible() else 0
     assert gap<45,gap
-    report['wrapped_participant_name_and_no_action_gap']=dict(name_fits=True,gap=gap)
+    report['inline_participant_name_and_no_action_gap']=dict(name_fits=True,gap=gap)
     # Only an explicit secondary request enables the 2s context.
     p.review_player.context_options.setCurrentIndex(1)
     wait(lambda:p.review_player.loaded_key==p.review_player.context['key'])

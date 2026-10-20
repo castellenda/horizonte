@@ -68,8 +68,10 @@ class ReviewUI(unittest.TestCase):
     def test_plain_copy_and_search_do_not_require_model(self):
         p=self.load();p.view_speakers.setChecked(False);p.view_timecodes.setChecked(False)
         self.assertTrue(p.copy_text());self.assertNotIn('Locutor',self.app.clipboard().text())
+        previous=list(p.review_ids);selection=p.preview.textCursor().selectedText()
         p.search_text.setText('Outro participante');p.find_in_text()
-        self.assertEqual(p.review_ids,['3']);self.assertIn('Outro participante',p.preview.textCursor().selectedText())
+        self.assertEqual(p.review_ids,previous);self.assertEqual(len(p.search_hits),1)
+        self.assertEqual(p.preview.textCursor().selectedText(),selection)
 
     def test_simple_result_offers_visible_undo_without_participant_panel(self):
         p=self.w.transcription_page;p.task_id='b'*32
@@ -81,7 +83,8 @@ class ReviewUI(unittest.TestCase):
     def test_long_name_is_fully_available_in_wrapped_label(self):
         p=self.load();name='Participante com nome completo bastante longo para testar a apresentação'
         data.rename(p.project,'speaker_01',name);p.render_project();p.speaker_select.setCurrentIndex(p.speaker_select.findData('speaker_01'))
-        self.assertEqual(p.participant_name.text(),name);self.assertFalse(p.participant_name.isHidden());self.assertTrue(p.participant_name.wordWrap())
+        field=p.participant_fields['speaker_01']
+        self.assertEqual(field.text(),name);self.assertEqual(field.toolTip(),name);self.assertFalse(field.isReadOnly())
 
     def test_missing_media_disables_play_instead_of_offering_inert_action(self):
         p=self.load();self.assertFalse(p.listen_button.isEnabled())

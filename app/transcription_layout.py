@@ -147,7 +147,7 @@ def build(page,window):
     for control in (p.cancel_button,p.folder_button):control.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
     p.actions_row=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.actions_row.setSpacing(10)
     p.actions_row.addWidget(p.cancel_button,1);p.actions_row.addWidget(p.folder_button,1);form.addLayout(p.actions_row)
-    p.resume_button=compact(button(tr('Retomar tarefa'),'repeat',p.resume),34);form.addWidget(p.resume_button)
+    p.resume_button=compact(button(tr('Retomar tarefa'),'undo',p.resume),34);form.addWidget(p.resume_button)
     p.resume_button.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
     p.result_panel=QWidget();p.result_panel.setMinimumWidth(0);p.columns.addWidget(p.result_panel)
     p.result_layout=result=QVBoxLayout(p.result_panel);result.setContentsMargins(0,0,0,0);result.setSpacing(8)
@@ -176,8 +176,8 @@ def build(page,window):
     head=QHBoxLayout();p.text_title=label(tr('Texto transcrito'),'title');head.addWidget(p.text_title,1)
     p.reopen_button=compact(button('','folder',p.open_project),32);p.reopen_button.setToolTip(tr('Abrir resultado'));p.reopen_button.setAccessibleName(tr('Abrir resultado'));head.addWidget(p.reopen_button)
     p.copy_button=compact(button(tr('Copiar texto'),'file',p.copy_text),32);p.copy_button.setEnabled(False);head.addWidget(p.copy_button);text.addLayout(head)
-    p.search_text=QLineEdit();p.search_text.setMinimumWidth(0);p.search_text.setPlaceholderText(tr('Buscar no texto…'));p.search_text.setFixedHeight(34);p.search_text.returnPressed.connect(p.find_in_text);text.addWidget(p.search_text)
-    p.search_text.setStyleSheet('QLineEdit{padding:5px 8px;font-size:13px;}')
+    from .transcript_search import build as build_search
+    build_search(p,text)
     p.preview=QPlainTextEdit();p.preview.setReadOnly(True);p.preview.setPlaceholderText(tr('O texto transcrito aparecerá aqui.'));p.preview.setMinimumHeight(220)
     p.preview.setStyleSheet('QPlainTextEdit{padding:12px;font-size:14px;}');text.addWidget(p.preview,1)
     p.preview.textChanged.connect(lambda:p.copy_button.setEnabled(bool(p.preview.toPlainText())))
@@ -212,8 +212,10 @@ def resize(page):
     p=page
     if not hasattr(p,'columns'):return
     if hasattr(p,'expected_speakers'):p.expected_speakers.retranslate()
-    if hasattr(p,'participant_name'):
-        name=p.speaker_select.currentText();p.participant_name.setVisible(bool(name) and p.speaker_select.fontMetrics().horizontalAdvance(name)>max(20,p.speaker_select.width()-38))
+    if hasattr(p,'participant_fields'):p.layout_participants()
+    if hasattr(p,'search_hits'):
+        from .transcript_search import present
+        present(p)
     available=p.viewport().width();wide=available>=760;three=available>=1120
     compact_mode=not wide
     if compact_mode!=p.tabbed:
@@ -250,8 +252,6 @@ def resize(page):
         p.results_row.setSizes([max(400,available-650),360] if three else [500,190])
     p.progress_contents.setDirection(QBoxLayout.Direction.LeftToRight)
     width=p.input_scroller.viewport().width();single=width<285
-    p.participant_actions.removeWidget(p.rename_button);p.participant_actions.removeWidget(p.merge_button)
-    p.participant_actions.addWidget(p.rename_button,0,0);p.participant_actions.addWidget(p.merge_button,1 if width<310 else 0,0 if width<310 else 1)
     if getattr(p,'single_fields',None)!=single:
         p.single_fields=single
         for widget in p.fields:p.controls_grid.removeWidget(widget)

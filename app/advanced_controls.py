@@ -1,8 +1,8 @@
 """Compact advanced controls added to the existing transcription columns."""
 from pathlib import Path
-from PySide6.QtCore import Qt,QSize,QRect
+from PySide6.QtCore import Qt,QSize,QRect,QSignalBlocker
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QCheckBox,
-    QLineEdit,QFileDialog,QInputDialog,QSizePolicy,QStyledItemDelegate,QToolButton)
+    QLineEdit,QScrollArea,QFileDialog,QInputDialog,QSizePolicy,QStyledItemDelegate,QToolButton)
 from .interface import button,compact,label
 from .selectors import ComboBox
 from .i18n import tr,message
@@ -40,7 +40,7 @@ def build_options(p,form):
     outer=form
     p.advanced_fold=QToolButton();p.advanced_fold.setText(tr('Locutores e timecodes'));p.advanced_fold.setCheckable(True)
     p.advanced_fold.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon);p.advanced_fold.setArrowType(Qt.ArrowType.RightArrow);outer.addWidget(p.advanced_fold)
-    p.advanced_group=QWidget();p.advanced_group.setMinimumWidth(0);form=QVBoxLayout(p.advanced_group);form.setContentsMargins(0,0,0,0);form.setSpacing(5)
+    p.advanced_group=QWidget();p.advanced_group.setMinimumWidth(0);form=QVBoxLayout(p.advanced_group);form.setContentsMargins(0,0,0,0);form.setSpacing(5);form.setAlignment(Qt.AlignmentFlag.AlignTop)
     outer.addWidget(p.advanced_group);p.advanced_group.hide()
     p.advanced_fold.toggled.connect(p.advanced_group.setVisible)
     p.advanced_fold.toggled.connect(lambda shown:p.advanced_fold.setArrowType(Qt.ArrowType.DownArrow if shown else Qt.ArrowType.RightArrow))
@@ -66,23 +66,19 @@ def build_options(p,form):
     p.advanced_available=label('','muted');layout.addWidget(p.advanced_available)
     form.addWidget(box)
     p.speaker_box=QWidget();p.speaker_box.setMinimumWidth(0);speakers=QVBoxLayout(p.speaker_box);speakers.setContentsMargins(0,0,0,0);speakers.setSpacing(6)
+    speakers.setAlignment(Qt.AlignmentFlag.AlignTop)
+    p.speaker_box.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Maximum)
     speakers.addWidget(label(tr('Participantes detectados'),'fieldLabel'))
-    p.speaker_select=ComboBox();p.speaker_select.setMinimumWidth(0);p.speaker_select.setProperty('i18n_native_names',True)
-    p.speaker_select.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.speaker_select.setFixedHeight(34);speakers.addWidget(p.speaker_select)
-    p.speaker_select.setStyleSheet('QComboBox{padding:4px 26px 4px 8px;font-size:13px;}')
-    view=p.speaker_select.view();view.setWordWrap(True);view.setTextElideMode(Qt.TextElideMode.ElideNone);view.setUniformItemSizes(False);view.setItemDelegate(ParticipantDelegate(view))
-    p.participant_name=label('','muted');p.participant_name.setWordWrap(True);p.participant_name.setProperty('i18n_verbatim',True);speakers.addWidget(p.participant_name)
-    p.participant_name.setTextFormat(Qt.TextFormat.PlainText)
-    p.participant_name.setStyleSheet('font-size:13px;');p.participant_name.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
-    p.participant_name.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-    p.speaker_select.currentTextChanged.connect(p.speaker_select.setToolTip)
-    p.speaker_select.currentTextChanged.connect(p.participant_name.setText)
-    p.speaker_select.currentTextChanged.connect(lambda text:p.participant_name.setVisible(p.speaker_select.fontMetrics().horizontalAdvance(text)>max(20,p.speaker_select.width()-38)))
-    p.participant_actions=actions=QGridLayout();actions.setSpacing(4);speakers.addLayout(actions)
-    p.rename_button=compact(button(tr('Renomear'),'file',p.rename_speaker),30)
-    p.merge_button=compact(button(tr('Unir locutores'),'repeat',p.merge_speakers),30)
-    p.undo_button=compact(button(tr('Desfazer revisão'),'repeat',p.undo_review),30)
-    actions.addWidget(p.rename_button,0,0);actions.addWidget(p.merge_button,0,1)
+    # Retain the internal selector contract for assignment/legacy merge tools,
+    # but expose only stable-ID inline name fields in this card.
+    p.speaker_select=ComboBox(p.speaker_box);p.speaker_select.setProperty('i18n_native_names',True);p.speaker_select.hide()
+    p.participant_fields={};p.participant_grid=QGridLayout();p.participant_grid.setContentsMargins(0,0,0,0);p.participant_grid.setSpacing(6)
+    p.participant_content=QWidget();p.participant_content.setLayout(p.participant_grid)
+    p.participant_scroll=QScrollArea();p.participant_scroll.setWidgetResizable(True);p.participant_scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+    p.participant_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff);p.participant_scroll.setMinimumWidth(0);p.participant_scroll.setWidget(p.participant_content);speakers.addWidget(p.participant_scroll)
+    p.rename_button=compact(button(tr('Renomear'),'file',p.rename_speaker),30);p.rename_button.setParent(p.speaker_box);p.rename_button.hide()
+    p.merge_button=compact(button(tr('Unir locutores'),'repeat',p.merge_speakers),30);p.merge_button.setParent(p.speaker_box);p.merge_button.hide()
+    p.undo_button=compact(button(tr('Desfazer revisão'),'undo',p.undo_review),30)
     form.addWidget(p.speaker_box);p.speaker_box.hide()
     outer.addWidget(p.undo_button);p.undo_button.hide()
     for control in (p.identify_speakers,p.include_timecodes):control.toggled.connect(p.advanced_options_changed)
@@ -136,6 +132,7 @@ class AdvancedControls(ReviewControls):
         for control in (self.identify_speakers,self.include_timecodes,self.expected_speakers,self.range_enabled,self.range_start,self.range_end,self.reopen_button):control.setEnabled(not busy)
         for control in (self.speaker_select,self.rename_button,self.listen_button,self.merge_button,self.undo_button,
                         self.open_result_button,self.save_result_button,self.export_result_button):control.setEnabled(bool(self.project) and not busy)
+        for field in self.participant_fields.values():field.setEnabled(bool(self.project) and not busy)
         self.expected_speakers.setEnabled(self.identify_speakers.isChecked() and not busy)
         self.range_enabled.setEnabled((self.identify_speakers.isChecked() or self.include_timecodes.isChecked()) and not busy)
         self.update_correction_state()
@@ -151,7 +148,9 @@ class AdvancedControls(ReviewControls):
 
     def load_project(self,path):
         value=project_data.load(path)
-        if not self.project or self.project['id']!=value['id']:self.reset_review()
+        if not self.project or self.project['id']!=value['id']:
+            self.reset_review()
+            for field in self.participant_fields.values():field.setModified(False)
         self.project=value;self.project_path=Path(path)
         self.view_speakers.setChecked(bool(value['options'].get('speakers')))
         self.view_speakers.setEnabled(bool(value['document']['speakers']))
@@ -171,11 +170,50 @@ class AdvancedControls(ReviewControls):
         previous=self.speaker_select.currentData();self.speaker_select.clear()
         for identifier in project_data.active_speakers(self.project):self.speaker_select.addItem(project_data.name(self.project,identifier,tr),identifier)
         self.speaker_select.setCurrentIndex(max(0,self.speaker_select.findData(previous)))
+        self.refresh_participants()
         self.speaker_box.setVisible(bool(self.project['document']['speakers']))
         self.advanced_fold.setText(tr('Locutores e timecodes')+' ('+str(len(project_data.active_speakers(self.project)))+')')
         self.undo_button.setEnabled(bool(self.project['history']) and not self.busy())
         self.undo_button.setVisible(bool(self.project['history']))
         self.update_layout_size()
+
+    def layout_participants(self):
+        columns=2 if len(self.participant_fields)>1 and self.participant_scroll.viewport().width()>=260 else 1
+        if getattr(self,'participant_columns',None)==columns:return
+        self.participant_columns=columns
+        for field in self.participant_fields.values():self.participant_grid.removeWidget(field)
+        for n,field in enumerate(self.participant_fields.values()):self.participant_grid.addWidget(field,n//columns,n%columns)
+        for n in range(2):self.participant_grid.setColumnStretch(n,1 if n<columns else 0)
+        rows=(len(self.participant_fields)+columns-1)//columns
+        self.participant_scroll.setFixedHeight(min(4,rows)*40+2)
+
+    def refresh_participants(self):
+        identifiers=project_data.active_speakers(self.project)
+        for identifier in list(self.participant_fields):
+            if identifier not in identifiers:
+                field=self.participant_fields.pop(identifier);self.participant_grid.removeWidget(field);field.hide();field.deleteLater()
+        for identifier in identifiers:
+            name=project_data.name(self.project,identifier,tr)
+            if identifier not in self.participant_fields:
+                field=QLineEdit();field.setMinimumWidth(0);field.setFixedHeight(34);field.setStyleSheet('QLineEdit{padding:5px 8px;font-size:13px;}')
+                field.setProperty('i18n_verbatim',True);field.setProperty('speaker_id',identifier)
+                field.editingFinished.connect(lambda key=identifier:self.confirm_participant(key))
+                self.participant_fields[identifier]=field
+            field=self.participant_fields[identifier]
+            # Keep an unconfirmed edit when another participant is committed.
+            if not field.isModified():
+                with QSignalBlocker(field):field.setText(name);field.setProperty('confirmed_name',name)
+            field.setToolTip(name);field.setAccessibleName(name);field.setEnabled(not self.busy())
+        self.participant_columns=None;self.layout_participants()
+
+    def confirm_participant(self,identifier):
+        field=self.participant_fields.get(identifier)
+        if not field or not self.project or self.busy() or not field.isModified():return
+        current=project_data.name(self.project,identifier,tr);text=field.text().strip()
+        if text and current==field.property('confirmed_name') and text!=current:
+            project_data.rename(self.project,identifier,text);field.setModified(False);self.review_change()
+        else:
+            with QSignalBlocker(field):field.setText(current);field.setModified(False);field.setProperty('confirmed_name',current)
 
     def review_change(self):
         self.render_project();self.status.setText(tr('Revisão aplicada. Salve as alterações.'))

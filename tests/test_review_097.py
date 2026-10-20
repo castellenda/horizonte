@@ -63,10 +63,9 @@ class UX097(unittest.TestCase):
         for width in (1672,1100,850):
             self.w.resize(width,800);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
-            self.assertEqual(p.participant_name.text(),text);self.assertFalse(p.participant_name.isHidden())
-            rect=p.participant_name.fontMetrics().boundingRect(p.participant_name.rect(),Qt.TextFlag.TextWordWrap,text)
-            self.assertGreaterEqual(p.participant_name.height(),rect.height())
-            self.assertEqual(p.speaker_select.toolTip(),text)
+            field=p.participant_fields['speaker_01']
+            self.assertEqual(field.text(),text);self.assertFalse(field.isHidden())
+            self.assertEqual(field.toolTip(),text);self.assertGreaterEqual(field.width(),70)
 
     def test_actions_follow_options_without_stretch_gap(self):
         p=self.load();p.advanced_fold.setChecked(True);self.w.resize(1672,1040);self.w.show();self.app.processEvents();p.update_layout_size();self.app.processEvents()

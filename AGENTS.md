@@ -1,3 +1,7 @@
+# 0.9.8.2 — acabamento da transcrição
+
+Base 326343c / v0.9.8.1-checkpoint preservada em v0.9.8.2-prechange; branch fix/0.9.8.2. Busca somente nos corpos falados, offsets UTF-16 e destaques independentes da seleção/reprodução. Participantes editáveis por ID estável, confirmação Enter/foco somente quando modificados e sem sobrescrever nome desatualizado; lógica interna de uniões preservada, controles redundantes ocultos. Tempo estimado usa cálculo existente e travessão ao concluir. Ícone vetorial undo nas ações de retorno; repetição/download mantêm semântica distinta. Preservar cards, anel 72px, motores, modelos, Companion e versões anteriores. Uma candidata incremental, sem instalador. Consultar RELEASE-0.9.8.2.md.
+
 # 0.9.8.1 — correções pontuais
 
 Base 7b77b90 / v0.9.8-candidate preservada em v0.9.8.1-prechange; branch fix/0.9.8.1. Preservar cards aprovados. Timecodes completos agregam IDs internos: editar pela mesma camada de intervalos estruturais da seleção livre, sem alterar reconhecimento/timestamps/locutores. Corrigir fala à direita só habilita com alteração válida. Fonte e progresso alinhados estruturalmente; anel 72px com texto centrado pela geometria dos glifos. Escolhas manuais de locutores 0..4, sem truncar resultados automáticos. Rodapé com Abrir pasta/Salvar alterações/Exportar; reabrir projeto permanece no ícone junto a Copiar texto. Sem instalador, modelos/dependências novos, Companion ou exclusões. Ler RELEASE-0.9.8.1.md.

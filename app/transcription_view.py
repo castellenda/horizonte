@@ -202,8 +202,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
     def tick(self):
         self.timing.setVisible(bool(self.started))
         if self.started:
-            title=tr('Restante da etapa (estimado): ') if getattr(self,'current_advanced',False) else tr(' · Restante estimado: ').strip(' ·')+' '
-            self.timing.setText(tr('Tempo decorrido: ')+duration_label(time.monotonic()-self.started)+'\n'+title+(duration_label(self.eta) if self.eta is not None else '—'))
+            title=(tr('Tempo estimado')+': ')
+            self.timing.setText(tr('Tempo decorrido: ')+duration_label(time.monotonic()-self.started)+'\n'+title+(duration_label(self.eta) if self.eta is not None and not self.result else '—'))
 
     def read_error(self):
         if self.process:self.log.appendPlainText(message(bytes(self.process.readAllStandardError()).decode('utf-8','replace')))

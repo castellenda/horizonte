@@ -43,7 +43,7 @@ def build_interface(self, Collapsible):
     self.brand_mark=BrandMark(52); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignTop)
     names=QVBoxLayout(); names.setSpacing(0)
     names.addWidget(label('Horizonte','brandName')); names.addWidget(label('Downloader','brandSub'))
-    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.9.8.1'),'version')); brand.addLayout(names,1)
+    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.9.8.2'),'version')); brand.addLayout(names,1)
     sidebar.addLayout(brand); sidebar.addSpacing(38)
     navigation=QVBoxLayout(); navigation.setContentsMargins(16,0,16,0); navigation.setSpacing(10)
     self.nav_buttons={}; self.nav_group=QButtonGroup(self)
@@ -207,8 +207,8 @@ def build_interface(self, Collapsible):
     self.actions_layout=actions=QHBoxLayout(); actions.setSpacing(14)
     self.folder_button=button(tr('Abrir pasta'),'folder',self.open_folder,True); self.folder_button.setEnabled(False)
     self.open_button=button(tr('Reproduzir arquivo'),'play',self.open_file); self.open_button.setEnabled(False)
-    self.resume_button=button(tr('Retomar playlist'),'repeat',self.resume_playlist)
-    self.repeat_button=button(tr('Baixar novamente'),'repeat',self.redownload_current); self.repeat_button.setObjectName('repeat'); self.repeat_button.hide()
+    self.resume_button=button(tr('Retomar playlist'),'undo',self.resume_playlist)
+    self.repeat_button=button(tr('Baixar novamente'),'redownload',self.redownload_current); self.repeat_button.setObjectName('repeat'); self.repeat_button.hide()
     self.remove_current_button=button('','trash',self.remove_current_history)
     self.remove_current_button.setToolTip(tr('Remover este registro do histórico — o arquivo será mantido'))
     self.remove_current_button.setAccessibleName(tr('Remover este registro do histórico'))
@@ -284,7 +284,7 @@ def build_interface(self, Collapsible):
     self.about_page=QWidget(); self.about_page.setObjectName('mainPage')
     about=QVBoxLayout(self.about_page); about.setContentsMargins(30,26,30,24); about.setSpacing(20)
     about.addWidget(label(tr('Sobre'),'pageTitle')); about.addWidget(BrandMark(88))
-    about.addWidget(label('Horizonte Downloader 0.9.8.1','operationTitle'))
+    about.addWidget(label('Horizonte Downloader 0.9.8.2','operationTitle'))
     description=label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs.\n'
