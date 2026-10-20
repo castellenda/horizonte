@@ -157,7 +157,7 @@ def build(page,window):
     p.progress_row=QHBoxLayout();p.progress_row.setSpacing(12);progress.addLayout(p.progress_row)
     p.ring=ProgressRing();p.ring_value=0;p.progress_row.addWidget(p.ring,0,Qt.AlignmentFlag.AlignVCenter)
     p.progress_contents=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.progress_contents.setSpacing(14);p.progress_row.addLayout(p.progress_contents,1)
-    status_box=QVBoxLayout();p.progress_contents.addLayout(status_box,4)
+    status_box=QVBoxLayout();status_box.setSpacing(4);status_box.setAlignment(Qt.AlignmentFlag.AlignVCenter);p.progress_contents.addLayout(status_box,4)
     p.status=label(tr('Pronto para transcrever'),'operationTitle');p.status.setWordWrap(True);p.status.setMinimumWidth(0);p.status.setStyleSheet('font-size:14px;font-weight:600;');status_box.addWidget(p.status)
     content=QVBoxLayout();content.setSpacing(2);p.progress_contents.addLayout(content,6)
     p.audio_label=label('Extração de áudio: 0%','fieldLabel');p.audio_label.hide()
@@ -168,7 +168,7 @@ def build(page,window):
         row=QHBoxLayout();heading=label(title.rstrip(': '),'fieldLabel');heading.setStyleSheet('font-size:12px;');heading.setWordWrap(True);row.addWidget(heading,1);row.addWidget(percent);content.addLayout(row)
         bar.setRange(0,100);bar.setValue(0);bar.setTextVisible(False);bar.setFixedHeight(10);content.addWidget(bar)
         state=label(tr('Aguardando'),'muted');state.setStyleSheet('font-size:11px;');content.addWidget(state);p.stage_labels.append(heading);p.stage_states.append(state)
-    p.timing=label('','muted');p.timing.setWordWrap(True);p.timing.hide();status_box.addWidget(p.timing)
+    p.timing=label('','muted');p.timing.setStyleSheet('font-size:12px;');p.timing.setWordWrap(True);p.timing.hide();status_box.addWidget(p.timing)
     p.processor_label=label('','muted');p.processor_label.setWordWrap(True);p.processor_label.hide()
     p.results_row=QSplitter(Qt.Orientation.Horizontal);p.results_row.setHandleWidth(10);result.addWidget(p.results_row,1)
     p.text_card,text=frame();p.results_row.addWidget(p.text_card);p.results_row.setCollapsible(0,False)
@@ -179,7 +179,7 @@ def build(page,window):
     from .transcript_search import build as build_search
     build_search(p,text)
     p.preview=QPlainTextEdit();p.preview.setReadOnly(True);p.preview.setPlaceholderText(tr('O texto transcrito aparecerá aqui.'));p.preview.setMinimumHeight(220)
-    p.preview.setStyleSheet('QPlainTextEdit{padding:12px;font-size:14px;}');text.addWidget(p.preview,1)
+    p.preview.setStyleSheet('QPlainTextEdit{padding:12px;font-size:14px;selection-background-color:#28434E;selection-color:#EEF5FA;}');text.addWidget(p.preview,1)
     p.preview.textChanged.connect(lambda:p.copy_button.setEnabled(bool(p.preview.toPlainText())))
     from .advanced_controls import build_result
     build_result(p,text)
@@ -264,8 +264,8 @@ def resize(page):
     p.choose_button.setText(tr('Escolher pasta') if not wide and width>=500 else '')
     p.heading.setMaximumWidth(max(280,p.input_scroller.width()))
     p.ring.setFixedSize(72,72)
-    selection_width=2*max(p.full_range_button.sizeHint().width(),p.internal_button.sizeHint().width())+p.selection_actions.spacing()+24
-    p.selection_actions.setDirection(QBoxLayout.Direction.TopToBottom if p.review_scroller.viewport().width()<selection_width else QBoxLayout.Direction.LeftToRight)
+    from .speaker_assignment import reflow
+    reflow(p)
     stacked=p.text_card.width()<430
     if getattr(p,'stacked_result_actions',None)!=stacked:
         p.stacked_result_actions=stacked

@@ -87,6 +87,8 @@ def icon(name, color='#a4b6ca', size=24):
         line(3,7,3,5); line(3,5,9,5); line(9,5,11,7); line(11,7,20,7)
     elif name=='play':
         polygon(p,[(7,4),(21,12),(7,20)],color)
+    elif name=='pause':
+        p.setPen(Qt.PenStyle.NoPen);p.setBrush(QColor(color));p.drawRoundedRect(QRectF(6,4,4,16),1,1);p.drawRoundedRect(QRectF(14,4,4,16),1,1)
     elif name=='undo':
         path=QPainterPath();path.moveTo(4.5,16)
         path.cubicTo(7,24,22,21,20.5,11)

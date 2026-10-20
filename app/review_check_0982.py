@@ -21,7 +21,7 @@ def usability_checks(w,p,base,report,settle):
     assert (p.preview.textCursor().anchor(),p.preview.textCursor().position())==selection
     assert p.active_range==review and p.review_player.context['key']==context and p.revision_text.toPlainText()==draft
     extras=p.preview.extraSelections();assert extras[-1].format.background().color()!=extras[-2].format.background().color()
-    for query,total in (('único',1),('café',2),('sem_resultado_0982',0),('00:05',0),('Locutor',0)):
+    for query,total in (('único',1),('café',sum(data.text_for(p.project,r).casefold().count('café') for r in p.project['document']['segments'])),('sem_resultado_0982',0),('00:05',0),('Locutor',0)):
         p.search_text.setText(query);assert len(p.search_hits)==total,(query,p.search_hits)
     p.search_text.setText('🙂');assert len(p.search_hits)==1
     a,b=p.search_hits[0];assert b-a==2

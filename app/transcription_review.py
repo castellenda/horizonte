@@ -25,31 +25,32 @@ def build_review(p,box):
     p.review_player=ReviewPlayer();box.addWidget(p.review_player)
     p.listen_button=p.review_player.play_button
     box.addWidget(label(tr('Fala selecionada'),'title'))
+    p.selection_timecode=label('—','muted');p.selection_timecode.setProperty('i18n_verbatim',True);p.selection_timecode.setStyleSheet('font-size:12px;font-style:italic;color:#62C5E8;');p.selection_timecode.setTextFormat(Qt.TextFormat.PlainText);box.addWidget(p.selection_timecode)
     p.review_mode=ComboBox();p.review_mode.addItem(tr('Timecode completo'),'full');p.review_mode.addItem(tr('Trecho selecionado'),'selection')
     p.review_mode.setMinimumWidth(0);p.review_mode.setFixedHeight(34);box.addWidget(p.review_mode)
     p.review_mode.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
     p.review_mode.setStyleSheet('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}')
     p.review_mode.hide() # The text selection is the mode; no redundant selector.
-    p.selection_kind=label(tr('Timecode completo'),'muted');p.selection_kind.setStyleSheet('font-size:12px;color:#55E2AB;');box.addWidget(p.selection_kind)
+    p.selection_kind=label(tr('Timecode completo'),'muted');p.selection_kind.setStyleSheet('font-size:11px;color:#A8BDD0;');box.addWidget(p.selection_kind)
     p.selection_actions=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.selection_actions.setSpacing(6);box.addLayout(p.selection_actions)
     p.full_range_button=compact(button(tr('Timecode completo'),'undo',p.full_review_range),30)
-    p.internal_button=compact(button(tr('Selecionar fala'),'info',lambda:None),30);p.internal_button.setCheckable(True)
-    for control in (p.full_range_button,p.internal_button):
-        control.setMinimumWidth(0);control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.selection_actions.addWidget(control,1)
+    p.full_range_button.setMinimumWidth(0);p.full_range_button.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.selection_actions.addWidget(p.full_range_button,1)
+    # Internal utterance data/choice API remains; the redundant button is gone.
     p.utterance_select=ComboBox();p.utterance_select.setProperty('i18n_native_names',True);p.utterance_select.setMinimumWidth(0)
     p.utterance_select.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.utterance_select.setFixedHeight(36);box.addWidget(p.utterance_select)
     p.utterance_select.setStyleSheet('QComboBox{padding:5px 24px 5px 8px;font-size:12px;}');p.utterance_select.hide()
-    p.internal_button.toggled.connect(p.utterance_select.setVisible)
     p.selection_info=label(tr('Clique no texto para localizar uma fala.'),'muted');p.selection_info.setWordWrap(True);box.addWidget(p.selection_info)
     p.selection_info.setTextFormat(Qt.TextFormat.PlainText)
+    p.selection_speaker=label('','muted');p.selection_speaker.setProperty('i18n_verbatim',True);p.selection_speaker.setTextFormat(Qt.TextFormat.PlainText);box.addWidget(p.selection_speaker)
     p.revision_text=QPlainTextEdit();p.revision_text.setMinimumWidth(0);p.revision_text.setMinimumHeight(80);p.revision_text.setMaximumHeight(150)
     p.revision_text.setPlaceholderText(tr('Texto da fala selecionada'));box.addWidget(p.revision_text)
-    p.revision_text.setStyleSheet('QPlainTextEdit{padding:8px;font-size:13px;}')
+    p.revision_text.setStyleSheet('QPlainTextEdit{padding:8px;font-size:13px;background:#0D1620;border:1px solid #30465B;}QPlainTextEdit:focus{border-color:#30465B;}')
     p.apply_text_button=compact(button(tr('Corrigir fala'),'file',p.apply_review_text),34);box.addWidget(p.apply_text_button)
     p.review_hint=label(tr('Selecione palavras para corrigir. Os tempos originais são preservados.'),'muted');p.review_hint.setWordWrap(True);p.review_hint.setStyleSheet('font-size:11px;');box.addWidget(p.review_hint)
     p.revision_text.setMinimumHeight(64);p.revision_text.setMaximumHeight(100)
     p.selection_info.setStyleSheet('font-size:12px;')
-    p.internal_button.setToolTip(tr('Revisão detalhada dos segmentos reconhecidos dentro do bloco.'))
+    from .speaker_assignment import build as build_assignment
+    build_assignment(p,box)
     p.utterance_select.currentIndexChanged.connect(p.review_choice)
     p.review_player.positionChanged.connect(p.playback_position)
     p.preview.cursorPositionChanged.connect(p.review_cursor)
@@ -103,7 +104,11 @@ class ReviewControls:
         from .transcript_search import present
         present(self)
         self.apply_text_button.setEnabled(False);self.utterance_select.setEnabled(False)
+        self.selection_timecode.setText('—');self.selection_speaker.clear();self.assignment_box.hide();self.assignment_state=None;self.assignment_signature=None
         self.selection_kind.setText(tr('Timecode completo'));self.full_range_button.setEnabled(False)
+
+    def show_selection_time(self,start,end,precise=True):
+        self.selection_timecode.setText('['+data.timestamp(start,True)+' → '+data.timestamp(end,True)+']' if precise else tr('Timecode indisponível para esta seleção.'))
 
     def edit_selection(self):
         return self.active_range or self.full_edit_range
@@ -117,6 +122,8 @@ class ReviewControls:
         text=self.revision_text.toPlainText()
         self.apply_text_button.setEnabled(bool(editable and text.strip() and text!=value['text']))
         self.full_range_button.setEnabled(bool(self.project and self.review_group and not self.busy()))
+        from .speaker_assignment import refresh
+        refresh(self)
 
     def remember_draft(self):
         if self.setting_review:return
@@ -145,7 +152,8 @@ class ReviewControls:
         self.revision_text.setPlainText(self.range_drafts.get(key,(None,value['text']))[1])
         self.setting_review=False
         note=(tr('Limites alinhados; há palavras intermediárias sem alinhamento confiável.') if value.get('partial') else tr('Tempos alinhados das palavras.')) if value['precise'] else tr('Sem alinhamento confiável. Para ouvir, escolha Timecode completo.')
-        self.selection_info.setText(note);self.selection_kind.setText(tr('Trecho selecionado'));self.full_range_button.show()
+        self.selection_info.setText(note);self.selection_info.show();self.selection_kind.setText(tr('Trecho selecionado'));self.full_range_button.show()
+        self.show_selection_time(value['start'],value['end'],value['precise'])
         self.review_player.set_context(self.project['source'],value['start'],value['end'])
         self.review_player.allow_playback(value['precise']);self.update_correction_state()
         self.set_review_highlights([]) # Keep the user's native text selection intact.
@@ -189,7 +197,22 @@ class ReviewControls:
         info=' / '.join(names)
         if any(r.get('overlap') for r in rows):info+=' · '+tr('Sobreposição')
         if any(r.get('ambiguous') and r['id'] not in self.project['edits']['assignments'] for r in rows) and tr('Locutor indefinido') not in names:info+=' · '+tr('Locutor indefinido')
-        self.selection_info.setText(info)
+        from .speaker_assignment import color
+        labels=[];colors=[]
+        for row in rows:
+            sid=data.effective(self.project,row);unresolved=row.get('ambiguous') and row['id'] not in self.project['edits']['assignments']
+            name=data.name(self.project,sid,tr)
+            if unresolved:
+                name=tr('Locutor indefinido')
+                candidates=list(dict.fromkeys(data.name(self.project,c['speaker_id'],tr) for c in row.get('candidates',[])))
+                if candidates:name+=' ('+' / '.join(candidates)+')'
+            labels.append(name);colors.append(color(None if unresolved else sid))
+        self.selection_speaker.setText(' / '.join(dict.fromkeys(labels)))
+        self.selection_speaker.setStyleSheet('font-size:12px;color:'+(colors[0] if len(set(colors))==1 else '#A8BDD0')+';')
+        self.selection_info.setText(tr('Sobreposição') if any(r.get('overlap') for r in rows) else '')
+        self.selection_info.setVisible(bool(self.selection_info.text()))
+        self.show_selection_time(start,end)
+
         self.full_edit_range=ranges.complete(self.project,identifiers)
         key=tuple((part['id'],part['start'],part['end']) for part in self.full_edit_range['parts'])
         content=self.range_drafts.get(key,(None,self.full_edit_range['text']))[1]

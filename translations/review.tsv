@@ -65,3 +65,12 @@ Tempo estimado¦Estimated time¦Tiempo estimado¦Geschätzte Zeit
 0 resultados¦0 results¦0 resultados¦0 Ergebnisse
 Ocorrência anterior¦Previous occurrence¦Coincidencia anterior¦Vorheriger Treffer
 Próxima ocorrência¦Next occurrence¦Siguiente coincidencia¦Nächster Treffer
+
+Processar trecho selecionado¦Process selected interval¦Procesar intervalo seleccionado¦Ausgewählten Abschnitt verarbeiten
+Definir locutor¦Assign speaker¦Definir hablante¦Sprecher zuweisen
+Escolha o locutor correto para este trecho.¦Choose the correct speaker for this utterance.¦Elige el hablante correcto para este fragmento.¦Wählen Sie den richtigen Sprecher für diese Äußerung.
+Manter indefinido¦Keep unidentified¦Mantener sin identificar¦Unbestimmt lassen
+Aplicar correção de locutor¦Apply speaker correction¦Aplicar corrección de hablante¦Sprecherkorrektur anwenden
+Para definir o locutor, selecione o timecode completo.¦To assign a speaker, select the full timecode.¦Para definir el hablante, selecciona el timecode completo.¦Wählen Sie zum Zuweisen den ganzen Timecode aus.
+Timecode indisponível para esta seleção.¦Timecode unavailable for this selection.¦Timecode no disponible para esta selección.¦Für diese Auswahl ist kein Timecode verfügbar.
+Clique ou arraste para navegar no intervalo disponível.¦Click or drag to seek within the available interval.¦Haz clic o arrastra para navegar en el intervalo disponible.¦Klicken oder ziehen Sie innerhalb des verfügbaren Intervalls.

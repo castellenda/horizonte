@@ -90,6 +90,9 @@ def run(config):
         if cfg.get('ux0982'):
             from .review_check_0982 import usability_checks
             usability_checks(w,p,base,report,settle)
+        if cfg.get('ux0983'):
+            from .review_check_0983 import refinement_checks
+            refinement_checks(w,p,base,report,settle,wait)
         # Existing real podcast result is read-only; inspect media/timing without ML.
         if cfg.get('project'):
             existing=data.load(cfg['project']);copy_path=base/'existing-project.json';data.save(existing,copy_path);p.load_project(copy_path)

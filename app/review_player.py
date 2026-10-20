@@ -1,7 +1,7 @@
 """Local, asynchronous audio review. Existing FFmpeg + Windows MCI only."""
 import array,ctypes,os,uuid,wave
 from pathlib import Path
-from PySide6.QtCore import QProcess,QTimer,Qt,Signal,QPointF
+from PySide6.QtCore import QProcess,QTimer,Qt,Signal,QPointF,QSignalBlocker
 from PySide6.QtGui import QPainter,QColor,QPen
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QSlider,QCheckBox,QSizePolicy,QFrame,QPushButton,QButtonGroup
 from .interface import label,button,compact
@@ -119,12 +119,13 @@ class ReviewPlayer(QWidget):
     def __init__(self,parent=None):
         super().__init__(parent);self.setMinimumWidth(0);self.device=WaveDevice();self.context=None
         self.process=None;self.clip=None;self.loaded_key=None;self.playing=False
-        self.begin=0;self.duration=0;self.generation=0;self.prepare_only=False;self.selection_playable=True
+        self.begin=0;self.duration=0;self.generation=0;self.prepare_only=False;self.selection_playable=True;self.scrub_resume=False
         self.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Maximum)
         box=QVBoxLayout(self);box.setContentsMargins(0,0,0,0);box.setSpacing(5);box.setAlignment(Qt.AlignmentFlag.AlignTop)
         box.addWidget(label(tr('Revisão do trecho'),'title'))
         self.caption=label(tr('Áudio local e prévia sincronizada.'),'muted');self.caption.setWordWrap(True);box.addWidget(self.caption)
-        self.timeline=QSlider(Qt.Orientation.Horizontal);self.timeline.setEnabled(False);box.addWidget(self.timeline)
+        from .review_timeline import SeekSlider
+        self.timeline=SeekSlider();self.timeline.setEnabled(False);box.addWidget(self.timeline)
         self.timeline.setStyleSheet('QSlider::groove:horizontal{height:5px;background:#283C49;border-radius:2px;}QSlider::handle:horizontal{width:12px;margin:-5px 0;background:#55E2AB;border-radius:6px;}QSlider::sub-page:horizontal{background:#55E2AB;}QSlider::handle:horizontal:disabled{background:#667382;}')
         self.clock=label('00:00:00.000','muted');box.addWidget(self.clock)
         self.waveform=Waveform();self.waveform.setMinimumHeight(72);self.waveform.setMaximumHeight(88)
@@ -136,7 +137,8 @@ class ReviewPlayer(QWidget):
         from .visuals import icon
         self.stop_button.setIcon(icon('close','#ED707A'))
         for control in (self.play_button,self.stop_button):
-            control.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed);actions.addWidget(control,1)
+            control.setMinimumWidth(0);control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);actions.addWidget(control,1)
+        self.play_button.setStyleSheet('padding:4px 6px;')
         box.addLayout(actions)
         self.context_options=ContextSwitch();box.addWidget(self.context_options)
         self.continuous=QCheckBox(tr('Continuar após o intervalo'));box.addWidget(self.continuous)
@@ -152,7 +154,11 @@ class ReviewPlayer(QWidget):
         self.context_options.currentIndexChanged.connect(self.refresh_interval);self.continuous.toggled.connect(self.refresh_interval)
         self.timer=QTimer(self);self.timer.setInterval(80);self.timer.timeout.connect(self.tick)
         self.preview_delay=QTimer(self);self.preview_delay.setSingleShot(True);self.preview_delay.setInterval(220);self.preview_delay.timeout.connect(self.prepare_selection)
-        self.timeline.sliderReleased.connect(self.seek);self.play_button.setEnabled(False);self.stop_button.setEnabled(False)
+        self.timeline.sliderPressed.connect(self.begin_scrub)
+        self.timeline.previewRequested.connect(self.preview_scrub)
+        self.timeline.sliderReleased.connect(self.finish_scrub)
+        self.timeline.keyboardSeek.connect(self.seek)
+        self.play_button.setEnabled(False);self.stop_button.setEnabled(False);self.play_control('Ouvir trecho')
 
     def set_context(self,source,start,end):
         self.project_source=dict(source)
@@ -167,7 +173,7 @@ class ReviewPlayer(QWidget):
         self.clock.setText(timestamp(start,True)+' → '+timestamp(end,True))
         self.caption.setText(tr('Forma de onda do intervalo selecionado.') if audio.is_file() else tr('Áudio de origem indisponível para ouvir.'))
         self.caption.setVisible(not audio.is_file())
-        self.context_note.hide();self.waveform.setToolTip(tr('Clique na forma de onda para navegar no intervalo.'))
+        self.context_note.hide();self.waveform.setToolTip(tr('Clique na forma de onda para navegar no intervalo.'));self.timeline.setToolTip(tr('Clique ou arraste para navegar no intervalo disponível.'))
         self.browser_button.setVisible(browser_url(source,start) is not None)
         self.preview_delay.start()
 
@@ -194,7 +200,7 @@ class ReviewPlayer(QWidget):
     def toggle(self):
         if not self.selection_playable:return
         if self.playing:
-            try:self.device.pause();self.timeline.setValue(self.device.position());self.playing=False;self.timer.stop();self.play_button.setText(tr('Reproduzir'))
+            try:self.device.pause();self.display_position(self.device.position());self.playing=False;self.timer.stop();self.play_control('Reproduzir')
             except OSError as exc:self.fail(exc)
             return
         if self.context and self.loaded_key==self.context['key'] and self.clip and self.clip.is_file():self.play_loaded();return
@@ -231,7 +237,7 @@ class ReviewPlayer(QWidget):
                     from .transcription_project import timestamp
                     self.context_note.setText(tr('Reprodução')+': '+timestamp(self.begin,True)+' → '+timestamp(actual_end,True))
                     self.context_note.setVisible(bool(extra or self.continuous.isChecked()))
-                    self.caption.setText(tr('Forma de onda real · horários do arquivo original.'));self.caption.hide();self.prepared.emit(str(target))
+                    self.display_position(0);self.caption.setText(tr('Forma de onda real · horários do arquivo original.'));self.caption.hide();self.prepared.emit(str(target))
                     if play:self.device.open(target);self.play_loaded()
                 except (OSError,wave.Error) as exc:self.fail(exc)
             process.deleteLater()
@@ -247,31 +253,73 @@ class ReviewPlayer(QWidget):
             if not self.device.opened:self.device.open(self.clip)
             position=self.timeline.value()
             if position>=self.timeline.maximum():position=0
-            self.device.play(position,self.timeline.maximum());self.playing=True;self.timer.start();self.stop_button.setEnabled(True);self.play_button.setText(tr('Pausar'))
+            self.device.play(position,self.timeline.maximum());self.playing=True;self.timer.start();self.stop_button.setEnabled(True);self.play_control('Pausar')
         except OSError as exc:self.fail(exc)
-    def seek(self):
-        if not self.clip or not self.context or self.loaded_key!=self.context['key']:return
-        seconds=self.begin+self.timeline.value()/1000;self.positionChanged.emit(seconds)
+    def play_control(self,text):
+        from .visuals import icon
+        self.play_caption=text;self.fit_controls();self.play_button.setIcon(icon('pause' if self.playing else 'play','#E8F1FA'))
+        self.play_button.setProperty('playback_icon','pause' if self.playing else 'play')
+
+    def fit_controls(self):
+        if not hasattr(self,'play_caption'):return
+        text=tr(self.play_caption);self.play_button.setToolTip(text);self.play_button.setAccessibleName(text)
+        width=max(40,(self.width()-10)//2)
+        if not self.playing and self.play_button.fontMetrics().horizontalAdvance(text)+self.play_button.iconSize().width()+16>width:text=tr('Reproduzir')
+        self.play_button.setText(text)
+
+    def resizeEvent(self,event):
+        super().resizeEvent(event);self.fit_controls()
+
+    def display_position(self,position):
+        position=max(0,min(self.timeline.maximum(),round(position)))
         from .transcription_project import timestamp
-        self.clock.setText(timestamp(seconds,True));self.waveform.position=self.timeline.value()/max(1,self.timeline.maximum());self.waveform.update()
+        seconds=self.begin+position/1000
+        self.clock.setText(timestamp(seconds,True)+' / '+timestamp(self.begin+self.duration,True))
+        self.waveform.position=position/max(1,self.timeline.maximum());self.waveform.update();self.positionChanged.emit(seconds)
+
+    def begin_scrub(self):
+        self.scrub_resume=self.playing
+        if self.playing:
+            try:self.device.pause();self.playing=False;self.timer.stop();self.play_control('Reproduzir')
+            except OSError as exc:self.fail(exc)
+
+    def preview_scrub(self,position):
+        if self.context and self.loaded_key==self.context['key']:self.display_position(position)
+
+    def finish_scrub(self):
+        resume=self.scrub_resume;self.scrub_resume=False
+        if not self.selection_playable:return
+        self.playing=resume;self.seek()
+
+    def seek(self):
+        if not self.clip or not self.context or self.loaded_key!=self.context['key'] or self.timeline.isSliderDown():return
+        self.display_position(self.timeline.value())
         if self.device.opened and not self.playing:self.device.close()
-        if self.playing:self.play_loaded()
+        if self.playing:
+            # A seek at the right edge is the end, never an implicit replay.
+            if self.timeline.value()>=self.timeline.maximum():
+                self.device.close();self.playing=False;self.timer.stop();self.play_control('Reproduzir')
+            else:self.play_loaded()
+
     def wave_seek(self,ratio):
-        self.timeline.setValue(round(ratio*self.timeline.maximum()));self.seek()
+        if not self.timeline.isEnabled():return
+        self.timeline.setValue(round(max(0,min(1,ratio))*self.timeline.maximum()));self.seek()
+
     def tick(self):
+        if self.timeline.isSliderDown():return
         try:
-            position=self.device.position();self.timeline.setValue(position)
-            from .transcription_project import timestamp
-            seconds=self.begin+position/1000;self.clock.setText(timestamp(seconds,True)+' / '+timestamp(self.begin+self.duration,True));self.positionChanged.emit(seconds)
-            self.waveform.position=position/max(1,self.timeline.maximum());self.waveform.update()
-            if self.device.mode()!='playing':self.playing=False;self.timer.stop();self.play_button.setText(tr('Reproduzir'))
+            position=max(0,min(self.timeline.maximum(),self.device.position()))
+            with QSignalBlocker(self.timeline):self.timeline.setValue(position)
+            self.display_position(position)
+            if self.device.mode()!='playing':self.playing=False;self.timer.stop();self.play_control('Reproduzir')
         except OSError as exc:self.fail(exc)
     def fail(self,error):
         self.stop();self.play_button.setEnabled(bool(self.selection_playable and self.context and self.context['audio'].is_file()))
         self.caption.setText(tr('Não foi possível reproduzir o trecho.')+' '+str(error))
         self.caption.show()
     def stop(self):
-        self.timer.stop();self.device.close();self.playing=False;self.play_button.setText(tr('Ouvir trecho'))
+        self.timer.stop();self.device.close();self.playing=False;self.scrub_resume=False;self.play_control('Ouvir trecho')
+        with QSignalBlocker(self.timeline):self.timeline.setSliderDown(False)
         self.stop_button.setEnabled(False)
         if self.process:self.process.kill();self.process=None;self.generation+=1
     def close_player(self):

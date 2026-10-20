@@ -1,3 +1,7 @@
+# 0.9.8.3 — polimento de revisão
+
+Base v0.9.8.2-candidate preservada, branch fix/0.9.8.3. Switches, barra clicável/arrastável com áudio real, Pause vetorial, timing compacto, timecode à direita e atribuição manual confirmada sobre revisões existentes. Sem migração de dados ou mudanças de IA/Companion. Capturas reais antes da compilação em data/review-0983/prebuild-final; validação detalhada e candidata em RELEASE-0.9.8.3.md.
+
 # 0.9.8.2 — busca e nomes inline
 
 Validação final: 335 testes (334 aprovados/um skip), EXE real e 11 contratos dos módulos compilados aprovados. Uma compilação, nenhum instalador; pendências e limitação do diagnóstico embutido documentadas no relatório.
