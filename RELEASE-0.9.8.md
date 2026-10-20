@@ -21,3 +21,11 @@ Resultados verificáveis em checkpoints/v0.9.8/validation.json; evidências loca
 Comparação antes/depois em data/review-098/before e presentation. Screenshots da revisão selecionada/idiomas em native-final; processamento real fica registrado pelos testes de integração. O teste antigo de layout foi ajustado para usar o tema real e o contrato QSplitter, não para esconder um resultado negativo.
 
 Os fluxos de URL usam somente HTTP em 127.0.0.1 e mídia sintética local. Não houve consultas públicas ao YouTube/Vimeo. A candidata depende dos ambientes/modelos já disponíveis nesta máquina e não é distribuição independente para outro computador. Aprovação humana visual e de sincronização perceptiva permanece separada dos testes técnicos.
+
+## Resultado da candidata compilada
+
+312 testes aprovados e um ignorado, de 313 executados; 17 casos pontuais revalidados após o último ajuste. EXE real 0.9.8: simples/avançado por arquivo e URL HTTP local, cancelar/retomar, download de 1.638.486 bytes e falha de dependência controlada aprovados. Revisão nativa: trecho de 12 s terminou em 12.000 ms, contexto/seek/seleção/cópia/edição/exportação/reabertura e 16 combinações idioma/tamanho aprovados. Seleção real 103.711–108.909 teve PCM idêntico à origem. Escalas Qt 100/125/150% aprovadas; não houve teste físico em múltiplos monitores.
+
+Pasta: dist/HorizonteDownloader-0.9.8. Abra Abrir Horizonte 0.9.8.cmd. Metadados FileVersion 0.9.8.0 / ProductVersion 0.9.8. SHA-256: 2baedc6515c522ba27fdc35b42c8558f402714960a4586cea2b01180ea663490. 2.009 arquivos imutáveis reutilizados por links NTFS; nenhuma nova cópia dos modelos. A 0.9.7 conserva o hash original.
+
+Arquivos principais: app/transcription_layout.py, app/advanced_controls.py, app/review_player.py, app/review_selection.py, app/transcription_review.py; identificação em app/interface.py e app/ui.py. QA em app/review_check_096.py, app/review_check_097.py, app/integration_check_095.py, tools/visual_check_098.py e testes relacionados. Traduções/documentação/checkpoints atualizados.

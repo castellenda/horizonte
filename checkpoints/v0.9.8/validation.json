@@ -1,0 +1,224 @@
+{
+  "version": "0.9.8",
+  "base_commit": "77236ff83420b4b09f9b94f283fa4b57bcd6e53a",
+  "executable_sha256": "2baedc6515c522ba27fdc35b42c8558f402714960a4586cea2b01180ea663490",
+  "unit_tests": {
+    "total": 313,
+    "passed": 312,
+    "skipped": 1,
+    "skip_reason": "CPython 3.10.0/3.10.1 compatibility only"
+  },
+  "targeted_final_tests": {
+    "total": 17,
+    "passed": 17
+  },
+  "source_flows_passed": true,
+  "compiled_flows": {
+    "passed": true,
+    "pid": 63612,
+    "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.8\\HorizonteDownloader-0.9.8.exe",
+    "cases": [
+      {
+        "name": "simple-url",
+        "seconds": 3.703,
+        "advanced": false
+      },
+      {
+        "name": "advanced-url",
+        "seconds": 20.047,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77
+      },
+      {
+        "name": "simple-local",
+        "seconds": 2.641,
+        "advanced": false
+      },
+      {
+        "name": "advanced-local",
+        "seconds": 18.703,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77
+      },
+      {
+        "name": "cancel-resume",
+        "seconds": 22.156,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77
+      }
+    ],
+    "dependency_failure_states_verified": true,
+    "normal_download_bytes": 1638486,
+    "ui_tick_max_gap_seconds": 0.125
+  },
+  "compiled_review": {
+    "passed": true,
+    "pid": 65940,
+    "native": [
+      {
+        "interval": [
+          300.25,
+          312.25
+        ],
+        "initial_ms": 92,
+        "paused_ms": 112,
+        "final_ms": 12000,
+        "stop_error_ms": 0
+      },
+      {
+        "interval": [
+          300,
+          300.25
+        ],
+        "final_ms": 250
+      },
+      {
+        "interval": [
+          310.2,
+          311.3
+        ],
+        "final_ms": 1100
+      },
+      {
+        "interval": [
+          319,
+          320
+        ],
+        "final_ms": 1000
+      }
+    ],
+    "pcm": [
+      {
+        "start": 300,
+        "end": 300.25,
+        "begin": 300.0,
+        "duration": 0.25,
+        "sha256": "a873e5cfc2564a085f73f5bab3585471595687dd9a26bc37d294e8a7a91a4133"
+      },
+      {
+        "start": 300.25,
+        "end": 312.25,
+        "begin": 300.25,
+        "duration": 12.0,
+        "sha256": "f7fcf70afa96f85111ed13247362586017a37b1c639cc56d3c00c3566670587f"
+      },
+      {
+        "start": 310.2,
+        "end": 311.3,
+        "begin": 310.2,
+        "duration": 1.1,
+        "sha256": "5bfe4a03f3403cafddcf3b5d20ea40422518f7becf124693eb82cdd87a29d8e1"
+      },
+      {
+        "start": 319,
+        "end": 320,
+        "begin": 319.0,
+        "duration": 1.0,
+        "sha256": "7da0d4d8d909e9fb315d3c1767de41a290dd2d789506e0e123bb62141ca4dc5a"
+      }
+    ],
+    "real_partial_alignment": {
+      "start": 103.711,
+      "end": 108.909,
+      "pcm_matches": true,
+      "original_sha256": "9814f9865956a4c50cf4bb61db390366ad58a3b8bc229dacd68cef3943666268"
+    },
+    "open_origin": true,
+    "audio_only": true,
+    "four_language_window_cases": 16,
+    "compact_tabs_preserved": true
+  },
+  "alignment_investigation": {
+    "project": "dist\\HorizonteDownloader-0.9.6\\candidate-state\\transcription\\projects\\1a05e3df76064766a9fc539a80ce64a2\\project.json",
+    "original_sha256": "9814f9865956a4c50cf4bb61db390366ad58a3b8bc229dacd68cef3943666268",
+    "segments": 10,
+    "words": 45,
+    "missing_times": 0,
+    "unreliable": [
+      {
+        "text": "e",
+        "start": 108.423,
+        "end": 108.443,
+        "score": 0.0
+      }
+    ],
+    "cases": [
+      {
+        "ids": [
+          "utterance-52",
+          "utterance-53",
+          "utterance-54"
+        ],
+        "before_precise": false,
+        "after_precise": true,
+        "partial": true,
+        "start": 103.711,
+        "end": 108.909
+      },
+      {
+        "ids": [
+          "utterance-54"
+        ],
+        "before_precise": false,
+        "after_precise": true,
+        "partial": true,
+        "start": 107.571,
+        "end": 108.909
+      }
+    ]
+  },
+  "resource_reuse": {
+    "verified": true,
+    "immutable_files_reused_as_hardlinks": 2009,
+    "translations_independent": true,
+    "version": "0.9.8"
+  },
+  "dpi_scales_tested": [
+    1,
+    1.25,
+    1.5
+  ],
+  "physical_multimonitor_tested": false,
+  "public_platform_requests": 0,
+  "screens_presented_before_final_compilation": true,
+  "human_visual_and_perceptual_approval": "pending",
+  "installer_generated": false,
+  "companion_updated": false,
+  "limitations": [
+    "Local source/candidate tests; no public platform revalidation.",
+    "Existing models and environments on this machine are required.",
+    "One historical portable 0.9.3 EXE remains unavailable, recorded in the inherited manifest."
+  ],
+  "qa_notes": [
+    "First full-suite run exposed stale version/layout test contracts and missing production theme; corrected, then full suite passed. Loopback thumbnail test required execution outside network sandbox.",
+    "One reused QA output directory correctly refused a new project ID; the final test used a fresh isolated output directory.",
+    "First build attempt was denied at the first NTFS hardlink; its empty output was checked and removed. Only one EXE was compiled, with permission to create links."
+  ],
+  "evidence": {
+    "data/review-098/unit-final.log": "2f81be9609a9d212ea318b6364df6c36cabd24fe50385f7228b979e793f4aec4",
+    "data/review-098/native-final/validation.json": "e7cb853a7ef8e0daee43008c228b927f50d01ced8b8f0391eb073558d3a2711f",
+    "data/review-098/exe-review/validation.json": "553317ee80f25f75efbddb7949c43f33113e9ec65fdba56532f4aba4718569dc",
+    "data/review-098/exe-flows/validation.json": "1b71757b47abe34c8393831e02b213b94f2aa0861dc91ad95f68d24046f46be9",
+    "data/review-098/presentation/1100-collapsed.png": "88a31f3e4244bd9b3b7ff63fdbcef8329faaffcc354d254451f36845e809ee21",
+    "data/review-098/presentation/1100-expanded.png": "1c400c78d2157f508971734fb07e216184d614a2700c2b63d3a260fd78ab8f35",
+    "data/review-098/presentation/1672-collapsed.png": "7733a95b83bdf622d6b0a383c780df8a1b1c0ec60135486875dfb66a8f051af1",
+    "data/review-098/presentation/1672-expanded.png": "9c0b9fde57823f5233bb12a6e9bfcc5c6fe92e5a45504b14d9f28f77a3b67e24",
+    "data/review-098/presentation/850-collapsed.png": "69c46aea26e874bd3299bef3e578504f3b9704c7b046fdd8e097849431de2920",
+    "data/review-098/presentation/850-expanded.png": "69c46aea26e874bd3299bef3e578504f3b9704c7b046fdd8e097849431de2920",
+    "data/review-098/presentation/850-tab-1.png": "86e8238f5577c627d42891a3abc0a08439f5e77d3cfec24148f7be5e17f794f9",
+    "data/review-098/presentation/850-tab-2.png": "dff2bb77dd470f49387c60b3ed0e3e9e5da5e0bcd072b4f80083d946bde766e9",
+    "data/review-098/exe-flows/processing-alignment.png": "9ff0a91c5d18b265c16c1c1ea8031af707d10508d76b8b5385a9c43b2d2c5a96",
+    "data/review-098/exe-flows/processing-association.png": "db59a7d1b32752a69796f4e217f32be2c3686567c84931a1fbdc69f8a88742e4",
+    "data/review-098/exe-flows/processing-diarization.png": "a5602518a7caf0cb11f0d89c0ceeef961e98723dfaeecf64d35d579fee8da46c",
+    "data/review-098/exe-flows/processing-export.png": "d09aaf3b1a4c3e5ad71cf47994184ee0717955456dddaca435355aa4d8e53e9b",
+    "data/review-098/exe-flows/processing-extraction.png": "e797a337b0d0839cbcf12ef935754ed1cc1d3e84ec1224777676456039337295",
+    "data/review-098/exe-flows/processing-transcription.png": "f260a93231d86e15267760b67e1f40083ff2935c676f95dbd55e8389513ca42e",
+    "data/review-098/exe-flows/processing-transcription_progress.png": "312394301bc5b454128c4b99e00277bd2b5cf147a3f2ddc6f7940d32b1caa599"
+  }
+}
