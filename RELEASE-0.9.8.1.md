@@ -31,3 +31,7 @@ O anel foi incluído desde a primeira compilação. A inspeção do EXE revelou 
 Pasta: dist/HorizonteDownloader-0.9.8.1. Abra Abrir Horizonte 0.9.8.1.cmd. Metadados e nome do EXE: 0.9.8.1. Aprovação visual/perceptiva humana pendente.
 
 SHA-256 final: c196b6589308de632036bd5d418a5db62b69a338a46f779240bf3e3db8328f4e. Checkpoint: v0.9.8.1-candidate.
+
+## Conferência dos artefatos históricos
+
+Na conferência final, as pastas dist/HorizonteDownloader-0.9.4 e dist/HorizonteDownloader-0.9.5-stage2 não foram encontradas (nove referências do manifesto). Nenhuma ação desta tarefa as excluiu; não é possível determinar quando ficaram ausentes. Os hashes esperados foram preservados em unavailable_historical_artifacts, junto à ausência 0.9.3 anteriormente conhecida, sem reconstruir pacotes fora do escopo. A 0.9.8 permanece com seu hash original e a 0.9.8.1 foi verificada. Tag da candidata preservada; checkpoint de conferência de artefatos: v0.9.8.1-checkpoint, mesmo EXE e mesmo SHA-256.

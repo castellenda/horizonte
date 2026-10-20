@@ -211,5 +211,17 @@
     "data/review-0981/source-final/850-expanded.png": "c6e19b54e0d62a9a47d09dce7cedeb2863d18b307b360a19e7d88c91a1f6519a",
     "data/review-0981/source-final/850-tab-1.png": "eb7db7c8b77c11e5ef9f57b8401b893420ec9dbb9b575f1e22c0aca6df5bda65",
     "data/review-0981/source-final/850-tab-2.png": "ac6e3b3818563ebe718e5dd0869cc690e02adb7221891ea4255f815e5e3b5a52"
-  }
+  },
+  "newly_observed_unavailable_historical_artifacts": {
+    "dist/HorizonteDownloader-0.9.4/companion/HorizonteCompanionHost.exe": "00d46a621d9fc535159ed9ee30dc9995c3cbab25c0b64be768bb4c6d36de5230",
+    "dist/HorizonteDownloader-0.9.4/companion/host_config.json": "094c05115737d7fe8f4b0afba1aa16ca60a324204f357504cbd56aeb0fda7dac",
+    "dist/HorizonteDownloader-0.9.4/companion/extension/manifest.json": "35321dd9692b341376788131bc65d7e38ebaf6bb4c372a4589916073d7b8764d",
+    "dist/HorizonteDownloader-0.9.4/LEIA-ME-0.9.4.txt": "62451077ec037b3afd185e05f0a0dec9ac001f9fa353ca5886eda7b135c67631",
+    "dist/HorizonteDownloader-0.9.4/HorizonteDownloader-0.9.3.exe": "b3faecce39d6bbfd8fe362d0682d1e7f0b3658842b47840af125f0cc0272acb7",
+    "dist/HorizonteDownloader-0.9.5-stage2/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.5-stage2/LEIA-ME-0.9.5.txt": "ed35ae77bb07a8bdd07eb3d0d7171087b7cb7a1e4524d2c6ec9d48ba08bb2787",
+    "dist/HorizonteDownloader-0.9.5-stage2/Abrir Horizonte 0.9.5.cmd": "15c5f47cfcbd330c737758a9b85647db15c840b0b70606b0d82dce45d9128da3",
+    "dist/HorizonteDownloader-0.9.5-stage2/HorizonteDownloader-0.9.3.exe": "263a69b5e6e08fc8b0bebd3d9bdef8f53506b360953c96d724b6b5e0370c4898"
+  },
+  "historical_artifact_note": "Directories 0.9.4 and 0.9.5-stage2 absent at final verification. No action of this task deleted them; absence timing unknown. Expected hashes retained separately. Delivered 0.9.8 and current 0.9.8.1 verified."
 }
