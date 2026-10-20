@@ -1,5 +1,7 @@
 # Validação 0.9.8.2 — busca, participantes e indicadores
 
+Resultados finais: 335 casos, 334 aprovados/um skip; regressões do EXE real aprovadas; 11 testes sobre o PYZ e a amostra que expôs a expectativa incorreta aprovados no helper externo. O flag opcional ux0982 embutido mantém a expectativa fixa antiga e não foi declarado aprovado: usar tools/validate_packaged_0982.py para estes contratos. Relatórios brutos em data/review-0982, resumo em checkpoints/v0.9.8.2.
+
 Novos contratos test_review_0982 / app.review_check_0982: busca somente no corpo falado, contador/realces, navegação circular, acentos/emoji/UTF-16, seleção de revisão preservada, índice após correção; Enter/Shift+Enter em teclado Qt; 1.500 falas; nomes inline por Enter/foco, nomes semelhantes, vazios/obsoletos, salvar/reabrir/exportar/desfazer, uniões antigas, 1/2/3/4/7 e 13 participantes sem truncar detecção. Quatro idiomas × três janelas e escalas Qt 100/125/150%, anel preservado, tempo estimado indisponível após conclusão. tools/visual_check_0982.py usa fixture identificada e resultado real aberto somente para leitura. Não alegar emulação como DPI físico ou aprovação humana. Resultados definitivos em checkpoints/v0.9.8.2/validation.json.
 
 # 0.9.8.1 — edição integral e controles

@@ -1,5 +1,7 @@
 # 0.9.8.2 — busca e nomes inline
 
+Validação final: 335 testes (334 aprovados/um skip), EXE real e 11 contratos dos módulos compilados aprovados. Uma compilação, nenhum instalador; pendências e limitação do diagnóstico embutido documentadas no relatório.
+
 Atualização incremental sobre v0.9.8.1-checkpoint, branch fix/0.9.8.2. Busca com contador, destaques, anterior/próxima/Enter/Shift+Enter sem mudar a seleção de revisão. Renomeação inline, grade adaptativa 1–4 e lista rolável sem limite de detecção. Tempo estimado e ícones vetoriais de retorno. Candidata exclusiva dist/HorizonteDownloader-0.9.8.2; detalhes e limites em RELEASE-0.9.8.2.md. Versões anteriores e ambientes/modelos preservados.
 
 # 0.9.8.1 — acabamento e edição integral

@@ -1,5 +1,7 @@
 # Build 0.9.8.2 — candidata incremental única
 
+Executada uma compilação de código (33 s), metadados 0.9.8.2 conferidos; 2.009 arquivos imutáveis reutilizados, catálogos independentes, fonte do manifesto e EXE anterior conferidos. Código de produção não mudou após compilar. A correção da expectativa QA ficou somente no helper externo, sem recompilar.
+
 Usar tools/build_code_update.py --version 0.9.8.2 --output-dir dist/HorizonteDownloader-0.9.8.2 após validação da fonte e apresentação das capturas reais. Metadados 0.9.8.2; launcher Abrir Horizonte 0.9.8.2.cmd. Dependências imutáveis por links NTFS, traduções independentes e advanced-runtime.json existente. Não compilar instalador/Companion/modelos. QA compilado --review-check-098 com ux0982=true, estado isolado e saída inédita.
 
 # Build 0.9.8.1 — correção de quatro campos

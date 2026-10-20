@@ -1,0 +1,346 @@
+{
+  "version": "0.9.8.2",
+  "passed": true,
+  "base": "326343cd088fa3603cd135b5aacacd3fd4222e0c",
+  "source_tag": "v0.9.8.2-source-review",
+  "unit": {
+    "executed": 335,
+    "passed": 334,
+    "skipped": 1,
+    "log": "data/review-0982/unit-final.log",
+    "seconds": 160.616
+  },
+  "focused": {
+    "executed": 11,
+    "passed": 11,
+    "log": "data/review-0982/targeted-final.log"
+  },
+  "packaged_bytecode": {
+    "passed": true,
+    "tests": 11,
+    "executable_sha256": "fd2691a945a12fd441bf4f4ea8db957f8a6850f90fa1ec7a7cf9cd2abefa989c",
+    "unchanged": true,
+    "packaged_modules": [
+      "app",
+      "app.transcription_project",
+      "app.review_selection",
+      "app.review_check_0982",
+      "app.i18n",
+      "app.catalog",
+      "app.desktop",
+      "app.playlists",
+      "app.paths",
+      "app.playlist_queue",
+      "app.presentation",
+      "app.storage",
+      "app.theme",
+      "app.visuals",
+      "app.history_view",
+      "app.selectors",
+      "app.interface",
+      "app.thumbnails",
+      "app.ui",
+      "app.review_player",
+      "app.advanced_runtime",
+      "app.download_queue",
+      "app.companion_bridge",
+      "app.status_palette",
+      "app.queue_view",
+      "app.runtime",
+      "app.transcription",
+      "app.segmented",
+      "app.transcription_review",
+      "app.advanced_controls",
+      "app.transcription_view",
+      "app.transcription_layout",
+      "app.transcript_search",
+      "app.copy_feedback"
+    ],
+    "fixture_checks": {
+      "search_body_only_unicode_navigation_selection_correction": true,
+      "inline_1_2_3_4_7_rename_save_exports_undo_legacy_merge": true,
+      "ux0982_four_languages_three_windows_ring_eta": true
+    },
+    "execution": "development Python and Qt, production modules loaded from shipping PYZ",
+    "qa_expectation_only_corrected_in_memory": true
+  },
+  "native_executable": {
+    "passed": true,
+    "frozen": true,
+    "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.8.2\\HorizonteDownloader-0.9.8.2.exe",
+    "pcm": [
+      {
+        "start": 300,
+        "end": 300.25,
+        "begin": 300.0,
+        "duration": 0.25,
+        "sha256": "a873e5cfc2564a085f73f5bab3585471595687dd9a26bc37d294e8a7a91a4133"
+      },
+      {
+        "start": 300.25,
+        "end": 312.25,
+        "begin": 300.25,
+        "duration": 12.0,
+        "sha256": "f7fcf70afa96f85111ed13247362586017a37b1c639cc56d3c00c3566670587f"
+      },
+      {
+        "start": 310.2,
+        "end": 311.3,
+        "begin": 310.2,
+        "duration": 1.1,
+        "sha256": "5bfe4a03f3403cafddcf3b5d20ea40422518f7becf124693eb82cdd87a29d8e1"
+      },
+      {
+        "start": 319,
+        "end": 320,
+        "begin": 319.0,
+        "duration": 1.0,
+        "sha256": "7da0d4d8d909e9fb315d3c1767de41a290dd2d789506e0e123bb62141ca4dc5a"
+      }
+    ],
+    "native": [
+      {
+        "interval": [
+          300.25,
+          312.25
+        ],
+        "initial_ms": 90,
+        "paused_ms": 102,
+        "final_ms": 12000,
+        "stop_error_ms": 0
+      },
+      {
+        "interval": [
+          300,
+          300.25
+        ],
+        "final_ms": 250
+      },
+      {
+        "interval": [
+          310.2,
+          311.3
+        ],
+        "final_ms": 1100
+      },
+      {
+        "interval": [
+          319,
+          320
+        ],
+        "final_ms": 1000
+      }
+    ],
+    "screens": [
+      {
+        "language": "pt_BR",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 401,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 231,
+        "review_scroll": 137,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 401,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 125,
+        "input_scroll": 231,
+        "review_scroll": 137,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 401,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 231,
+        "review_scroll": 137,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 401,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 231,
+        "review_scroll": 137,
+        "outer_scroll": 0
+      }
+    ],
+    "optional_context_continuous_waveform_seek": true,
+    "exact_ranges_save_reopen_exports_undo_project_binding": true,
+    "real_mouse_drag_then_block_and_timecode_click": true,
+    "waveform_auto_prepared_without_playback": true,
+    "inline_participant_name_and_no_action_gap": {
+      "name_fits": true,
+      "gap": 32
+    },
+    "open_origin_kept_and_dispatched_locally": true,
+    "audio_only_review": true,
+    "full_timecode_edit_save_reopen_export_originals_preserved": true,
+    "folder_actions_share_target": true,
+    "manual_speaker_choices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "ring_diameter": 72,
+    "existing_podcast_exact_pcm": {
+      "start": 396.735,
+      "end": 407.43,
+      "offset": 300.0,
+      "sha256": "6764906180cc82d2659ca827f79ba4e339a6fc4503b56db4bbbe1a6857d3c98e"
+    },
+    "real_partial_alignment": {
+      "start": 103.711,
+      "end": 108.909,
+      "pcm_matches": true,
+      "original_sha256": "9814f9865956a4c50cf4bb61db390366ad58a3b8bc229dacd68cef3943666268"
+    },
+    "compact_tabs_preserve_project_and_widgets": true,
+    "missing_media_disabled": true
+  },
+  "preservation": {
+    "source_fingerprint_matches": true,
+    "previous_exe_unchanged": true,
+    "immutable_files_hardlinked": 2009,
+    "independent_catalogs": 111,
+    "translations_independent": true,
+    "code_packaging_runs": 1
+  },
+  "source_visuals": [
+    {
+      "scale": "1",
+      "report": "data/review-0982/prebuild/validation.json"
+    },
+    {
+      "scale": "1.25",
+      "report": "data/review-0982/dpi-1.25/validation.json"
+    },
+    {
+      "scale": "1.5",
+      "report": "data/review-0982/dpi-1.5/validation.json"
+    }
+  ],
+  "diagnostics_note": "The embedded optional ux0982 QA expected 2 café hits in a fixture containing 4. Initial report retained in data/review-0982/frozen. Corrected only that expectation in an external harness in memory, then tested 11 contracts plus the exact failing fixture on production PYZ modules from the unchanged EXE using development Python/Qt. Separate bootloader run with ux097/ux0981 passed. This does not claim ux0982 passed unmodified inside the bootloader.",
+  "pending": [
+    "Human visual and perceptual approval",
+    "Physical Windows DPI/multiple monitors",
+    "Public provider/network and fresh ASR inference not repeated for this UI-only patch"
+  ],
+  "installer_generated": false,
+  "companion_changed": false,
+  "models_changed": false
+}
