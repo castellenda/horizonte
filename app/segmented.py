@@ -25,9 +25,13 @@ class SourceSwitch(QFrame):
         self.group.idClicked.connect(self.setCurrentIndex)
         self.update_size()
 
-    def update_size(self):
+    def update_size(self,compact=False,max_width=None):
+        widths=[]
         for button in self.buttons:
-            button.setFixedWidth(button.fontMetrics().horizontalAdvance(button.text()) + 52)
+            button.ensurePolished();button.setToolTip(button.text());widths.append(button.fontMetrics().horizontalAdvance(button.text()) + (32 if compact else 52))
+        if max_width and sum(widths)+12>max_width:
+            widths=[int((max_width-12)*width/sum(widths)) for width in widths]
+        for button,width in zip(self.buttons,widths):button.setFixedWidth(width)
         self.setFixedWidth(sum(button.width() for button in self.buttons) + 12)
 
     def currentIndex(self): return self._index

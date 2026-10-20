@@ -29,6 +29,9 @@ def build_review(p,box):
     p.review_mode.setMinimumWidth(0);p.review_mode.setFixedHeight(34);box.addWidget(p.review_mode)
     p.review_mode.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
     p.review_mode.setStyleSheet('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}')
+    p.review_mode.hide() # The text selection is the mode; no redundant selector.
+    modes=QHBoxLayout();p.selection_kind=label(tr('Timecode completo'),'muted');p.selection_kind.setStyleSheet('font-size:12px;color:#55E2AB;');modes.addWidget(p.selection_kind,1)
+    p.full_range_button=compact(button(tr('Timecode completo'),'repeat',p.full_review_range),26);modes.addWidget(p.full_range_button);p.full_range_button.hide();box.addLayout(modes)
     p.internal_button=compact(button(tr('Falas internas'),'info',lambda:None),28);p.internal_button.setCheckable(True);box.addWidget(p.internal_button)
     p.utterance_select=ComboBox();p.utterance_select.setProperty('i18n_native_names',True);p.utterance_select.setMinimumWidth(0)
     p.utterance_select.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.utterance_select.setFixedHeight(36);box.addWidget(p.utterance_select)
@@ -40,7 +43,10 @@ def build_review(p,box):
     p.revision_text.setPlaceholderText(tr('Texto da fala selecionada'));box.addWidget(p.revision_text)
     p.revision_text.setStyleSheet('QPlainTextEdit{padding:8px;font-size:13px;}')
     p.apply_text_button=compact(button(tr('Aplicar correção de texto'),'file',p.apply_review_text),34);box.addWidget(p.apply_text_button)
-    p.review_hint=label(tr('Selecione uma fala individual para editar. Os horários originais são preservados.'),'muted');p.review_hint.setWordWrap(True);box.addWidget(p.review_hint)
+    p.review_hint=label(tr('Selecione palavras para corrigir. Os tempos originais são preservados.'),'muted');p.review_hint.setWordWrap(True);p.review_hint.setStyleSheet('font-size:11px;');box.addWidget(p.review_hint)
+    p.revision_text.setMinimumHeight(64);p.revision_text.setMaximumHeight(100)
+    p.selection_info.setStyleSheet('font-size:12px;')
+    p.internal_button.setToolTip(tr('Revisão detalhada dos segmentos reconhecidos dentro do bloco.'))
     p.utterance_select.currentIndexChanged.connect(p.review_choice)
     p.review_player.positionChanged.connect(p.playback_position)
     p.preview.cursorPositionChanged.connect(p.review_cursor)
@@ -81,7 +87,7 @@ class ReviewControls:
         self.highlighter.headers=headers;self.highlighter.rehighlight();self.setting_review=False
         self.active_range=None
         if selected:self.focus_identifiers(selected,scroll=False)
-        elif self.review_spans:self.focus_identifiers([self.review_spans[0]['id']],scroll=False)
+        elif self.review_spans:self.focus_identifiers(self.review_spans[0]['group_ids'],scroll=False)
         self.preview.setToolTip(tr('Clique em uma fala para revisar e ouvir o trecho correspondente.'))
 
     def reset_review(self):
@@ -89,6 +95,7 @@ class ReviewControls:
         self.setting_review=True;self.utterance_select.clear();self.revision_text.clear();self.setting_review=False
         self.highlighter.headers={};self.preview.setExtraSelections([]);self.selection_info.setText(tr('Clique no texto para localizar uma fala.'))
         self.apply_text_button.setEnabled(False);self.utterance_select.setEnabled(False)
+        self.selection_kind.setText(tr('Timecode completo'));self.full_range_button.hide()
 
     def remember_draft(self):
         if not self.setting_review and self.active_range:
@@ -102,6 +109,9 @@ class ReviewControls:
         if self.review_mode.currentData()=='full' and self.review_group:self.focus_identifiers(list(self.review_group))
         else:self.review_cursor()
 
+    def full_review_range(self):
+        if self.review_group:self.focus_identifiers(list(self.review_group))
+
     def select_range(self,value):
         if self.active_range==value:return
         self.select_review(value['ids'],next(s['group_ids'] for s in self.review_spans if s['id']==value['ids'][0]),force=True)
@@ -109,9 +119,10 @@ class ReviewControls:
         self.review_mode.setCurrentIndex(self.review_mode.findData('selection'))
         self.revision_text.setPlainText(value['text']);self.revision_text.setReadOnly(self.busy());self.apply_text_button.setEnabled(not self.busy())
         self.setting_review=False
-        note=tr('Tempos alinhados das palavras.') if value['precise'] else tr('Sem alinhamento confiável para esta seleção. Reprodução pelo intervalo das falas; edição exata preservada.')
-        self.selection_info.setText(data.timestamp(value['start'],True)+' → '+data.timestamp(value['end'],True)+'\n'+note)
+        note=tr('Tempos alinhados das palavras.') if value['precise'] else tr('Sem alinhamento confiável. Para ouvir, escolha Timecode completo.')
+        self.selection_info.setText(note);self.selection_kind.setText(tr('Trecho selecionado'));self.full_range_button.show()
         self.review_player.set_context(self.project['source'],value['start'],value['end'])
+        self.review_player.allow_playback(value['precise'])
         self.preview.setExtraSelections([]) # Keep the user's native text selection intact.
 
     def review_cursor(self):
@@ -130,12 +141,16 @@ class ReviewControls:
             hit=next((s for s in self.review_spans if s['start']<=start<=s['end']),None)
             if hit is None:hit=next((s for s in self.review_spans if s['group_start']<=start<=s['group_end']),self.review_spans[-1])
             hits=[hit]
-        identifiers=list(hits[0]['group_ids']) if self.review_mode.currentData()=='full' else [s['id'] for s in hits]
+        # A plain click always means the displayed block. Do not carry the
+        # previous drag's selection mode into a new block/internal segment.
+        identifiers=list(hits[0]['group_ids'])
         self.select_review(identifiers,hits[0]['group_ids'],force=self.active_range is not None)
 
     def select_review(self,identifiers,group,force=False):
         if not force and identifiers==self.review_ids and group==self.review_group:return
         self.active_range=None
+        self.selection_kind.setText(tr('Timecode completo') if identifiers==group else tr('Fala interna'));self.full_range_button.hide()
+        with QSignalBlocker(self.review_mode):self.review_mode.setCurrentIndex(self.review_mode.findData('full'))
         self.review_ids=list(identifiers);self.review_group=list(group);self.setting_review=True
         self.utterance_select.clear();by_id={row['id']:row for row in self.project['document']['segments']}
         if len(group)>1:self.utterance_select.addItem(tr('Todas as falas do parágrafo'),list(group))
@@ -146,7 +161,7 @@ class ReviewControls:
         self.utterance_select.setCurrentIndex(index);self.utterance_select.setEnabled(not self.busy())
         rows=[by_id[key] for key in identifiers];start=min(r['start'] for r in rows);end=max(r['end'] for r in rows)
         names=list(dict.fromkeys(data.name(self.project,data.effective(self.project,row),tr) for row in rows))
-        info=data.timestamp(start,True)+' → '+data.timestamp(end,True)+'\n'+' / '.join(names)
+        info=' / '.join(names)
         if any(r.get('overlap') for r in rows):info+=' · '+tr('Sobreposição')
         if any(r.get('ambiguous') and r['id'] not in self.project['edits']['assignments'] for r in rows) and tr('Locutor indefinido') not in names:info+=' · '+tr('Locutor indefinido')
         self.selection_info.setText(info)
@@ -154,6 +169,7 @@ class ReviewControls:
         self.revision_text.setPlainText(content);self.revision_text.setReadOnly(len(rows)!=1 or self.busy());self.apply_text_button.setEnabled(len(rows)==1 and not self.busy())
         self.setting_review=False;self.highlight_identifiers(identifiers)
         self.review_player.set_context(self.project['source'],start,end)
+        self.review_player.allow_playback(True)
 
     def review_choice(self,*args):
         if self.setting_review or not self.project:return

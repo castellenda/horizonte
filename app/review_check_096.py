@@ -81,6 +81,9 @@ def run(config):
         p.undo_review();assert data.text_for(p.project,p.project['document']['segments'][0])=='Olá, café café! final.'
         bound=player.context['key'];p.url.setText('https://example.invalid/unrelated');assert player.context['key']==bound
         report['exact_ranges_save_reopen_exports_undo_project_binding']=True
+        if cfg.get('ux097'):
+            from .review_check_097 import selection_checks
+            selection_checks(w,p,base,report,settle,wait)
         # Existing real podcast result is read-only; inspect media/timing without ML.
         if cfg.get('project'):
             existing=data.load(cfg['project']);copy_path=base/'existing-project.json';data.save(existing,copy_path);p.load_project(copy_path)
@@ -93,18 +96,28 @@ def run(config):
                 expected=original_stream.readframes(round((group['end']-group['start'])*original_stream.getframerate()))
             with wave.open(str(player.clip),'rb') as clipped:actual=clipped.readframes(clipped.getnframes())
             assert expected==actual,'Actual podcast crop differs from aligned source'
-            wait(lambda:player.frame is not None);assert not player.image.pixmap().isNull()
+            if player.has_video:
+                player.frame_button.setChecked(True);player.toggle_frame();wait(lambda:player.frame is not None);assert not player.image.pixmap().isNull()
+            else:assert player.waveform.peaks and player.image.isHidden()
             report['existing_podcast_exact_pcm']=dict(start=group['start'],end=group['end'],offset=offset,sha256=hashlib.sha256(actual).hexdigest())
         for language in ('pt_BR','en','es','de'):
             w.interface_language.setCurrentIndex(w.interface_language.findData(language))
             for width,height in ((1672,1040),(1448,1000),(1100,800),(850,600)):
                 w.resize(width,height);settle();p.update_layout_size();settle()
+                if p.tabbed:p.compact_tabs.setCurrentWidget(p.text_card);settle()
                 assert p.horizontalScrollBar().maximum()==0,(language,width,p.horizontalScrollBar().maximum())
-                for control in (p.review_mode,p.revision_text,player.context_options,p.preview):
+                for control in (p.selection_kind,p.revision_text,player.context_options,p.preview):
                     x=control.mapTo(p.widget(),QPoint()).x();assert x>=0 and x+control.width()<=p.widget().width()
-                p.ensureWidgetVisible(p.review_mode);settle();w.grab().save(str(base/f'{language}-{width}-review.png'))
+                if p.tabbed:p.compact_tabs.setCurrentWidget(p.review_scroller);settle()
+                p.review_scroller.verticalScrollBar().setValue(0);p.ensureWidgetVisible(p.review_scroller);settle();w.grab().save(str(base/f'{language}-{width}-review.png'))
+                if p.tabbed:
+                    before=copy.deepcopy(p.project);text_widget=p.preview
+                    p.compact_tabs.setCurrentWidget(p.input_scroller);settle();p.update_layout_size();settle();w.grab().save(str(base/f'{language}-{width}-settings.png'))
+                    p.compact_tabs.setCurrentWidget(p.text_card);settle()
+                    assert p.project==before and p.preview is text_widget
+                    report['compact_tabs_preserve_project_and_widgets']=True
                 p.verticalScrollBar().setValue(0);settle();w.grab().save(str(base/f'{language}-{width}.png'))
-                report['screens'].append(dict(language=language,width=width))
+                report['screens'].append(dict(language=language,width=width,mode=p.layout_mode,status_height=p.operation.height(),input_scroll=p.input_scroller.verticalScrollBar().maximum(),review_scroll=p.review_scroller.verticalScrollBar().maximum(),outer_scroll=p.verticalScrollBar().maximum()))
         # No media: no stale clip or previous source can be played.
         player.set_context(dict(file=str(base/'missing.wav')),1,2);assert not player.play_button.isEnabled() and player.loaded_key is None
         report['missing_media_disabled']=True;report['passed']=True

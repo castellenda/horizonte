@@ -14,3 +14,7 @@ Nenhuma versão ou checkpoint anterior será apagada ou sobrescrita automaticame
 - 0.9.6: candidata de teste incremental desta entrega; aprovação humana pendente. Sem instalador novo.
 
 Não implementar execução em segundo plano ou atualização automática nesta etapa.
+
+## 0.9.7
+
+Candidata incremental de UX da transcrição; pasta/EXE/identificação e checkpoint próprios. Sucede a 0.9.6 para novos testes desta tela, mantendo-a como recuperação. Nenhuma versão foi apagada; nenhum instalador/Companion atualizado. Qualquer correção entregue depois desta deve usar 0.9.8 ou próximo número sequencial autorizado, sem reaproveitar 0.9.7.

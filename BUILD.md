@@ -1,3 +1,7 @@
+# Build 0.9.7 — candidata incremental
+
+.venv\Scripts\python.exe tools/build_code_update.py --version 0.9.7 --output-dir dist/HorizonteDownloader-0.9.7. EXE HorizonteDownloader-0.9.7.exe, arquivo 0.9.7.0 e produto 0.9.7. Reutilizar _internal imutável por links NTFS e copiar advanced-runtime.json existente; traduções independentes. Launcher Abrir Horizonte 0.9.7.cmd. Não reconstruir instalador ou Companion; instalação/registros anteriores preservados. Não reutilizar 0.9.7 para uma nova entrega diferente, nem apagar pastas anteriores.
+
 # Build 0.9.6 — nome e metadados coerentes
 
 .venv\Scripts\python.exe tools/build_code_update.py --version 0.9.6 --output-dir dist/HorizonteDownloader-0.9.6. EXE HorizonteDownloader-0.9.6.exe, produto 0.9.6, arquivo 0.9.6.0; não usar o basename antigo. Diretório novo obrigatório; nenhuma entrega anterior sobrescrita. Recursos imutáveis reutilizados por links NTFS, traduções próprias e advanced-runtime.json aponta aos ambientes existentes. Não recompilar host, extensão, modelos ou instalador. O host histórico exige basename 0.9.3: ele não é redistribuído com configuração incompatível na candidata 0.9.6; instalação/registro atuais permanecem inalterados. Não renomear à mão o EXE para satisfazer o host. Uma futura promoção do Companion deve receber sua versão e testes próprios preservando IDs/protocolo.

@@ -1,0 +1,72 @@
+import copy,tempfile,unittest,wave
+from pathlib import Path
+from PySide6.QtCore import Qt,QPoint
+from PySide6.QtGui import QTextCursor
+from PySide6.QtTest import QTest
+from app import transcription_project as data
+from test_review_096 import aligned
+import test_companion_queue as base
+
+
+class UX097(unittest.TestCase):
+    setUpClass=classmethod(base.CompanionQueue.setUpClass.__func__)
+    setUp=base.CompanionQueue.setUp
+    tearDown=base.CompanionQueue.tearDown
+    def load(self):
+        p=self.w.transcription_page;value=aligned();path=Path(self.temp.name)/'result.json'
+        audio=Path(self.temp.name)/'sample.wav'
+        with wave.open(str(audio),'wb') as stream:stream.setparams((1,2,16000,0,'NONE',''));stream.writeframes(b'\0\0'*16000)
+        value['source']=dict(file=str(audio));data.save(value,path);p.load_project(path);return p
+
+    def test_plain_click_after_free_selection_always_uses_displayed_block(self):
+        p=self.load();second=p.review_spans[1];cursor=p.preview.textCursor()
+        cursor.setPosition(second['start']);cursor.setPosition(second['start']+5,QTextCursor.MoveMode.KeepAnchor);p.preview.setTextCursor(cursor)
+        self.assertIsNotNone(p.active_range)
+        cursor.clearSelection();cursor.setPosition(second['start']+8);p.preview.setTextCursor(cursor)
+        self.assertIsNone(p.active_range);self.assertEqual(p.review_ids,['1','2'])
+        self.assertEqual((p.review_player.context['start'],p.review_player.context['end']),(300,303))
+
+    def test_uncertain_selection_cannot_silently_play_another_interval(self):
+        p=self.load();p.project['document']['segments'][0]['words']=[];p.render_project();span=p.review_spans[0]
+        cursor=p.preview.textCursor();cursor.setPosition(span['start']);cursor.setPosition(span['start']+2,QTextCursor.MoveMode.KeepAnchor);p.preview.setTextCursor(cursor)
+        self.assertFalse(p.active_range['precise']);self.assertFalse(p.listen_button.isEnabled());self.assertFalse(p.review_player.selection_playable)
+        p.listen_selected();self.assertFalse(p.review_player.playing)
+        p.full_range_button.click();self.assertTrue(p.review_player.selection_playable);self.assertTrue(p.listen_button.isEnabled())
+        self.assertIsNone(p.active_range)
+
+    def test_old_clip_cannot_be_played_after_a_new_selection(self):
+        p=self.load();player=p.review_player;player.clip=Path(p.project['source']['file']);player.loaded_key=('old',)
+        player.play_loaded();self.assertFalse(player.device.opened)
+        self.assertFalse(player.playing)
+
+    def test_layout_has_compact_breakpoints_and_no_horizontal_clipping(self):
+        self.w.show();self.w.navigate('transcribe');p=self.load();p.advanced_fold.setChecked(True)
+        for width,height,mode in ((1672,1040,'three'),(1448,900,'three'),(1100,760,'two'),(850,600,'stack')):
+            self.w.resize(width,height);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
+            if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
+            self.assertEqual(p.layout_mode,mode);self.assertEqual(p.horizontalScrollBar().maximum(),0)
+            self.assertLessEqual(p.input_panel.width(),p.input_scroller.viewport().width())
+            self.assertLessEqual(p.operation.height(),140)
+            self.assertTrue(p.review_mode.isHidden());self.assertTrue(p.review_player.image.isHidden())
+            self.assertLessEqual(p.preview.width(),p.text_card.width())
+            for control in (p.source,p.start_button,p.speaker_select,p.merge_button):
+                if not control.isVisibleTo(p.input_panel):continue
+                x=control.mapTo(p.input_panel,QPoint()).x();self.assertGreaterEqual(x,0);self.assertLessEqual(x+control.width(),p.input_panel.width(),(width,control.objectName(),control.text() if hasattr(control,'text') else type(control).__name__))
+
+    def test_long_names_remain_complete_in_medium_and_small_windows(self):
+        self.w.show();self.w.navigate('transcribe');p=self.load();p.advanced_fold.setChecked(True)
+        text='Participante com nome completo longo para não truncar a identificação e permitir leitura integral'
+        data.rename(p.project,'speaker_01',text);p.render_project()
+        for width in (1672,1100,850):
+            self.w.resize(width,800);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
+            if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
+            self.assertEqual(p.participant_name.text(),text);self.assertFalse(p.participant_name.isHidden())
+            rect=p.participant_name.fontMetrics().boundingRect(p.participant_name.rect(),Qt.TextFlag.TextWordWrap,text)
+            self.assertGreaterEqual(p.participant_name.height(),rect.height())
+            self.assertEqual(p.speaker_select.toolTip(),text)
+
+    def test_actions_follow_options_without_stretch_gap(self):
+        p=self.load();p.advanced_fold.setChecked(True);self.w.resize(1672,1040);self.w.show();self.app.processEvents();p.update_layout_size();self.app.processEvents()
+        # The previous expanding spacer separated these controls by hundreds of pixels.
+        last=p.undo_button if p.undo_button.isVisibleTo(p.input_panel) else p.speaker_box
+        self.assertLess(p.start_button.y()-(last.mapTo(p.input_panel,QPoint()).y()+last.height()),30)

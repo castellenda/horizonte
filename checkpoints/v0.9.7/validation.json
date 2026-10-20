@@ -1,0 +1,399 @@
+{
+  "version": "0.9.7",
+  "base_commit": "2d8262cd6116be22a5ada0c03d411050cfd238f7",
+  "executable_sha256": "3789d2396bec3dfdcf6f3d26ced355164508fc52d3a8a470579ea18d4b8cff39",
+  "unit_tests": {
+    "total": 296,
+    "passed": 295,
+    "skipped": 1,
+    "skip_reason": "CPython 3.10.0/3.10.1 compatibility only"
+  },
+  "compiled_flows": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "simple-url",
+        "seconds": 3.594,
+        "advanced": false,
+        "ui_ticks": 56
+      },
+      {
+        "name": "advanced-url",
+        "seconds": 19.235,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "ui_ticks": 308
+      },
+      {
+        "name": "simple-local",
+        "seconds": 2.578,
+        "advanced": false,
+        "ui_ticks": 42
+      },
+      {
+        "name": "advanced-local",
+        "seconds": 17.89,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "ui_ticks": 286
+      },
+      {
+        "name": "cancel-resume",
+        "seconds": 19.157,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77,
+        "ui_ticks": 306
+      }
+    ],
+    "dependency_failure": true,
+    "normal_download_bytes": 1638486,
+    "ui_max_gap_seconds": 0.094
+  },
+  "compiled_review": {
+    "passed": true,
+    "frozen": true,
+    "pcm": [
+      {
+        "start": 300,
+        "end": 300.25,
+        "begin": 300.0,
+        "duration": 0.25,
+        "sha256": "a873e5cfc2564a085f73f5bab3585471595687dd9a26bc37d294e8a7a91a4133"
+      },
+      {
+        "start": 300.25,
+        "end": 312.25,
+        "begin": 300.25,
+        "duration": 12.0,
+        "sha256": "f7fcf70afa96f85111ed13247362586017a37b1c639cc56d3c00c3566670587f"
+      },
+      {
+        "start": 310.2,
+        "end": 311.3,
+        "begin": 310.2,
+        "duration": 1.1,
+        "sha256": "5bfe4a03f3403cafddcf3b5d20ea40422518f7becf124693eb82cdd87a29d8e1"
+      },
+      {
+        "start": 319,
+        "end": 320,
+        "begin": 319.0,
+        "duration": 1.0,
+        "sha256": "7da0d4d8d909e9fb315d3c1767de41a290dd2d789506e0e123bb62141ca4dc5a"
+      }
+    ],
+    "native": [
+      {
+        "interval": [
+          300.25,
+          312.25
+        ],
+        "initial_ms": 94,
+        "paused_ms": 112,
+        "final_ms": 12000,
+        "stop_error_ms": 0
+      },
+      {
+        "interval": [
+          300,
+          300.25
+        ],
+        "final_ms": 250
+      },
+      {
+        "interval": [
+          310.2,
+          311.3
+        ],
+        "final_ms": 1100
+      },
+      {
+        "interval": [
+          319,
+          320
+        ],
+        "final_ms": 1000
+      }
+    ],
+    "screens": [
+      {
+        "language": "pt_BR",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 16,
+        "review_scroll": 319,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 220,
+        "review_scroll": 39,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 16,
+        "review_scroll": 319,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 125,
+        "input_scroll": 220,
+        "review_scroll": 39,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 32,
+        "review_scroll": 319,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 236,
+        "review_scroll": 39,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 32,
+        "review_scroll": 319,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 236,
+        "review_scroll": 39,
+        "outer_scroll": 0
+      }
+    ],
+    "optional_context_continuous_waveform_seek": true,
+    "exact_ranges_save_reopen_exports_undo_project_binding": true,
+    "existing_podcast_exact_pcm": {
+      "start": 396.735,
+      "end": 407.43,
+      "offset": 300.0,
+      "sha256": "6764906180cc82d2659ca827f79ba4e339a6fc4503b56db4bbbe1a6857d3c98e"
+    },
+    "missing_media_disabled": true,
+    "real_mouse_drag_then_block_and_timecode_click": true,
+    "waveform_auto_prepared_without_playback": true,
+    "wrapped_participant_name_and_no_action_gap": {
+      "name_fits": true,
+      "gap": 8
+    },
+    "open_origin_kept_and_dispatched_locally": true,
+    "real_optional_video_frame": true,
+    "compact_tabs_preserve_project_and_widgets": true
+  },
+  "preserved_source_hashes": {
+    "app/advanced_engine.py": "099f76b36c0e188337c7dad045a17abe6f89a5fe25da10dcc47a84f9b7d46727",
+    "app/advanced_runtime.py": "1b178b77c46f504039075a88dab8be66b6e56ec4ae0586382db091b1d7271bc3",
+    "app/catalog.py": "f940b7493fbbf5b462e4ca05b5d6e89f7e0d146e4e34e82531d8b825e6b2182b",
+    "app/companion_bridge.py": "c0c337448a16e81c6f191bf8d4b2c3ac22f53978bbade520921b65f26d9f7745",
+    "app/copy_feedback.py": "eb91e2e53449cb84a1230f3afd7ec2384deb67b850143d197da0d8e35883f23d",
+    "app/download_queue.py": "f264eefb5eac4d58fa40ea3a3f35cd67d4c838befde7c67cd82521b5b72721e6",
+    "app/review_selection.py": "e9e7077637eb5945a5602f7edd085447ff301ccc5fc76865cf1a619267ac739d",
+    "app/runtime.py": "585cbdef9c3932128eb14f882f53ffe83b7308eb26d7cea0698d170228a3701f",
+    "app/storage.py": "21eab2187c07deb30b896157f2b5064b45ff2f04251c9473b200c7ca0c568561",
+    "app/theme.py": "a4973e452f356547819e8510a3e0836cf3c7e028ccc41b6ecae56e2bca1e88a9",
+    "app/transcription.py": "de5587a007006abd370e384053c218737de6c5ec61b0d9463e2d54d0d4b02a27",
+    "app/transcription_project.py": "bd58933965324a123571feeea1ba13c9c76c7415d3764ffca3c8a3d540852549",
+    "app/transcription_source.py": "6c09ef4902e6e553f8285516f59be0f7fa5a79fece6aba9c78bbae815459a80f",
+    "app/worker.py": "dd97650e53ce0ccce67483efe874881afe78e72a4d44dd4b81fbd5891992c7dc",
+    "assets/horizonte-logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+    "assets/horizonte.ico": "2e2bd24cba25b6819a68c3ea5aee709e80d382c8cd9f1e5dfa647ccace73845d",
+    "assets/horizonte.png": "4ff7bf53c57b1fc413adce14ca7dd7394e6fc66dfbfc1635b6dad89d13cc0e28",
+    "companion/__init__.py": "03b0614188081595f7e78782407220b76e28cb3c12565ae17ee096d59dfeb043",
+    "companion/extension/background.js": "51dfb17c88332178922dc358ee50ce0667076eb30e75e570d56e4cabcbb731f7",
+    "companion/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+    "companion/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+    "companion/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+    "companion/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+    "companion/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+    "companion/extension/manifest.json": "35321dd9692b341376788131bc65d7e38ebaf6bb4c372a4589916073d7b8764d",
+    "companion/extension/messages.js": "0ccdd688d157f0dacdeb09b9c0be30826bd3a5d27ab3d48799758511978b9537",
+    "companion/extension/popup.css": "d4b7a4f60213cb00325aabe9a59d4196a074ec78cbd227a0d370afd2fbe86faa",
+    "companion/extension/popup.html": "eb7b932c74721f4301b3d3a3defa7ba3753f19569ac1b35a4078b8614971d7df",
+    "companion/extension/popup.js": "c582af3de5b0005535e8bdc9186af9536479fbbc746252626be9a530c7c6b4db",
+    "companion/host_entry.py": "e9a79e7025e947f678abbaf5eb6d73ca86e24ad2b019a8ce1a37200fdf7dec54",
+    "companion/identity.py": "14fefcbef8d8daa1c785697727ec78a66632178cefe5275749909fbf7ce0cb54",
+    "companion/install.py": "ba9daea78d27dc52f2aa8c5f60199fd80235843275e39477b6de2b6dbedc6172",
+    "companion/native_host.py": "5a133c1b6b98ec5941c1d47e348d44958a0ec3889497ffeeffbd87ebc2208489",
+    "companion/protocol.py": "12797ee3eb3c879a4fdb942b2df69e88cb150d5c3da80afd28c6605e0216a311",
+    "companion/windows.py": "55a91c097c203ce177fbe2cc45f90fd6a571363afd2064169dba9c133e0024ce",
+    "experiments/diarization095/README.md": "2829f93d57f9e5ebf6ce3a099d2524483875ae561ca5d95676a71c6fae2236e4",
+    "experiments/diarization095/__init__.py": "80dc564ffe96769d7665625762c2867f8e28608da8929177672ba8deb8f02a41",
+    "experiments/diarization095/backends.py": "219d8c3835b6bb60b7f0113755de4336eaf47b61057aa622d8cbc9669de7ec06",
+    "experiments/diarization095/document.py": "a561aeaefbaea097c2364df20fcd4b6b436fd8822f31ba4ab0d350d64bb76103",
+    "experiments/diarization095/evaluate.py": "987f6b775eb47a965fccc6fe6cf43a03bf21b53b11eaab21062edb1fb5dd4aa6",
+    "experiments/diarization095/fixtures.py": "4471f42cca4a54c606f47e12e07e3a4565f6b95f56678cf2794cd5feb21bcff0",
+    "experiments/diarization095/make_fixtures.ps1": "7d9f80faaab5c7bff7e36de01d72c0b7811810c4d1faba3ef8d8b9a402612e71",
+    "experiments/diarization095/pipeline.py": "6f2eca6c1e718594d34608372a9eaf3dc8e63dfeedd7030e91bbcf2b2589e461",
+    "experiments/diarization095/prepare_community.py": "2a22864a8d484292ff41df0d9c760131fba7c6c57bb1023d300d904343512d08",
+    "experiments/diarization095/prepare_models.py": "e73387f40401d2177db29177c4d914434d68fa917d6da5bbecdf739338774309",
+    "experiments/diarization095/record_community_results.py": "bbc16ecba92888472dd0c4eb4421557ae915cb9a00120be97ceefc933dec62ec",
+    "experiments/diarization095/record_results.py": "cc0808c35c28373b391c9bcd7a20eba71e0b74ba82f9c6d1ded1df97d36cade5",
+    "experiments/diarization095/requirements-resolved.txt": "a72690055eb84d040a8045605c9268efd761ee37b9df7ea90577d7b9a17e4d85",
+    "experiments/diarization095/requirements.txt": "823bbe7e5770f32cf81d68c60dde09b8e6e9c85ff6523bb7f8190b086212cb52",
+    "experiments/diarization095/storage.py": "a56eacc6f953c78f7ff753d2580f2810c3a0b35bb392f773a1d1cd17041472a0",
+    "experiments/diarization095/validate.py": "ec2c611535fc94fed90b0114ab1eeda84604a4cc1a07f1d2e60e3c8f0889c5b1",
+    "experiments/diarization095/validate_recovery.py": "e2667e70a0ae4b1a9fa024ed45af75059ee9cd7c744fffd7cb3bc388e16182b1",
+    "models/model-manifest.json": "b6b54e2d1406076b0a004468aebfcd3c157dfec95ac5b2f435327ae268896183",
+    "requirements.lock.txt": "a06d95456a7f0040705fa34bbd430e26f5a11ff2af27da01b3b7f9e9d04eb4c3"
+  },
+  "preserved_artifact_hashes": {
+    "dist/HorizonteDownloader-0.9.4/companion/HorizonteCompanionHost.exe": "00d46a621d9fc535159ed9ee30dc9995c3cbab25c0b64be768bb4c6d36de5230",
+    "dist/HorizonteDownloader-0.9.4/companion/host_config.json": "094c05115737d7fe8f4b0afba1aa16ca60a324204f357504cbd56aeb0fda7dac",
+    "dist/HorizonteDownloader-0.9.4/companion/extension/manifest.json": "35321dd9692b341376788131bc65d7e38ebaf6bb4c372a4589916073d7b8764d",
+    "dist/HorizonteDownloader-0.9.4/LEIA-ME-0.9.4.txt": "62451077ec037b3afd185e05f0a0dec9ac001f9fa353ca5886eda7b135c67631",
+    "distribuicao-0.9.3/HorizonteDownloader-Setup-0.9.3.exe": "14cb43e713b68e91e2b0216b1e5005ca613bd6e59d824246ded8c635b8a66cc8",
+    "dist/HorizonteDownloader-0.9.4/HorizonteDownloader-0.9.3.exe": "b3faecce39d6bbfd8fe362d0682d1e7f0b3658842b47840af125f0cc0272acb7",
+    "dist/HorizonteDownloader-0.9.5-stage2/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.5-stage2/LEIA-ME-0.9.5.txt": "ed35ae77bb07a8bdd07eb3d0d7171087b7cb7a1e4524d2c6ec9d48ba08bb2787",
+    "dist/HorizonteDownloader-0.9.5-stage2/Abrir Horizonte 0.9.5.cmd": "15c5f47cfcbd330c737758a9b85647db15c840b0b70606b0d82dce45d9128da3",
+    "dist/HorizonteDownloader-0.9.5-stage2/HorizonteDownloader-0.9.3.exe": "263a69b5e6e08fc8b0bebd3d9bdef8f53506b360953c96d724b6b5e0370c4898",
+    "dist/HorizonteDownloader-0.9.5-url-fix/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.5-url-fix/Abrir Horizonte 0.9.5.cmd": "08150d8096cf27998f35c63cbfbb673c1245e3db0876b6b12ad9a7bdb58668bb",
+    "dist/HorizonteDownloader-0.9.5-url-fix/LEIA-ME-0.9.5.txt": "c567087b77f0efe5b61cf48d7e6f0195878b85975a277505edbc8f9c31f5636b",
+    "dist/HorizonteDownloader-0.9.5-url-fix/HorizonteDownloader-0.9.3.exe": "11cbb24d0d5de0d00e66b10a46179b8636b3b63d6f6ecfcdd6b7a75c6b94518d",
+    "dist/HorizonteDownloader-0.9.5-transcription-review/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.5-transcription-review/Abrir Horizonte 0.9.5.cmd": "08150d8096cf27998f35c63cbfbb673c1245e3db0876b6b12ad9a7bdb58668bb",
+    "dist/HorizonteDownloader-0.9.5-transcription-review/LEIA-ME-0.9.5.txt": "087bd00cb98f6256b439be965da8290f75dfc5fa4b5cdac021380c16d4d9c4ee",
+    "dist/HorizonteDownloader-0.9.5-transcription-review/HorizonteDownloader-0.9.3.exe": "8f162b60fc8a9d9c5c376204c03316d71d7b5bc04515498ecc7885ba38f87f20",
+    "dist/HorizonteDownloader-0.9.6/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.6/Abrir Horizonte 0.9.6.cmd": "9c8ae6ab1300b514620d57d622a91b4883f2fcd90df7893bede2ea7d8c471436",
+    "dist/HorizonteDownloader-0.9.6/LEIA-ME-0.9.6.txt": "ff1bad327c21ad99bea71e0339e66227694f996345897d06fd17bc1fd42e294e",
+    "dist/HorizonteDownloader-0.9.6/HorizonteDownloader-0.9.6.exe.sha256": "7c66bdb856ec1af6786d7bac902ebba2fd6426b47eeb22fa2dad46c058458c9b",
+    "dist/HorizonteDownloader-0.9.6/HorizonteDownloader-0.9.6.exe": "1db417d4d7cf778094db3a0bd70ca29cdba1872ce706521e9c1c4a094fa5abc2"
+  },
+  "unavailable_historical_artifacts": {
+    "dist/HorizonteDownloader-0.9.3/HorizonteDownloader-0.9.3.exe": "7f73faa30e4e8f159a10c9884712f8476d794d67e44c77c6fd7413235f5a6c67"
+  },
+  "immutable_resources_ntfs_linked": true,
+  "qa_mouse_api": "QtGui QMouseEvent; no new QtTest library bundled",
+  "public_media_requests": 0,
+  "model_downloads": 0,
+  "packages_installed": 0,
+  "installer_generated": false,
+  "companion_registration_changed": false,
+  "human_approval_pending": true,
+  "limits": [
+    "Waveform is real and interactive; video is an optional frame, not continuous video",
+    "Compact mode uses existing widgets in tabs; no persistent mini-player footer",
+    "Selections without reliable word alignment require explicit full-timecode playback",
+    "Original podcast video unavailable at saved path; associated cached PCM tested",
+    "Four UI languages, advanced audio alignment validated for Portuguese",
+    "Physical monitor/DPI and human perceptual playback validation pending",
+    "Existing local runtimes/models required; installed Companion unchanged",
+    "Historical portable 0.9.3 EXE not found at recorded path; installer and all other checked artifacts unchanged; no deletion in this task"
+  ],
+  "evidence": {
+    "unit-all-first.log": "92839f369f7da36edf5b4452e085b10f7efc913c7ce701a664658c1e9aa87add",
+    "release-review/validation.json": "87d2d885dce5bcbe00b4055a9848e33c365877b890b3fca5b1c847cce3bef54b",
+    "release-flows/validation.json": "31269a67698de8ebbd62187990d18c50febd6d9871469f58ec07701d53c12b67",
+    "build-final.log": "f5ebe367849fa81f1f799a2d6775fc26b3b9fb24064b073fb27fe66fb1f53296",
+    "historical-artifacts.json": "0fb62eb9609c61ef0f27e233dbde0978c2cca58cbc066eb4fd28801f6fb7f415"
+  },
+  "existing_release_directory_rejected": true
+}

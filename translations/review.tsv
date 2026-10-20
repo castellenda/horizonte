@@ -40,3 +40,15 @@ VERSÃO 0.9.6¦VERSION 0.9.6¦VERSIÓN 0.9.6¦VERSION 0.9.6
 A mídia de origem foi alterada. Reabra o resultado com a mídia correta.¦Source media changed. Reopen the result with the correct media.¦El medio de origen cambió. Abra el resultado con el medio correcto.¦Das Quellmedium wurde verändert. Öffnen Sie das Ergebnis mit dem richtigen Medium erneut.
 Abrir na origem¦Open original page¦Abrir página original¦Originalseite öffnen
 O navegador controla a reprodução; não há parada automática no fim da seleção.¦The browser controls playback; it will not stop automatically at the end of the selection.¦El navegador controla la reproducción; no se detendrá automáticamente al final de la selección.¦Der Browser steuert die Wiedergabe; sie endet nicht automatisch am Ende der Auswahl.
+VERSÃO 0.9.7¦VERSION 0.9.7¦VERSIÓN 0.9.7¦VERSION 0.9.7
+Quadro do vídeo¦Video frame¦Fotograma del vídeo¦Videostandbild
+Forma de onda do intervalo selecionado.¦Waveform of the selected interval.¦Forma de onda del intervalo seleccionado.¦Wellenform des ausgewählten Zeitabschnitts.
+Forma de onda real · horários do arquivo original.¦Real waveform · original source times.¦Forma de onda real · tiempos del archivo original.¦Echte Wellenform · Originalzeiten.
+Clique na forma de onda para navegar no intervalo.¦Click the waveform to seek within the interval.¦Haga clic en la forma de onda para navegar por el intervalo.¦Klicken Sie auf die Wellenform, um im Zeitabschnitt zu navigieren.
+A reprodução contínua vai até o fim da mídia disponível.¦Continuous playback runs to the end of the available media.¦La reproducción continua llega al final del medio disponible.¦Die fortlaufende Wiedergabe endet am Ende des verfügbaren Mediums.
+Selecione palavras para corrigir. Os tempos originais são preservados.¦Select words to correct. Original times are preserved.¦Seleccione palabras para corregir. Se conservan los tiempos originales.¦Markieren Sie Wörter zum Korrigieren. Die Originalzeiten bleiben erhalten.
+Revisão detalhada dos segmentos reconhecidos dentro do bloco.¦Detailed review of recognized segments within the block.¦Revisión detallada de los segmentos reconocidos dentro del bloque.¦Detaillierte Prüfung der erkannten Segmente innerhalb des Blocks.
+Fala interna¦Internal utterance¦Intervención interna¦Interne Äußerung
+Sem alinhamento confiável. Para ouvir, escolha Timecode completo.¦No reliable alignment. To listen, choose Full timecode.¦Sin alineación fiable. Para escuchar, elija Código de tiempo completo.¦Keine zuverlässige Ausrichtung. Wählen Sie zum Anhören den vollständigen Zeitabschnitt.
+Texto¦Text¦Texto¦Text
+Revisão¦Review¦Revisión¦Überprüfung
