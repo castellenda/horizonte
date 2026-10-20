@@ -1,0 +1,215 @@
+{
+  "version": "0.9.8.1",
+  "base_commit": "7b77b90993a731317460d986f277724b37f97015",
+  "executable_sha256": "c196b6589308de632036bd5d418a5db62b69a338a46f779240bf3e3db8328f4e",
+  "file_version": "0.9.8.1",
+  "product_version": "0.9.8.1",
+  "unit_tests": {
+    "total": 324,
+    "passed": 323,
+    "skipped": 1,
+    "skip_reason": "Compatibility shim limited to CPython 3.10.0/3.10.1"
+  },
+  "final_targeted_tests": {
+    "total": 11,
+    "passed": 11
+  },
+  "catalog_recheck": {
+    "total": 7,
+    "passed": 7
+  },
+  "compiled_flows": {
+    "passed": true,
+    "pid": 26120,
+    "cases": [
+      {
+        "name": "simple-url",
+        "seconds": 3.625,
+        "advanced": false
+      },
+      {
+        "name": "advanced-url",
+        "seconds": 19.797,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77
+      },
+      {
+        "name": "simple-local",
+        "seconds": 2.672,
+        "advanced": false
+      },
+      {
+        "name": "advanced-local",
+        "seconds": 18.391,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77
+      },
+      {
+        "name": "cancel-resume",
+        "seconds": 19.906,
+        "advanced": true,
+        "speakers": 2,
+        "segments": 9,
+        "words": 77
+      }
+    ],
+    "dependency_failure_states_verified": true,
+    "normal_download_bytes": 1638486,
+    "ui_tick_max_gap_seconds": 0.11
+  },
+  "compiled_review": {
+    "passed": true,
+    "pid": 5732,
+    "full_timecode_edit_save_reopen_export_originals_preserved": true,
+    "folder_actions_share_target": true,
+    "manual_speaker_choices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "ring_diameter": 72,
+    "pcm": [
+      {
+        "start": 300,
+        "end": 300.25,
+        "begin": 300.0,
+        "duration": 0.25,
+        "sha256": "a873e5cfc2564a085f73f5bab3585471595687dd9a26bc37d294e8a7a91a4133"
+      },
+      {
+        "start": 300.25,
+        "end": 312.25,
+        "begin": 300.25,
+        "duration": 12.0,
+        "sha256": "f7fcf70afa96f85111ed13247362586017a37b1c639cc56d3c00c3566670587f"
+      },
+      {
+        "start": 310.2,
+        "end": 311.3,
+        "begin": 310.2,
+        "duration": 1.1,
+        "sha256": "5bfe4a03f3403cafddcf3b5d20ea40422518f7becf124693eb82cdd87a29d8e1"
+      },
+      {
+        "start": 319,
+        "end": 320,
+        "begin": 319.0,
+        "duration": 1.0,
+        "sha256": "7da0d4d8d909e9fb315d3c1767de41a290dd2d789506e0e123bb62141ca4dc5a"
+      }
+    ],
+    "native": [
+      {
+        "interval": [
+          300.25,
+          312.25
+        ],
+        "initial_ms": 91,
+        "paused_ms": 112,
+        "final_ms": 12000,
+        "stop_error_ms": 0
+      },
+      {
+        "interval": [
+          300,
+          300.25
+        ],
+        "final_ms": 250
+      },
+      {
+        "interval": [
+          310.2,
+          311.3
+        ],
+        "final_ms": 1100
+      },
+      {
+        "interval": [
+          319,
+          320
+        ],
+        "final_ms": 1000
+      }
+    ],
+    "real_partial_alignment": {
+      "start": 103.711,
+      "end": 108.909,
+      "pcm_matches": true,
+      "original_sha256": "9814f9865956a4c50cf4bb61db390366ad58a3b8bc229dacd68cef3943666268"
+    },
+    "four_language_window_cases": 16,
+    "origin_action_preserved": true
+  },
+  "dpi_scales_tested": [
+    1,
+    1.25,
+    1.5
+  ],
+  "physical_multimonitor_tested": false,
+  "immutable_resources_reused_by_hardlink": 2009,
+  "public_platform_requests": 0,
+  "installer_generated": false,
+  "companion_updated": false,
+  "human_visual_perceptual_approval": "pending",
+  "single_delivered_candidate": true,
+  "internal_code_packaging_runs": 2,
+  "packaging_note": "Ring was included from the first source build. Final EXE validation found cramped selection-control labels; adaptive orientation was corrected and code alone repackaged into the same never-delivered candidate. No separate distribution/model/dependency rebuild. Both internal hashes are retained in build evidence.",
+  "evidence": {
+    "data/review-0981/unit-all.log": "5c75cb3b6c13d493b833c76a12f2317d52e76f43760de24e2abb66fcd39e5989",
+    "data/review-0981/controls-final.log": "17106025d3af479313c7841c8a9cc4cc0776b6a7128ed7ed138b944d852e6e89",
+    "data/review-0981/delivery-review/validation.json": "fda93df7a10f0cf0ca6f802377f50f33715f6a217bc38679b197b6cdc7648945",
+    "data/review-0981/delivery-flows/validation.json": "700b4bb4ecf034338f3532bfe6ae6d0f6b82838d3b2c09d4ff809370ddfa3c91",
+    "data/review-0981/delivery-review/de-1100-review.png": "a0f930edbe7e98a33524e01ef059702494bf2dc19919076a37ced5629f6044a6",
+    "data/review-0981/delivery-review/de-1100.png": "a0f930edbe7e98a33524e01ef059702494bf2dc19919076a37ced5629f6044a6",
+    "data/review-0981/delivery-review/de-1448-review.png": "eef437ba852fa4fda713677636a0c994f769e31c5666596bd528519568fbe225",
+    "data/review-0981/delivery-review/de-1448.png": "eef437ba852fa4fda713677636a0c994f769e31c5666596bd528519568fbe225",
+    "data/review-0981/delivery-review/de-1672-review.png": "29e6791b301ceb451e2a9692562161d2e27ffd0f682d55b75df28ca89fccc796",
+    "data/review-0981/delivery-review/de-1672.png": "29e6791b301ceb451e2a9692562161d2e27ffd0f682d55b75df28ca89fccc796",
+    "data/review-0981/delivery-review/de-850-review.png": "958be38b6f30fe067e168be900deb28d8d0bbbae8e3e6541ea72a2475faac8e3",
+    "data/review-0981/delivery-review/de-850-settings.png": "75c2cde7acb94a4f4a01927b1964dea827b14c64befdf75377ee28e6643680cb",
+    "data/review-0981/delivery-review/de-850.png": "415e99a53e818aa429c0130c466ec343643d2fb2e04754838c80c4e882b8fa8a",
+    "data/review-0981/delivery-review/en-1100-review.png": "d87e73c3a4bbf5ae5a7b054e2cc08b636aeb5ee0ea9d786c19f79aaeedaa75b6",
+    "data/review-0981/delivery-review/en-1100.png": "d87e73c3a4bbf5ae5a7b054e2cc08b636aeb5ee0ea9d786c19f79aaeedaa75b6",
+    "data/review-0981/delivery-review/en-1448-review.png": "b046ef36e3688c32f0233a3d3f22070322b6e0e8090a63d6b60b7b4ec9a298ac",
+    "data/review-0981/delivery-review/en-1448.png": "b046ef36e3688c32f0233a3d3f22070322b6e0e8090a63d6b60b7b4ec9a298ac",
+    "data/review-0981/delivery-review/en-1672-review.png": "c9b4b7092d0ba70edbd7d809a2c05c72b50f062b5581a1d0247d6cab13fd1452",
+    "data/review-0981/delivery-review/en-1672.png": "c9b4b7092d0ba70edbd7d809a2c05c72b50f062b5581a1d0247d6cab13fd1452",
+    "data/review-0981/delivery-review/en-850-review.png": "1e7e2834b86def4b91511b84693f45bb2efe5d00609cadfcc5a2bdb31732d306",
+    "data/review-0981/delivery-review/en-850-settings.png": "dec600eebfc6a2686060c817547dd27f6af1346e5a1ce812c268f0a478d13ab0",
+    "data/review-0981/delivery-review/en-850.png": "7ea093ec1c9ffffc2491079182142a7abe9300082de3971086a49723be2fc6be",
+    "data/review-0981/delivery-review/es-1100-review.png": "54c35e7b60aaacbe86236dfde740a0395e73bfc113591c7ca758708932e17013",
+    "data/review-0981/delivery-review/es-1100.png": "54c35e7b60aaacbe86236dfde740a0395e73bfc113591c7ca758708932e17013",
+    "data/review-0981/delivery-review/es-1448-review.png": "1e30f91b2844060438e149954ed9738e57ebf72df5b46dbe55913ba3339c1e51",
+    "data/review-0981/delivery-review/es-1448.png": "1e30f91b2844060438e149954ed9738e57ebf72df5b46dbe55913ba3339c1e51",
+    "data/review-0981/delivery-review/es-1672-review.png": "46e0a3b32ed5407b8dd28713f3b4a049acf5de03a984094688e115b97715c0ec",
+    "data/review-0981/delivery-review/es-1672.png": "46e0a3b32ed5407b8dd28713f3b4a049acf5de03a984094688e115b97715c0ec",
+    "data/review-0981/delivery-review/es-850-review.png": "a5c893c26ad8a66cfcd90ef8e748477551851f7fa4ed5e9e762dd6c7e38432b1",
+    "data/review-0981/delivery-review/es-850-settings.png": "c50b2dcf9193c7464f20f6db5746802798b726532ee3ba1f08ea8ce715d12515",
+    "data/review-0981/delivery-review/es-850.png": "3bc33da6ff245f225c1fc9d834b318b242ed37f9733d77301362e565041679cd",
+    "data/review-0981/delivery-review/pt_BR-1100-review.png": "b04457c9417ce90672c274e42c7684d02488c9120477dfc8005089fceb981ab5",
+    "data/review-0981/delivery-review/pt_BR-1100.png": "b04457c9417ce90672c274e42c7684d02488c9120477dfc8005089fceb981ab5",
+    "data/review-0981/delivery-review/pt_BR-1448-review.png": "468aae976fa9905df42234e14f61a433e373fbc6ba8a80defa1b9360209a06ea",
+    "data/review-0981/delivery-review/pt_BR-1448.png": "468aae976fa9905df42234e14f61a433e373fbc6ba8a80defa1b9360209a06ea",
+    "data/review-0981/delivery-review/pt_BR-1672-review.png": "7205d5eb971a359c2fb244ecf104520e0b3ca77d739ce9bebba8ff9d769018b1",
+    "data/review-0981/delivery-review/pt_BR-1672.png": "7205d5eb971a359c2fb244ecf104520e0b3ca77d739ce9bebba8ff9d769018b1",
+    "data/review-0981/delivery-review/pt_BR-850-review.png": "a7764ca6489eaa19a4f6db28a1c90c139806232e49d943b2133c403fbd3c7b02",
+    "data/review-0981/delivery-review/pt_BR-850-settings.png": "6dc92c0ba7121e61ae27bc92ba60692375a2b84fec3e3cf27ea67c733e44a2e3",
+    "data/review-0981/delivery-review/pt_BR-850.png": "a06134bf0bfd52285f217d6929c2c9bb02616459d712b487ee7cadf28637c35b",
+    "data/review-0981/delivery-review/real-partial-alignment.png": "7205d5eb971a359c2fb244ecf104520e0b3ca77d739ce9bebba8ff9d769018b1",
+    "data/review-0981/delivery-review/ring-100.png": "d7963ae1e26646235414339450859d90f65e1a02d8221ac3bf7d31d3e52882b3",
+    "data/review-0981/source-final/1100-collapsed.png": "91f5fc9a3599ed361b4feeb89633231faee3638c8d0d4502e6f02f8784ae637a",
+    "data/review-0981/source-final/1100-expanded.png": "6fe2d91c23ec689ec2203989df693826b0cb9003cd6d1818638ed93ead33a77d",
+    "data/review-0981/source-final/1672-collapsed.png": "38ab420a7f6c1c94f842675fd42fee4c9dc2ca0c4c289218ed72b20706b2ea7e",
+    "data/review-0981/source-final/1672-expanded.png": "27c639b58de41619063fa5fbfb8d563f4ec673a35bba26a85470cc7bbe07c30e",
+    "data/review-0981/source-final/850-collapsed.png": "c6e19b54e0d62a9a47d09dce7cedeb2863d18b307b360a19e7d88c91a1f6519a",
+    "data/review-0981/source-final/850-expanded.png": "c6e19b54e0d62a9a47d09dce7cedeb2863d18b307b360a19e7d88c91a1f6519a",
+    "data/review-0981/source-final/850-tab-1.png": "eb7db7c8b77c11e5ef9f57b8401b893420ec9dbb9b575f1e22c0aca6df5bda65",
+    "data/review-0981/source-final/850-tab-2.png": "ac6e3b3818563ebe718e5dd0869cc690e02adb7221891ea4255f815e5e3b5a52"
+  }
+}

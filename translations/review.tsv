@@ -24,7 +24,7 @@ Whisper Turbo local. A mídia de revisão fica neste computador para reabrir e o
 Áudio local e prévia sincronizada.¦Local audio and synchronized preview.¦Audio local y vista previa sincronizada.¦Lokales Audio und synchronisierte Vorschau.
 Texto de revisão inválido.¦Invalid revision text.¦Texto de revisión no válido.¦Ungültiger Korrekturtext.
 No modo simples, os tempos vêm do reconhecimento; não há alinhamento adicional.¦In simple mode, times come from speech recognition; no additional alignment is performed.¦En el modo simple, los tiempos proceden del reconocimiento; no se realiza alineación adicional.¦Im einfachen Modus stammen die Zeiten aus der Spracherkennung; es erfolgt keine zusätzliche Ausrichtung.
-Timecode completo¦Full timecode¦Código de tiempo completo¦Vollständiger Zeitabschnitt
+Timecode completo¦Full timecode¦Timecode completo¦Ganzer Timecode
 Trecho selecionado¦Selected text¦Texto seleccionado¦Markierter Text
 Falas internas¦Internal utterances¦Intervenciones internas¦Interne Äußerungen
 Sem contexto¦No context¦Sin contexto¦Ohne Kontext
@@ -57,5 +57,5 @@ Revisão¦Review¦Revisión¦Überprüfung
 {count} locutores¦{count} speakers¦{count} hablantes¦{count} Sprecher
 Limites alinhados; há palavras intermediárias sem alinhamento confiável.¦Aligned boundaries; some interior words lack reliable alignment.¦Límites alineados; algunas palabras intermedias carecen de alineación fiable.¦Ausgerichtete Grenzen; einige Wörter dazwischen sind nicht zuverlässig ausgerichtet.
 
-Selecionar fala¦Select utterance¦Seleccionar intervención¦Äußerung auswählen
+Selecionar fala¦Select utterance¦Seleccionar frase¦Äußerung wählen
 Exportar¦Export¦Exportar¦Exportieren

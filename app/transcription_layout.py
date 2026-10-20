@@ -247,7 +247,7 @@ def resize(page):
     if getattr(p,'splitter_mode',None)!=mode:
         p.splitter_mode=mode
         if wide:p.columns.setSizes([320,max(400,available-330)])
-        p.results_row.setSizes([max(400,available-650),330] if three else [500,190])
+        p.results_row.setSizes([max(400,available-650),360] if three else [500,190])
     p.progress_contents.setDirection(QBoxLayout.Direction.LeftToRight)
     width=p.input_scroller.viewport().width();single=width<285
     p.participant_actions.removeWidget(p.rename_button);p.participant_actions.removeWidget(p.merge_button)
@@ -264,10 +264,12 @@ def resize(page):
     p.choose_button.setText(tr('Escolher pasta') if not wide and width>=500 else '')
     p.heading.setMaximumWidth(max(280,p.input_scroller.width()))
     p.ring.setFixedSize(72,72)
-    p.selection_actions.setDirection(QBoxLayout.Direction.TopToBottom if p.review_scroller.viewport().width()<290 else QBoxLayout.Direction.LeftToRight)
+    selection_width=2*max(p.full_range_button.sizeHint().width(),p.internal_button.sizeHint().width())+p.selection_actions.spacing()+24
+    p.selection_actions.setDirection(QBoxLayout.Direction.TopToBottom if p.review_scroller.viewport().width()<selection_width else QBoxLayout.Direction.LeftToRight)
     stacked=p.text_card.width()<430
     if getattr(p,'stacked_result_actions',None)!=stacked:
         p.stacked_result_actions=stacked
+        for column in range(3):p.result_actions_grid.setColumnStretch(column,1 if not stacked or column==0 else 0)
         for index,control in enumerate((p.open_result_button,p.save_result_button,p.export_result_button)):
             p.result_actions_grid.removeWidget(control);p.result_actions_grid.addWidget(control,index if stacked else 0,0 if stacked else index)
     p.review_player.waveform.setFixedHeight(72 if three or compact_mode else 44)
