@@ -1,3 +1,7 @@
+# 0.9.8.1 — acabamento e edição integral
+
+Candidata incremental sobre 7b77b90. Ver RELEASE-0.9.8.1.md e checkpoints/v0.9.8.1. Edição integral de timecode por IDs internos, opções manuais 0..4 sem cortar resultados automáticos, controles reorganizados e anel maior, numa única compilação de código. Base/artefatos 0.9.8 preservados; não alterar motores ou modelos, Companion ou histórico.
+
 # 0.9.8 — estabilização visual e alinhamento parcial
 
 Base 77236ff preservada por v0.9.7-candidate e v0.9.8-prechange. Trabalho incremental em update/0.9.8; capturas antes/depois em data/review-098, apresentadas ao usuário antes da compilação final. Consultar RELEASE-0.9.8.md e checkpoints/v0.9.8/validation.json para estado técnico, testes e limites reais. Não confundir revisão técnica das capturas com aprovação humana. Modelos/ambientes e versões anteriores preservados; Companion, downloads e histórico sem mudança de implementação.

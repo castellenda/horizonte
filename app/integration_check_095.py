@@ -94,14 +94,14 @@ def run(config):
                     raw=copy.deepcopy(doc)
                     with patch.object(QInputDialog,'getText',return_value=('Participante de teste',True)):p.rename_button.click()
                     assert 'Participante de teste' in p.preview.toPlainText()
-                    with patch.object(QInputDialog,'getItem',side_effect=lambda *a,**k:(a[3][-1],True)):p.correct_button.click()
+                    with patch.object(QInputDialog,'getItem',side_effect=lambda *a,**k:(a[3][-1],True)):p.correct_speaker()
                     assert p.project['edits']['assignments']
                     with patch.object(QInputDialog,'getItem',side_effect=lambda *a,**k:(a[3][0],True)):p.merge_button.click()
                     assert len(project.active_speakers(p.project))==1
                     p.undo_button.click();assert len(project.active_speakers(p.project))==2
                     assert p.project['document']==raw
                     p.save_result_button.click();saved=p.project_path
-                    with patch.object(QFileDialog,'getOpenFileName',return_value=(str(saved),'')),patch.object(p,'start',side_effect=AssertionError('Unexpected inference')):p.open_result_button.click()
+                    with patch.object(QFileDialog,'getOpenFileName',return_value=(str(saved),'')),patch.object(p,'start',side_effect=AssertionError('Unexpected inference')):p.reopen_button.click()
                     assert p.project['document']==raw and p.project['edits']['names']
                     for kind in ('txt','json','srt','vtt'):
                         target=exports/f'review-{name}.{kind}'

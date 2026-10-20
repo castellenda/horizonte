@@ -24,16 +24,16 @@ class SpeakerCount(ComboBox):
         super().__init__();self.setEditable(False)
         self.addItem(tr('Automático'),0)
         self.setProperty('i18n_native_names',True)
-        for count in range(1,100):self.addItem('',count)
+        for count in range(1,5):self.addItem('',count)
         self.retranslate()
     def value(self):return self.currentData()
-    def setValue(self,value):self.setCurrentIndex(self.findData(max(0,min(99,int(value)))))
+    def setValue(self,value):self.setCurrentIndex(self.findData(int(value) if int(value) in range(5) else 0))
     def retranslate(self):
         from .i18n import locale
         if getattr(self,'_locale',None)==locale():return
         self._locale=locale()
         self.setItemText(0,tr('Automático'))
-        for count in range(1,100):self.setItemText(count,tr('1 locutor') if count==1 else tr('{count} locutores').format(count=count))
+        for count in range(1,5):self.setItemText(count,tr('1 locutor') if count==1 else tr('{count} locutores').format(count=count))
 
 
 def build_options(p,form):
@@ -95,14 +95,13 @@ def build_result(p,text):
     text.addWidget(p.copy_options);p.copy_options.hide()
     for control in (p.view_speakers,p.view_timecodes):control.toggled.connect(p.render_project)
     p.review_toolbar=QWidget();grid=QGridLayout(p.review_toolbar);grid.setContentsMargins(0,0,0,0);grid.setSpacing(4)
-    p.open_result_button=compact(button(tr('Abrir resultado'),'folder',p.open_project),30)
-    p.save_result_button=compact(button(tr('Salvar alterações'),'file',p.save_project),30)
-    p.correct_button=compact(button(tr('Corrigir fala'),'file',p.correct_speaker),30)
-    p.export_result_button=compact(button(tr('Exportar resultado'),'file',p.export_project),30)
-    grid.setColumnStretch(0,1);grid.setColumnStretch(1,1)
-    for index,control in enumerate((p.open_result_button,p.correct_button,p.save_result_button,p.export_result_button)):
-        control.setFixedHeight(34);control.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed)
-        grid.addWidget(control,index//2,index%2)
+    p.open_result_button=compact(button(tr('Abrir pasta'),'folder',p.open_folder),34)
+    p.save_result_button=compact(button(tr('Salvar alterações'),'file',p.save_project),34)
+    p.export_result_button=compact(button(tr('Exportar'),'file',p.export_project),34)
+    p.result_actions_grid=grid
+    for index,control in enumerate((p.open_result_button,p.save_result_button,p.export_result_button)):
+        control.setMinimumWidth(0);control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
+        grid.addWidget(control,0,index);grid.setColumnStretch(index,1)
     text.addWidget(p.review_toolbar)
 
 
@@ -134,14 +133,12 @@ class AdvancedControls(ReviewControls):
             speakers_expected=self.expected_speakers.value(),start=start,end=end)
 
     def lock_advanced(self,busy):
-        for control in (self.identify_speakers,self.include_timecodes,self.expected_speakers,self.range_enabled,self.range_start,self.range_end,self.open_result_button):control.setEnabled(not busy)
+        for control in (self.identify_speakers,self.include_timecodes,self.expected_speakers,self.range_enabled,self.range_start,self.range_end,self.reopen_button):control.setEnabled(not busy)
         for control in (self.speaker_select,self.rename_button,self.listen_button,self.merge_button,self.undo_button,
-                        self.correct_button,self.save_result_button,self.export_result_button):control.setEnabled(bool(self.project) and not busy)
+                        self.open_result_button,self.save_result_button,self.export_result_button):control.setEnabled(bool(self.project) and not busy)
         self.expected_speakers.setEnabled(self.identify_speakers.isChecked() and not busy)
         self.range_enabled.setEnabled((self.identify_speakers.isChecked() or self.include_timecodes.isChecked()) and not busy)
-        editable=bool(self.active_range or len(self.review_ids)==1)
-        self.revision_text.setReadOnly(busy or not editable)
-        self.apply_text_button.setEnabled(bool(self.project) and editable and not busy)
+        self.update_correction_state()
         self.utterance_select.setEnabled(bool(self.project) and not busy)
         context=self.review_player.context
         self.listen_button.setEnabled(bool(self.project) and not busy and self.review_player.selection_playable and bool(context and context['audio'].is_file()) and self.review_player.process is None)

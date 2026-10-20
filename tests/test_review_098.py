@@ -47,11 +47,11 @@ class Cards098(SelectionUI):
                 self.assertLessEqual(gap,12);self.assertGreaterEqual(gap,0)
         self.assertFalse(p.expected_speakers.isEditable());p.identify_speakers.setChecked(True)
         self.assertGreaterEqual(p.expected_speakers.width(),110)
-        for count in (0,1,2,3,4,99):
+        for count in (0,1,2,3,4):
             p.expected_speakers.setValue(count);self.assertEqual(p.advanced_settings()['speakers_expected'],count)
     def test_equal_actions_and_context_buttons_keep_semantics(self):
         self.w.show();self.w.navigate('transcribe');p=self.load();self.w.resize(1672,1000);QTest.qWait(80)
-        buttons=(p.open_result_button,p.correct_button,p.save_result_button,p.export_result_button)
+        buttons=(p.open_result_button,p.save_result_button,p.export_result_button)
         self.assertEqual(len({b.height() for b in buttons}),1)
         self.assertLessEqual(max(b.width() for b in buttons)-min(b.width() for b in buttons),1)
         self.assertFalse(hasattr(p.review_player,'frame_button'));self.assertFalse(hasattr(p.review_player,'image'))

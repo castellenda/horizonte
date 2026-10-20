@@ -1,3 +1,11 @@
+# 0.9.8.1 — correções pontuais
+
+Base 7b77b90 / v0.9.8-candidate preservada em v0.9.8.1-prechange; branch fix/0.9.8.1. Preservar cards aprovados. Timecodes completos agregam IDs internos: editar pela mesma camada de intervalos estruturais da seleção livre, sem alterar reconhecimento/timestamps/locutores. Corrigir fala à direita só habilita com alteração válida. Fonte e progresso alinhados estruturalmente; anel 72px com texto centrado pela geometria dos glifos. Escolhas manuais de locutores 0..4, sem truncar resultados automáticos. Rodapé com Abrir pasta/Salvar alterações/Exportar; reabrir projeto permanece no ícone junto a Copiar texto. Sem instalador, modelos/dependências novos, Companion ou exclusões. Ler RELEASE-0.9.8.1.md.
+
+# Política permanente de numeração — atualizada
+
+Atualizações principais usam 0.9.8, 0.9.9 etc.; correções usam 0.9.8.1, 0.9.8.2 etc. Nunca reutilizar números entregues. Título, identificação e metadados do EXE, documentação, diretório dist/HorizonteDownloader-<versão> e checkpoint devem concordar. Versões de três campos usam FileVersion com quarto campo zero; correções de quatro campos usam exatamente os quatro valores, sem um quinto campo. Preservar builds anteriores e reutilizar dependências; excluir somente com autorização humana. Esta política substitui a antiga restrição de três campos, preservando as demais regras permanentes abaixo.
+
 # 0.9.8 — estabilização de Transcrever
 
 Base 77236ff / v0.9.7-candidate preservada também em v0.9.8-prechange; branch update/0.9.8. Pedido atual prevalece sobre as seções históricas. Cards Fonte/Configurações/Ações separados, divisórias QSplitter e abas existentes; não substituir por compactação de fontes. Revisão agora exclusivamente por áudio: não reintroduzir thumbnail, frame, player de vídeo ou Quadro do vídeo. Contagem de locutores por ComboBox não editável, preservando valores 0..99. Alinhamento parcial admite limites confiáveis com lacunas internas, nunca limites inventados ou substituição silenciosa pelo parágrafo. Abrir na origem preservado. Capturas reais nos três tamanhos devem ser apresentadas antes da compilação final. Consultar RELEASE-0.9.8.md e checkpoints/v0.9.8. Não modificar motores, modelos, Companion ou dados pessoais; sem instalador, execução em segundo plano ou atualizador.

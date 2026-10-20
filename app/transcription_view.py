@@ -263,6 +263,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             self.log.appendPlainText(message('\n'.join(self.paths)))
             if event.get('project_path'):
                 self.load_project(event['project_path']);self.paths=list(event['paths'])+[event['project_path']]
+                if event.get('paths'):
+                    self.project['output_directory']=str(Path(event['paths'][0]).parent)
             elif event.get('review_segments'):
                 self.load_simple_result(event)
         elif name in ('error','cancelled'):
@@ -309,5 +311,9 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
 
     def open_folder(self):
         existing=next((Path(p) for p in self.paths if Path(p).is_file()),None)
-        if existing:QDesktopServices.openUrl(QUrl.fromLocalFile(str(existing.parent)))
-        else:self.status.setText(tr('Os arquivos exportados foram movidos ou excluídos.'));self.folder_button.setEnabled(False)
+        output=self.project.get('output_directory') if self.project else None
+        folder=Path(output) if output else existing.parent if existing else None
+        if folder and folder.is_dir():QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+        else:
+            self.status.setText(tr('Os arquivos exportados foram movidos ou excluídos.'))
+            self.folder_button.setEnabled(False);self.open_result_button.setEnabled(False)

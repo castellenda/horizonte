@@ -53,7 +53,7 @@ class ReviewUI(unittest.TestCase):
         self.assertEqual(p.review_player.context['start'],301.5)
         all_index=next(i for i in range(p.utterance_select.count()) if p.utterance_select.itemData(i)==['1','2'])
         p.utterance_select.setCurrentIndex(all_index)
-        self.assertEqual(p.review_ids,['1','2']);self.assertTrue(p.revision_text.isReadOnly())
+        self.assertEqual(p.review_ids,['1','2']);self.assertFalse(p.revision_text.isReadOnly())
         self.assertEqual(p.review_player.context['start'],300);self.assertEqual(p.review_player.context['end'],303)
 
     def test_apply_save_pending_drafts_reopen_without_ml(self):
@@ -90,5 +90,5 @@ class ReviewUI(unittest.TestCase):
         from unittest.mock import patch
         from PySide6.QtWidgets import QInputDialog
         p=self.load();data.edit_text(p.project,'1','Texto atualizado da fala.');p.render_project();p.focus_identifiers(['1','2'])
-        with patch.object(QInputDialog,'getItem',side_effect=lambda *a,**k:(a[3][0],True)) as dialog:p.correct_button.click()
+        with patch.object(QInputDialog,'getItem',side_effect=lambda *a,**k:(a[3][0],True)) as dialog:p.correct_speaker()
         self.assertTrue(any('Texto atualizado da fala.' in item for item in dialog.call_args_list[0].args[3]))

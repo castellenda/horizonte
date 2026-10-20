@@ -98,7 +98,7 @@ class ContextSwitch(QFrame):
     currentIndexChanged=Signal(int)
     def __init__(self):
         super().__init__();self._index=0;self.buttons=[];self.group=QButtonGroup(self)
-        row=QHBoxLayout(self);row.setContentsMargins(0,0,0,0);row.setSpacing(0)
+        row=QHBoxLayout(self);row.setContentsMargins(0,0,0,0);row.setSpacing(6)
         for index,text in enumerate(('Sem contexto','Contexto de 2 segundos')):
             control=QPushButton(tr(text));control.setCheckable(True);control.setMinimumWidth(0)
             control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);control.setFixedHeight(32)
@@ -131,6 +131,10 @@ class ReviewPlayer(QWidget):
         box.insertWidget(1,self.waveform);self.waveform.seekRequested.connect(self.wave_seek)
         actions=QHBoxLayout();self.play_button=compact(button(tr('Ouvir trecho'),'play',self.toggle),34)
         self.stop_button=compact(button(tr('Parar'),'close',self.stop),34)
+        self.stop_button.setObjectName('reviewStop')
+        self.stop_button.setStyleSheet('QPushButton#reviewStop{color:#ED707A;border:1px solid #ED707A;background:#30242c;} QPushButton#reviewStop:hover{background:#482a34;} QPushButton#reviewStop:disabled{color:#667382;border-color:#364451;background:#16232e;}')
+        from .visuals import icon
+        self.stop_button.setIcon(icon('close','#ED707A'))
         for control in (self.play_button,self.stop_button):
             control.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Fixed);actions.addWidget(control,1)
         box.addLayout(actions)

@@ -53,7 +53,10 @@ class ProgressRing(QWidget):
         elif self.value>=100:painter.drawEllipse(rect)
         elif self.value>0:painter.drawArc(rect,90*16,-round(self.value*3.6*16))
         painter.setPen(QColor('#eef5fa'));font=self.font();font.setBold(True);font.setPixelSize(20 if self.width()>=76 else 14);painter.setFont(font)
-        painter.drawText(self.rect(),Qt.AlignmentFlag.AlignCenter,'—' if self.value is None else f'{self.value:.0f}%')
+        text='—' if self.value is None else f'{self.value:.0f}%'
+        bounds=painter.fontMetrics().tightBoundingRect(text)
+        from PySide6.QtCore import QPointF
+        painter.drawText(QRectF(self.rect()).center()-QPointF(bounds.center()),text)
 
 
 def frame(name='panel'):
@@ -79,8 +82,9 @@ def build(page,window):
     form.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
     p.input_panel.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
     form.setSpacing(10);form.setContentsMargins(0,0,0,0);form.setAlignment(Qt.AlignmentFlag.AlignTop)
-    p.page_title=label(tr('Transcrever'),'pageTitle');p.page_title.setStyleSheet('font-size:27px;font-weight:650;');form.addWidget(p.page_title)
-    p.subtitle=label(tr('Converta vídeos em texto com IA de forma rápida e precisa.'),'pageSubtitle');p.subtitle.setWordWrap(True);p.subtitle.setStyleSheet('font-size:12px;');form.addWidget(p.subtitle)
+    p.heading=QWidget();heading_box=QVBoxLayout(p.heading);heading_box.setContentsMargins(0,0,0,0);heading_box.setSpacing(10);box.insertWidget(0,p.heading,0,Qt.AlignmentFlag.AlignLeft)
+    p.page_title=label(tr('Transcrever'),'pageTitle');p.page_title.setStyleSheet('font-size:27px;font-weight:650;');heading_box.addWidget(p.page_title)
+    p.subtitle=label(tr('Converta vídeos em texto com IA de forma rápida e precisa.'),'pageSubtitle');p.subtitle.setWordWrap(True);p.subtitle.setStyleSheet('font-size:12px;');heading_box.addWidget(p.subtitle)
     p.source_card,source_form=frame();form.addWidget(p.source_card)
     source_form.setContentsMargins(12,10,12,10);source_form.setSpacing(8)
     p.input_stack=form;form=source_form
@@ -170,6 +174,7 @@ def build(page,window):
     p.text_card,text=frame();p.results_row.addWidget(p.text_card);p.results_row.setCollapsible(0,False)
     text.setContentsMargins(10,10,10,10);text.setSpacing(6)
     head=QHBoxLayout();p.text_title=label(tr('Texto transcrito'),'title');head.addWidget(p.text_title,1)
+    p.reopen_button=compact(button('','folder',p.open_project),32);p.reopen_button.setToolTip(tr('Abrir resultado'));p.reopen_button.setAccessibleName(tr('Abrir resultado'));head.addWidget(p.reopen_button)
     p.copy_button=compact(button(tr('Copiar texto'),'file',p.copy_text),32);p.copy_button.setEnabled(False);head.addWidget(p.copy_button);text.addLayout(head)
     p.search_text=QLineEdit();p.search_text.setMinimumWidth(0);p.search_text.setPlaceholderText(tr('Buscar no texto…'));p.search_text.setFixedHeight(34);p.search_text.returnPressed.connect(p.find_in_text);text.addWidget(p.search_text)
     p.search_text.setStyleSheet('QLineEdit{padding:5px 8px;font-size:13px;}')
@@ -213,18 +218,18 @@ def resize(page):
     compact_mode=not wide
     if compact_mode!=p.tabbed:
         if compact_mode:
-            p.result_layout.removeWidget(p.operation);p.page_box.insertWidget(0,p.operation)
+            p.result_layout.removeWidget(p.operation);p.page_box.insertWidget(1,p.operation)
             for control,title in ((p.text_card,'Texto'),(p.review_scroller,'Revisão'),(p.input_scroller,'Configurações')):p.compact_tabs.addTab(control,tr(title))
             p.compact_tabs.setCurrentIndex(0 if getattr(p,'project',None) else 2)
             p.result_panel.hide();p.compact_tabs.show()
-            p.page_box.setStretch(1,0);p.page_box.setStretch(p.page_box.indexOf(p.compact_tabs),1)
+            p.page_box.setStretch(p.page_box.indexOf(p.columns),0);p.page_box.setStretch(p.page_box.indexOf(p.compact_tabs),1)
         else:
             while p.compact_tabs.count():p.compact_tabs.removeTab(0)
             p.columns.insertWidget(0,p.input_scroller);p.results_row.addWidget(p.text_card);p.results_row.addWidget(p.review_scroller)
             p.page_box.removeWidget(p.operation);p.result_layout.insertWidget(0,p.operation)
             for control in (p.input_scroller,p.text_card,p.review_scroller,p.result_panel,p.operation):control.show()
             p.compact_tabs.hide()
-            p.page_box.setStretch(0,1);p.page_box.setStretch(1,0)
+            p.page_box.setStretch(p.page_box.indexOf(p.columns),1);p.page_box.setStretch(p.page_box.indexOf(p.compact_tabs),0)
         p.tabbed=compact_mode
     if compact_mode:
         for index,title in enumerate(('Texto','Revisão','Configurações')):p.compact_tabs.setTabText(index,tr(title))
@@ -257,7 +262,14 @@ def resize(page):
     p.choose_file_button.setText('' if width<350 else tr('Escolher arquivo'));p.choose_file_button.setToolTip(tr('Escolher arquivo'));p.choose_file_button.setAccessibleName(tr('Escolher arquivo'))
     p.actions_row.setDirection(QBoxLayout.Direction.TopToBottom if width<285 else QBoxLayout.Direction.LeftToRight)
     p.choose_button.setText(tr('Escolher pasta') if not wide and width>=500 else '')
-    p.ring.setFixedSize(60,60)
+    p.heading.setMaximumWidth(max(280,p.input_scroller.width()))
+    p.ring.setFixedSize(72,72)
+    p.selection_actions.setDirection(QBoxLayout.Direction.TopToBottom if p.review_scroller.viewport().width()<290 else QBoxLayout.Direction.LeftToRight)
+    stacked=p.text_card.width()<430
+    if getattr(p,'stacked_result_actions',None)!=stacked:
+        p.stacked_result_actions=stacked
+        for index,control in enumerate((p.open_result_button,p.save_result_button,p.export_result_button)):
+            p.result_actions_grid.removeWidget(control);p.result_actions_grid.addWidget(control,index if stacked else 0,0 if stacked else index)
     p.review_player.waveform.setFixedHeight(72 if three or compact_mode else 44)
     p.preview.setMinimumHeight(240 if three else 190)
     p.result_panel.setMinimumHeight(0)

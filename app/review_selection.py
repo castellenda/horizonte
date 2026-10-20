@@ -60,6 +60,16 @@ def selection(project,spans,start,end):
         end=max(b for a,b in words) if precise and words else max(rows[i]['end'] for i in identifiers))
 
 
+def complete(project,identifiers):
+    """A full displayed timecode can contain several immutable utterance IDs."""
+    rows={row['id']:row for row in project['document']['segments']}
+    parts=[]
+    for identifier in identifiers:
+        text=data.text_for(project,rows[identifier])
+        parts.append(dict(id=identifier,start=0,end=len(text),before=text,text=text))
+    return dict(parts=parts,text=' '.join(part['text'] for part in parts),ids=list(identifiers))
+
+
 def replace(project,value,replacement):
     """One undoable edit; every unselected character and original timestamp survives."""
     rows={r['id']:r for r in project['document']['segments']};updates={}

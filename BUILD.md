@@ -1,3 +1,7 @@
+# Build 0.9.8.1 — correção de quatro campos
+
+Uma única candidata após testes locais: tools/build_code_update.py --version 0.9.8.1 --output-dir dist/HorizonteDownloader-0.9.8.1. Pipeline aceita versão principal de três campos ou correção de quatro; FileVersion/ProductVersion corretos (0.9.8.1). Reutilizar recursos imutáveis por links NTFS e advanced-runtime.json existente, sem instalador ou reconstrução pesada. Executar --review-check-098 com ux0981=true e --integration-check-095, dados isolados. Capturas antes da compilação e depois no EXE real; nenhuma alteração posterior no código sem nova validação.
+
 # 0.9.8 — candidata incremental
 
 Antes da compilação final: executar tools/visual_check_098.py com estado isolado e apresentar capturas Qt reais em 1672×1000, 1100×800 e 850×650. Usar tools/build_code_update.py --version 0.9.8 --output-dir dist/HorizonteDownloader-0.9.8 somente após essa apresentação e validação integrada. Pipeline reutiliza dependências imutáveis por links NTFS; não reinstalar modelos, alterar runtime ML ou gerar instalador. Nome/metadados do EXE 0.9.8; não sobrescrever entregas anteriores. Validação compilada usa --review-check-098 e --integration-check-095 com configuração local, dados isolados e diretórios de QA novos para não sobrescrever projetos anteriores do próprio teste.

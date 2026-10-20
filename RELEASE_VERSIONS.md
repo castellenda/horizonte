@@ -1,3 +1,7 @@
+# Política atual — versões principais e correções
+
+Versões principais: 0.9.8, 0.9.9 etc. Correções: 0.9.8.1, 0.9.8.2 etc. Nunca reutilizar uma versão entregue; atualizar interface, EXE/metadados, diretório e checkpoint. FileVersion tem sempre quatro campos: 0.9.9.0 para principal, 0.9.8.1 para correção. Esta atualização é exclusivamente 0.9.8.1, com a 0.9.8 preservada, sem novo instalador/Companion. As demais regras de preservação e exclusão mediante autorização continuam válidas.
+
 # Política de entregas do Horizonte Downloader
 
 0.9.8: estabilização incremental sobre a 0.9.7, com diretório/EXE próprios e capturas apresentadas antes da compilação final. A 0.9.7 permanece como recuperação, sem autorização para excluir qualquer versão. Sem novo instalador ou Companion.
