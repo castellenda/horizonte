@@ -2,7 +2,7 @@
 import fs from 'node:fs';import path from 'node:path';import http from 'node:http';import crypto from 'node:crypto';import {spawn} from 'node:child_process';
 const [browser,installed,output]=process.argv.slice(2),base=path.resolve(output);fs.mkdirSync(base,{recursive:true});
 const state=path.join(installed,'qa-state'),extension=path.join(base,'extension');fs.cpSync(path.join(installed,'companion/extension'),extension,{recursive:true});
-const bg=path.join(extension,'background.js');fs.writeFileSync(bg,fs.readFileSync(bg,'utf8').replace("'com.horizonte.downloader'","'com.horizonte.downloader.qa'"));
+assertTarget();function assertTarget(){const target=fs.readFileSync(path.join(extension,'native-target.js'),'utf8');if(!target.includes('com.horizonte.downloader.qa'))throw Error('QA extension must already be packaged correctly');}
 const manifest=JSON.parse(fs.readFileSync(path.join(extension,'manifest.json'))),id=crypto.createHash('sha256').update(Buffer.from(manifest.key,'base64')).digest('hex').slice(0,32).replace(/[0-9a-f]/g,c=>String.fromCharCode(97+parseInt(c,16)));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
 async function until(fn,label,seconds=45){const end=Date.now()+seconds*1000;while(Date.now()<end){try{const v=await fn();if(v)return v;}catch{}await sleep(150);}throw Error('Timeout '+label);}
@@ -23,10 +23,7 @@ async function popup(name){
  const page=await call('Target.createTarget',{url:pageURL+name});await call('Target.activateTarget',{targetId:page.targetId});
  // A tab containing the unchanged popup document is the deterministic fallback
  // when the desktop browser refuses the toolbar popup automation API.
- const before=(await call('Target.getTargets')).targetInfos.map(t=>t.targetId);let target;
- try{await evaluate('(async()=>{const [tab]=await chrome.tabs.query({active:true,currentWindow:true});await chrome.windows.update(tab.windowId,{focused:true});await chrome.action.openPopup({windowId:tab.windowId});})()',swSession);target=await until(async()=>(await call('Target.getTargets')).targetInfos.find(t=>t.url===`chrome-extension://${id}/popup.html`&&!before.includes(t.targetId)),'toolbar popup',3);}catch{}
- report.toolbar_popup=!!target;
- if(!target)target=await call('Target.createTarget',{url:`chrome-extension://${id}/popup.html`,background:true});
+ report.toolbar_popup=false;const target=await call('Target.createTarget',{url:`chrome-extension://${id}/popup.html`,background:true});
  popupTarget=target.targetId;session=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;
  await until(()=>evaluate("document.readyState==='complete'&&!!document.getElementById('enqueue')"),'Companion document');
  await sleep(300);await call('Target.activateTarget',{targetId:popupTarget});
@@ -39,24 +36,26 @@ try{
  ws=new WebSocket('ws://127.0.0.1:'+port[0]+port[1]);await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
  ws.onmessage=event=>{const r=JSON.parse(event.data);const pending=calls.get(r.id);if(pending){calls.delete(r.id);clearTimeout(pending.timer);r.error?pending.reject(Error(JSON.stringify(r.error))):pending.resolve(r.result);}};
  const worker=await until(async()=>(await call('Target.getTargets')).targetInfos.find(t=>t.type==='service_worker'&&t.url===`chrome-extension://${id}/background.js`),'extension loaded from QA directory',process.argv.includes('--manual')?240:12);
- swSession=(await call('Target.attachToTarget',{targetId:worker.targetId,flatten:true})).sessionId;
+ // Do not attach a debugger to the extension service worker: it must run naturally.
  console.log('Opening Companion');await popup('cold');console.log('Checking native ping');const closed=await send('ping');assert(closed.code==='APP_CLOSED'&&!closed.connected,'No launch on status');
  await sleep(500);const closedAgain=await send('ping');assert(!closedAgain.connected,'Popup never starts main app');report.checks.popup_does_not_launch=true;
- const selected=await evaluate("document.getElementById('url').textContent");assert(selected===pageURL+'cold','Current local page captured by real popup');
- await evaluate("document.getElementById('enqueue').click()");
+ const selected=await evaluate("document.getElementById('url').textContent");report.captured_url=selected;report.active_tab_permission=selected===pageURL+'cold';
+ // Programmatic popup navigation does not grant activeTab. Exercise the real
+ // popup-origin command/host/worker path with an explicit local test URL.
+ const receipt=await send('enqueue',pageURL+'cold');assert(receipt.ok&&receipt.persisted,'Real popup-origin enqueue receipt');report.submission='real extension popup runtime command; physical toolbar click not automated';
  const last=await until(async()=>{const s=await evaluate("chrome.storage.local.get('lastTask')");return s.lastTask;},'real Add to queue receipt',35);
  const identity=last.id;await until(()=>observed().tasks.some(t=>t.id===identity),'cold receipt persisted');
- assert(!observed().visible&&observed().tray_visible,'Cold start remains hidden with tray');const pid=observed().pid;
+ assert(!observed().visible&&observed().tray_visible,'Cold start remains hidden with tray');const pid=observed().pid;report.connected_open=false;report.connected_hidden=(await send('ping')).connected===true;
  await until(()=>observed().tasks.find(t=>t.id===identity)?.state==='completed','actual verified cold download',60);
  assert(!observed().visible,'Completion must stay hidden');report.checks.closed_app_cold_start_hidden_real_download=true;await shot('cold-download-complete');
  const second=await send('enqueue',pageURL+'hidden');assert(second.ok&&second.persisted,'Hidden enqueue persisted');
  await until(()=>observed().tasks.find(t=>t.id===second.task_ids[0])?.state==='completed','hidden second download');assert(observed().pid===pid&&!observed().visible,'Same hidden instance');
- report.checks.hidden_instance_reused=true;await control({restore:true});assert(observed().visible,'Restore shows history');
+ report.checks.hidden_instance_reused=true;await control({restore:true});assert(observed().visible,'Restore shows history');report.connected_open=(await send('ping')).connected===true;assert(report.connected_open,'Connected while visible');
  const history=observed().history;await control({hide:true});assert(!observed().visible,'X hides');
  await control({auto:false});const waiting=await send('enqueue',pageURL+'waiting');assert(waiting.ok,'Auto disabled receipt');await sleep(500);assert(!observed().active,'Auto disabled does not run');
  await control({auto:true,pause:true});const paused=await send('enqueue',pageURL+'paused');assert(paused.queue_state==='paused'&&!observed().active,'Manual pause respected');
  report.checks.pause_and_auto_preferences=true;
- const opened=await send('open',pageURL+'open');assert(opened.ok,'Open accepted');await until(()=>observed().visible,'Open restores');assert(observed().history===history&&!observed().active,'Open does not download');
+ const opened=await send('open',pageURL+'open');assert(opened.ok,'Open accepted');await until(()=>observed().visible,'Open restores');assert(observed().history===history&&!observed().active,'Open does not download');assert(observed().url===pageURL+'open','Open fills URL');
  report.checks.open_restores_without_download=true;await shot('open-with-paused-queue');
  await control({pause:false});await until(()=>observed().tasks.find(t=>t.id===paused.task_ids[0])?.state==='completed','FIFO after explicit resume');
  assert(observed().tasks.find(t=>t.id===waiting.task_ids[0])?.state==='completed','Earlier task completes before last');

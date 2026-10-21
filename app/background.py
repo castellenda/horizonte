@@ -11,7 +11,7 @@ class BackgroundController(QObject):
     def __init__(self,window):
         super().__init__(window);self.window=window;self.exiting=False;self.disposed=False
         self.app=QApplication.instance();self.app.setQuitOnLastWindowClosed(False)
-        self.tray=QSystemTrayIcon(QIcon(str(app_icon())),self);self.tray.setToolTip('Horizonte Downloader 0.9.9')
+        self.tray=QSystemTrayIcon(QIcon(str(app_icon())),self);self.tray.setToolTip('Horizonte Downloader 0.9.9.1')
         self.menu=QMenu(window);self.menu.aboutToShow.connect(self.populate_menu);self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self.activated)
         self.timer=QTimer(self);self.timer.setInterval(80);self.timer.timeout.connect(self.await_workers)

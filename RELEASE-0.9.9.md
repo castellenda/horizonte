@@ -1,0 +1,3 @@
+# Horizonte Downloader 0.9.9 — registro histórico
+
+Bandeja, X para ocultar, cold start --background, instância única e fila real foram implementados sobre 0.9.8.5. Fonte e EXE instalado passaram nos testes locais de ciclo de vida; regressão compilada de transcrição/player passou. Uma candidata e um instalador QA foram gerados. Não aprovada: validação integrada no navegador não havia sido concluída e o pacote QA indicava uma extensão direcionada ao host de produção. Correção identificada e entregue separadamente como 0.9.9.1: consulte RELEASE-0.9.9.1.md. Binários, instalador e checkpoint intermediário da 0.9.9 preservados; build original em checkpoints/v0.9.9/build.json.

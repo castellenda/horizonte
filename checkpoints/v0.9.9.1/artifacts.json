@@ -1,0 +1,31 @@
+{
+  "version": "0.9.9.1",
+  "parts": [],
+  "installer_generated": false,
+  "file_version": "0.9.9.1",
+  "executable": "dist/HorizonteDownloader-0.9.9.1/HorizonteDownloader-0.9.9.1.exe",
+  "executable_sha256": "af4b3bfb1633d35a373e7745049701a6efba46092985049676c6a0208c10f7cb",
+  "qa_only": true,
+  "additional_artifacts": {
+    "dist/HorizonteDownloader-0.9.9.1/Abrir Horizonte 0.9.9.1.cmd": "fb3f99dba5d2e778ed19b8d61f67133c9d54a55f4ee98184ad0caf4e62d6e37d",
+    "dist/HorizonteDownloader-0.9.9.1/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.9.1/HorizonteDownloader-0.9.9.1.exe": "af4b3bfb1633d35a373e7745049701a6efba46092985049676c6a0208c10f7cb",
+    "dist/HorizonteDownloader-0.9.9.1/HorizonteDownloader-0.9.9.1.exe.sha256": "62bebf6113d2e1b353d1507f5bfd5146546ba092937de5e854106704376d0f92",
+    "dist/HorizonteDownloader-0.9.9.1/LEIA-ME-0.9.9.1.txt": "4271a3b2a01fb5f4d884ef77f7ec38d0bc1169774a1f894d47ce2c07d939940f",
+    "dist/HorizonteDownloader-0.9.9.1/companion/com.horizonte.downloader.qa.json": "dcced90aac00cf5fd03fe0d082c1d3ceeca331f2184ed917e3d7a14cc8168e5f",
+    "dist/HorizonteDownloader-0.9.9.1/companion/HorizonteCompanionHost.exe": "c9370877493c5c900ff78beaaec1190cffa8c9acab367332691969e812e97868",
+    "dist/HorizonteDownloader-0.9.9.1/companion/host_config.json": "b8aaca45843427aa10d61df455b42e79d7008dea035fa58973a588a5ecacf050",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/background.js": "3adb022eae1e0734d1c4db85f52decbbe51a3cfbfe23bebc06716f22dcb9fb57",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/manifest.json": "17608b0a44549e83a54b490056a019a42911262a39fc5afe36999ec550c7bf27",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/messages.js": "cb2f588fdc80f2ff572883b3135bc2b7aa09ca2a012ba5a6e321c02518151e67",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/native-target.js": "b0366426a872912dafaeef75a09ca3c9b9ce85396a9636c26243db1f0f6cdcda",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/popup.css": "d4b7a4f60213cb00325aabe9a59d4196a074ec78cbd227a0d370afd2fbe86faa",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/popup.html": "eb7b932c74721f4301b3d3a3defa7ba3753f19569ac1b35a4078b8614971d7df",
+    "dist/HorizonteDownloader-0.9.9.1/companion/extension/popup.js": "84c8829ffe616b62876352fff4b0926c42301f88ae94cf319f717ff97001190d"
+  }
+}

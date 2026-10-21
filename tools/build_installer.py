@@ -22,10 +22,10 @@ def compiler():
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--candidate',action='store_true')
-    parser.add_argument('--version',choices=('0.8.2','0.9.3','0.9.9'),default='0.9.3')
+    parser.add_argument('--version',choices=('0.8.2','0.9.3','0.9.9','0.9.9.1'),default='0.9.3')
     parser.add_argument('--reuse-payload',action='store_true',help='Compatibility flag; the canonical distribution is always verified.')
     parser.add_argument('--output-dir',default='distribuicao-0.9.3');args=parser.parse_args()
-    modern=args.version in ('0.9.3','0.9.9')
+    modern=args.version in ('0.9.3','0.9.9','0.9.9.1')
     basename=f'HorizonteDownloader-Setup-{args.version}' if modern else 'HorizonteDownloader_Setup_0.8.2'
     script=f'installer/HorizonteDownloader-{args.version}.iss' if modern else 'installer/HorizonteDownloader.iss'
     info=f'installer/installer-info-{args.version}.txt' if modern else 'installer/installer-info.txt'
@@ -39,6 +39,9 @@ def main():
     if exe.name!=f'HorizonteDownloader-{args.version}.exe':raise RuntimeError('Versão do executável diferente da versão solicitada.')
     if not distribution.is_relative_to((ROOT/'dist').resolve()):raise RuntimeError('Distribuição fora do projeto.')
     if sha(exe)!=build['exe_sha256']:raise RuntimeError('Executável divergente da compilação registrada.')
+    config=distribution/'companion/host_config.json'
+    if config.is_file() and json.loads(config.read_text(encoding='utf-8')).get('qa') is True:
+        raise RuntimeError('QA portable payload: do not package as a production installer. Prepare a separate production payload first.')
     # Test the exact artifact to be packaged, without development tools on PATH.
     runtime_path=ROOT/'data/installer-runtime-check.json';runtime_path.parent.mkdir(exist_ok=True)
     runtime_path.unlink(missing_ok=True)

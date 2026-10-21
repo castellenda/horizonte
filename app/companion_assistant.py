@@ -1,6 +1,7 @@
 """Local activation guidance, explicit browser choice, no policy installation."""
 from pathlib import Path
 import os
+import json
 import subprocess
 import sys
 from PySide6.QtCore import QUrl
@@ -42,9 +43,12 @@ class CompanionAssistant(QDialog):
         executable=root()/'companion/HorizonteCompanionHost.exe'
         if executable.is_file():
             try:
+                from companion.packaging import validate_target
+                config=json.loads((executable.parent/'host_config.json').read_text(encoding='utf-8'))
+                validate_target(extension_directory(),qa=config.get('qa') is True)
                 result=subprocess.run([str(executable),'--register'],capture_output=True,timeout=15,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
                 self.status.setText(self.words[10 if result.returncode==0 else 9])
-            except (OSError,subprocess.TimeoutExpired):self.status.setText(self.words[9])
+            except (OSError,ValueError,subprocess.TimeoutExpired):self.status.setText(self.words[9])
         else:self.status.setText(self.words[9])
     def open_browser(self):
         name=self.browser.currentText();path=self.installed.get(name)

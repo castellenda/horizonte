@@ -1,5 +1,5 @@
 import {t,validUrl} from './messages.js';
-const host='com.horizonte.downloader';
+import {host} from './native-target.js';
 const commands=new Set(['ping','enqueue','open','status','cancel','retry','reveal','play','task_open']);
 const reads=new Set(['ping','status']);
 const mutations=new Set(['enqueue','open','cancel','retry','reveal','play','task_open']);

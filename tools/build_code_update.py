@@ -6,6 +6,7 @@ until the caller copies the newly compiled EXE and refreshes its manifest.
 import argparse,hashlib,json,os,re,shutil,subprocess,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT))
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def inputs():
     files=[ROOT/'main.py',ROOT/'installer/version_info.txt',ROOT/'requirements.lock.txt']
@@ -15,6 +16,7 @@ def inputs():
 before=inputs()
 parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dist/HorizonteDownloader-0.8.2')
 parser.add_argument('--version',default='0.8.2')
+parser.add_argument('--qa',action='store_true',help='Package an isolated QA host, extension and data namespace')
 args=parser.parse_args()
 if not re.fullmatch(r'\d+\.\d+(?:\.\d+){0,2}',args.version):parser.error('Invalid numeric application version')
 modern=tuple(map(int,args.version.split('.')))>=(0,9,6)
@@ -70,15 +72,16 @@ assert output.is_file()
 assert inputs()==before,'Source changed during compilation; rebuild before packaging.'
 shutil.copy2(output,distribution/output.name)
 shutil.copytree(ROOT/'translations',distribution/'_internal/translations',dirs_exist_ok=True)
-if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5','0.9.9'):
+if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5','0.9.9','0.9.9.1'):
     companion=distribution/'companion';companion.mkdir(exist_ok=True)
-    shutil.copytree(ROOT/'companion/extension',companion/'extension',dirs_exist_ok=True)
+    from companion.packaging import prepare_extension
+    prepare_extension(ROOT/'companion/extension',companion/'extension',qa=args.qa)
     host=ROOT/f'dist/companion-{exe_version}/HorizonteCompanionHost.exe'
     if not host.is_file():
         baseline,recorded=checkpoint_distribution();host=baseline/'companion/HorizonteCompanionHost.exe'
         expected={value for key,value in recorded.get('additional_artifacts',{}).items() if key.endswith('/companion/HorizonteCompanionHost.exe')}
         if not host.is_file() or digest(host) not in expected:raise RuntimeError('Verified existing Companion host unavailable; no host was rebuilt.')
     shutil.copy2(host,companion/'HorizonteCompanionHost.exe')
-    (companion/'host_config.json').write_text(json.dumps(dict(application=f'../HorizonteDownloader-{exe_version}.exe')),encoding='utf-8')
+    (companion/'host_config.json').write_text(json.dumps(dict(application=f'../HorizonteDownloader-{exe_version}.exe',**({'qa':True} if args.qa else {}))),encoding='utf-8')
 (ROOT/'build-source-manifest.json').write_text(json.dumps(dict(source_files=before,exe_sha256=digest(output),executable=str(distribution/output.name),dependencies_reused_without_changes=True),indent=2),encoding='utf-8')
 print('Recompiled executable: '+str(output))

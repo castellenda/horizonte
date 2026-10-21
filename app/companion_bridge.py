@@ -70,7 +70,7 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version='0.9.9',protocol=1,capabilities=['task_status','task_actions','auto_start','background'],
+        common=dict(connected=True,pending=pending,app_version='0.9.9.1',protocol=1,capabilities=['task_status','task_actions','auto_start','background'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
         if command=='ping':

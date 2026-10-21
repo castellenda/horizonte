@@ -40,7 +40,7 @@ def dispatch(request):
     if not re.fullmatch(r'HorizonteDownloader-0\.9\.\d+(?:\.\d+)?\.exe',application.name) or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
     try:return verified_exchange(request,application)
     except (OSError,TimeoutError):
-        if request['command'] not in ('enqueue','open','retry','task_open'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.9')
+        if request['command'] not in ('enqueue','open','retry','task_open'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.9.1')
     subprocess.Popen([str(application)]+(['--background'] if request['command'] in ('enqueue','retry') else [])+(['--qa-observe'] if config.get('qa') else []),cwd=application.parent,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True)
     deadline=time.monotonic()+10

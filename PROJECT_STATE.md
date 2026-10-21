@@ -1,3 +1,7 @@
+# 0.9.9.1 — integração QA corrigida
+
+Candidata incremental, não aprovada. Empacotamento QA escolhe o host .qa e o assistente valida coerência antes de registrar. Registro de produção preservado byte a byte. 45 testes unitários, 8 verificações de ciclo de vida e comandos reais da extensão em Brave/Edge passaram; 12 downloads locais conferidos por hash. Clique físico/activeTab no Brave pessoal e Chrome pendentes. Sem instalador novo. Evidências e instruções completas em RELEASE-0.9.9.1.md e checkpoints/v0.9.9.1.
+
 # 0.9.9 — bandeja e integração Companion
 
 Base v0.9.8.5-candidate preservada. Etapas A–D validadas na fonte: tray/ocultar/encerrar, fila e workers reais ocultos, persistência/reinício, instância única e Open distinto de Enqueue. Fonte com quatro downloads HTTP locais concluídos e histórico real; suíte 377 casos/376 aprovados/1 skip e três testes específicos de cold start. Etapa E/F: candidatos compilados e instalação QA com namespace .qa e perfis de navegador separados para validar o percurso nativo completo sem alterar dados/registro de produção. Detalhes finais em RELEASE-0.9.9.md.

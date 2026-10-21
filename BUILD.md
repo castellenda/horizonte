@@ -1,3 +1,7 @@
+# Build 0.9.9.1 — candidata QA já compilada
+
+Uma compilação de host e uma de código, sem novo instalador. tools/build_companion.py --version 0.9.9.1; tools/build_code_update.py --version 0.9.9.1 --qa --output-dir dist/HorizonteDownloader-0.9.9.1. Recursos por links NTFS, runtime avançado existente reutilizado. Não repetir build com mesmo número nem alterar fontes de produção sem nova versão. Preparação QA com tools/register_companion_qa.py <pasta> --report <arquivo>, plano somente leitura; --apply escreve somente .qa. Produção requer payload próprio e autorização antes de mexer em registro estável.
+
 # Build 0.9.9 — uma candidata e instalador de teste
 
 Após validar fonte/worker/IPC: tools/build_companion.py --version 0.9.9 (somente host stdlib), tools/build_code_update.py --version 0.9.9 --output-dir dist/HorizonteDownloader-0.9.9 (recursos imutáveis reutilizados por links NTFS). Host/extension/EXE 0.9.9, IDs/protocolo preservados. Copiar apenas configuração pequena de runtime avançado já disponível para reutilizar modelos, sem reinstalar/copiar GB. Testar o próprio EXE e o instalador: tools/build_installer.py --version 0.9.9 --candidate --output-dir distribuicao-0.9.9. /HORIZONTEQA=1 usa AppId/grupo QA099, host com.horizonte.downloader.qa e qa-state independentes da produção. QA de navegador usa cópia transitória da extensão com mesmo ID e somente nome do host .qa ajustado; não entregar essa cópia como extensão normal. Nunca registrar host QA no nome de produção.
