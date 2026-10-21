@@ -1,5 +1,7 @@
 # Testes 0.9.8.5
 
+Resultados finais: suíte 364 casos/363 aprovados/1 skip, 87 regressões e 10 casos específicos finais aprovados. Fonte e EXE nativos aprovados, incluindo cancelamento durante conversão, velocidade real, pitch, três contextos, três janelas e quatro idiomas. Medições em checkpoints/v0.9.8.5/validation.json; sem inferência nova.
+
 Testes direcionados antes da suíte geral e da compilação: velocidades reais por MCI/FFmpeg, relógio de origem, mudanças ao tocar/pausar, retenção em novo trecho, descarregamento durante conversão, pitch em tom de 220 Hz, contexto +2s nas três velocidades, clique/arraste, waveform e fim do intervalo. Tempo de parede medido com tolerância 350 ms; nenhum timer simula avanço. Regressões locais de texto/locutores/busca/exportação/salvamento, quatro idiomas, três janelas e escalas Qt 100/125/150%. Nenhuma inferência de IA. Resultados e pendências em RELEASE-0.9.8.5.md.
 
 # Testes 0.9.8.4

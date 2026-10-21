@@ -34,7 +34,19 @@ Motores, modelos, segmentação, busca, atribuição/edição de locutores, expo
 - Comparação PCM exata no podcast salvo e seleção real 103.711–108.909, sem reprocessar IA. Projeto atual da 0.9.8.4 aberto somente para leitura, hash `5fc24991742cc52ef73f4a2225da4f42674bf7baf47481f9a79ee09b04f30695` preservado.
 - Quatro idiomas × três janelas em escalas Qt 100/125/150%. Nenhuma requisição pública. Não houve reinstalação de dependências.
 
-Resultados do executável, medições finais e SHA serão registrados em `checkpoints/v0.9.8.5/validation.json` e `artifacts.json` após o ensaio da candidata.
+**EXE real aprovado**, incluindo os flags de revisão anteriores e ux0985, sem helper externo ou nova compilação. Medições sobre um trecho original de 10 segundos:
+
+| Velocidade | Tempo de parede | Duração do PCM tocado | Tom medido |
+|---|---:|---:|---:|
+| 1× | 10,094 s | 10,000 s | 220,00 Hz |
+| 1,5× | 6,797 s | 6,668 s | 220,00 Hz |
+| 2× | 5,219 s | 5,010 s | 219,97 Hz |
+
+O tempo de parede inclui início/observação do dispositivo nativo; tolerância do ensaio 350 ms. Contexto original 302–308 s: 6,125 s em 1×, 4,078 s em 1,5× e 3,156 s em 2×. Em mudança ao vivo, 500 ms de espera avançaram 980 ms na origem em 2×; pausa/troca/continuação preservaram a posição. Encerramento durante conversão libera mídia e cancela o processo pendente.
+
+Uma compilação de código (~35 s), 2.009 arquivos imutáveis reutilizados por links NTFS, 111 catálogos independentes. Metadados 0.9.8.5 e manifesto de fontes conferidos após compilar. 47 fingerprints de componentes preservados; nenhum motor/modelo/Companion alterado.
+
+Evidências: `checkpoints/v0.9.8.5/validation.json`, `build.json`, `artifacts.json`; relatório bruto `data/review-0985/frozen-final/validation.json`. Capturas do EXE durante [reprodução em 1,5×](data/review-0985/frozen-final/speed-1.5-playing.png) e [2×](data/review-0985/frozen-final/speed-2-playing.png), com tom local de QA e interface em alemão, além da [seleção real do resultado salvo](data/review-0985/frozen-final/real-partial-alignment.png).
 
 ## Capturas reais antes da compilação
 
@@ -68,3 +80,5 @@ C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\4k-
 ```
 
 Checkpoint de entrega: `v0.9.8.5-candidate`. Usa os ambientes/modelos já disponíveis nesta máquina via `advanced-runtime.json` e estado separado em `candidate-state`; não é instalador portátil para terceiros.
+
+SHA-256 do EXE: `c8114af555b4c563fe872153850e2bef9f0569ac95ddfc191490a792caa39a4f`. Fonte `4bf0391` / `v0.9.8.5-source-review`; checkpoint de entrega `v0.9.8.5-candidate`, com bundle incremental contra `v0.9.8.4-final`.
