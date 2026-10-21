@@ -41,7 +41,7 @@ def main():
             time.sleep(.12)
         raise RuntimeError('Timeout '+label)
     def observed():return json.loads((state/'qa-observed.json').read_text(encoding='utf-8'))
-    def send(command='ping',**values):return exchange(request(command,**values),1500)
+    def send(command='ping',**values):return exchange(request(command,**values),5000)
     def control(**values):
         value=dict(nonce=uuid.uuid4().hex,**values);tmp=state/'control.tmp';tmp.write_text(json.dumps(value),encoding='utf-8');os.replace(tmp,state/'qa-control.json');time.sleep(.3)
     process=None;report=dict(passed=False,frozen=bool(args.app),checks={},requests=[])

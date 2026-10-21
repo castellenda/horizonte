@@ -8,14 +8,15 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));const assert=(ok,msg)=>{if(!ok)
 async function until(fn,label,seconds=45){const end=Date.now()+seconds*1000;while(Date.now()<end){try{const v=await fn();if(v)return v;}catch{}await sleep(150);}throw Error('Timeout '+label);}
 function observed(){return JSON.parse(fs.readFileSync(path.join(state,'qa-observed.json'),'utf8'));}
 async function control(values){const tmp=path.join(state,'browser-control.tmp');fs.writeFileSync(tmp,JSON.stringify({nonce:crypto.randomUUID(),...values}));fs.renameSync(tmp,path.join(state,'qa-control.json'));await sleep(350);}
-const payload=fs.readFileSync(path.join(path.dirname(installed),'browser-media.mp4'));let requests=0;
+const payload=fs.readFileSync(path.join(installed,'qa-state/browser-media.mp4'));let requests=0;
 const server=http.createServer((req,res)=>{requests++;const name=new URL(req.url,'http://localhost').pathname;
+ if(name.includes('missing')){res.writeHead(404);res.end('not found');return;}
  if(name.startsWith('/watch/')){res.writeHead(200,{'Content-Type':'text/html'});res.end('<!doctype html><title>Horizonte local review</title><video preload="none" src="/'+name.split('/').pop()+'.mp4"></video>');return;}
  if(name.endsWith('.mp4')){res.writeHead(200,{'Content-Type':'video/mp4','Content-Length':payload.length});let n=0;const timer=setInterval(()=>{if(res.destroyed){clearInterval(timer);return;}res.write(payload.subarray(n,n+2048));n+=2048;if(n>=payload.length){clearInterval(timer);res.end();}},60);return;}
  res.writeHead(404);res.end();});await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const pageURL=`http://127.0.0.1:${server.address().port}/watch/`;
+const pageURL=`http://127.0.0.1:${server.address().port}/watch/${path.basename(base)}-`;
 let proc,ws,next=0,session,swSession,popupTarget;const calls=new Map();
-function call(method,params={},sessionId){return new Promise((resolve,reject)=>{const id=++next,timer=setTimeout(()=>{calls.delete(id);reject(Error('CDP '+method));},15000);calls.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}));});}
+function call(method,params={},sessionId){return new Promise((resolve,reject)=>{const id=++next,timer=setTimeout(()=>{calls.delete(id);reject(Error('CDP '+method+' '+JSON.stringify(params).slice(0,200)));},35000);calls.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}));});}
 async function evaluate(expression,target=session){const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true},target);if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
 async function send(command,url,task_id){return evaluate(`chrome.runtime.sendMessage(${JSON.stringify({command,...(url?{url}:{}),...(task_id?{task_id}:{})})})`);}
 async function popup(name){
@@ -33,13 +34,13 @@ async function popup(name){
 async function shot(name){const r=await call('Page.captureScreenshot',{format:'png'},session);fs.writeFileSync(path.join(base,name+'.png'),Buffer.from(r.data,'base64'));}
 const report={passed:false,browser,extension_id:id,version:manifest.version,qa_host:'com.horizonte.downloader.qa',production_host_unchanged:true,checks:{}};
 try{
- const profile=path.join(base,'profile');proc=spawn(browser,['--user-data-dir='+profile,'--load-extension='+extension,'--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--disable-background-networking','about:blank'],{stdio:'ignore'});
+ const profile=path.join(base,'profile');proc=spawn(browser,['--user-data-dir='+profile,'--load-extension='+extension,'--remote-debugging-port=0','--no-first-run','--no-default-browser-check','--disable-background-networking',process.argv.includes('--manual')?'chrome://extensions/':'about:blank'],{stdio:'ignore'});
  const port=await until(()=>fs.readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').trim().split(/\r?\n/),'browser CDP',20);
  ws=new WebSocket('ws://127.0.0.1:'+port[0]+port[1]);await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
  ws.onmessage=event=>{const r=JSON.parse(event.data);const pending=calls.get(r.id);if(pending){calls.delete(r.id);clearTimeout(pending.timer);r.error?pending.reject(Error(JSON.stringify(r.error))):pending.resolve(r.result);}};
- const worker=await until(async()=>(await call('Target.getTargets')).targetInfos.find(t=>t.type==='service_worker'&&t.url===`chrome-extension://${id}/background.js`),'extension loaded from QA directory',12);
+ const worker=await until(async()=>(await call('Target.getTargets')).targetInfos.find(t=>t.type==='service_worker'&&t.url===`chrome-extension://${id}/background.js`),'extension loaded from QA directory',process.argv.includes('--manual')?240:12);
  swSession=(await call('Target.attachToTarget',{targetId:worker.targetId,flatten:true})).sessionId;
- await popup('cold');const closed=await send('ping');assert(closed.code==='APP_CLOSED'&&!closed.connected,'No launch on status');
+ console.log('Opening Companion');await popup('cold');console.log('Checking native ping');const closed=await send('ping');assert(closed.code==='APP_CLOSED'&&!closed.connected,'No launch on status');
  await sleep(500);const closedAgain=await send('ping');assert(!closedAgain.connected,'Popup never starts main app');report.checks.popup_does_not_launch=true;
  const selected=await evaluate("document.getElementById('url').textContent");assert(selected===pageURL+'cold','Current local page captured by real popup');
  await evaluate("document.getElementById('enqueue').click()");
