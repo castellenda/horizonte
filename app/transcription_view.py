@@ -6,7 +6,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from PySide6.QtCore import QProcess,QTimer,QUrl,Qt
+from PySide6.QtCore import QProcess,QTimer,QUrl,Qt,Signal
 from PySide6.QtGui import QDesktopServices,QCursor
 from PySide6.QtWidgets import (QApplication,QComboBox,QFileDialog,QFrame,QHBoxLayout,QLabel,
     QLineEdit,QPlainTextEdit,QProgressBar,QPushButton,QScrollArea,QVBoxLayout,QWidget,QBoxLayout)
@@ -22,6 +22,8 @@ from .advanced_controls import AdvancedControls
 
 
 class TranscriptionPage(AdvancedControls,QScrollArea):
+    companionEvent=Signal(str,dict)
+    companionFinished=Signal(str,int,bool)
     def __init__(self,window):
         super().__init__();self.window=window;self.process=None;self.paths=[];self.task_id=None
         self.buffer='';self.result=False;self.cancelled=False;self.started=0;self.elapsed_stage='';self.eta=None;self.local_path=None;self.metadata_event=None
@@ -141,7 +143,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         self.language.setCurrentIndex(max(0,self.language.findData(job.get('language'))));self.output.setCurrentIndex(self.output.findData(job['output']))
         self.destination.setText(job['destination']);self.start(job=job)
 
-    def start(self,action='transcribe',job=None):
+    def start(self,action='transcribe',job=None,external=False):
         if self.busy():return
         try:
             if job is None:
@@ -158,7 +160,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 if action=='transcribe' and (self.identify_speakers.isChecked() or self.include_timecodes.isChecked()):
                     from .advanced_runtime import configuration
                     job.update(advanced=True,advanced_options=self.advanced_settings(),advanced_runtime=configuration(),data_directory=str(data_dir()))
-            elif job.get('advanced'):
+            elif job.get('advanced') and not external:
                 from .advanced_runtime import configuration
                 job['advanced_runtime']=configuration();job['data_directory']=str(data_dir())
                 self.identify_speakers.setChecked(job['advanced_options']['speakers']);self.include_timecodes.setChecked(job['advanced_options']['timecodes'])
@@ -171,7 +173,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             self.task_id=job['id'];task=task_directory(self.task_id);task.mkdir(exist_ok=True)
             (task/'cancel').unlink(missing_ok=True)
             jobs=data_dir()/'jobs';jobs.mkdir(exist_ok=True);self.job_path=jobs/('transcription-'+uuid.uuid4().hex+'.json');atomic_json(self.job_path,job)
-            self.window.store.set('transcription_destination',job['destination'])
+            if not external:self.window.store.set('transcription_destination',job['destination'])
         except (OSError,ValueError) as exc:self.status.setText(message(str(exc)));return
         self.buffer='';self.result=False;self.cancelled=False;self.paths=[];self.started=time.monotonic();self.eta=None
         self.reset_project();self.current_advanced=bool(job.get('advanced'))
@@ -284,6 +286,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         elif name=='analyzed':self.ring_value=0;self.progress_stage=self.transcription
         if name=='error':self.details_button.setChecked(True)
         self.update_progress_values()
+        self.companionEvent.emit(self.task_id or '',event)
 
     def cancel(self):
         if not self.process:return
@@ -308,6 +311,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'));self.color_stage_failure('cancelled')
         elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'));self.color_stage_failure('failed')
         self.job_path.unlink(missing_ok=True);process.deleteLater();self.lock(False);self.refresh_resume();self.update_progress_values()
+        self.companionFinished.emit(self.task_id or '',code,self.cancelled)
 
     def open_folder(self):
         existing=next((Path(p) for p in self.paths if Path(p).is_file()),None)

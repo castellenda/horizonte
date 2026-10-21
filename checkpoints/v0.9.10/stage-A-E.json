@@ -1,0 +1,24 @@
+{
+  "version": "0.9.10",
+  "baseline": "v0.9.9.2-final",
+  "checkpoint": "v0.9.10-prechange",
+  "stage": "A-E",
+  "builds_created": 0,
+  "source_worker_checks_passed": true,
+  "initial_integration_result": "All parallel/failure/advanced engine checks passed; project Open failed due to stale speaker controls. Corrected before compilation and all six saved projects revalidated without new inference.",
+  "results": "source-results.json",
+  "layouts": "source-layout.json",
+  "synthetic_layouts_not_native_integration": true,
+  "python_targeted_tests": 54,
+  "js_tests": 20,
+  "main_captures_before_build": [
+    "main-source-1672.png",
+    "main-source-1100.png",
+    "main-source-850.png"
+  ],
+  "pending": [
+    "full regression summary",
+    "compiled host/app/browser integration",
+    "final candidate and artifact hashes"
+  ]
+}

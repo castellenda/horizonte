@@ -19,7 +19,7 @@ def verified_exchange(request,application,probe_timeout=1500):
         or (not identity.get('visible') and 'background' not in identity.get('capabilities',[]))
         or Path(identity.get('application','')).resolve()!=application):
         raise ValueError('APP_MISMATCH')
-    if request['command'] in ('open','task_open','activate','assistant') and os.name=='nt':
+    if request['command'] in ('open','task_open','transcript_open','activate','assistant') and os.name=='nt':
         # Delegate the browser-started host's foreground permission to the GUI.
         import ctypes
         ctypes.windll.user32.AllowSetForegroundWindow(identity['pid'])
@@ -42,8 +42,8 @@ def dispatch(request):
     if not re.fullmatch(r'HorizonteDownloader-0\.9\.\d+(?:\.\d+)?\.exe',application.name) or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
     try:return verified_exchange(request,application)
     except (OSError,TimeoutError):
-        if request['command'] not in ('enqueue','open','retry','task_open'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.9.2')
-    subprocess.Popen([str(application)]+(['--background'] if request['command'] in ('enqueue','retry') else [])+(['--qa-observe'] if config.get('qa') else []),cwd=application.parent,
+        if request['command'] not in ('enqueue','open','retry','task_open','transcribe','transcript_text','transcript_open','transcript_reveal'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.10')
+    subprocess.Popen([str(application)]+(['--background'] if request['command'] in ('enqueue','retry','transcribe','transcript_text','transcript_reveal') else [])+(['--qa-observe'] if config.get('qa') else []),cwd=application.parent,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True)
     deadline=time.monotonic()+10
     while time.monotonic()<deadline:

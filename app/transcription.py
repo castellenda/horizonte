@@ -183,7 +183,7 @@ def extract_audio(job, media, emit, check):
         check()
         if not info: raise ValueError('Não foi possível analisar este link.')
         if info.get('entries') is not None: raise ValueError('Use o link de um vídeo individual para transcrever.')
-        metadata=dict(title=info.get('title') or info.get('id') or 'Transcrição',duration=info.get('duration'),platform=platform_name(url,info.get('extractor')))
+        metadata=dict(title=info.get('title') or info.get('id') or 'Transcrição',duration=info.get('duration'),platform=platform_name(url,info.get('extractor')),thumbnail=info.get('thumbnail'))
         emit('metadata',**metadata)
         if job.get('action')=='analyze': return None,metadata
         emit('stage',message='Extraindo o áudio temporário…')

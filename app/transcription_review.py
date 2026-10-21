@@ -102,6 +102,11 @@ class ReviewControls:
         present(self)
         self.apply_text_button.setEnabled(False);self.utterance_select.setEnabled(False)
         self.selection_timecode.setText('—');self.selection_speaker.clear();self.assignment_box.hide();self.assignment_state=None;self.assignment_signature=None
+        # A newly opened project can have a different (or empty) speaker set.
+        # Discard controls bound to the previous project before any reflow.
+        for control in self.assignment_buttons.values():
+            self.assignment_grid.removeWidget(control);self.assignment_group.removeButton(control);control.hide();control.deleteLater()
+        self.assignment_buttons={};self.assignment_pending=None
         self.selection_kind.setText(tr('Timecode completo'))
 
     def show_selection_time(self,start,end,precise=True):

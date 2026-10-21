@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "checks": [
+    "all full copies match saved real projects",
+    "advanced to simple opens correct project without inference",
+    "export folder real Shell action",
+    "three real main window captures",
+    "durable completed tasks after process restart"
+  ],
+  "projects": [
+    {
+      "id": "4c27db9a08f240aa9f827872af0997af",
+      "characters": 541,
+      "sha256": "fb399a51912ea9df961ca49626503546f33b6fb93792e84b79d0bc3ba579780b",
+      "speakers": true,
+      "timecodes": false
+    },
+    {
+      "id": "c1c2e5e518044fd1912aae8fece065ed",
+      "characters": 691,
+      "sha256": "7f1091b8da2ad9adae2762c1b75fecba76c330cf7cadeaa9fd18d8dcf0cc1c49",
+      "speakers": true,
+      "timecodes": true
+    },
+    {
+      "id": "51aaf2e5d1dd4fadafd9e92bf13d817e",
+      "characters": 490,
+      "sha256": "0a8668b7b0c0ad125ba6ca7512f9606f6e0d2e30a98ef5dcdb6988a7a798d459",
+      "speakers": false,
+      "timecodes": false
+    },
+    {
+      "id": "337c207a9d3f4360b43a279ef4314981",
+      "characters": 490,
+      "sha256": "0a8668b7b0c0ad125ba6ca7512f9606f6e0d2e30a98ef5dcdb6988a7a798d459",
+      "speakers": false,
+      "timecodes": false
+    },
+    {
+      "id": "5cc129e626544f9790ba899fb9fa82b1",
+      "characters": 490,
+      "sha256": "0a8668b7b0c0ad125ba6ca7512f9606f6e0d2e30a98ef5dcdb6988a7a798d459",
+      "speakers": false,
+      "timecodes": false
+    },
+    {
+      "id": "c477050a87e1402db941bee8968817e4",
+      "characters": 765,
+      "sha256": "bd7fbdce36972af8216f37b2d4efc67cfc0f67f09c51ca6a7a45b831ba85592f",
+      "speakers": false,
+      "timecodes": true
+    }
+  ]
+}

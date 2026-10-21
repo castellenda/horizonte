@@ -1,0 +1,379 @@
+{
+  "passed": true,
+  "visual_fixtures_only": true,
+  "layouts": [
+    {
+      "language": "pt-BR",
+      "state": "before",
+      "height": 239,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "pt-BR",
+      "state": "options",
+      "height": 580,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "pt-BR",
+      "state": "download-active",
+      "height": 465,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "pt-BR",
+      "state": "download-completed",
+      "height": 506,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "pt-BR",
+      "state": "transcription-active",
+      "height": 426,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "pt-BR",
+      "state": "transcription-completed",
+      "height": 506,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "pt-BR",
+      "state": "both-options",
+      "height": 541,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "pt-BR",
+      "state": "download-completed-options",
+      "height": 590,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "pt-BR",
+      "state": "transcription-completed-options",
+      "height": 590,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "before",
+      "height": 239,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "options",
+      "height": 580,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "download-active",
+      "height": 465,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "download-completed",
+      "height": 506,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "transcription-active",
+      "height": 426,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "transcription-completed",
+      "height": 506,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "both-options",
+      "height": 541,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "download-completed-options",
+      "height": 590,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "en",
+      "state": "transcription-completed-options",
+      "height": 590,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "before",
+      "height": 239,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "options",
+      "height": 580,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "download-active",
+      "height": 465,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "download-completed",
+      "height": 506,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "transcription-active",
+      "height": 426,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "transcription-completed",
+      "height": 506,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "both-options",
+      "height": 541,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "download-completed-options",
+      "height": 590,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "es",
+      "state": "transcription-completed-options",
+      "height": 590,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "before",
+      "height": 239,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "options",
+      "height": 580,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "download-active",
+      "height": 465,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "download-completed",
+      "height": 506,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "transcription-active",
+      "height": 426,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "transcription-completed",
+      "height": 506,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "both-options",
+      "height": 541,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "download-completed-options",
+      "height": 590,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true
+    },
+    {
+      "language": "de",
+      "state": "transcription-completed-options",
+      "height": 590,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true
+    }
+  ],
+  "small_window": {
+    "content": 732,
+    "viewport": 300,
+    "overflow": "visible"
+  }
+}

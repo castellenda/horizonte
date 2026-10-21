@@ -4,21 +4,24 @@ document.documentElement.lang=chrome.i18n.getUILanguage();
 for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n);
 for(const node of document.querySelectorAll('[data-label]'))node.setAttribute('aria-label',t(node.dataset.label));
 const $=id=>document.getElementById(id);$('url').placeholder=t('urlLabel');const life=chrome.runtime.connect({name:'companion-popup'});
-let current='',scope='video',manual=false,activeTab=null,tracked=null,busy=false,polling=false,timer=null,terminal=false,feedbackUntil=0,actionError=false;
-const taskButtons=['play','reveal','redownload','cancel'];
-function buttons(enabled){
-  $('enqueue').disabled=!enabled||!validUrl(current)||!downloadURL(current,scope);
-  $('open').disabled=!enabled||!validUrl(current);
-  for(const id of taskButtons)$(id).disabled=!enabled;
+let current='',scope='video',manual=false,activeTab=null,tracked=null,polling=false,timer=null,terminal=false,feedbackUntil=0,actionError=false;
+const taskButtons=['play','reveal','task-open','copy-transcript','transcript-open','transcript-reveal','cancel'];
+const busy=new Set(),references={},snapshots={};let selected='download';
+const kindFor=command=>command==='transcribe'||command.startsWith('transcript_')?'transcription':'download';
+function buttons(){
+  $('enqueue').disabled=busy.has('download')||!validUrl(current)||!downloadURL(current,scope);
+  $('transcribe').disabled=!validUrl(current)||!describeSource(current).video;
+  $('start-transcription').disabled=busy.has('transcription')||!validUrl(current)||!describeSource(current).video||['starting','processing'].includes(snapshots.transcription?.state);
+  for(const id of taskButtons)$(id).disabled=busy.has('result');
 }
 function sourceChanged(){
   const source=describeSource(current);$('scope').hidden=!source.mixed;
   if(scope==='playlist'&&!source.playlist)scope='video';
   $('scope-video').setAttribute('aria-pressed',String(scope==='video'));
   $('scope-playlist').setAttribute('aria-pressed',String(scope==='playlist'));
-  $('scope-playlist').disabled=!source.playlist||busy;
+  $('scope-playlist').disabled=!source.playlist||busy.has('download');
   $('source-hint').textContent=source.mix?t('mixLimit'):'';
-  buttons(!busy);
+  buttons();
 }
 function connection(result){
   const yes=result?.connected===true;$('connection').textContent=t(yes?'connected':result?.code==='APP_CLOSED'?'closed':'missing');
@@ -26,18 +29,21 @@ function connection(result){
   $('pending').textContent=yes&&Number.isInteger(result.pending)?t('pending')+result.pending:'';
   return yes;
 }
-async function send(command,url,task_id){try{return await chrome.runtime.sendMessage({command,...(url?{url}:{}),...(task_id?{task_id}:{})});}catch{return {ok:false,code:'HOST_ERROR'};}}
+async function send(command,url,task_id,options={}){try{return await chrome.runtime.sendMessage({command,...(url?{url}:{}),...(task_id?{task_id}:{}),...options});}catch{return {ok:false,code:'HOST_ERROR'};}}
 function render(task){
   if(task.id!==tracked?.id)return;
   $('task').hidden=false;$('task-title').textContent=task.title||t('taskFallback');$('task-title').title=task.title||'';$('task-source').textContent=tracked.source||'';
   $('thumbnail').src=/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(task.thumbnail||'')?task.thumbnail:'logo.svg';
-  $('state').textContent=t(task.state);$('state').className=task.state==='failed'?'failed':'';$('task').dataset.state=task.state;
+  const transcription=selected==='transcription';
+  $('state').textContent=t(transcription?(task.state==='completed'?'transcriptionCompleted':task.state==='processing'?task.stage||'transcription':task.state):task.state);$('state').className=task.state==='failed'?'failed':'';$('task').dataset.state=task.state;
   const metadata=[task.format,task.resolution?task.resolution+'p':'',task.size_bytes?new Intl.NumberFormat(chrome.i18n.getUILanguage(),{maximumFractionDigits:1}).format(task.size_bytes/1048576)+' MB':''];$('metadata').textContent=metadata.filter(Boolean).join(' · ');
-  terminal=['completed','failed','cancelled'].includes(task.state);$('progress-row').hidden=terminal||['waiting','pending_analysis'].includes(task.state);
+  terminal=['completed','failed','cancelled','interrupted'].includes(task.state);$('progress-row').hidden=terminal||['waiting','pending_analysis'].includes(task.state);
   if(typeof task.percent==='number'&&Number.isFinite(task.percent)){$('progress').value=task.percent;$('percent').textContent=Math.floor(task.percent)+'%';}else{$('progress').removeAttribute('value');$('percent').textContent='';}
   $('task-error').textContent=task.missing?t('FILE_UNAVAILABLE'):task.error?t(task.error):'';
-  const allowed=new Set(task.actions||[]);for(const [id,command] of [['play','play'],['reveal','reveal'],['redownload','retry'],['cancel','cancel']])$(id).hidden=!allowed.has(command);
-  $('redownload').textContent=t('redownload');
+  const allowed=new Set(task.actions||[]);for(const id of taskButtons)$(id).hidden=true;
+  const actions=transcription?[['copy-transcript','transcript_text'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']]:[['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel']];
+  for(const [id,command] of actions)$(id).hidden=!allowed.has(command)||(id==='task-open'&&!terminal);
+  buttons();
   if(task.state==='completed'&&!actionError&&Date.now()>feedbackUntil)$('result').textContent='';
 }
 async function syncTab(force=false){
@@ -55,29 +61,83 @@ async function syncTab(force=false){
     }
   }catch{/* A tab can disappear while the popup is opening. Manual URL remains usable. */}
 }
+function showActivity(){
+  tracked=references[selected]||null;
+  $('activities').hidden=!references.download&&!references.transcription;
+  for(const kind of ['download','transcription']){
+    const button=$('activity-'+kind),task=snapshots[kind];
+    button.textContent=t(kind==='download'?'downloadActivity':'transcriptionActivity')+(task?' · '+t(task.state):'');
+    button.disabled=!references[kind];button.setAttribute('aria-pressed',String(selected===kind));
+  }
+  $('task').hidden=!tracked;
+  for(const id of taskButtons)$(id).hidden=true;
+  if(tracked&&snapshots[selected])render(snapshots[selected]);
+  buttons();
+}
 async function refresh(){
   clearTimeout(timer);
   try{
     if(!document.hidden){
       await syncTab();
-      if(!busy&&!polling){polling=true;
+      if(!polling){polling=true;
         try{
-          const stored=await chrome.storage.local.get('lastTask');tracked=stored.lastTask||null;
-          const result=await send(tracked?'status':'ping',undefined,tracked?.id);
-          if(connection(result)&&result.ok&&result.task)render(result.task);
-          else{for(const id of taskButtons)$(id).hidden=true;if(tracked){$('task').hidden=false;$('state').textContent=t(result?.code==='APP_CLOSED'?'closed':result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent=t(result?.code||'error');}}
+          const stored=await chrome.storage.local.get(['lastTask','lastTranscription','selectedActivity']);
+          references.download=stored.lastTask||null;references.transcription=stored.lastTranscription||null;
+          selected=stored.selectedActivity||selected;
+          if(!references[selected])selected=references.download?'download':'transcription';
+          const kinds=['download','transcription'].filter(kind=>references[kind]);
+          const results=await Promise.all(kinds.map(kind=>send(kind==='download'?'status':'transcript_status',undefined,references[kind].id)));
+          if(!results.length)connection(await send('ping'));
+          for(let i=0;i<kinds.length;i++){
+            const kind=kinds[i],result=results[i];connection(result);
+            if(result.ok&&result.task?.id===references[kind].id)snapshots[kind]=result.task;
+            else delete snapshots[kind];
+          }
+          showActivity();
+          if(tracked&&!snapshots[selected]){
+            const result=results[kinds.indexOf(selected)];$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent=t(result?.code||'error');$('task-title').textContent=t('taskFallback');
+            // Explicit result actions can restart a closed app; status never does.
+            if(result?.code==='APP_CLOSED')for(const id of selected==='transcription'?['copy-transcript','transcript-open','transcript-reveal']:['task-open'])$(id).hidden=false;
+          }
         }finally{polling=false;}
       }
     }
   }finally{timer=setTimeout(refresh,terminal?4000:1500);}
 }
-async function action(command,url,task_id){
-  if(busy)return;busy=true;buttons(false);$('result').textContent=t('connecting');actionError=false;
+async function action(command,url,task_id,options={}){
+  const key=['enqueue','transcribe'].includes(command)?kindFor(command):'result';
+  if(busy.has(key))return;busy.add(key);buttons();$('result').textContent=t('connecting');actionError=false;
   try{
-    const result=await send(command,url,task_id);connection(result);feedbackUntil=Date.now()+3500;actionError=!result?.ok;
-    $('result').textContent=result?.ok?t(['enqueue','retry'].includes(command)?(result.queue_state==='paused'?'queuePaused':'accepted'):command==='cancel'?'cancelRequested':command==='open'?'opened':command==='reveal'?(result.focused?'folderOpened':'folderBackground'):'actionDone'):t(result?.code);
+    const result=await send(command,url,task_id,options);connection(result);feedbackUntil=Date.now()+3500;actionError=!result?.ok;
+    if(result.ok&&['enqueue','transcribe'].includes(command)){
+      selected=kindFor(command);await chrome.storage.local.set({selectedActivity:selected});
+      if(command==='transcribe'){$('transcription-options').hidden=true;$('transcribe').setAttribute('aria-expanded','false');}
+    }
+    $('result').textContent=result?.ok?t(command==='transcribe'?'transcriptionAccepted':command==='enqueue'?(result.queue_state==='paused'?'queuePaused':'accepted'):command==='cancel'?'cancelRequested':command==='reveal'||command==='transcript_reveal'?(result.focused?'folderOpened':'folderBackground'):'actionDone'):t(result?.code);
     $('result').className=result?.ok?'':'error';
-  }finally{busy=false;sourceChanged();await refresh();}
+  }finally{busy.delete(key);sourceChanged();await refresh();}
+}
+async function copyTranscript(){
+  if(!tracked||selected!=='transcription'||busy.has('result'))return;
+  const id=tracked.id;busy.add('result');buttons();$('result').textContent=t('copying');
+  try{
+    let cursor=0,token,hash,total,text='';
+    do{
+      const result=await send('transcript_text',undefined,id,{cursor,...(token?{copy_token:token}:{})});
+      if(!result.ok)throw Error(result.code);
+      if(typeof result.text!=='string'||!Number.isSafeInteger(result.total)||result.total<0||!Number.isSafeInteger(cursor))throw Error('COPY_FAILED');
+      if(token&&(result.copy_token!==token||result.sha256!==hash||result.total!==total))throw Error('COPY_FAILED');
+      token=result.copy_token;hash=result.sha256;total=result.total;
+      const end=cursor+Array.from(result.text).length;
+      if(end>total||(result.next_cursor!==null&&result.next_cursor!==end)||end<=cursor||(result.next_cursor===null&&end!==total))throw Error('COPY_FAILED');
+      text+=result.text;cursor=result.next_cursor;
+    }while(cursor!==null);
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+    if([...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')!==hash)throw Error('COPY_FAILED');
+    await navigator.clipboard.writeText(text);
+    $('result').textContent=t('copied');$('result').className='';actionError=false;
+  }catch(error){$('result').textContent=t(['COPY_EXPIRED','RESULT_NOT_FOUND','RESULT_NOT_READY'].includes(error.message)?error.message:'COPY_FAILED');$('result').className='error';actionError=true;}
+  finally{feedbackUntil=Date.now()+3500;busy.delete('result');buttons();}
 }
 $('url').addEventListener('input',()=>{
   manual=true;current=$('url').value.trim();scope='video';actionError=false;$('result').textContent='';$('result').className='';
@@ -87,8 +147,11 @@ $('use-page').onclick=async()=>{manual=false;$('url').blur();await syncTab(true)
 $('scope-video').onclick=()=>{scope='video';sourceChanged();};
 $('scope-playlist').onclick=()=>{scope='playlist';sourceChanged();};
 $('enqueue').onclick=()=>{const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url);};
-$('open').onclick=()=>validUrl(current)&&action('open',current);
-for(const [id,command] of [['play','play'],['reveal','reveal'],['redownload','retry'],['cancel','cancel']])$(id).onclick=()=>tracked&&action(command,undefined,tracked.id);
+$('transcribe').onclick=()=>{const panel=$('transcription-options');panel.hidden=!panel.hidden;$('transcribe').setAttribute('aria-expanded',String(!panel.hidden));};
+$('start-transcription').onclick=()=>{const url=describeSource(current).video;if(url&&validUrl(current))return action('transcribe',url,undefined,{speakers:$('speakers').checked,timecodes:$('timecodes').checked});};
+for(const [id,command] of [['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']])$(id).onclick=()=>tracked&&action(command,undefined,tracked.id);
+$('copy-transcript').onclick=copyTranscript;
+for(const kind of ['download','transcription'])$('activity-'+kind).onclick=async()=>{selected=kind;await chrome.storage.local.set({selectedActivity:kind});showActivity();};
 chrome.tabs.onActivated.addListener(()=>void syncTab());
 chrome.tabs.onUpdated.addListener((id,change)=>{if(id===activeTab&&(change.url||change.title||change.status==='complete'))void syncTab();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});

@@ -70,7 +70,7 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version='0.9.9.2',protocol=1,capabilities=['task_status','task_actions','auto_start','background'],
+        common=dict(connected=True,pending=pending,app_version='0.9.10',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
         if command=='ping':
@@ -78,6 +78,11 @@ class CompanionServer(QObject):
             if hasattr(window,'companion_assistant'):window.companion_assistant.confirm_connection()
             return response(request,True,'CONNECTED',**common)
         if getattr(getattr(window,'lifecycle',None),'exiting',False):return response(request,False,'APP_EXITING',**common)
+        if command=='transcribe' or command.startswith('transcript_'):
+            if not getattr(window,'companion_transcriptions',None):
+                from .companion_transcription import CompanionTranscriptions
+                window.companion_transcriptions=CompanionTranscriptions(window)
+            return window.companion_transcriptions.handle(request,common)
         if command=='enqueue':
             digest=fingerprint(request);previous=q.model.external_receipts.get(request['id'])
             if previous:

@@ -1,30 +1,40 @@
 import {t,validUrl} from './messages.js';
 import {host} from './native-target.js';
 import {downloadURL} from './source.js';
-const commands=new Set(['ping','enqueue','open','status','cancel','retry','reveal','play','task_open']);
-const reads=new Set(['ping','status']);
-const mutations=new Set(['enqueue','open','cancel','retry','reveal','play','task_open']);
-let popupCount=0,native=null;const outstanding=new Map();let serial=Promise.resolve();
+const commands=new Set(['ping','enqueue','open','status','cancel','retry','reveal','play','task_open','transcribe','transcript_status','transcript_text','transcript_open','transcript_reveal']);
+const reads=new Set(['ping','status','transcript_status','transcript_text']);
+const mutations=new Set(['enqueue','open','cancel','retry','reveal','play','task_open','transcribe','transcript_open','transcript_reveal']);
+let popupCount=0,native=null;const outstanding=new Map();let serial=Promise.resolve(),transcriptionSerial=Promise.resolve();
 function drop(){const port=native;native=null;if(port)try{port.disconnect();}catch{}for(const entry of outstanding.values()){clearTimeout(entry.timer);entry.reject(new Error('DISCONNECTED'));}outstanding.clear();}
 function nativePort(){
   if(native)return native;const port=chrome.runtime.connectNative(host);native=port;
-  port.onMessage.addListener(result=>{const entry=outstanding.get(result?.id);if(entry){clearTimeout(entry.timer);outstanding.delete(result.id);entry.resolve(result);}});
+  port.onMessage.addListener(result=>{const entry=outstanding.get(result?.id);if(entry){clearTimeout(entry.timer);outstanding.delete(result.id);entry.resolve(result);if(!popupCount&&!outstanding.size)drop();}});
   port.onDisconnect.addListener(()=>{if(native===port){void chrome.runtime.lastError;drop();}});return port;
 }
 async function send(request){
   if(popupCount){return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{outstanding.delete(request.id);reject(new Error('TIMEOUT'));},20000);outstanding.set(request.id,{resolve,reject,timer});try{nativePort().postMessage(request);}catch(error){clearTimeout(timer);outstanding.delete(request.id);reject(error);}});}
   let timer;try{return await Promise.race([chrome.runtime.sendNativeMessage(host,request),new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('TIMEOUT')),20000);})]);}finally{clearTimeout(timer);}
 }
-async function execute(command,url,task_id){
+async function execute(command,url,task_id,options={}){
   if(!commands.has(command))return {ok:false,code:'INVALID_COMMAND'};
-  const isUrl=['enqueue','open'].includes(command),isTask=!isUrl&&command!=='ping';
+  const isUrl=['enqueue','open','transcribe'].includes(command),isTask=!isUrl&&command!=='ping';
   if(isUrl&&!validUrl(url))return {ok:false,code:'INVALID_URL'};
   if(isTask&&!/^[a-f0-9]{32}$/.test(task_id||''))return {ok:false,code:'INVALID_ID'};
   if(command==='enqueue'){const selected=downloadURL(url);if(!selected)return {ok:false,code:'MIX_UNSUPPORTED'};url=selected;}
-  const stored=await chrome.storage.local.get(['pending','lastTask']);
-  const same=stored.pending?.command===command&&stored.pending?.url===url&&stored.pending?.task_id===task_id&&Date.now()/1000-stored.pending.created<604800;
-  const request=mutations.has(command)&&same?stored.pending:{v:1,id:crypto.randomUUID().replaceAll('-',''),created:Math.floor(Date.now()/1000),command,...(isUrl?{url}:{}),...(isTask?{task_id}:{})};
-  if(mutations.has(command))await chrome.storage.local.set({pending:request});
+  if(command==='transcribe'){
+    url=(await import('./source.js')).describeSource(url).video;
+    if(!url)return {ok:false,code:'INDIVIDUAL_VIDEO_REQUIRED'};
+    if(typeof options.speakers!=='boolean'||typeof options.timecodes!=='boolean')return {ok:false,code:'INVALID_MESSAGE'};
+  }
+  const transcription=command==='transcribe'||command.startsWith('transcript_');
+  const pendingKey=transcription?'pendingTranscription':'pendingDownload';
+  const stored=await chrome.storage.local.get([pendingKey,'pending','lastTask']);
+  const extras=command==='transcribe'?{speakers:options.speakers,timecodes:options.timecodes}:command==='transcript_text'?{cursor:options.cursor??0,...(options.copy_token?{copy_token:options.copy_token}:{})}:{};
+  const payload={command,...(isUrl?{url}:{}),...(isTask?{task_id}:{}),...extras};
+  const pending=stored[pendingKey]||(!transcription?stored.pending:null);
+  const same=pending&&Object.keys(payload).every(key=>pending[key]===payload[key])&&Date.now()/1000-pending.created<604800;
+  const request=mutations.has(command)&&same?pending:{v:1,id:crypto.randomUUID().replaceAll('-',''),created:Math.floor(Date.now()/1000),...payload};
+  if(mutations.has(command))await chrome.storage.local.set({[pendingKey]:request});
   let result;try{result=await send(request);}catch{return {ok:false,code:'HOST_ERROR',retryable:true};}
   if(result?.v!==1||result.id!==request.id)return {ok:false,code:'PROTOCOL_VERSION'};
   if(result.ok&&mutations.has(command)&&(!result.connected||!Number.isInteger(result.pending)))return {ok:false,code:'PROTOCOL_VERSION'};
@@ -32,17 +42,30 @@ async function execute(command,url,task_id){
     if(!Array.isArray(result.task_ids)||!result.task_ids.length||!result.task_ids.every(x=>/^[a-f0-9]{32}$/.test(x)))return {ok:false,code:'PROTOCOL_VERSION'};
     await chrome.storage.local.set({lastTask:{id:result.task_ids[0],source:isUrl?new URL(url).origin:stored.lastTask?.source||'',at:Date.now()}});
   }
+  if(result.ok&&command==='transcribe'){
+    if(!/^[a-f0-9]{32}$/.test(result.task_id||'')||result.persisted!==true)return {ok:false,code:'PROTOCOL_VERSION'};
+    await chrome.storage.local.set({lastTranscription:{id:result.task_id,source:new URL(url).origin,at:Date.now()}});
+  }
   // Keep the same id only for uncertain delivery; definitive rejection must
   // not poison later attempts or a different URL. Serial rejects also recover.
-  if(mutations.has(command)&&(result.ok||!['HOST_ERROR','APP_START_TIMEOUT','APP_EXITING'].includes(result.code)))await chrome.storage.local.remove('pending');
+  if(mutations.has(command)&&(result.ok||!['HOST_ERROR','APP_START_TIMEOUT','APP_EXITING'].includes(result.code)))await chrome.storage.local.remove(transcription?[pendingKey]:[pendingKey,'pending']);
   return result;
 }
-const authorized=sender=>sender.id===chrome.runtime.id&&sender.url?.startsWith(chrome.runtime.getURL('popup.html'));
-chrome.runtime.onConnect.addListener(port=>{if(port.name!=='companion-popup'||!authorized(port.sender)){port.disconnect();return;}popupCount++;port.onDisconnect.addListener(()=>{popupCount=Math.max(0,popupCount-1);if(!popupCount)drop();});});
+async function recoverReceipts(){
+  const stored=await chrome.storage.local.get(['pendingDownload','pendingTranscription','pending']);
+  for(const key of ['pendingDownload','pendingTranscription']){
+    const request=stored[key]||(key==='pendingDownload'?stored.pending:null);
+    if(!request||!['enqueue','retry','transcribe'].includes(request.command)||Date.now()/1000-request.created>=604800)continue;
+    const run=()=>execute(request.command,request.url,request.task_id,request);
+    if(key==='pendingDownload')serial=serial.catch(()=>{}).then(run);else transcriptionSerial=transcriptionSerial.catch(()=>{}).then(run);
+  }
+}
+const authorized=sender=>sender.id===chrome.runtime.id&&sender.url?.split('?')[0]===chrome.runtime.getURL('popup.html');
+chrome.runtime.onConnect.addListener(port=>{if(port.name!=='companion-popup'||!authorized(port.sender)){port.disconnect();return;}popupCount++;void recoverReceipts();port.onDisconnect.addListener(()=>{popupCount=Math.max(0,popupCount-1);if(!popupCount&&!outstanding.size)drop();});});
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   if(!authorized(sender)){reply({ok:false,code:'INVALID_ORIGIN'});return false;}
-  const run=()=>execute(message.command,message.url,message.task_id);
-  const result=reads.has(message.command)?run():(serial=serial.catch(()=>{}).then(run));
+  const run=()=>execute(message.command,message.url,message.task_id,message);
+  const result=reads.has(message.command)?run():message.command==='transcribe'||message.command?.startsWith('transcript_')?(transcriptionSerial=transcriptionSerial.catch(()=>{}).then(run)):(serial=serial.catch(()=>{}).then(run));
   result.then(reply).catch(()=>reply({ok:false,code:'HOST_ERROR'}));return true;
 });
 async function menu(){await chrome.contextMenus.removeAll();chrome.contextMenus.create({id:'horizonte-send',title:t('context'),contexts:['link'],targetUrlPatterns:['http://*/*','https://*/*']});}
