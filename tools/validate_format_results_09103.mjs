@@ -31,7 +31,7 @@ async function popup(name){
  await sleep(300);await call('Target.activateTarget',{targetId:popupTarget});await call('Emulation.setFocusEmulationEnabled',{enabled:true},session);await call('Emulation.setDeviceMetricsOverride',{width:380,height:600,deviceScaleFactor:1,mobile:false},session);
 }
 async function shot(name){const r=await call('Page.captureScreenshot',{format:'png'},session);fs.writeFileSync(path.join(base,name+'.png'),Buffer.from(r.data,'base64'));}
-const report={passed:false,browser,extension_id:id,version:manifest.version,qa_host:JSON.parse(fs.readFileSync(path.join(installed,'companion/host_config.json'))).qa_host,production_host_unchanged:true,checks:{}};
+const report={passed:false,application_directory:path.resolve(installed),application_sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(installed,'HorizonteDownloader-0.9.10.3.exe'))).digest('hex'),browser,extension_id:id,version:manifest.version,qa_host:JSON.parse(fs.readFileSync(path.join(installed,'companion/host_config.json'))).qa_host,production_host_unchanged:true,checks:{}};
 
 function queue(){return JSON.parse(fs.readFileSync(path.join(state,'multi-downloads.json'),'utf8'));}
 async function input(url){await evaluate("document.getElementById('url').focus();document.getElementById('url').select()");await call('Input.insertText',{text:url},session);assert(await evaluate("document.getElementById('url').value")===url,'URL input typing');}

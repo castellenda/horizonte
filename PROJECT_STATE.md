@@ -1,3 +1,7 @@
+# 0.9.10.3 — candidata final corretiva
+
+Entrega: dist/HorizonteDownloader-0.9.10.3-final; host exclusivo .qa091003, anteriores preservados. Não entregar a compilação de validação na pasta sem -final. Um clique por locutor com âncora de leitura; seleção automática de áudio original sem remover alternativas manuais; idioma com VAD/Whisper em múltiplas regiões; Companion compacto e dropdown vetorial. Fonte final 87d525f; tag de entrega v0.9.10.3-candidate. Duas compilações do app justificadas por regressão manual encontrada na auditoria; uma do host. Não reutilizar a versão, duplicar modelos/envs ou alterar hosts anteriores. 428 casos: 426 pass, 1 skip, 1 falha histórica do anel. Native Brave/Edge, formatos e revisão finais passaram; ASR/concorrência reais da validação reutilizados com workers inalterados. Fila final limpa; testes arquivados, exportações preservadas. Chrome/gestos físicos/extração pública do vídeo específico pendentes. O inventário atual encontra 47 referências portáteis antigas ausentes, ante seis no relatório anterior; causa/momento não estabelecidos. Os hashes esperados continuam no checkpoint. Ler RELEASE-0.9.10.3.md; sem aprovação humana.
+
 Auditoria 0.9.10.2: candidata e 0.9.10.1 verificadas; seis referências portáteis antigas 0.9.8.5/0.9.9 ausentes, sem causa estabelecida. Não remover seus hashes esperados. Tag final v0.9.10.2-audited-candidate; ver RELEASE-0.9.10.2.md.
 
 # 0.9.10.2 — candidata de teste concluída

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "window_hidden": true,
+  "queue_empty": true,
+  "history_empty": true,
+  "ipc_reply": {
+    "v": 1,
+    "id": "38b9a8efc0e746c5942ecce36232c312",
+    "ok": true,
+    "code": "CONNECTED",
+    "connected": true,
+    "pending": 0,
+    "app_version": "0.9.10.3",
+    "protocol": 1,
+    "capabilities": [
+      "task_status",
+      "task_actions",
+      "auto_start",
+      "background",
+      "transcription",
+      "parallel_activities",
+      "transcript_chunks"
+    ],
+    "pid": 45108
+  },
+  "application_pid": 45108
+}

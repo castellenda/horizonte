@@ -1,0 +1,26 @@
+{
+  "archive": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3-final\\qa-state-validation-20261021-final",
+  "export_files_preserved": 7,
+  "rebased_archive_json": [
+    "multi-downloads.json"
+  ],
+  "destination": "C:\\Users\\phcbr\\Downloads\\Horizonte Downloader QA 0.9.10.3",
+  "transcription_destination": "C:\\Users\\phcbr\\Downloads\\Horizonte Downloader QA 0.9.10.3\\Transcri\u00e7\u00f5es",
+  "queue_clean": true,
+  "archived_projects_verified": [
+    "qa-state-validation-20261021-final\\transcription\\projects\\9d678b1e5f76492b8e280a029057f955\\project.json",
+    "qa-state-validation-20261021-final\\transcription\\projects\\f4ef6faf4fd84d97a0465911c7ab758b\\project.json"
+  ],
+  "rebased_validation_copy_paths": [
+    "companion-transcriptions.json",
+    "multi-downloads.json",
+    "transcription\\projects\\9d678b1e5f76492b8e280a029057f955\\project.json",
+    "transcription\\projects\\f4ef6faf4fd84d97a0465911c7ab758b\\project.json",
+    "transcription\\tasks\\f4ef6faf4fd84d97a0465911c7ab758b\\advanced-complete.json",
+    "transcription\\tasks\\f4ef6faf4fd84d97a0465911c7ab758b\\advanced-source.json",
+    "transcription\\tasks\\f4ef6faf4fd84d97a0465911c7ab758b\\source-result.json",
+    "transcription\\tasks\\f4ef6faf4fd84d97a0465911c7ab758b\\task.json",
+    "transcription\\tasks\\f4ef6faf4fd84d97a0465911c7ab758b\\advanced\\config.json",
+    "transcription\\tasks\\f4ef6faf4fd84d97a0465911c7ab758b\\advanced\\simple-worker\\transcription\\tasks\\df8c582f354352498388186a43d35db6\\task.json"
+  ]
+}

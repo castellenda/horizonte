@@ -30,7 +30,7 @@ async function popup(name){
  await sleep(300);await call('Target.activateTarget',{targetId:popupTarget});await call('Emulation.setFocusEmulationEnabled',{enabled:true},session);await call('Emulation.setDeviceMetricsOverride',{width:380,height:600,deviceScaleFactor:1,mobile:false},session);
 }
 async function shot(name){const r=await call('Page.captureScreenshot',{format:'png'},session);fs.writeFileSync(path.join(base,name+'.png'),Buffer.from(r.data,'base64'));}
-const report={passed:false,browser,extension_id:id,version:manifest.version,qa_host:JSON.parse(fs.readFileSync(path.join(installed,'companion/host_config.json'))).qa_host,production_host_unchanged:true,checks:{}};
+const report={passed:false,application_directory:path.resolve(installed),application_sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(installed,'HorizonteDownloader-0.9.10.3.exe'))).digest('hex'),browser,extension_id:id,version:manifest.version,qa_host:JSON.parse(fs.readFileSync(path.join(installed,'companion/host_config.json'))).qa_host,production_host_unchanged:true,checks:{}};
 
 function queue(){return JSON.parse(fs.readFileSync(path.join(state,'multi-downloads.json'),'utf8'));}
 async function input(url){await evaluate("document.getElementById('url').focus();document.getElementById('url').select()");await call('Input.insertText',{text:url},session);assert(await evaluate("document.getElementById('url').value")===url,'URL input typing');}
@@ -80,6 +80,16 @@ try{
   report.contexts.push({context,...metrics});
   assert(metrics.scrollHeight<=metrics.innerHeight+1,'Native popup height/scrollbar '+JSON.stringify(metrics));
   assert(metrics.nav<metrics.heading&&metrics.rootBackground==='rgb(12, 23, 32)'&&metrics.colorScheme==='dark','Native top navigation and opaque root');
+  if(context==='mix'){
+   await evaluate("document.getElementById('format-trigger').click()",nativeSession);
+   const bounds=await evaluate("(()=>{const r=document.getElementById('format-menu').getBoundingClientRect();return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,height:innerHeight}})()",nativeSession);
+   assert(bounds.top>=0&&bounds.bottom<=bounds.height&&bounds.left>=0&&bounds.right<=380,'Native format menu bounds');
+   const menu=await call('Page.captureScreenshot',{format:'png'},nativeSession);fs.writeFileSync(path.join(base,'native-format-menu.png'),Buffer.from(menu.data,'base64'));
+   for(const key of ['End','Enter']){await call('Input.dispatchKeyEvent',{type:'keyDown',key,code:key},nativeSession);await call('Input.dispatchKeyEvent',{type:'keyUp',key,code:key},nativeSession);}
+   assert(await evaluate("document.getElementById('file-format').value==='m4a'&&document.getElementById('format-menu').hidden&&document.activeElement.id==='format-trigger'",nativeSession),'Native keyboard selection and focus');
+   report.native_format_picker={passed:true,keyboard:true,focus:true,bounds};
+  }
+
 
  }
  report.programmatic_native_popup=true;report.controlled_long_source_title=true;
