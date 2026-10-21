@@ -1,0 +1,10 @@
+{
+  "passed": false,
+  "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+  "version": "0.9.10.2",
+  "qa_host": "com.horizonte.downloader.qa091002",
+  "production_host_unchanged": true,
+  "checks": {},
+  "error": "Error: Timeout extension loaded\n    at until (file:///C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/tools/validate_popup_width_09102.mjs:8:168)\n    at async file:///C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/tools/validate_popup_width_09102.mjs:47:2"
+}

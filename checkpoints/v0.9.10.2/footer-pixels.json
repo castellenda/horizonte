@@ -1,0 +1,58 @@
+[
+  {
+    "browser": "native-brave-transition",
+    "image": "native-mix.png",
+    "bottom_white_pixels": 0,
+    "width": 593,
+    "height": 900
+  },
+  {
+    "browser": "native-brave-transition",
+    "image": "native-playlist.png",
+    "bottom_white_pixels": 0,
+    "width": 570,
+    "height": 863
+  },
+  {
+    "browser": "native-brave-transition",
+    "image": "native-transcription.png",
+    "bottom_white_pixels": 0,
+    "width": 570,
+    "height": 800
+  },
+  {
+    "browser": "native-brave-transition",
+    "image": "native-video.png",
+    "bottom_white_pixels": 0,
+    "width": 570,
+    "height": 780
+  },
+  {
+    "browser": "native-edge-transition",
+    "image": "native-mix.png",
+    "bottom_white_pixels": 0,
+    "width": 593,
+    "height": 900
+  },
+  {
+    "browser": "native-edge-transition",
+    "image": "native-playlist.png",
+    "bottom_white_pixels": 0,
+    "width": 570,
+    "height": 863
+  },
+  {
+    "browser": "native-edge-transition",
+    "image": "native-transcription.png",
+    "bottom_white_pixels": 0,
+    "width": 570,
+    "height": 800
+  },
+  {
+    "browser": "native-edge-transition",
+    "image": "native-video.png",
+    "bottom_white_pixels": 0,
+    "width": 570,
+    "height": 780
+  }
+]

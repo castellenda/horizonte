@@ -1,0 +1,684 @@
+{
+  "executions": 414,
+  "files": 46,
+  "skipped": 1,
+  "passed_cases": 412,
+  "remaining_failure": "test_review_0981.Corrections0981.test_responsive_alignment_controls_and_ring_ink: 1.5px versus 1px; same exact failure reproduced on v0.9.10.1-candidate",
+  "files_final": [
+    {
+      "file": "test_advanced_ui.py",
+      "passed": true,
+      "cases": 7,
+      "elapsed": 1.06,
+      "returncode": 0
+    },
+    {
+      "file": "test_background_099.py",
+      "passed": true,
+      "cases": 12,
+      "elapsed": 1.5,
+      "returncode": 0
+    },
+    {
+      "file": "test_build_compat.py",
+      "passed": true,
+      "cases": 1,
+      "elapsed": 0.08,
+      "returncode": 0
+    },
+    {
+      "file": "test_companion_host.py",
+      "passed": true,
+      "cases": 3,
+      "elapsed": 0.12,
+      "returncode": 0
+    },
+    {
+      "file": "test_companion_packaging_0991.py",
+      "passed": true,
+      "cases": 4,
+      "elapsed": 0.27,
+      "returncode": 0
+    },
+    {
+      "file": "test_companion_protocol.py",
+      "passed": true,
+      "cases": 6,
+      "elapsed": 0.08,
+      "returncode": 0
+    },
+    {
+      "file": "test_companion_queue.py",
+      "passed": true,
+      "cases": 6,
+      "elapsed": 0.86,
+      "returncode": 0
+    },
+    {
+      "file": "test_companion_tasks.py",
+      "passed": true,
+      "cases": 12,
+      "elapsed": 1.62,
+      "returncode": 0
+    },
+    {
+      "file": "test_companion_transcription_0910.py",
+      "passed": true,
+      "cases": 10,
+      "elapsed": 1.31,
+      "returncode": 0
+    },
+    {
+      "file": "test_context_download_09102.py",
+      "passed": true,
+      "cases": 16,
+      "elapsed": 1.8,
+      "returncode": 0
+    },
+    {
+      "file": "test_copy_feedback_cursor.py",
+      "passed": true,
+      "cases": 4,
+      "returncode": 0
+    },
+    {
+      "file": "test_diarization095.py",
+      "passed": true,
+      "cases": 20,
+      "elapsed": 0.17,
+      "returncode": 0
+    },
+    {
+      "file": "test_distribution.py",
+      "passed": true,
+      "cases": 5,
+      "elapsed": 0.12,
+      "returncode": 0
+    },
+    {
+      "file": "test_host_startup_099.py",
+      "passed": true,
+      "cases": 3,
+      "elapsed": 0.14,
+      "returncode": 0
+    },
+    {
+      "file": "test_host_transcription_0910.py",
+      "passed": true,
+      "cases": 4,
+      "elapsed": 0.16,
+      "returncode": 0
+    },
+    {
+      "file": "test_installer_093.py",
+      "passed": true,
+      "cases": 6,
+      "elapsed": 0.2,
+      "returncode": 0
+    },
+    {
+      "file": "test_planning.py",
+      "passed": true,
+      "cases": 10,
+      "elapsed": 0.19,
+      "returncode": 0
+    },
+    {
+      "file": "test_playlist_ui.py",
+      "passed": true,
+      "cases": 6,
+      "elapsed": 1.03,
+      "returncode": 0
+    },
+    {
+      "file": "test_playlists.py",
+      "passed": true,
+      "cases": 10,
+      "elapsed": 0.39,
+      "returncode": 0
+    },
+    {
+      "file": "test_review_096.py",
+      "passed": true,
+      "cases": 13,
+      "elapsed": 0.83,
+      "returncode": 0
+    },
+    {
+      "file": "test_review_097.py",
+      "passed": true,
+      "cases": 6,
+      "returncode": 0
+    },
+    {
+      "file": "test_review_098.py",
+      "passed": true,
+      "cases": 17,
+      "elapsed": 3.28,
+      "returncode": 0
+    },
+    {
+      "file": "test_review_0981.py",
+      "passed": false,
+      "cases": 11,
+      "returncode": 1
+    },
+    {
+      "file": "test_review_0982.py",
+      "passed": true,
+      "cases": 11,
+      "elapsed": 5.44,
+      "returncode": 0
+    },
+    {
+      "file": "test_review_0983.py",
+      "passed": true,
+      "cases": 11,
+      "elapsed": 1.89,
+      "returncode": 0
+    },
+    {
+      "file": "test_review_0984.py",
+      "passed": true,
+      "cases": 9,
+      "elapsed": 1.22,
+      "returncode": 0
+    },
+    {
+      "file": "test_review_0985.py",
+      "passed": true,
+      "cases": 10,
+      "elapsed": 1.56,
+      "returncode": 0
+    },
+    {
+      "file": "test_thumbnails.py",
+      "passed": true,
+      "cases": 5,
+      "elapsed": 5.39,
+      "returncode": 0
+    },
+    {
+      "file": "test_transcription_project.py",
+      "passed": true,
+      "cases": 11,
+      "elapsed": 0.14,
+      "returncode": 0
+    },
+    {
+      "file": "test_transcription_review.py",
+      "passed": true,
+      "cases": 10,
+      "elapsed": 1.06,
+      "returncode": 0
+    },
+    {
+      "file": "test_transcription_stage_colors.py",
+      "passed": true,
+      "cases": 7,
+      "elapsed": 0.91,
+      "returncode": 0
+    },
+    {
+      "file": "test_ui_v02.py",
+      "passed": true,
+      "cases": 5,
+      "elapsed": 0.78,
+      "returncode": 0
+    },
+    {
+      "file": "test_v02.py",
+      "passed": true,
+      "cases": 9,
+      "elapsed": 0.08,
+      "returncode": 0
+    },
+    {
+      "file": "test_v03.py",
+      "passed": true,
+      "cases": 10,
+      "elapsed": 0.52,
+      "returncode": 0
+    },
+    {
+      "file": "test_v04.py",
+      "passed": true,
+      "cases": 13,
+      "elapsed": 0.36,
+      "returncode": 0
+    },
+    {
+      "file": "test_v05.py",
+      "passed": true,
+      "cases": 21,
+      "elapsed": 1.97,
+      "returncode": 0
+    },
+    {
+      "file": "test_v06.py",
+      "passed": true,
+      "cases": 12,
+      "elapsed": 0.55,
+      "returncode": 0
+    },
+    {
+      "file": "test_v07.py",
+      "passed": true,
+      "cases": 10,
+      "elapsed": 1.67,
+      "returncode": 0
+    },
+    {
+      "file": "test_v08.py",
+      "passed": true,
+      "cases": 11,
+      "elapsed": 0.73,
+      "returncode": 0
+    },
+    {
+      "file": "test_v081.py",
+      "passed": true,
+      "cases": 10,
+      "elapsed": 1.45,
+      "returncode": 0
+    },
+    {
+      "file": "test_v082.py",
+      "passed": true,
+      "cases": 8,
+      "elapsed": 4.05,
+      "returncode": 0
+    },
+    {
+      "file": "test_vimeo_preview.py",
+      "passed": true,
+      "cases": 14,
+      "elapsed": 1.58,
+      "returncode": 0
+    },
+    {
+      "file": "test_vimeo_urls.py",
+      "passed": true,
+      "cases": 12,
+      "elapsed": 0.38,
+      "returncode": 0
+    },
+    {
+      "file": "test_visual_092.py",
+      "passed": true,
+      "cases": 3,
+      "returncode": 0
+    },
+    {
+      "file": "test_visual_094.py",
+      "passed": true,
+      "cases": 5,
+      "elapsed": 1.11,
+      "returncode": 0
+    },
+    {
+      "file": "test_youtube_access.py",
+      "passed": true,
+      "cases": 5,
+      "elapsed": 0.52,
+      "returncode": 0
+    }
+  ],
+  "initial_isolated_results": {
+    "passed": false,
+    "files": [
+      {
+        "file": "test_advanced_ui.py",
+        "passed": true,
+        "cases": 7,
+        "elapsed": 1.06,
+        "returncode": 0
+      },
+      {
+        "file": "test_background_099.py",
+        "passed": true,
+        "cases": 12,
+        "elapsed": 1.5,
+        "returncode": 0
+      },
+      {
+        "file": "test_build_compat.py",
+        "passed": true,
+        "cases": 1,
+        "elapsed": 0.08,
+        "returncode": 0
+      },
+      {
+        "file": "test_companion_host.py",
+        "passed": true,
+        "cases": 3,
+        "elapsed": 0.12,
+        "returncode": 0
+      },
+      {
+        "file": "test_companion_packaging_0991.py",
+        "passed": true,
+        "cases": 4,
+        "elapsed": 0.27,
+        "returncode": 0
+      },
+      {
+        "file": "test_companion_protocol.py",
+        "passed": true,
+        "cases": 6,
+        "elapsed": 0.08,
+        "returncode": 0
+      },
+      {
+        "file": "test_companion_queue.py",
+        "passed": true,
+        "cases": 6,
+        "elapsed": 0.86,
+        "returncode": 0
+      },
+      {
+        "file": "test_companion_tasks.py",
+        "passed": true,
+        "cases": 12,
+        "elapsed": 1.62,
+        "returncode": 0
+      },
+      {
+        "file": "test_companion_transcription_0910.py",
+        "passed": true,
+        "cases": 10,
+        "elapsed": 1.31,
+        "returncode": 0
+      },
+      {
+        "file": "test_context_download_09102.py",
+        "passed": true,
+        "cases": 16,
+        "elapsed": 1.8,
+        "returncode": 0
+      },
+      {
+        "file": "test_copy_feedback_cursor.py",
+        "passed": false,
+        "cases": 4,
+        "elapsed": 6.59,
+        "returncode": 3221225477
+      },
+      {
+        "file": "test_diarization095.py",
+        "passed": true,
+        "cases": 20,
+        "elapsed": 0.17,
+        "returncode": 0
+      },
+      {
+        "file": "test_distribution.py",
+        "passed": true,
+        "cases": 5,
+        "elapsed": 0.12,
+        "returncode": 0
+      },
+      {
+        "file": "test_host_startup_099.py",
+        "passed": true,
+        "cases": 3,
+        "elapsed": 0.14,
+        "returncode": 0
+      },
+      {
+        "file": "test_host_transcription_0910.py",
+        "passed": true,
+        "cases": 4,
+        "elapsed": 0.16,
+        "returncode": 0
+      },
+      {
+        "file": "test_installer_093.py",
+        "passed": true,
+        "cases": 6,
+        "elapsed": 0.2,
+        "returncode": 0
+      },
+      {
+        "file": "test_planning.py",
+        "passed": true,
+        "cases": 10,
+        "elapsed": 0.19,
+        "returncode": 0
+      },
+      {
+        "file": "test_playlist_ui.py",
+        "passed": true,
+        "cases": 6,
+        "elapsed": 1.03,
+        "returncode": 0
+      },
+      {
+        "file": "test_playlists.py",
+        "passed": true,
+        "cases": 10,
+        "elapsed": 0.39,
+        "returncode": 0
+      },
+      {
+        "file": "test_review_096.py",
+        "passed": true,
+        "cases": 13,
+        "elapsed": 0.83,
+        "returncode": 0
+      },
+      {
+        "file": "test_review_097.py",
+        "passed": false,
+        "cases": 6,
+        "elapsed": 1.61,
+        "returncode": 1
+      },
+      {
+        "file": "test_review_098.py",
+        "passed": true,
+        "cases": 17,
+        "elapsed": 3.28,
+        "returncode": 0
+      },
+      {
+        "file": "test_review_0981.py",
+        "passed": false,
+        "cases": 11,
+        "elapsed": 2.47,
+        "returncode": 1
+      },
+      {
+        "file": "test_review_0982.py",
+        "passed": true,
+        "cases": 11,
+        "elapsed": 5.44,
+        "returncode": 0
+      },
+      {
+        "file": "test_review_0983.py",
+        "passed": true,
+        "cases": 11,
+        "elapsed": 1.89,
+        "returncode": 0
+      },
+      {
+        "file": "test_review_0984.py",
+        "passed": true,
+        "cases": 9,
+        "elapsed": 1.22,
+        "returncode": 0
+      },
+      {
+        "file": "test_review_0985.py",
+        "passed": true,
+        "cases": 10,
+        "elapsed": 1.56,
+        "returncode": 0
+      },
+      {
+        "file": "test_thumbnails.py",
+        "passed": true,
+        "cases": 5,
+        "elapsed": 5.39,
+        "returncode": 0
+      },
+      {
+        "file": "test_transcription_project.py",
+        "passed": true,
+        "cases": 11,
+        "elapsed": 0.14,
+        "returncode": 0
+      },
+      {
+        "file": "test_transcription_review.py",
+        "passed": true,
+        "cases": 10,
+        "elapsed": 1.06,
+        "returncode": 0
+      },
+      {
+        "file": "test_transcription_stage_colors.py",
+        "passed": true,
+        "cases": 7,
+        "elapsed": 0.91,
+        "returncode": 0
+      },
+      {
+        "file": "test_ui_v02.py",
+        "passed": true,
+        "cases": 5,
+        "elapsed": 0.78,
+        "returncode": 0
+      },
+      {
+        "file": "test_v02.py",
+        "passed": true,
+        "cases": 9,
+        "elapsed": 0.08,
+        "returncode": 0
+      },
+      {
+        "file": "test_v03.py",
+        "passed": true,
+        "cases": 10,
+        "elapsed": 0.52,
+        "returncode": 0
+      },
+      {
+        "file": "test_v04.py",
+        "passed": true,
+        "cases": 13,
+        "elapsed": 0.36,
+        "returncode": 0
+      },
+      {
+        "file": "test_v05.py",
+        "passed": true,
+        "cases": 21,
+        "elapsed": 1.97,
+        "returncode": 0
+      },
+      {
+        "file": "test_v06.py",
+        "passed": true,
+        "cases": 12,
+        "elapsed": 0.55,
+        "returncode": 0
+      },
+      {
+        "file": "test_v07.py",
+        "passed": true,
+        "cases": 10,
+        "elapsed": 1.67,
+        "returncode": 0
+      },
+      {
+        "file": "test_v08.py",
+        "passed": true,
+        "cases": 11,
+        "elapsed": 0.73,
+        "returncode": 0
+      },
+      {
+        "file": "test_v081.py",
+        "passed": true,
+        "cases": 10,
+        "elapsed": 1.45,
+        "returncode": 0
+      },
+      {
+        "file": "test_v082.py",
+        "passed": true,
+        "cases": 8,
+        "elapsed": 4.05,
+        "returncode": 0
+      },
+      {
+        "file": "test_vimeo_preview.py",
+        "passed": true,
+        "cases": 14,
+        "elapsed": 1.58,
+        "returncode": 0
+      },
+      {
+        "file": "test_vimeo_urls.py",
+        "passed": true,
+        "cases": 12,
+        "elapsed": 0.38,
+        "returncode": 0
+      },
+      {
+        "file": "test_visual_092.py",
+        "passed": false,
+        "cases": 3,
+        "elapsed": 6.48,
+        "returncode": 3221225477
+      },
+      {
+        "file": "test_visual_094.py",
+        "passed": true,
+        "cases": 5,
+        "elapsed": 1.11,
+        "returncode": 0
+      },
+      {
+        "file": "test_youtube_access.py",
+        "passed": true,
+        "cases": 5,
+        "elapsed": 0.52,
+        "returncode": 0
+      }
+    ],
+    "cases": 414
+  },
+  "production_style_retries": {
+    "passed": false,
+    "files": [
+      {
+        "file": "test_copy_feedback_cursor.py",
+        "passed": true,
+        "cases": 4,
+        "returncode": 0
+      },
+      {
+        "file": "test_review_097.py",
+        "passed": true,
+        "cases": 6,
+        "returncode": 0
+      },
+      {
+        "file": "test_review_0981.py",
+        "passed": false,
+        "cases": 11,
+        "returncode": 1
+      },
+      {
+        "file": "test_visual_092.py",
+        "passed": true,
+        "cases": 3,
+        "returncode": 0
+      }
+    ]
+  }
+}

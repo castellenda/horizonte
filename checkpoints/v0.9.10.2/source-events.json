@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "browser_api_simulation_only": true,
+  "cases": [
+    "initial active page",
+    "same-tab SPA URL update",
+    "manual input survives tab change",
+    "explicit return to active page",
+    "unreadable focused page retains selected automatic URL",
+    "Mix defaults to current video; enumeration requires explicit selection",
+    "ordinary page recovers after Mix"
+  ]
+}

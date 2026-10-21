@@ -1,3 +1,7 @@
+# 0.9.10.2 — candidata de teste concluída
+
+Companion contextual: navegação fixa no topo, fonte manual persistida, MP4/MKV/MP3/M4A por tarefa e Mix limitado 10/20/50/100. Percurso compilado Brave, formatos reais, Mixes controlados e concorrência passaram. Popups nativos Brave/Edge validados; Chrome/gestos físicos/extração pública nova pendentes. Suíte 414: 412 pass, 1 skip, 1 teste antigo do anel falha também no baseline. Uma compilação app/host, .qa091002 próprio, anteriores preservados. Fila limpa, testes arquivados. Ler RELEASE-0.9.10.2.md; sem aprovação humana.
+
 # 0.9.10.1 — candidata de teste concluída
 
 Telas Baixar/Transcrever isoladas e largura intrínseca de 380 CSS px restaurada. Popup nativo Brave medido 380×530 sem rolagem; aberto por API. 45 Python, 20 JS, 24 layouts e integração real compilada com concorrência, falhas isoladas, clipboard e resultados passaram. Uma compilação app/host; .qa091001 próprio, versões/hosts anteriores preservados. Testes arquivados, fila limpa. Ler RELEASE-0.9.10.1.md; clique físico/Chrome/Edge/extração pública nova pendentes. Sem aprovação humana.

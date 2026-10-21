@@ -1,0 +1,43 @@
+{
+  "version": "0.9.10.2",
+  "candidate_only": true,
+  "base": "v0.9.10.1-candidate",
+  "prechange": "v0.9.10.2-prechange",
+  "prebuild": "v0.9.10.2-prebuild",
+  "source_checkpoint": "v0.9.10.2-context-source",
+  "unit": {
+    "executions": 414,
+    "passed": 412,
+    "skipped": 1,
+    "preexisting_visual_failures": 1
+  },
+  "javascript_cases": 23,
+  "source_event_cases": 7,
+  "layout_cases": 24,
+  "new_feature_tests_passed": true,
+  "real_native_brave_edge": true,
+  "four_formats_through_native_pipeline": true,
+  "controlled_mix_transfers": {
+    "10": 9,
+    "20": 19,
+    "one_unavailable_each": true
+  },
+  "mix_limits_transport": [
+    10,
+    20,
+    50,
+    100
+  ],
+  "previous_hosts_preserved": true,
+  "builds": {
+    "app": 1,
+    "host": 1
+  },
+  "pending": [
+    "Chrome did not load unpacked extension automatically in isolated profile",
+    "Physical toolbar/activeTab gesture and clicking another monitor application not automated",
+    "New public YouTube extraction not run; local/controlled media used",
+    "Preexisting ring pixel-centering test has identical failure on 0.9.10.1"
+  ],
+  "sha256": "ab1063fe1bce89ef0ea4b7c64513b2c959ad82611ec20a09bd440fd7cc7e480e"
+}

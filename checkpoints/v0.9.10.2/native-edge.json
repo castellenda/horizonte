@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+  "version": "0.9.10.2",
+  "qa_host": "com.horizonte.downloader.qa091002",
+  "production_host_unchanged": true,
+  "checks": {},
+  "toolbar_popup": false,
+  "contexts": [
+    {
+      "context": "video",
+      "innerWidth": 380,
+      "innerHeight": 520,
+      "bodyWidth": 380,
+      "rootWidth": 380,
+      "scrollWidth": 380,
+      "scrollHeight": 520,
+      "nav": 64.33333587646484,
+      "heading": 107,
+      "rootBackground": "rgb(12, 23, 32)",
+      "colorScheme": "dark"
+    },
+    {
+      "context": "playlist",
+      "innerWidth": 380,
+      "innerHeight": 575,
+      "bodyWidth": 380,
+      "rootWidth": 380,
+      "scrollWidth": 380,
+      "scrollHeight": 576,
+      "nav": 64.33333587646484,
+      "heading": 107,
+      "rootBackground": "rgb(12, 23, 32)",
+      "colorScheme": "dark"
+    },
+    {
+      "context": "mix",
+      "innerWidth": 395,
+      "innerHeight": 600,
+      "bodyWidth": 380,
+      "rootWidth": 380,
+      "scrollWidth": 380,
+      "scrollHeight": 635,
+      "nav": 64.33333587646484,
+      "heading": 107,
+      "rootBackground": "rgb(12, 23, 32)",
+      "colorScheme": "dark"
+    },
+    {
+      "context": "transcription",
+      "innerWidth": 380,
+      "innerHeight": 533,
+      "bodyWidth": 380,
+      "rootWidth": 380,
+      "scrollWidth": 380,
+      "scrollHeight": 534,
+      "nav": 64.33333587646484,
+      "heading": 107,
+      "rootBackground": "rgb(12, 23, 32)",
+      "colorScheme": "dark"
+    }
+  ],
+  "programmatic_native_popup": true
+}

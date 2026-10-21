@@ -1,0 +1,147 @@
+{
+  "passed": true,
+  "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+  "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+  "version": "0.9.10.2",
+  "qa_host": "com.horizonte.downloader.qa091002",
+  "production_host_unchanged": true,
+  "checks": {
+    "popup_does_not_launch": true,
+    "transcription_then_download_and_failure_independent": true,
+    "popup_closed_before_ack_and_reopened_same_task": true,
+    "manual_draft_survives_reopen": true,
+    "independent_progress": {
+      "download": {
+        "id": "96013701cb8e48d88b020806059f5d69",
+        "title": "brave-real-held",
+        "state": "downloading",
+        "percent": 2.8234463692244347,
+        "format": "MP4",
+        "resolution": null,
+        "size_bytes": null,
+        "available": false,
+        "missing": false,
+        "actions": [
+          "cancel",
+          "task_open"
+        ]
+      },
+      "transcription": {
+        "id": "af542eb68f0e4e09a09ccb1fd0f37284",
+        "kind": "transcription",
+        "title": "",
+        "state": "starting",
+        "stage": "preparing",
+        "percent": null,
+        "error": null,
+        "available": false,
+        "format": "TXT · SRT",
+        "thumbnail": "",
+        "speakers": true,
+        "timecodes": true,
+        "actions": []
+      },
+      "download_pid": 8372,
+      "transcription_pid": 40332
+    },
+    "download_then_transcription_completion_independent": true,
+    "transcription_failure_download_survives": true,
+    "actual_clipboard": {
+      "sha256": "7f1091b8da2ad9adae2762c1b75fecba76c330cf7cadeaa9fd18d8dcf0cc1c49",
+      "characters": 691
+    },
+    "open_correct_project_and_folder": true,
+    "download_actions": true,
+    "language_guard": true,
+    "playlist_and_mix_regression": true,
+    "cold_copy_no_reprocessing": true
+  },
+  "toolbar_popup": false,
+  "formats": [
+    {
+      "format": "mp4",
+      "id": "9470fed5406c46d79c8577e7768e80f6",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.2\\qa-state\\exports\\downloads\\master [master].mp4",
+      "types": [
+        "video",
+        "audio"
+      ]
+    },
+    {
+      "format": "mkv",
+      "id": "d6e87982170b498f85a379245a0b6d03",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.2\\qa-state\\exports\\downloads\\master [master].mkv",
+      "types": [
+        "video",
+        "audio"
+      ]
+    },
+    {
+      "format": "mp3",
+      "id": "9f6959009da945258f3a76ca9b9ef4a4",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.2\\qa-state\\exports\\downloads\\master [master].mp3",
+      "types": [
+        "audio"
+      ]
+    },
+    {
+      "format": "m4a",
+      "id": "e9371ad3e8ad4d3088a10a2b065344ed",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.2\\qa-state\\exports\\downloads\\master [master].m4a",
+      "types": [
+        "audio"
+      ]
+    }
+  ],
+  "copy_diagnostic": {
+    "chunks": [
+      {
+        "ok": true,
+        "code": "TRANSCRIPT_TEXT",
+        "total": 691,
+        "cursor": 0,
+        "next": null,
+        "length": 691,
+        "sha256": "7f1091b8da2ad9adae2762c1b75fecba76c330cf7cadeaa9fd18d8dcf0cc1c49"
+      }
+    ],
+    "writes": [
+      {
+        "ok": true,
+        "length": 691
+      }
+    ]
+  },
+  "youtube_scope": [
+    "https://www.youtube.com/watch?v=abcdefghijk",
+    "https://www.youtube.com/watch?v=abcdefghijk",
+    "https://www.youtube.com/playlist?list=PL123"
+  ],
+  "mix_transport": [
+    {
+      "count": 10,
+      "id": "bb2ae11d2a294a9d9846de5e823aa5a8"
+    },
+    {
+      "count": 20,
+      "id": "a2ba9f53c0234dc2bd2f76c83976535a"
+    },
+    {
+      "count": 50,
+      "id": "89472bd16a294531b4a3b4dda622771b"
+    },
+    {
+      "count": 100,
+      "id": "6f0e21d6d8b4455e924b77e7f7672792"
+    }
+  ],
+  "main_pid": 61808,
+  "transcription_ids": [
+    "38fef230f77d416c8a21882bb245fea9",
+    "af542eb68f0e4e09a09ccb1fd0f37284",
+    "7afa25337ff64d39949f0726f13d5d14"
+  ],
+  "history": 8,
+  "local_http_requests": 72,
+  "scope": "Actual popup document DOM (not physical toolbar) -> real native host -> compiled main -> actual download/ASR/alignment/diarization. Local owned media, separate profile and QA namespace. No public extraction."
+}

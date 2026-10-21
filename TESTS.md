@@ -1,3 +1,7 @@
+# Validação 0.9.10.2
+
+414 execuções Python: 412 aprovadas, 1 skip, 1 falha do anel idêntica ao baseline. Reruns com estilo Fusion/backend Windows resolveram diferenças de testes isolados; expectativas antigas de versão corrigidas. 23 JS, 7 eventos e 24 layouts passaram. Formatos reais, Mixes locais 10/20, limites 50/100, integração compilada e concorrência passaram. Native popups Brave/Edge, sem excesso horizontal/faixa branca; Mix+resultado tem scroll vertical quando necessário. Chrome/gestos físicos/extração pública nova pendentes. Evidências em checkpoints/v0.9.10.2.
+
 # Validação 0.9.10.1
 
 45 regressões Python, 20 JS, 24 layouts em quatro idiomas, navegação sem tarefa/fallback; Brave real host/EXE/motores com transcrição simples e avançada, simultaneidade em ambas as ordens, falhas isoladas, popup fechado/reaberto, cópia integral e abertura correta aprovados. Popup nativo aberto por API medido 380×530 sem scrollbar. Evidências em checkpoints/v0.9.10.1. Fixtures visuais separadas de operações reais; clique físico e navegadores adicionais pendentes.

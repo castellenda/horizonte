@@ -1,0 +1,57 @@
+{
+  "passed": true,
+  "formats": [
+    {
+      "format": "mp4",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09102\\formats-source\\mp4\\master [master].mp4",
+      "streams": [
+        "video",
+        "audio"
+      ],
+      "bytes": 551921
+    },
+    {
+      "format": "mkv",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09102\\formats-source\\mkv\\master [master].mkv",
+      "streams": [
+        "video",
+        "audio"
+      ],
+      "bytes": 531394
+    },
+    {
+      "format": "mp3",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09102\\formats-source\\mp3\\master [master].mp3",
+      "streams": [
+        "audio"
+      ],
+      "bytes": 1028925
+    },
+    {
+      "format": "m4a",
+      "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09102\\formats-source\\m4a\\master [master].m4a",
+      "streams": [
+        "audio"
+      ],
+      "bytes": 325724
+    }
+  ],
+  "mix": [
+    {
+      "limit": 10,
+      "enumerated": 10,
+      "unavailable": 1,
+      "verified": 9,
+      "format": "m4a",
+      "manifest": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09102\\formats-source\\state\\playlist-queues\\13c2097ec00b40c1b7d34febf950902e.json"
+    },
+    {
+      "limit": 20,
+      "enumerated": 20,
+      "unavailable": 1,
+      "verified": 19,
+      "format": "m4a",
+      "manifest": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09102\\formats-source\\state\\playlist-queues\\51930fefe14348bc9f12121e5af17c18.json"
+    }
+  ]
+}
