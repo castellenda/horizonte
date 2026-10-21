@@ -186,4 +186,5 @@ const saved=await chrome.storage.local.get(['sourceDraft','downloadFormat']);
 if(['mp4','mkv','mp3','m4a'].includes(saved.downloadFormat))$('file-format').value=saved.downloadFormat;
 const draft=saved.sourceDraft;if(draft&&typeof draft.url==='string'&&draft.url.length<=8192){current=draft.url;manual=draft.manual===true;scope=['video','playlist','mix'].includes(draft.scope)?draft.scope:'video';$('url').value=current;$('title').textContent=draft.title||t('manualURL');if([10,20,50,100].includes(draft.limit))$('mix-count').value=String(draft.limit);}
 for(const option of $('file-format').options)option.textContent=option.value.toUpperCase()+' — '+t(['mp3','m4a'].includes(option.value)?'audioKind':'videoKind');
+for(const option of $('mix-count').options)option.textContent=t('itemCount').replace('{count}',option.value);
 showActivity();await syncTab();await refresh();

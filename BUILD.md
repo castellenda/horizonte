@@ -1,3 +1,7 @@
+# Build 0.9.10.2
+
+Uma candidata incremental após validar os novos parâmetros e formatos reais. --version 0.9.10.2 --qa --qa-host com.horizonte.downloader.qa091002 --output-dir dist/HorizonteDownloader-0.9.10.2. Host deve compreender os campos aditivos; não reutilizar o host antigo. Dependências/modelos existentes preservados; nenhuma entrega anterior sobrescrita.
+
 # Build 0.9.10.1
 
 Uma compilação incremental do app/host após layout; --version 0.9.10.1 --qa --qa-host com.horizonte.downloader.qa091001 --output-dir dist/HorizonteDownloader-0.9.10.1. Não reutilizar ou sobrescrever a entrega 0.9.10. Modelos/ambientes preservados.

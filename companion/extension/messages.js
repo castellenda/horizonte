@@ -49,3 +49,5 @@ en:{scopeLabel:'What would you like to download?',currentVideo:'Current video',w
 es:{scopeLabel:'¿Qué deseas descargar?',currentVideo:'Vídeo actual',wholePlaylist:'Lista completa',mix:'Mix',mixCount:'Cantidad de vídeos o canciones',fileFormat:'Formato del archivo',videoKind:'Vídeo',audioKind:'Audio',startPlaylist:'Descargar lista completa',startMix:'Descargar hasta {count} elementos',mixMaximum:'Máximo solicitado. Puede haber menos elementos disponibles.'},
 de:{scopeLabel:'Was möchtest du herunterladen?',currentVideo:'Aktuelles Video',wholePlaylist:'Ganze Wiedergabeliste',mix:'Mix',mixCount:'Anzahl der Videos oder Songs',fileFormat:'Dateiformat',videoKind:'Video',audioKind:'Audio',startPlaylist:'Ganze Wiedergabeliste laden',startMix:'Bis zu {count} Einträge laden',mixMaximum:'Gewünschte Höchstzahl. Es können weniger Einträge verfügbar sein.'}};
 for(const lang of Object.keys(contextual))Object.assign(strings[lang],contextual[lang]);
+
+for(const [lang,itemCount] of [["pt_BR","{count} itens"],["en","{count} items"],["es","{count} elementos"],["de","{count} Einträge"]])Object.assign(strings[lang],{itemCount});
