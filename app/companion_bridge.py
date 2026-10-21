@@ -17,23 +17,12 @@ def focus_window(window):
     if window.isMinimized():window.showNormal()
     else:window.show()
     window.raise_();window.activateWindow()
-    if os.name=='nt':
-        # An explicit Open command must restore/focus the portable GUI too.
-        # Temporarily attach input queues; always detach before returning.
-        import ctypes
-        from ctypes import wintypes as w
-        user=ctypes.WinDLL('user32',use_last_error=True)
-        user.GetForegroundWindow.restype=w.HWND
-        user.GetWindowThreadProcessId.argtypes=[w.HWND,ctypes.c_void_p]
-        user.SetForegroundWindow.argtypes=[w.HWND]
-        user.BringWindowToTop.argtypes=[w.HWND]
-        current=ctypes.windll.kernel32.GetCurrentThreadId()
-        foreground=user.GetWindowThreadProcessId(user.GetForegroundWindow(),None)
-        attached=bool(foreground and foreground!=current and user.AttachThreadInput(current,foreground,True))
-        try:
-            handle=int(window.winId());user.BringWindowToTop(handle);user.SetForegroundWindow(handle)
-        finally:
-            if attached:user.AttachThreadInput(current,foreground,False)
+    # Respect Windows foreground restrictions; request attention if focus is
+    # denied instead of attaching input queues or stealing another app's focus.
+    if not window.isActiveWindow():
+        from PySide6.QtWidgets import QApplication
+        QApplication.alert(window,3000)
+
 
 
 class CompanionServer(QObject):
@@ -81,13 +70,14 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version='0.9.3',protocol=1,capabilities=['task_status','task_actions','auto_start'],
+        common=dict(connected=True,pending=pending,app_version='0.9.9',protocol=1,capabilities=['task_status','task_actions','auto_start','background'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
         if command=='ping':
             self.connections+=1
             if hasattr(window,'companion_assistant'):window.companion_assistant.confirm_connection()
             return response(request,True,'CONNECTED',**common)
+        if getattr(getattr(window,'lifecycle',None),'exiting',False):return response(request,False,'APP_EXITING',**common)
         if command=='enqueue':
             digest=fingerprint(request);previous=q.model.external_receipts.get(request['id'])
             if previous:
@@ -102,7 +92,7 @@ class CompanionServer(QObject):
             ids=q.add([request['url']],q.policy(),external_request=(request['id'],digest),start=None,hold=not auto)
             if auto:q.auto_run=True;q.refresh();q.schedule()
             common['pending']=sum(item['status']=='pending' for item in q.model.items)
-            return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,**common)
+            return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,persisted=True,queue_state='paused' if q.user_paused else 'waiting',**common)
         if command in ('status','cancel','retry','reveal','play','task_open'):
             from .companion_tasks import handle_task
             return handle_task(window,request,common)
@@ -119,19 +109,27 @@ class CompanionServer(QObject):
 def launch_single(app,window_factory):
     """All normal 0.9 launches share one user/data-directory lock and server."""
     lock=QLockFile(str(data_dir()/'application.lock'));lock.setStaleLockTime(0)
+    background='--background' in sys.argv
     if not lock.tryLock(0):
-        peer=QLocalSocket();peer.connectToServer(pipe_name())
-        if peer.waitForConnected(5000):
-            import sys
-            peer.write(encode(dict(v=1,id=uuid.uuid4().hex,created=int(time.time()),command='assistant' if '--companion-assistant' in sys.argv else 'activate')))
-            peer.waitForBytesWritten(1000);peer.waitForReadyRead(3000);peer.disconnectFromServer()
-            return 0
+        deadline=time.monotonic()+8
+        while time.monotonic()<deadline:
+            peer=QLocalSocket();peer.connectToServer(pipe_name())
+            if peer.waitForConnected(300):
+                command='ping' if background else 'assistant' if '--companion-assistant' in sys.argv else 'activate'
+                peer.write(encode(dict(v=1,id=uuid.uuid4().hex,created=int(time.time()),command=command)))
+                peer.waitForBytesWritten(1000);ok=peer.waitForReadyRead(3000);peer.disconnectFromServer()
+                return 0 if ok else 1
+            time.sleep(.05)
         return 1
     window=window_factory()
     try:
         bridge=CompanionServer(window);window.companion_server=bridge
-        import sys
-        window.show()
+        from .background import BackgroundController
+        from PySide6.QtWidgets import QSystemTrayIcon
+        window.lifecycle=BackgroundController(window)
+        if not background or not QSystemTrayIcon.isSystemTrayAvailable():window.show()
         if '--companion-assistant' in sys.argv:QTimer.singleShot(0,window.open_companion_assistant)
-        result=app.exec();bridge.server.close();return result
+        from .background_check import attach
+        attach(window)
+        result=app.exec();window.lifecycle.dispose();return result
     finally:lock.unlock()

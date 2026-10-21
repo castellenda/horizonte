@@ -88,7 +88,7 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader 0.9.8.5 — candidata de teste')
+        self.setWindowTitle('Horizonte Downloader 0.9.9 — candidata de teste')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -866,6 +866,8 @@ class Window(QMainWindow):
         QMessageBox.warning(self, tr('Arquivo indisponível'), translate_dialog_message(str(error)))
 
     def closeEvent(self, event):
+        if hasattr(self,'lifecycle') and not self._closing:
+            self.lifecycle.close_request(event);return
         if self.transcription_page.busy():
             QMessageBox.information(self, tr('Transcrição em andamento'), translate_dialog_message(tr('Cancele a transcrição antes de fechar o aplicativo.')))
             event.ignore(); return

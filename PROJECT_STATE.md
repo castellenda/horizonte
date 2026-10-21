@@ -1,3 +1,7 @@
+# 0.9.9 — bandeja e integração Companion
+
+Base v0.9.8.5-candidate preservada. Etapas A–D validadas na fonte: tray/ocultar/encerrar, fila e workers reais ocultos, persistência/reinício, instância única e Open distinto de Enqueue. Fonte com quatro downloads HTTP locais concluídos e histórico real; suíte 377 casos/376 aprovados/1 skip e três testes específicos de cold start. Etapa E/F: candidatos compilados e instalação QA com namespace .qa e perfis de navegador separados para validar o percurso nativo completo sem alterar dados/registro de produção. Detalhes finais em RELEASE-0.9.9.md.
+
 # 0.9.8.5 — candidata de teste
 
 Entrega técnica concluída: suíte 364 casos (363 aprovados, 1 skip), 87 regressões de revisão e 10 casos específicos finais aprovados; fonte e EXE com as três velocidades reais passaram. Checkpoint v0.9.8.5-candidate; uma compilação, 0.9.8.4 preservada. Aguarda avaliação humana.

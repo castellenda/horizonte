@@ -22,13 +22,13 @@ def compiler():
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--candidate',action='store_true')
-    parser.add_argument('--version',choices=('0.8.2','0.9.3'),default='0.9.3')
+    parser.add_argument('--version',choices=('0.8.2','0.9.3','0.9.9'),default='0.9.3')
     parser.add_argument('--reuse-payload',action='store_true',help='Compatibility flag; the canonical distribution is always verified.')
     parser.add_argument('--output-dir',default='distribuicao-0.9.3');args=parser.parse_args()
-    modern=args.version=='0.9.3'
-    basename='HorizonteDownloader-Setup-0.9.3' if modern else 'HorizonteDownloader_Setup_0.8.2'
-    script='installer/HorizonteDownloader-0.9.3.iss' if modern else 'installer/HorizonteDownloader.iss'
-    info='installer/installer-info-0.9.3.txt' if modern else 'installer/installer-info.txt'
+    modern=args.version in ('0.9.3','0.9.9')
+    basename=f'HorizonteDownloader-Setup-{args.version}' if modern else 'HorizonteDownloader_Setup_0.8.2'
+    script=f'installer/HorizonteDownloader-{args.version}.iss' if modern else 'installer/HorizonteDownloader.iss'
+    info=f'installer/installer-info-{args.version}.txt' if modern else 'installer/installer-info.txt'
     audit=json.loads((ROOT/'installer/license-audit.json').read_text(encoding='utf-8'))
     if not args.candidate and not audit['ready_for_distribution']:
         raise RuntimeError('Auditoria de fontes correspondentes pendente; use --candidate somente para validação local.')

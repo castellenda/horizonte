@@ -1,0 +1,85 @@
+"""One tray/lifecycle controller around the existing window and queue workers."""
+import time
+from PySide6.QtCore import QObject,QTimer,QProcess
+from PySide6.QtGui import QIcon
+from PySide6.QtWidgets import QApplication,QSystemTrayIcon,QMenu,QMessageBox
+from .paths import app_icon
+from .i18n import tr
+
+
+class BackgroundController(QObject):
+    def __init__(self,window):
+        super().__init__(window);self.window=window;self.exiting=False;self.disposed=False
+        self.app=QApplication.instance();self.app.setQuitOnLastWindowClosed(False)
+        self.tray=QSystemTrayIcon(QIcon(str(app_icon())),self);self.tray.setToolTip('Horizonte Downloader 0.9.9')
+        self.menu=QMenu(window);self.menu.aboutToShow.connect(self.populate_menu);self.tray.setContextMenu(self.menu)
+        self.tray.activated.connect(self.activated)
+        self.timer=QTimer(self);self.timer.setInterval(80);self.timer.timeout.connect(self.await_workers)
+        self.app.aboutToQuit.connect(self.dispose)
+        self.populate_menu();self.tray.show()
+
+    def populate_menu(self):
+        self.menu.clear();self.menu.addAction(tr('Abrir Horizonte'),self.restore)
+        q=self.window.download_queue
+        self.menu.addAction(tr('Retomar fila') if q.user_paused or not q.auto_run else tr('Pausar fila'),self.toggle_queue)
+        self.menu.addSeparator();self.menu.addAction(tr('Sair completamente'),self.request_exit)
+
+    def activated(self,reason):
+        if reason in (QSystemTrayIcon.ActivationReason.Trigger,QSystemTrayIcon.ActivationReason.DoubleClick):self.restore()
+
+    def restore(self):
+        from .companion_bridge import focus_window
+        focus_window(self.window)
+
+    def toggle_queue(self):
+        if not self.exiting:self.window.download_queue.toggle()
+
+    def close_request(self,event):
+        event.ignore()
+        if self.exiting:return
+        if self.window.store.get('background_on_close','1')=='1' and QSystemTrayIcon.isSystemTrayAvailable():
+            self.window.save_settings_destination();self.window.hide();return
+        self.request_exit()
+
+    def active_workers(self):
+        # Wait for the finished handlers, not just the OS process state: they
+        # persist the final receipt/history before releasing their pointer.
+        return bool(self.window.process or self.window.transcription_page.process)
+
+    def request_exit(self):
+        if self.exiting:return
+        if self.active_workers() or self.window.download_queue.active_id:
+            self.restore()
+            if QMessageBox.question(self.window,tr('Sair completamente'),tr('Sair cancela as operações em andamento e preserva a fila pendente. Deseja continuar?'),
+                                    QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        self.exiting=True;self.started=time.monotonic();self.window._closing=True
+        # Disable scheduling before cancelling; worker-finished handlers still
+        # record their real outcome while SQLite and the model remain open.
+        self.window.download_queue.auto_run=False
+        self.window.cancel();self.window.transcription_page.cancel()
+        self.window.transcription_page.review_player.close_player()
+        self.await_workers()
+
+    def await_workers(self):
+        if self.active_workers():
+            if time.monotonic()-self.started>15:
+                self.timer.stop();self.exiting=False;self.window._closing=False;self.restore()
+                QMessageBox.warning(self.window,tr('Operação em andamento'),tr('Não foi possível encerrar todos os processos. Aguarde a operação terminar e tente sair novamente.'))
+            elif not self.timer.isActive():self.timer.start()
+            return
+        self.timer.stop();q=self.window.download_queue
+        try:
+            if q.model and q.active_id:
+                q.model.update(q.active_id,status='pending',percent=None);q.active_id=None
+            self.window.save_settings_destination()
+        except OSError as exc:
+            self.exiting=False;self.window._closing=False;q.error(str(exc));self.restore();return
+        self.dispose();self.window.thumbnails.close();self.window.store.db.close();self.window.hide();self.app.quit()
+
+    def dispose(self):
+        if self.disposed:return
+        self.disposed=True;self.timer.stop();self.tray.hide()
+        bridge=getattr(self.window,'companion_server',None)
+        if bridge:
+            for peer in list(bridge.peers):peer.abort()
+            bridge.server.close()

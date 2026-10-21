@@ -43,7 +43,7 @@ def build_interface(self, Collapsible):
     self.brand_mark=BrandMark(52); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignTop)
     names=QVBoxLayout(); names.setSpacing(0)
     names.addWidget(label('Horizonte','brandName')); names.addWidget(label('Downloader','brandSub'))
-    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.9.8.5'),'version')); brand.addLayout(names,1)
+    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.9.9'),'version')); brand.addLayout(names,1)
     sidebar.addLayout(brand); sidebar.addSpacing(38)
     navigation=QVBoxLayout(); navigation.setContentsMargins(16,0,16,0); navigation.setSpacing(10)
     self.nav_buttons={}; self.nav_group=QButtonGroup(self)
@@ -276,6 +276,10 @@ def build_interface(self, Collapsible):
     self.companion_auto.setChecked(self.store.get('companion_auto_start','1')=='1')
     self.companion_auto.toggled.connect(lambda checked:self.store.set('companion_auto_start','1' if checked else '0'))
     settings_fields.addWidget(self.companion_auto)
+    self.background_close=QCheckBox(tr('Manter Horizonte em segundo plano ao fechar'))
+    self.background_close.setChecked(self.store.get('background_on_close','1')=='1')
+    self.background_close.toggled.connect(lambda checked:self.store.set('background_on_close','1' if checked else '0'))
+    settings_fields.addWidget(self.background_close)
     settings.addWidget(settings_card); settings.addStretch(1)
     self.settings_scroll=QScrollArea();self.settings_scroll.setWidgetResizable(True);self.settings_scroll.setWidget(self.settings_page)
     self.pages.addWidget(self.settings_scroll)
@@ -284,7 +288,7 @@ def build_interface(self, Collapsible):
     self.about_page=QWidget(); self.about_page.setObjectName('mainPage')
     about=QVBoxLayout(self.about_page); about.setContentsMargins(30,26,30,24); about.setSpacing(20)
     about.addWidget(label(tr('Sobre'),'pageTitle')); about.addWidget(BrandMark(88))
-    about.addWidget(label('Horizonte Downloader 0.9.8.5','operationTitle'))
+    about.addWidget(label('Horizonte Downloader 0.9.9','operationTitle'))
     description=label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs.\n'

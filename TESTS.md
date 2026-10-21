@@ -1,3 +1,7 @@
+# Testes 0.9.9
+
+Fonte: tests/test_background_099.py (X preserva workers/fila, menu/pausa/preferências, hidden receipt, identidade real/capacidade e confirmação No); tests/test_host_startup_099.py (ping/status não iniciam, enqueue oculto e Open visível). tools/validate_background_099.py usa processo principal real, IPC, tray nativo, QProcess/worker/FFmpeg/HTTP local e dados isolados; restauração por segunda invocação, restart sem iniciar antigos, pausa/preferências/FIFO e histórico. tools/validate_browser_099.mjs testa Companion/host instalados em Brave/Chrome/Edge com perfil separado e mídia HTTP local, cold start oculto e Open explícito. Sem modelos ou YouTube. Critério decisivo só pode ser declarado após passar no EXE/host reais; fonte não finge sys.frozen ou identidade de aplicação empacotada. Resultados finais e limites em RELEASE-0.9.9.md.
+
 # Testes 0.9.8.5
 
 Resultados finais: suíte 364 casos/363 aprovados/1 skip, 87 regressões e 10 casos específicos finais aprovados. Fonte e EXE nativos aprovados, incluindo cancelamento durante conversão, velocidade real, pitch, três contextos, três janelas e quatro idiomas. Medições em checkpoints/v0.9.8.5/validation.json; sem inferência nova.

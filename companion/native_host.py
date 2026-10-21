@@ -5,20 +5,21 @@ from pathlib import Path
 import subprocess
 import sys
 import time
+import re
 from .identity import EXTENSION_ID
 from .protocol import read_frame,encode,validate,response
 from .windows import exchange
 import uuid
 
-def verified_exchange(request,application):
+def verified_exchange(request,application,probe_timeout=1500):
     probe=dict(v=1,id=uuid.uuid4().hex,created=int(time.time()),command='ping')
-    identity=exchange(probe,1500)
+    identity=exchange(probe,probe_timeout)
     if (not identity.get('ok') or not identity.get('connected')
         or identity.get('main_application') is not True
-        or not identity.get('visible')
+        or (not identity.get('visible') and 'background' not in identity.get('capabilities',[]))
         or Path(identity.get('application','')).resolve()!=application):
         raise ValueError('APP_MISMATCH')
-    if request['command']!='ping' and os.name=='nt':
+    if request['command'] in ('open','task_open','activate','assistant') and os.name=='nt':
         # Delegate the browser-started host's foreground permission to the GUI.
         import ctypes
         ctypes.windll.user32.AllowSetForegroundWindow(identity['pid'])
@@ -30,19 +31,21 @@ def verified_exchange(request,application):
 def dispatch(request):
     base=Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
     config=json.loads((base/'host_config.json').read_text(encoding='utf-8'))
-    if set(config)!={'application'}:raise ValueError('HOST_CONFIG')
+    if set(config)-{'application','qa'} or 'application' not in config or ('qa' in config and type(config['qa']) is not bool):raise ValueError('HOST_CONFIG')
     # Shipping hosts always use the main per-user application namespace.
     # Test state overrides must never make a headless fixture look connected.
     os.environ.pop('DOWNLOADER_DATA',None)
+    if config.get('qa'):os.environ['DOWNLOADER_DATA']=str((base.parent/'qa-state').resolve())
     application=(base/config['application']).resolve()
-    if application.name!='HorizonteDownloader-0.9.3.exe' or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
+    if not re.fullmatch(r'HorizonteDownloader-0\.9\.\d+(?:\.\d+)?\.exe',application.name) or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
     try:return verified_exchange(request,application)
     except (OSError,TimeoutError):
-        if request['command'] in ('ping','status'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.3')
-    subprocess.Popen([str(application),'--companion-start'],cwd=application.parent,
+        if request['command'] not in ('enqueue','open','retry','task_open'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.9')
+    subprocess.Popen([str(application)]+(['--background'] if request['command'] in ('enqueue','retry') else [])+(['--qa-observe'] if config.get('qa') else []),cwd=application.parent,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True)
-    for _ in range(60):
-        try:return verified_exchange(request,application)
+    deadline=time.monotonic()+10
+    while time.monotonic()<deadline:
+        try:return verified_exchange(request,application,probe_timeout=300)
         except (OSError,TimeoutError):time.sleep(.1)
     return response(request,False,'APP_START_TIMEOUT',connected=False)
 

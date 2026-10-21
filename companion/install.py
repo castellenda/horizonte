@@ -10,14 +10,17 @@ PREFIXES=('Software\\Google\\Chrome','Software\\BraveSoftware\\Brave-Browser','S
 
 def register(base=None,remove=False):
     base=Path(base or Path(sys.executable).parent).resolve()
-    manifest=base/(HOST_NAME+'.json')
+    config=base/'host_config.json'
+    qa=config.is_file() and json.loads(config.read_text(encoding='utf-8')).get('qa') is True
+    name=HOST_NAME+('.qa' if qa else '')
+    manifest=base/(name+'.json')
     if not remove:
-        data=dict(name=HOST_NAME,description='Horizonte Downloader Companion',path=str(base/'HorizonteCompanionHost.exe'),
+        data=dict(name=name,description='Horizonte Downloader Companion',path=str(base/'HorizonteCompanionHost.exe'),
                   type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/'])
         if not Path(data['path']).is_file():raise ValueError('HOST_NOT_INSTALLED')
         manifest.write_text(json.dumps(data,indent=2),encoding='utf-8')
     for prefix in PREFIXES:
-        key=prefix+'\\NativeMessagingHosts\\'+HOST_NAME
+        key=prefix+'\\NativeMessagingHosts\\'+name
         for view in (winreg.KEY_WOW64_32KEY,winreg.KEY_WOW64_64KEY):
             if remove:
                 try:

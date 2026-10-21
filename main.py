@@ -1,12 +1,14 @@
 import sys
 
-# The private integration candidate has its own state/IPC namespace; the
-# installed stable app and its Companion registration remain untouched.
+# Production uses the existing per-user 0.9 family store/IPC. Only an
+# explicitly QA-installed payload selects its own local namespace.
 if getattr(sys,'frozen',False):
-    import os
+    import os,json
     from pathlib import Path
-    if (Path(sys.executable).parent/'advanced-runtime.json').is_file():
-        os.environ.setdefault('DOWNLOADER_DATA',str(Path(sys.executable).parent/'candidate-state'))
+    install=Path(sys.executable).parent
+    config=install/'companion/host_config.json'
+    if config.is_file() and json.loads(config.read_text(encoding='utf-8')).get('qa') is True:
+        os.environ.setdefault('DOWNLOADER_DATA',str(install/'qa-state'))
 
 
 if __name__ == '__main__':

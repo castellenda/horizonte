@@ -1,0 +1,7 @@
+Horizonte Downloader 0.9.9 — instalador candidato para testes locais.
+
+Ao fechar, Horizonte permanece na bandeja por padrão. Use Sair completamente antes de atualizar/desinstalar.
+O Companion mantém o ID existente e envia à fila mesmo sem janela visível.
+/HORIZONTEQA=1 usa AppId, dados, atalhos e host .qa separados da instalação normal.
+Não apaga downloads ou dados da família 0.9. Sem atualização automática.
+Auditoria de licenças/fontes correspondentes permanece exigida antes de distribuição pública.

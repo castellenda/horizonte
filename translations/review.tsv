@@ -80,3 +80,9 @@ Para definir o locutor, clique no timecode no texto transcrito.¦To assign a spe
 
 Contexto +2s¦Context +2s¦Contexto +2s¦Kontext +2s
 Velocidade de reprodução¦Playback speed¦Velocidad de reproducción¦Wiedergabegeschwindigkeit
+
+Manter Horizonte em segundo plano ao fechar¦Keep Horizonte running in the background when closing¦Mantener Horizonte en segundo plano al cerrar¦Horizonte beim Schließen im Hintergrund weiter ausführen
+Abrir Horizonte¦Open Horizonte¦Abrir Horizonte¦Horizonte öffnen
+Sair completamente¦Exit completely¦Salir completamente¦Vollständig beenden
+Sair cancela as operações em andamento e preserva a fila pendente. Deseja continuar?¦Exiting cancels current operations and preserves pending tasks. Continue?¦Salir cancela las operaciones actuales y conserva la cola pendiente. ¿Continuar?¦Beim Beenden werden laufende Vorgänge abgebrochen und wartende Aufgaben gespeichert. Fortfahren?
+Não foi possível encerrar todos os processos. Aguarde a operação terminar e tente sair novamente.¦Some processes could not stop. Wait for the operation to finish and try exiting again.¦No se pudieron detener todos los procesos. Espera a que termine la operación e intenta salir de nuevo.¦Nicht alle Prozesse konnten beendet werden. Warten Sie auf das Ende des Vorgangs und versuchen Sie es erneut.

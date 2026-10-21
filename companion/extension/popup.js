@@ -31,8 +31,8 @@ async function refresh(){
   timer=setTimeout(refresh,terminal?5000:2000);
 }
 async function action(command,url,task_id){
-  if(busy)return;busy=true;lastAction={command,url,task_id};buttons(false);$('retry').hidden=true;
-  try{const result=await send(command,url,task_id);connection(result);feedbackUntil=Date.now()+5000;$('result').textContent=result?.ok?t(['enqueue','retry'].includes(command)?'accepted':command==='cancel'?'cancelRequested':['open','task_open'].includes(command)?'opened':command==='reveal'?(result.focused?'folderOpened':'folderBackground'):'actionDone'):t(result?.code);$('result').className=result?.ok?'':'error';$('retry').hidden=!!result?.ok;}finally{busy=false;buttons(true);await refresh();}
+  if(busy)return;busy=true;lastAction={command,url,task_id};buttons(false);$('retry').hidden=true;$('result').textContent=t('connecting');
+  try{const result=await send(command,url,task_id);connection(result);feedbackUntil=Date.now()+5000;$('result').textContent=result?.ok?t(['enqueue','retry'].includes(command)?(result.queue_state==='paused'?'queuePaused':'accepted'):command==='cancel'?'cancelRequested':['open','task_open'].includes(command)?'opened':command==='reveal'?(result.focused?'folderOpened':'folderBackground'):'actionDone'):t(result?.code);$('result').className=result?.ok?'':'error';$('retry').hidden=!!result?.ok;}finally{busy=false;buttons(true);await refresh();}
 }
 $('enqueue').onclick=()=>action('enqueue',current);$('open').onclick=()=>action('open',current);
 $('retry').onclick=()=>lastAction&&action(lastAction.command,lastAction.url,lastAction.task_id);
