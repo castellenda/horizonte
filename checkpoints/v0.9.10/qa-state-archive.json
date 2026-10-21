@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "archive": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\qa-state-validation-20261021",
+  "fresh_state": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\qa-state",
+  "fresh_exports": "C:\\Users\\phcbr\\Downloads\\Horizonte Downloader QA 0.9.10",
+  "only_owned_0910_test_state_moved": true,
+  "no_prior_build_modified": true,
+  "archive_paths_rebased": true,
+  "export_media_preserved_in_original_location": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\qa-state\\exports",
+  "whole_directory_rename_blocked_by_open_shell_or_media_handles": true,
+  "archived_entries": [
+    "companion-transcriptions.json",
+    "multi-downloads.json",
+    "downloads.sqlite3",
+    "transcription",
+    "jobs",
+    "qa-observed.json",
+    "qa-control.json"
+  ],
+  "completed_projects_verified": [
+    {
+      "id": "90095e49e89148839588503e2e8d0a6a",
+      "characters": 490,
+      "sha256": "0a8668b7b0c0ad125ba6ca7512f9606f6e0d2e30a98ef5dcdb6988a7a798d459"
+    },
+    {
+      "id": "a6d732b054e04b27b0c3409f87ee3136",
+      "characters": 691,
+      "sha256": "7f1091b8da2ad9adae2762c1b75fecba76c330cf7cadeaa9fd18d8dcf0cc1c49"
+    },
+    {
+      "id": "54e700efcbbf435ba4b8709686e04b16",
+      "characters": 490,
+      "sha256": "0a8668b7b0c0ad125ba6ca7512f9606f6e0d2e30a98ef5dcdb6988a7a798d459"
+    }
+  ]
+}

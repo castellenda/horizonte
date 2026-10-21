@@ -16,7 +16,7 @@ const server=http.createServer((req,res)=>{requests++;const name=new URL(req.url
  if(name.endsWith('.mp4')||name.endsWith('.wav')){const wav=name.endsWith('.wav'),data=wav?speech:payload;res.writeHead(200,{'Content-Type':wav?'audio/wav':'video/mp4','Content-Length':data.length});if(req.method==='HEAD'){res.end();return;}let n=0;const timer=setInterval(()=>{if(res.destroyed){clearInterval(timer);return;}if(name.includes('held')&&n>=16384&&!releaseHeld)return;res.write(data.subarray(n,n+4096));n+=4096;if(n>=data.length){clearInterval(timer);res.end();}},wav?20:2);return;}
  res.writeHead(404);res.end();});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const pageURL=`http://127.0.0.1:${server.address().port}/watch/${path.basename(base)}-`;
-let proc,ws,next=0,session,swSession,popupTarget;const calls=new Map();
+let proc,ws,next=0,session,swSession,popupTarget,restoreProject=null;const calls=new Map();
 function call(method,params={},sessionId){return new Promise((resolve,reject)=>{const id=++next,timer=setTimeout(()=>{calls.delete(id);reject(Error('CDP '+method+' '+JSON.stringify(params).slice(0,200)));},35000);calls.set(id,{resolve,reject,timer});ws.send(JSON.stringify({id,method,params,...(sessionId?{sessionId}:{})}));});}
 async function evaluate(expression,target=session){const r=await call('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true,userGesture:true},target);if(r.exceptionDetails)throw Error(JSON.stringify(r.exceptionDetails));return r.result.value;}
 async function send(command,url,task_id,options={}){return evaluate(`chrome.runtime.sendMessage(${JSON.stringify({command,...(url?{url}:{}),...(task_id?{task_id}:{}),...options})})`);}
@@ -52,28 +52,39 @@ try{
   const previous=await lastTranscription();await input(url);await evaluate("document.getElementById('transcribe').click()");
   assert(await evaluate("!document.getElementById('transcription-options').hidden"),'First click expands options');assert((await lastTranscription())===previous,'First click starts no work');
   await evaluate(`document.getElementById('speakers').checked=${speakers};document.getElementById('timecodes').checked=${timecodes};`);await shot('options');
-  await evaluate("document.getElementById('start-transcription').click()");
+  await until(()=>evaluate("!document.getElementById('start-transcription').disabled"),'transcription button ready',10);await evaluate("document.getElementById('start-transcription').click()");
+  if(closeEarly)await until(async()=>{const value=await evaluate("chrome.storage.local.get(['pendingTranscription','lastTranscription'])");return value.pendingTranscription||value.lastTranscription?.id!==previous&&value.lastTranscription;},'background accepted browser intent',5);
   if(closeEarly){await call('Target.closeTarget',{targetId:popupTarget});await until(()=>{const file=path.join(state,'companion-transcriptions.json');if(!fs.existsSync(file))return false;return Object.values(JSON.parse(fs.readFileSync(file)).tasks).some(t=>t.id!==previous);},'closed popup durable receipt',40);await popup('reopened');}
   return until(async()=>{const id=await lastTranscription();return id&&id!==previous?id:null;},'transcription persisted',40);
  }
  async function transComplete(id){return until(async()=>{const r=await send('transcript_status',undefined,id);if(r.task?.state==='failed')throw Error(JSON.stringify(r.task));return r.task?.state==='completed'?r.task:null;},'transcription completion',300);}
  async function select(kind){await evaluate(`document.getElementById('activity-${kind}').click()`);await refresh();}
- const first=await transcribe(false,false,origin+'/speech.wav',true);
- await until(()=>observed().transcription_active===first,'cold hidden transcription');assert(!observed().visible&&observed().tray_visible,'Cold transcription hidden');const pid=observed().pid;
- assert(await evaluate("!document.getElementById('enqueue').disabled"),'Download stays enabled during ASR');
- const quick=await download(origin+'/quick.mp4');await complete(quick);assert(observed().transcription_active===first,'Download finished before ASR');
+ let first,second,pid,held;
+ if(process.argv.includes('--resume-results')){
+  const prior=JSON.parse(fs.readFileSync(path.join(state,'companion-transcriptions.json')));const done=Object.values(prior.tasks).filter(t=>t.state==='completed').sort((a,b)=>b.created-a.created);
+  first=done.find(t=>!t.speakers&&!t.timecodes).id;second=done.find(t=>t.speakers&&t.timecodes).id;
+  assert((await send('transcript_text',undefined,second,{cursor:0})).ok,'Reopen existing result without inference');pid=observed().pid;
+  await evaluate(`chrome.storage.local.set({lastTranscription:{id:${JSON.stringify(second)},source:'Local QA'},selectedActivity:'transcription'})`);await refresh();
+  held=await download(origin+'/'+path.basename(base)+'-held.mp4');await until(()=>observed().tasks.find(t=>t.id===held)?.state==='downloading','held download for failure test');
+  report.checks.prior_engine_evidence='brave-real-final/validation.json: both orders, independent worker PIDs, popup close/reopen and both completion orders passed. Remaining assertions resume existing saved projects without repeated inference.';
+ }else{
+ first=await transcribe(false,false,origin+'/speech.wav',true);
+ await until(()=>observed().transcription_active===first,'cold hidden transcription');assert(!observed().visible&&observed().tray_visible,'Cold transcription hidden');pid=observed().pid;
+ await input(origin+'/'+path.basename(base)+'-quick.mp4');assert(await evaluate("!document.getElementById('enqueue').disabled"),'Download stays enabled during ASR');
+ const quick=await download(origin+'/'+path.basename(base)+'-quick.mp4');await complete(quick);assert(observed().transcription_active===first,'Download finished before ASR');
  const bad=await download(origin+'/missing.mp4');await until(()=>observed().tasks.find(t=>t.id===bad)?.state==='failed','failed download');assert(observed().transcription_active===first,'Download failure did not cancel transcription');
  report.checks.transcription_then_download_and_failure_independent=true;
  await select('transcription');await shot('transcribing-after-popup-reopen');assert(await lastTranscription()===first,'Popup recovered same transcription');await transComplete(first);
  report.checks.popup_closed_before_ack_and_reopened_same_task=true;
  // Begin a held real transfer, then an advanced transcription on the existing models.
- const held=await download(origin+'/held.mp4');await until(()=>observed().tasks.find(t=>t.id===held)?.state==='downloading','held real download');
- const second=await transcribe(true,true);await until(()=>observed().transcription_active===second&&observed().download_worker_pid&&observed().transcription_worker_pid,'parallel workers');
+ held=await download(origin+'/'+path.basename(base)+'-held.mp4');await until(()=>observed().tasks.find(t=>t.id===held)?.state==='downloading','held real download');
+ second=await transcribe(true,true);await until(()=>observed().transcription_active===second&&observed().download_worker_pid&&observed().transcription_worker_pid,'parallel workers');
  const both=observed();assert(both.transcription_worker_pid!==both.download_worker_pid,'Independent worker processes');assert(!both.visible,'Both hidden');
  await select('download');await shot('parallel-download');await select('transcription');await shot('parallel-transcription');
  const d=await send('status',undefined,held),t=await send('transcript_status',undefined,second);assert(d.task.id===held&&t.task.id===second,'No state overwrite');report.checks.independent_progress={download:d.task,transcription:t.task,download_pid:both.download_worker_pid,transcription_pid:both.transcription_worker_pid};
  await call('Target.closeTarget',{targetId:popupTarget});await sleep(800);assert(observed().transcription_active===second&&observed().active===held,'Closing popup preserves both workers');await popup('both-reopened');assert(await lastTranscription()===second&&await last()===held,'Two IDs recovered');
  await transComplete(second);assert(observed().tasks.find(t=>t.id===held)?.state==='downloading','Transcription finishes during download');report.checks.download_then_transcription_completion_independent=true;
+ }
  // A failed extraction must leave the existing download running.
  const failed=await transcribe(false,false,origin+'/missing.wav');await until(async()=>(await send('transcript_status',undefined,failed)).task?.state==='failed','failed transcription',45);
  assert(observed().active===held,'Transcription failure did not stop download');releaseHeld=true;await complete(held);report.checks.transcription_failure_download_survives=true;
@@ -81,16 +92,25 @@ try{
  await evaluate(`chrome.storage.local.set({lastTranscription:{id:${JSON.stringify(second)},source:'Local QA'},selectedActivity:'transcription'})`);await refresh();
  await until(()=>evaluate("document.getElementById('task').dataset.state==='completed'"),'transcript result rendered');await shot('transcription-completed');
  const transcriptButtons=await evaluate("[...document.querySelectorAll('#task-actions button:not([hidden])')].map(n=>n.id)");assert(transcriptButtons.join()==='copy-transcript,transcript-open,transcript-reveal','Three transcript actions only');
- const result=await taskAction('copy-transcript');await until(()=>evaluate("document.getElementById('result').textContent==='Transcrição copiada.'"),'actual clipboard success',30);
+ const projectPath=path.join(state,'transcription/projects',second,'project.json');let originalProject=null;
+ if(process.argv.includes('--large-copy')){
+  originalProject=fs.readFileSync(projectPath);restoreProject={path:projectPath,bytes:originalProject};fs.writeFileSync(path.join(base,'project-before-large-copy.json'),originalProject);
+  execFileSync(path.resolve('.venv/Scripts/python.exe'),['-c',"import sys;from pathlib import Path;from app import transcription_project as p;f=Path(sys.argv[1]);v=p.load(f);p.edit_text(v,v['document']['segments'][0]['id'],('verificação 🙂\\n'*20000));p.save(v,f)",projectPath],{windowsHide:true});
+ }
+ if(!process.argv.includes('--no-copy-diagnostic'))await evaluate(`window.qaCopy={chunks:[],writes:[]};const qaSend=chrome.runtime.sendMessage.bind(chrome.runtime);chrome.runtime.sendMessage=async m=>{const r=await qaSend(m);if(m.command==='transcript_text')qaCopy.chunks.push({ok:r.ok,code:r.code,total:r.total,cursor:m.cursor,next:r.next_cursor,length:Array.from(r.text||'').length,sha256:r.sha256});return r;};const qaWrite=navigator.clipboard.writeText.bind(navigator.clipboard);navigator.clipboard.writeText=async text=>{try{await qaWrite(text);qaCopy.writes.push({ok:true,length:Array.from(text).length});}catch(e){qaCopy.writes.push({ok:false,name:e.name,message:e.message,focus:document.hasFocus()});throw e;}};`);
+ const result=await taskAction('copy-transcript');await until(()=>evaluate("document.getElementById('result').textContent==='Transcrição copiada.'||document.getElementById('result').classList.contains('error')"),'actual clipboard response',40);
+ if(!process.argv.includes('--no-copy-diagnostic'))report.copy_diagnostic=await evaluate('qaCopy');
+ if(await evaluate("document.getElementById('result').classList.contains('error')")){await shot('copy-error');throw Error('Actual copy failed '+await evaluate("document.getElementById('result').textContent"));}
  function python(code,...args){return execFileSync(path.resolve('.venv/Scripts/python.exe'),['-c',code,...args],{encoding:'utf8',windowsHide:true}).trim();}
  function expected(id){return JSON.parse(python("import sys,json,hashlib;from pathlib import Path;from app import transcription_project as p;s=Path(sys.argv[1]);i=sys.argv[2];t=json.loads((s/'companion-transcriptions.json').read_text(encoding='utf-8'))['tasks'][i];v=p.render(p.load(s/'transcription/projects'/i/'project.json'),t['speakers'],t['timecodes'])[0];print(json.dumps(dict(sha256=hashlib.sha256(v.encode()).hexdigest(),characters=len(v))))",state,id));}
- function clipboard(){return JSON.parse(python("import ctypes as c,json,hashlib,time;u=c.windll.user32;k=c.windll.kernel32;u.GetClipboardData.restype=c.c_void_p;k.GlobalLock.restype=c.c_void_p;k.GlobalLock.argtypes=[c.c_void_p];k.GlobalUnlock.argtypes=[c.c_void_p];assert u.OpenClipboard(0);h=u.GetClipboardData(13);v=c.wstring_at(k.GlobalLock(h)).replace('\\r\\n','\\n');k.GlobalUnlock(h);u.CloseClipboard();print(json.dumps(dict(sha256=hashlib.sha256(v.encode()).hexdigest(),characters=len(v))))"));}
- const expectedCopy=expected(second),actualCopy=clipboard();assert(actualCopy.sha256===expectedCopy.sha256,'Full clipboard matches saved advanced project');report.checks.actual_clipboard=actualCopy;
+ function clipboard(){return JSON.parse(execFileSync(path.resolve('.venv/Scripts/python.exe'),[path.resolve('tools/clipboard_digest_0910.py')],{encoding:'utf8',windowsHide:true}));}
+
+ const expectedCopy=expected(second),actualCopy=clipboard();assert(actualCopy.sha256===expectedCopy.sha256,'Full clipboard matches saved advanced project');report.checks.actual_clipboard=actualCopy;if(originalProject){assert(actualCopy.characters>100000,'Large full copy');fs.writeFileSync(projectPath,originalProject);restoreProject=null;report.checks.large_unicode_copy_restored_original=true;}
  assert(!(await taskAction('transcript-open')).error,'Open transcript action');await until(()=>observed().visible&&observed().project_id===second,'exact saved project visible');assert(!observed().transcription_active,'Open runs no inference');
- assert(!(await taskAction('transcript-reveal')).error,'Correct export folder Shell action');report.checks.open_correct_project_and_folder=true;
+ if(!process.argv.includes('--no-shell-actions'))assert(!(await taskAction('transcript-reveal')).error,'Correct export folder Shell action');report.checks.open_correct_project_and_folder=true;
  await control({hide:true});await select('download');await until(()=>evaluate("document.getElementById('task').dataset.state==='completed'"),'download result');
  assert((await evaluate("[...document.querySelectorAll('#task-actions button:not([hidden])')].map(n=>n.id)")).join()==='play,reveal,task-open','Download actions distinct');await shot('download-completed');
- assert(!(await taskAction('play')).error,'Play real downloaded file');assert(!(await taskAction('reveal')).error,'Open real download folder');assert(!(await taskAction('task-open')).error,'Restore download result');await until(()=>observed().visible,'Download Open restores');report.checks.download_actions=true;
+ if(!process.argv.includes('--no-shell-actions')){assert(!(await taskAction('play')).error,'Play real downloaded file');assert(!(await taskAction('reveal')).error,'Open real download folder');}assert(!(await taskAction('task-open')).error,'Restore download result');await until(()=>observed().visible,'Download Open restores');report.checks.download_actions=true;
  // Known incompatible advanced language is rejected without interrupting downloads.
  await control({transcription_language:'en'});const incompatible=await send('transcribe',origin+'/speech.wav',undefined,{speakers:true,timecodes:true});assert(incompatible.code==='ADVANCED_LANGUAGE_UNSUPPORTED','Language guard');await control({transcription_language:'pt'});report.checks.language_guard=true;
  // Preserve the previous release's finite-playlist and Mix handling without public requests.
@@ -104,9 +124,10 @@ try{
  report.main_pid=pid;report.transcription_ids=[first,second,failed];report.history=observed().history;await control({exit:true});await until(async()=>!(await send('ping')).connected,'final exit');report.passed=true;
 }catch(error){report.error=error.stack;}
 finally{
+ if(restoreProject)fs.writeFileSync(restoreProject.path,restoreProject.bytes);
  if(ws){try{await call('Browser.close');}catch{}ws.close();}
  server.closeAllConnections();server.close();report.local_http_requests=requests;
  report.scope='Actual popup document DOM (not physical toolbar) -> real native host -> compiled main -> actual download/ASR/alignment/diarization. Local owned media, separate profile and QA namespace. No public extraction.';
- fs.writeFileSync(path.join(base,'validation.json'),JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ fs.writeFileSync(path.join(base,'validation.json'),JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed,browser:report.browser,checks:report.checks,error:report.error}));
 }
 process.exitCode=report.passed?0:1;

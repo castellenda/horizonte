@@ -1,0 +1,37 @@
+{
+  "passed": true,
+  "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+  "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+  "version": "0.9.10",
+  "qa_host": "com.horizonte.downloader.qa0910",
+  "production_host_unchanged": true,
+  "checks": {
+    "popup_does_not_launch": true,
+    "prior_engine_evidence": "brave-real-final/validation.json: both orders, independent worker PIDs, popup close/reopen and both completion orders passed. Remaining assertions resume existing saved projects without repeated inference.",
+    "transcription_failure_download_survives": true,
+    "actual_clipboard": {
+      "sha256": "7f1091b8da2ad9adae2762c1b75fecba76c330cf7cadeaa9fd18d8dcf0cc1c49",
+      "characters": 691
+    },
+    "open_correct_project_and_folder": true,
+    "download_actions": true,
+    "language_guard": true,
+    "playlist_and_mix_regression": true,
+    "cold_copy_no_reprocessing": true
+  },
+  "toolbar_popup": false,
+  "youtube_scope": [
+    "https://www.youtube.com/watch?v=abcdefghijk",
+    "https://www.youtube.com/watch?v=abcdefghijk",
+    "https://www.youtube.com/playlist?list=PL123"
+  ],
+  "main_pid": 41400,
+  "transcription_ids": [
+    "90095e49e89148839588503e2e8d0a6a",
+    "a6d732b054e04b27b0c3409f87ee3136",
+    "ded70de44ba14f43a0c4043e53e1a6b4"
+  ],
+  "history": 4,
+  "local_http_requests": 13,
+  "scope": "Actual popup document DOM (not physical toolbar) -> real native host -> compiled main -> actual download/ASR/alignment/diarization. Local owned media, separate profile and QA namespace. No public extraction."
+}

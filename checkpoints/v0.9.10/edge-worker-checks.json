@@ -1,0 +1,17 @@
+{
+  "passed": false,
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+  "version": "0.9.10",
+  "qa_host": "com.horizonte.downloader.qa0910",
+  "production_host_unchanged": true,
+  "checks": {
+    "popup_does_not_launch": true,
+    "transcription_then_download_and_failure_independent": true,
+    "popup_closed_before_ack_and_reopened_same_task": true
+  },
+  "toolbar_popup": false,
+  "error": "Error: Timeout held real download\n    at until (file:///C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/tools/validate_companion_0910.mjs:8:168)\n    at async file:///C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/tools/validate_companion_0910.mjs:80:42",
+  "local_http_requests": 10,
+  "scope": "Actual popup document DOM (not physical toolbar) -> real native host -> compiled main -> actual download/ASR/alignment/diarization. Local owned media, separate profile and QA namespace. No public extraction."
+}

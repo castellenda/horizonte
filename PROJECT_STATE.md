@@ -1,3 +1,7 @@
+# 0.9.10 — candidata QA com transcrição no Companion
+
+Baixar/Transcrever, opções compactas e duas atividades com IDs/recibos/progresso independentes. Fila FIFO original e um worker de transcrição existente por vez, incluindo tarefas manuais. Concorrência real nas duas ordens, falhas isoladas, janela oculta, fechamento/reabertura, três modos avançados, projetos e clipboard de 280.664 caracteres validados. Brave/Edge reais por documento popup em aba; Chrome/gesto físico/extração pública nova pendentes. Uma compilação do app e host; JS externo atualizado sem recompilar os binários. Produção, .qa, .qa0992 e 49 artefatos preservados; novo host .qa0910. Fila entregue limpa e testes arquivados sem exclusões. Limitada retomada de recibo após interrupção manual; consultar RELEASE-0.9.10.md e checkpoints/v0.9.10. Tag final v0.9.10-candidate; não é aprovação humana.
+
 # 0.9.9.2 — candidata corretiva do Companion
 
 Base 3a5a7a2 preservada em v0.9.9.2-prechange. Campo editável, seleção vídeo/playlist/Mix e layout compacto corrigidos. Python 46, JS 17, eventos simulados 7, layouts 20 e oito verificações de processo passaram. Brave/Edge usaram input/botões reais, com download, erro/recuperação, retry e playlist RSS concluída. Uma tentativa pública falhou na análise genérica; causa não estabelecida, sem repetição. Chrome/clique físico pendentes. Não aprovada. .qa0992 preserva produção e .qa anterior; nenhum motor/modelo alterado. Consulte relatório e checkpoints/v0.9.9.2.

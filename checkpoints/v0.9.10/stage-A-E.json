@@ -9,7 +9,11 @@
   "results": "source-results.json",
   "layouts": "source-layout.json",
   "synthetic_layouts_not_native_integration": true,
-  "python_targeted_tests": 54,
+  "python_targeted_tests": {
+    "companion": 41,
+    "background": 12,
+    "host_startup": 3
+  },
   "js_tests": 20,
   "main_captures_before_build": [
     "main-source-1672.png",
@@ -20,5 +24,6 @@
     "full regression summary",
     "compiled host/app/browser integration",
     "final candidate and artifact hashes"
-  ]
+  ],
+  "count_note": "Execution counts, not unique tests; final suite summary is in stage-F-source.json."
 }

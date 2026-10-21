@@ -1,0 +1,72 @@
+{
+  "version": "0.9.10",
+  "technical_candidate": true,
+  "human_approval": false,
+  "required_parallel_checks_passed": true,
+  "checks": {
+    "transcription_then_download": true,
+    "download_then_transcription": true,
+    "separate_worker_processes": true,
+    "independent_task_ids_and_progress": true,
+    "popup_close_reopen_preserves_both": true,
+    "hidden_execution": true,
+    "download_completes_during_transcription": true,
+    "transcription_completes_during_download": true,
+    "download_failure_preserves_transcription": true,
+    "transcription_failure_preserves_download": true,
+    "one_transcription_including_manual_busy_guard": true,
+    "fifo_downloads_preserved": true,
+    "simple_pt_real_whisper": true,
+    "advanced_timecodes_only": true,
+    "advanced_speakers_only": true,
+    "advanced_both": true,
+    "known_incompatible_language_rejected_before_worker": true,
+    "full_copy_matches_real_project": true,
+    "large_unicode_clipboard_280664_characters_47_chunks_sha256": true,
+    "exact_project_open_without_inference": true,
+    "correct_export_folder_windows_shell": true,
+    "cold_start_hidden_transcription": true,
+    "cold_copy_hidden_without_reprocessing": true,
+    "old_registry_values_and_49_artifacts_preserved": true,
+    "review_export_undo_search_speakers_player_regression": true
+  },
+  "build": {
+    "app_compilations": 1,
+    "host_compilations": 1,
+    "installer_generated": false,
+    "heavy_components_rebuilt": false,
+    "external_js_refreshed_without_binary_changes": true
+  },
+  "evidence": {
+    "source_parallel": "source-parallel-initial.json",
+    "source_results": "source-results.json",
+    "brave_workers": "brave-workers.json",
+    "brave_results": "brave-final.json",
+    "edge_results": "edge-results.json",
+    "review": "review-final.json",
+    "preservation": "preservation.json",
+    "registry": "registration-after.json"
+  },
+  "test_notes": [
+    "The initial source integration exposed stale speaker controls when opening a simple project after an advanced one; corrected before compilation and all six real projects rechecked without inference.",
+    "The first browser attempt exposed unsupported dynamic import in the MV3 worker; changed to static import in the external extension asset. App/host hashes did not change.",
+    "Raw worker runs stopped later on automation timing or reuse of an already verified download. Successful assertions were retained; remaining assertions resumed existing results instead of repeating inference.",
+    "One initial large-copy attempt timed out without a diagnosed cause. Subsequent Edge diagnostic and uninstrumented Brave runs both copied the complete 280664-character text and matched its SHA-256.",
+    "Full suite: 398 executions, 395 passes, 1 skip, 2 stale version assertions corrected; the two modules then passed all 11 executions. 20 JS cases, 7 simulated tab events, 36 layout fixtures passed.",
+    "Final frozen review passed with 16 window/language captures. A historical 0.9.8.4 alignment fixture was unavailable; its specific legacy PCM check is explicitly excluded, not reconstructed."
+  ],
+  "pending": [
+    "Chrome did not load the unpacked extension automatically in the owned profile; no security settings were changed.",
+    "Physical toolbar popup and activeTab gesture in the personal browser profile were not automated; real integration used the unchanged popup document in a browser tab.",
+    "No fresh public YouTube extraction was performed; video/playlist/Mix URLs were checked while paused and cancelled without public extraction.",
+    "Automatic relaunch/resumption of an interrupted transcription is not provided by the Companion. Manual Resume remains in the application; the earlier Companion receipt can retain its interruption state."
+  ],
+  "scopes": {
+    "real_engines": "Existing Whisper/alignment/Community-1, actual local Portuguese speech over owned HTTP server",
+    "browser_simulation": "Only source layout/tab/transport fixtures; separately labelled",
+    "real_browsers": "Brave and Edge extension DOM -> installed QA host -> compiled main -> actual workers"
+  },
+  "large_copy_sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff",
+  "qa_state_archive": "qa-state-archive.json",
+  "fresh_candidate_queue_empty": true
+}

@@ -38,3 +38,5 @@ de:{transcribe:'Transkribieren',transcriptionOptions:'Transkriptionsoptionen',id
 for(const lang of Object.keys(transcriptionMessages))Object.assign(strings[lang],transcriptionMessages[lang]);
 
 for(const [lang,message] of [['pt_BR','Não foi possível salvar a tarefa no disco. Verifique o espaço disponível.'],['en','Could not save the task to disk. Check available space.'],['es','No se pudo guardar la tarea en disco. Comprueba el espacio.'],['de','Die Aufgabe konnte nicht gespeichert werden. Freien Speicher prüfen.']])Object.assign(strings[lang],{TRANSCRIPTION_STORAGE:message});
+
+for(const [lang,label] of [['pt_BR','Transcrição enviada'],['en','Submitted transcription'],['es','Transcripción enviada'],['de','Gesendete Transkription']])Object.assign(strings[lang],{transcriptionFallback:label});

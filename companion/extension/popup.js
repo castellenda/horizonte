@@ -32,7 +32,7 @@ function connection(result){
 async function send(command,url,task_id,options={}){try{return await chrome.runtime.sendMessage({command,...(url?{url}:{}),...(task_id?{task_id}:{}),...options});}catch{return {ok:false,code:'HOST_ERROR'};}}
 function render(task){
   if(task.id!==tracked?.id)return;
-  $('task').hidden=false;$('task-title').textContent=task.title||t('taskFallback');$('task-title').title=task.title||'';$('task-source').textContent=tracked.source||'';
+  $('task').hidden=false;$('task-title').textContent=task.title||t(selected==='transcription'?'transcriptionFallback':'taskFallback');$('task-title').title=task.title||'';$('task-source').textContent=tracked.source||'';
   $('thumbnail').src=/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(task.thumbnail||'')?task.thumbnail:'logo.svg';
   const transcription=selected==='transcription';
   $('state').textContent=t(transcription?(task.state==='completed'?'transcriptionCompleted':task.state==='processing'?task.stage||'transcription':task.state):task.state);$('state').className=task.state==='failed'?'failed':'';$('task').dataset.state=task.state;
@@ -69,7 +69,7 @@ function showActivity(){
     button.textContent=t(kind==='download'?'downloadActivity':'transcriptionActivity')+(task?' · '+t(task.state):'');
     button.disabled=!references[kind];button.setAttribute('aria-pressed',String(selected===kind));
   }
-  $('task').hidden=!tracked;
+  $('task').hidden=!tracked;$('task').setAttribute('aria-label',t(selected==='transcription'?'transcriptionActivity':'downloadActivity'));
   for(const id of taskButtons)$(id).hidden=true;
   if(tracked&&snapshots[selected])render(snapshots[selected]);
   buttons();
@@ -95,7 +95,7 @@ async function refresh(){
           }
           showActivity();
           if(tracked&&!snapshots[selected]){
-            const result=results[kinds.indexOf(selected)];$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent=t(result?.code||'error');$('task-title').textContent=t('taskFallback');
+            const result=results[kinds.indexOf(selected)];$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent=t(result?.code||'error');$('task-title').textContent=t(selected==='transcription'?'transcriptionFallback':'taskFallback');
             // Explicit result actions can restart a closed app; status never does.
             if(result?.code==='APP_CLOSED')for(const id of selected==='transcription'?['copy-transcript','transcript-open','transcript-reveal']:['task-open'])$(id).hidden=false;
           }

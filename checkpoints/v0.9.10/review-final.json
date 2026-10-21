@@ -1,0 +1,312 @@
+{
+  "passed": true,
+  "frozen": true,
+  "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\HorizonteDownloader-0.9.10.exe",
+  "pcm": [
+    {
+      "start": 300,
+      "end": 300.25,
+      "begin": 300.0,
+      "duration": 0.25,
+      "sha256": "a873e5cfc2564a085f73f5bab3585471595687dd9a26bc37d294e8a7a91a4133"
+    },
+    {
+      "start": 300.25,
+      "end": 312.25,
+      "begin": 300.25,
+      "duration": 12.0,
+      "sha256": "f7fcf70afa96f85111ed13247362586017a37b1c639cc56d3c00c3566670587f"
+    },
+    {
+      "start": 310.2,
+      "end": 311.3,
+      "begin": 310.2,
+      "duration": 1.1,
+      "sha256": "5bfe4a03f3403cafddcf3b5d20ea40422518f7becf124693eb82cdd87a29d8e1"
+    },
+    {
+      "start": 319,
+      "end": 320,
+      "begin": 319.0,
+      "duration": 1.0,
+      "sha256": "7da0d4d8d909e9fb315d3c1767de41a290dd2d789506e0e123bb62141ca4dc5a"
+    }
+  ],
+  "native": [
+    {
+      "interval": [
+        300.25,
+        312.25
+      ],
+      "initial_ms": 90,
+      "paused_ms": 112,
+      "final_ms": 12000,
+      "stop_error_ms": 0
+    },
+    {
+      "interval": [
+        300,
+        300.25
+      ],
+      "final_ms": 250
+    },
+    {
+      "interval": [
+        310.2,
+        311.3
+      ],
+      "final_ms": 1100
+    },
+    {
+      "interval": [
+        319,
+        320
+      ],
+      "final_ms": 1000
+    }
+  ],
+  "screens": [
+    {
+      "language": "pt_BR",
+      "width": 1672,
+      "mode": "three",
+      "status_height": 112,
+      "input_scroll": 0,
+      "review_scroll": 0,
+      "outer_scroll": 0
+    },
+    {
+      "language": "pt_BR",
+      "width": 1448,
+      "mode": "three",
+      "status_height": 112,
+      "input_scroll": 0,
+      "review_scroll": 0,
+      "outer_scroll": 0
+    },
+    {
+      "language": "pt_BR",
+      "width": 1100,
+      "mode": "two",
+      "status_height": 112,
+      "input_scroll": 31,
+      "review_scroll": 334,
+      "outer_scroll": 0
+    },
+    {
+      "language": "pt_BR",
+      "width": 850,
+      "mode": "stack",
+      "status_height": 112,
+      "input_scroll": 263,
+      "review_scroll": 70,
+      "outer_scroll": 0
+    },
+    {
+      "language": "en",
+      "width": 1672,
+      "mode": "three",
+      "status_height": 112,
+      "input_scroll": 0,
+      "review_scroll": 0,
+      "outer_scroll": 0
+    },
+    {
+      "language": "en",
+      "width": 1448,
+      "mode": "three",
+      "status_height": 112,
+      "input_scroll": 0,
+      "review_scroll": 0,
+      "outer_scroll": 0
+    },
+    {
+      "language": "en",
+      "width": 1100,
+      "mode": "two",
+      "status_height": 112,
+      "input_scroll": 31,
+      "review_scroll": 334,
+      "outer_scroll": 0
+    },
+    {
+      "language": "en",
+      "width": 850,
+      "mode": "stack",
+      "status_height": 125,
+      "input_scroll": 263,
+      "review_scroll": 70,
+      "outer_scroll": 0
+    },
+    {
+      "language": "es",
+      "width": 1672,
+      "mode": "three",
+      "status_height": 112,
+      "input_scroll": 0,
+      "review_scroll": 0,
+      "outer_scroll": 0
+    },
+    {
+      "language": "es",
+      "width": 1448,
+      "mode": "three",
+      "status_height": 112,
+      "input_scroll": 0,
+      "review_scroll": 0,
+      "outer_scroll": 0
+    },
+    {
+      "language": "es",
+      "width": 1100,
+      "mode": "two",
+      "status_height": 112,
+      "input_scroll": 31,
+      "review_scroll": 334,
+      "outer_scroll": 0
+    },
+    {
+      "language": "es",
+      "width": 850,
+      "mode": "stack",
+      "status_height": 112,
+      "input_scroll": 263,
+      "review_scroll": 70,
+      "outer_scroll": 0
+    },
+    {
+      "language": "de",
+      "width": 1672,
+      "mode": "three",
+      "status_height": 112,
+      "input_scroll": 0,
+      "review_scroll": 0,
+      "outer_scroll": 0
+    },
+    {
+      "language": "de",
+      "width": 1448,
+      "mode": "three",
+      "status_height": 112,
+      "input_scroll": 0,
+      "review_scroll": 0,
+      "outer_scroll": 0
+    },
+    {
+      "language": "de",
+      "width": 1100,
+      "mode": "two",
+      "status_height": 112,
+      "input_scroll": 31,
+      "review_scroll": 334,
+      "outer_scroll": 0
+    },
+    {
+      "language": "de",
+      "width": 850,
+      "mode": "stack",
+      "status_height": 113,
+      "input_scroll": 263,
+      "review_scroll": 70,
+      "outer_scroll": 0
+    }
+  ],
+  "optional_context_continuous_waveform_seek": true,
+  "exact_ranges_save_reopen_exports_undo_project_binding": true,
+  "real_mouse_drag_then_block_and_timecode_click": true,
+  "waveform_auto_prepared_without_playback": true,
+  "inline_participant_name_and_no_action_gap": {
+    "name_fits": true,
+    "gap": 32
+  },
+  "open_origin_kept_and_dispatched_locally": true,
+  "audio_only_review": true,
+  "full_timecode_edit_save_reopen_export_originals_preserved": true,
+  "folder_actions_share_target": true,
+  "manual_speaker_choices": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "ring_diameter": 72,
+  "search_body_only_unicode_navigation_selection_correction": true,
+  "inline_1_2_3_4_7_rename_save_exports_undo_legacy_merge": true,
+  "ux0982_four_languages_three_windows_ring_eta": true,
+  "ux0983_native_click_drag_pause_resume_clock_offset_context": {
+    "seek_target_ms": 7215,
+    "native_position_ms": 7280,
+    "paused_drift_limit_ms": 5
+  },
+  "ux0984_separate_timecode_neutral_unknown_overlap_no_redundant_controls": true,
+  "ux0983_explicit_assignment_names_exports_undo_overlap_scoped": true,
+  "ux0983_four_languages_three_windows_switches_timecode_neutral_panel": true,
+  "speed0985": {
+    "playback": [
+      {
+        "rate": 1.0,
+        "wall_seconds": 10.09299999999348,
+        "original_seconds": 10,
+        "pcm_seconds": 10.0,
+        "pitch_hz": 220.0
+      },
+      {
+        "rate": 1.5,
+        "wall_seconds": 6.796999999962281,
+        "original_seconds": 10,
+        "pcm_seconds": 6.6680625,
+        "pitch_hz": 220.00393667575852
+      },
+      {
+        "rate": 2.0,
+        "wall_seconds": 5.155999999959022,
+        "original_seconds": 10,
+        "pcm_seconds": 5.009875,
+        "pitch_hz": 219.96556800319368
+      }
+    ],
+    "context": [
+      {
+        "rate": 1.0,
+        "wall_seconds": 6.14000000001397,
+        "original_interval": [
+          302,
+          308
+        ]
+      },
+      {
+        "rate": 1.5,
+        "wall_seconds": 4.172000000020489,
+        "original_interval": [
+          302,
+          308
+        ]
+      },
+      {
+        "rate": 2.0,
+        "wall_seconds": 3.1560000000172295,
+        "original_interval": [
+          302,
+          308
+        ]
+      }
+    ],
+    "transitions": {
+      "before_change_ms": 1975,
+      "half_second_source_advance_ms": 970,
+      "paused_source_ms": 2972
+    },
+    "mci_direct_speed": "O driver não reconhece o parâmetro especificado.",
+    "cancel_pending_tempo_releases_media": true,
+    "session_retention_cleanup_seek_pitch_and_controls": true
+  },
+  "existing_podcast_exact_pcm": {
+    "start": 396.735,
+    "end": 407.43,
+    "offset": 300.0,
+    "sha256": "6764906180cc82d2659ca827f79ba4e339a6fc4503b56db4bbbe1a6857d3c98e"
+  },
+  "compact_tabs_preserve_project_and_widgets": true,
+  "missing_media_disabled": true
+}

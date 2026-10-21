@@ -1,0 +1,52 @@
+{
+  "passed": false,
+  "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+  "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+  "version": "0.9.10",
+  "qa_host": "com.horizonte.downloader.qa0910",
+  "production_host_unchanged": true,
+  "checks": {
+    "popup_does_not_launch": true,
+    "transcription_then_download_and_failure_independent": true,
+    "popup_closed_before_ack_and_reopened_same_task": true,
+    "independent_progress": {
+      "download": {
+        "id": "97bf559817ab402491d891cafc3e791c",
+        "title": "held",
+        "state": "downloading",
+        "percent": 2.8234463692244347,
+        "format": "MP4",
+        "resolution": null,
+        "size_bytes": null,
+        "available": false,
+        "missing": false,
+        "actions": [
+          "cancel",
+          "task_open"
+        ]
+      },
+      "transcription": {
+        "id": "a6d732b054e04b27b0c3409f87ee3136",
+        "kind": "transcription",
+        "title": "",
+        "state": "starting",
+        "stage": "preparing",
+        "percent": null,
+        "error": null,
+        "available": false,
+        "format": "TXT · SRT",
+        "thumbnail": "",
+        "speakers": true,
+        "timecodes": true,
+        "actions": []
+      },
+      "download_pid": 56164,
+      "transcription_pid": 36136
+    },
+    "download_then_transcription_completion_independent": true
+  },
+  "toolbar_popup": false,
+  "error": "Error: Timeout transcription persisted\n    at until (file:///C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/tools/validate_companion_0910.mjs:8:168)\n    at async file:///C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/tools/validate_companion_0910.mjs:79:15",
+  "local_http_requests": 17,
+  "scope": "Actual popup document DOM (not physical toolbar) -> real native host -> compiled main -> actual download/ASR/alignment/diarization. Local owned media, separate profile and QA namespace. No public extraction."
+}

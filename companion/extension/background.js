@@ -1,6 +1,6 @@
 import {t,validUrl} from './messages.js';
 import {host} from './native-target.js';
-import {downloadURL} from './source.js';
+import {downloadURL,describeSource} from './source.js';
 const commands=new Set(['ping','enqueue','open','status','cancel','retry','reveal','play','task_open','transcribe','transcript_status','transcript_text','transcript_open','transcript_reveal']);
 const reads=new Set(['ping','status','transcript_status','transcript_text']);
 const mutations=new Set(['enqueue','open','cancel','retry','reveal','play','task_open','transcribe','transcript_open','transcript_reveal']);
@@ -22,7 +22,7 @@ async function execute(command,url,task_id,options={}){
   if(isTask&&!/^[a-f0-9]{32}$/.test(task_id||''))return {ok:false,code:'INVALID_ID'};
   if(command==='enqueue'){const selected=downloadURL(url);if(!selected)return {ok:false,code:'MIX_UNSUPPORTED'};url=selected;}
   if(command==='transcribe'){
-    url=(await import('./source.js')).describeSource(url).video;
+    url=describeSource(url).video;
     if(!url)return {ok:false,code:'INDIVIDUAL_VIDEO_REQUIRED'};
     if(typeof options.speakers!=='boolean'||typeof options.timecodes!=='boolean')return {ok:false,code:'INVALID_MESSAGE'};
   }
