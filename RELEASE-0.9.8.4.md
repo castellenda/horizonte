@@ -31,7 +31,14 @@ As primeiras capturas reais nos três tamanhos foram apresentadas no chat antes 
 
 ## Validação
 
-Resultados finais, hashes e checkpoint registrados após o ensaio do executável em `checkpoints/v0.9.8.4/validation.json` e `artifacts.json`.
+- **355 testes na suíte geral: 354 aprovados, 1 ignorado** (shim exclusivo de CPython 3.10.0/3.10.1). Duração 310,161 s; `data/review-0984/unit.log`.
+- Antes da compilação: 69 regressões de revisão e 9 casos da nova suíte aprovados. Contratos de linha/offsets UTF-16, emoji/acentos/multilinha, busca, copiar tudo, seleção livre/intervalo, controles ausentes, atribuição para ambos os locutores e documento imutável.
+- **Fonte e EXE real aprovados** com áudio nativo: clique/arraste, pausa/retomada, relógio/offset/contexto/contínuo, reprodução do intervalo completo e seleção livre. PCM comparado byte a byte no podcast e na seleção real 103.711–108.909. Seek no EXE a 7.215 ms observado em 7.283 ms após espera de 100 ms; pausa estável dentro de 5 ms. Todos os flags ux097/ux0981/ux0982/ux0983 e o contrato novo ux0984 passaram.
+- Atribuição para participantes renomeados α/β, confirmação explícita, somente a fala selecionada, outra indefinida intacta, sobreposição/candidatos/texto/tempos preservados, salvar/reabrir e exportar TXT/SRT/VTT/JSON, desfazer. Sem atribuição, indefinido mantido.
+- Quatro idiomas × três janelas nas escalas Qt 100/125/150%; diagnóstico nativo também percorreu a matriz existente de quatro tamanhos. Hash do resultado do usuário permaneceu `ee50910d25de495dbe81726edb615a17605cc1dc1a4f37209eb7015f1a7fe469`.
+- Uma compilação de código (~78 s), **2.009 arquivos imutáveis por links NTFS**, 111 catálogos independentes. FileVersion/ProductVersion/OriginalFilename corretos. Fontes conferidas contra o manifesto após compilar; EXEs 0.9.8.2/0.9.8.3 mantêm seus hashes.
+
+Evidências em `checkpoints/v0.9.8.4/validation.json`, `build.json` e `artifacts.json`. Capturas do próprio EXE: [atribuição e formato novo com fixture local](data/review-0984/frozen/ux0983-pt_BR-1672-review.png), [reprodução nativa com Pausar](data/review-0984/frozen/player-playing-pause.png), [seleção parcial do resultado existente](data/review-0984/frozen/real-partial-alignment.png).
 
 Testes desta etapa reutilizam resultados/áudio existentes, com cópias isoladas para edição. Não foi executada nova inferência de Whisper/WhisperX/Community-1 nem feito acesso ao YouTube. Os motores permanecem na base validada 0.9.8.3. Suíte local verifica também dependências e download normal por servidor local.
 
@@ -52,3 +59,5 @@ C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\4k-
 ```
 
 Checkpoint de entrega: `v0.9.8.4-candidate`. Uma única compilação incremental, sem novos ambientes, dependências ou modelos. Política permanente de versões mantida em AGENTS.md; versões anteriores ficam preservadas, e exclusões dependem de autorização humana.
+
+SHA-256 do EXE: `f10455588bd32e176dcea743540b5ac3ad9290d21b1c028e57c85708351c1225`. Fonte em `ca4abde` / `v0.9.8.4-source-review`. Checkpoint de entrega imutável `v0.9.8.4-candidate` e bundle incremental contra `v0.9.8.3-final`. Sem exclusão de builds; ausências históricas já registradas no inventário anterior permanecem documentadas, sem restaurar ou excluir artefatos antigos.

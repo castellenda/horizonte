@@ -1,0 +1,701 @@
+{
+  "version": "0.9.8.4",
+  "passed": true,
+  "base": "8170e07a4f4d0381f41c589066dc9c55b3c1622c",
+  "source_tag": "v0.9.8.4-source-review",
+  "unit": {
+    "executed": 355,
+    "passed": 354,
+    "skipped": 1,
+    "seconds": 310.161,
+    "skip_reason": "CPython 3.10.0/3.10.1-only compatibility shim, running Python 3.12",
+    "log": "data\\review-0984\\unit.log"
+  },
+  "targeted": {
+    "review_regressions": 69,
+    "new_suite_cases": 9,
+    "logs": [
+      "data\\review-0984\\review-tests.log",
+      "data\\review-0984\\new-tests.log"
+    ]
+  },
+  "source_native": {
+    "passed": true,
+    "frozen": false,
+    "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\.venv\\Scripts\\python.exe",
+    "pcm": [
+      {
+        "start": 300,
+        "end": 300.25,
+        "begin": 300.0,
+        "duration": 0.25,
+        "sha256": "a873e5cfc2564a085f73f5bab3585471595687dd9a26bc37d294e8a7a91a4133"
+      },
+      {
+        "start": 300.25,
+        "end": 312.25,
+        "begin": 300.25,
+        "duration": 12.0,
+        "sha256": "f7fcf70afa96f85111ed13247362586017a37b1c639cc56d3c00c3566670587f"
+      },
+      {
+        "start": 310.2,
+        "end": 311.3,
+        "begin": 310.2,
+        "duration": 1.1,
+        "sha256": "5bfe4a03f3403cafddcf3b5d20ea40422518f7becf124693eb82cdd87a29d8e1"
+      },
+      {
+        "start": 319,
+        "end": 320,
+        "begin": 319.0,
+        "duration": 1.0,
+        "sha256": "7da0d4d8d909e9fb315d3c1767de41a290dd2d789506e0e123bb62141ca4dc5a"
+      }
+    ],
+    "native": [
+      {
+        "interval": [
+          300.25,
+          312.25
+        ],
+        "initial_ms": 93,
+        "paused_ms": 112,
+        "final_ms": 12000,
+        "stop_error_ms": 0
+      },
+      {
+        "interval": [
+          300,
+          300.25
+        ],
+        "final_ms": 250
+      },
+      {
+        "interval": [
+          310.2,
+          311.3
+        ],
+        "final_ms": 1100
+      },
+      {
+        "interval": [
+          319,
+          320
+        ],
+        "final_ms": 1000
+      }
+    ],
+    "screens": [
+      {
+        "language": "pt_BR",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 31,
+        "review_scroll": 365,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 263,
+        "review_scroll": 101,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 31,
+        "review_scroll": 365,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 125,
+        "input_scroll": 263,
+        "review_scroll": 101,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 31,
+        "review_scroll": 365,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 263,
+        "review_scroll": 101,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 31,
+        "review_scroll": 365,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 113,
+        "input_scroll": 263,
+        "review_scroll": 101,
+        "outer_scroll": 0
+      }
+    ],
+    "optional_context_continuous_waveform_seek": true,
+    "exact_ranges_save_reopen_exports_undo_project_binding": true,
+    "real_mouse_drag_then_block_and_timecode_click": true,
+    "waveform_auto_prepared_without_playback": true,
+    "inline_participant_name_and_no_action_gap": {
+      "name_fits": true,
+      "gap": 32
+    },
+    "open_origin_kept_and_dispatched_locally": true,
+    "audio_only_review": true,
+    "full_timecode_edit_save_reopen_export_originals_preserved": true,
+    "folder_actions_share_target": true,
+    "manual_speaker_choices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "ring_diameter": 72,
+    "search_body_only_unicode_navigation_selection_correction": true,
+    "inline_1_2_3_4_7_rename_save_exports_undo_legacy_merge": true,
+    "ux0982_four_languages_three_windows_ring_eta": true,
+    "ux0983_native_click_drag_pause_resume_clock_offset_context": {
+      "seek_target_ms": 7215,
+      "native_position_ms": 7280,
+      "paused_drift_limit_ms": 5
+    },
+    "ux0984_separate_timecode_neutral_unknown_overlap_no_redundant_controls": true,
+    "ux0983_explicit_assignment_names_exports_undo_overlap_scoped": true,
+    "ux0983_four_languages_three_windows_switches_timecode_neutral_panel": true,
+    "existing_podcast_exact_pcm": {
+      "start": 396.735,
+      "end": 407.43,
+      "offset": 300.0,
+      "sha256": "6764906180cc82d2659ca827f79ba4e339a6fc4503b56db4bbbe1a6857d3c98e"
+    },
+    "real_partial_alignment": {
+      "start": 103.711,
+      "end": 108.909,
+      "pcm_matches": true,
+      "original_sha256": "ee50910d25de495dbe81726edb615a17605cc1dc1a4f37209eb7015f1a7fe469"
+    },
+    "compact_tabs_preserve_project_and_widgets": true,
+    "missing_media_disabled": true
+  },
+  "frozen_native": {
+    "passed": true,
+    "frozen": true,
+    "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.8.4\\HorizonteDownloader-0.9.8.4.exe",
+    "pcm": [
+      {
+        "start": 300,
+        "end": 300.25,
+        "begin": 300.0,
+        "duration": 0.25,
+        "sha256": "a873e5cfc2564a085f73f5bab3585471595687dd9a26bc37d294e8a7a91a4133"
+      },
+      {
+        "start": 300.25,
+        "end": 312.25,
+        "begin": 300.25,
+        "duration": 12.0,
+        "sha256": "f7fcf70afa96f85111ed13247362586017a37b1c639cc56d3c00c3566670587f"
+      },
+      {
+        "start": 310.2,
+        "end": 311.3,
+        "begin": 310.2,
+        "duration": 1.1,
+        "sha256": "5bfe4a03f3403cafddcf3b5d20ea40422518f7becf124693eb82cdd87a29d8e1"
+      },
+      {
+        "start": 319,
+        "end": 320,
+        "begin": 319.0,
+        "duration": 1.0,
+        "sha256": "7da0d4d8d909e9fb315d3c1767de41a290dd2d789506e0e123bb62141ca4dc5a"
+      }
+    ],
+    "native": [
+      {
+        "interval": [
+          300.25,
+          312.25
+        ],
+        "initial_ms": 94,
+        "paused_ms": 112,
+        "final_ms": 12000,
+        "stop_error_ms": 0
+      },
+      {
+        "interval": [
+          300,
+          300.25
+        ],
+        "final_ms": 250
+      },
+      {
+        "interval": [
+          310.2,
+          311.3
+        ],
+        "final_ms": 1100
+      },
+      {
+        "interval": [
+          319,
+          320
+        ],
+        "final_ms": 1000
+      }
+    ],
+    "screens": [
+      {
+        "language": "pt_BR",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 31,
+        "review_scroll": 365,
+        "outer_scroll": 0
+      },
+      {
+        "language": "pt_BR",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 263,
+        "review_scroll": 101,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 31,
+        "review_scroll": 365,
+        "outer_scroll": 0
+      },
+      {
+        "language": "en",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 125,
+        "input_scroll": 263,
+        "review_scroll": 101,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 31,
+        "review_scroll": 365,
+        "outer_scroll": 0
+      },
+      {
+        "language": "es",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 112,
+        "input_scroll": 263,
+        "review_scroll": 101,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1672,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1448,
+        "mode": "three",
+        "status_height": 112,
+        "input_scroll": 0,
+        "review_scroll": 0,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 1100,
+        "mode": "two",
+        "status_height": 112,
+        "input_scroll": 31,
+        "review_scroll": 365,
+        "outer_scroll": 0
+      },
+      {
+        "language": "de",
+        "width": 850,
+        "mode": "stack",
+        "status_height": 113,
+        "input_scroll": 263,
+        "review_scroll": 101,
+        "outer_scroll": 0
+      }
+    ],
+    "optional_context_continuous_waveform_seek": true,
+    "exact_ranges_save_reopen_exports_undo_project_binding": true,
+    "real_mouse_drag_then_block_and_timecode_click": true,
+    "waveform_auto_prepared_without_playback": true,
+    "inline_participant_name_and_no_action_gap": {
+      "name_fits": true,
+      "gap": 32
+    },
+    "open_origin_kept_and_dispatched_locally": true,
+    "audio_only_review": true,
+    "full_timecode_edit_save_reopen_export_originals_preserved": true,
+    "folder_actions_share_target": true,
+    "manual_speaker_choices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "ring_diameter": 72,
+    "search_body_only_unicode_navigation_selection_correction": true,
+    "inline_1_2_3_4_7_rename_save_exports_undo_legacy_merge": true,
+    "ux0982_four_languages_three_windows_ring_eta": true,
+    "ux0983_native_click_drag_pause_resume_clock_offset_context": {
+      "seek_target_ms": 7215,
+      "native_position_ms": 7283,
+      "paused_drift_limit_ms": 5
+    },
+    "ux0984_separate_timecode_neutral_unknown_overlap_no_redundant_controls": true,
+    "ux0983_explicit_assignment_names_exports_undo_overlap_scoped": true,
+    "ux0983_four_languages_three_windows_switches_timecode_neutral_panel": true,
+    "existing_podcast_exact_pcm": {
+      "start": 396.735,
+      "end": 407.43,
+      "offset": 300.0,
+      "sha256": "6764906180cc82d2659ca827f79ba4e339a6fc4503b56db4bbbe1a6857d3c98e"
+    },
+    "real_partial_alignment": {
+      "start": 103.711,
+      "end": 108.909,
+      "pcm_matches": true,
+      "original_sha256": "ee50910d25de495dbe81726edb615a17605cc1dc1a4f37209eb7015f1a7fe469"
+    },
+    "compact_tabs_preserve_project_and_widgets": true,
+    "missing_media_disabled": true
+  },
+  "visual_scales": [
+    {
+      "passed": true,
+      "scale": "1",
+      "screens": [
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\pt_BR-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\pt_BR-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\pt_BR-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\pt_BR-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\pt_BR-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\pt_BR-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\en-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\en-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\en-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\en-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\en-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\en-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\es-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\es-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\es-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\es-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\es-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\es-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\de-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\de-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\de-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\de-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\de-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1\\de-850-settings.png"
+      ],
+      "original_project_unchanged": "ee50910d25de495dbe81726edb615a17605cc1dc1a4f37209eb7015f1a7fe469"
+    },
+    {
+      "passed": true,
+      "scale": "1.25",
+      "screens": [
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\pt_BR-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\pt_BR-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\pt_BR-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\pt_BR-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\pt_BR-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\pt_BR-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\en-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\en-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\en-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\en-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\en-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\en-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\es-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\es-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\es-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\es-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\es-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\es-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\de-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\de-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\de-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\de-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\de-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.25\\de-850-settings.png"
+      ],
+      "original_project_unchanged": "ee50910d25de495dbe81726edb615a17605cc1dc1a4f37209eb7015f1a7fe469"
+    },
+    {
+      "passed": true,
+      "scale": "1.5",
+      "screens": [
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\pt_BR-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\pt_BR-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\pt_BR-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\pt_BR-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\pt_BR-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\pt_BR-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\en-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\en-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\en-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\en-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\en-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\en-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\es-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\es-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\es-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\es-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\es-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\es-850-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\de-1672-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\de-1672-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\de-1100-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\de-1100-settings.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\de-850-review.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\review-0984\\prebuild-1.5\\de-850-settings.png"
+      ],
+      "original_project_unchanged": "ee50910d25de495dbe81726edb615a17605cc1dc1a4f37209eb7015f1a7fe469"
+    }
+  ],
+  "packaging": {
+    "exe_sha256": "f10455588bd32e176dcea743540b5ac3ad9290d21b1c028e57c85708351c1225",
+    "source_fingerprints_match": true,
+    "dependencies_linked": 2009,
+    "translation_files_independent": 111,
+    "code_build_runs": 1
+  },
+  "metadata": {
+    "FileVersion": "0.9.8.4",
+    "ProductVersion": "0.9.8.4",
+    "OriginalFilename": "HorizonteDownloader-0.9.8.4.exe"
+  },
+  "preserved_code": {
+    "app/review_player.py": "9dccfb33c08a1a44b98cbc8504796508dd49decdea6b6fe588429958cd25be6e",
+    "app/review_timeline.py": "309ff6a7b708a5a719a3239135ae7f0a86648a34c68d19f27ae7ec4e29f2609f",
+    "app/switch.py": "8ab888975a871bacb3083122b91da5bcd7e9b5bae2d57cf086f9f088f3fdbbf2",
+    "app/transcription_layout.py": "ed5e16fdcfa8ba7faea506c3b4bf04a83381bacb38edb77d4c8438858bdeaf09",
+    "app/transcript_search.py": "683916ab9dafd752ae4e9a0b3886a36aff30dfc5cf744296f53d254786f3f86d",
+    "app/advanced_controls.py": "884aefb4a87b299cdbecda68ad536356069fa5e1b53cd274618c410a37b14290",
+    "requirements.lock.txt": "a06d95456a7f0040705fa34bbd430e26f5a11ff2af27da01b3b7f9e9d04eb4c3",
+    "main.py": "57d24709237d8c40f1fd6a1d579b38c1c72d4278ccae58edab6051316341a766",
+    "companion/__init__.py": "03b0614188081595f7e78782407220b76e28cb3c12565ae17ee096d59dfeb043",
+    "companion/extension/background.js": "51dfb17c88332178922dc358ee50ce0667076eb30e75e570d56e4cabcbb731f7",
+    "companion/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+    "companion/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+    "companion/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+    "companion/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+    "companion/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+    "companion/extension/manifest.json": "35321dd9692b341376788131bc65d7e38ebaf6bb4c372a4589916073d7b8764d",
+    "companion/extension/messages.js": "0ccdd688d157f0dacdeb09b9c0be30826bd3a5d27ab3d48799758511978b9537",
+    "companion/extension/popup.css": "d4b7a4f60213cb00325aabe9a59d4196a074ec78cbd227a0d370afd2fbe86faa",
+    "companion/extension/popup.html": "eb7b932c74721f4301b3d3a3defa7ba3753f19569ac1b35a4078b8614971d7df",
+    "companion/extension/popup.js": "c582af3de5b0005535e8bdc9186af9536479fbbc746252626be9a530c7c6b4db",
+    "companion/host_entry.py": "e9a79e7025e947f678abbaf5eb6d73ca86e24ad2b019a8ce1a37200fdf7dec54",
+    "companion/identity.py": "14fefcbef8d8daa1c785697727ec78a66632178cefe5275749909fbf7ce0cb54",
+    "companion/install.py": "ba9daea78d27dc52f2aa8c5f60199fd80235843275e39477b6de2b6dbedc6172",
+    "companion/native_host.py": "5a133c1b6b98ec5941c1d47e348d44958a0ec3889497ffeeffbd87ebc2208489",
+    "companion/protocol.py": "12797ee3eb3c879a4fdb942b2df69e88cb150d5c3da80afd28c6605e0216a311",
+    "companion/windows.py": "55a91c097c203ce177fbe2cc45f90fd6a571363afd2064169dba9c133e0024ce",
+    "experiments/diarization095/README.md": "2829f93d57f9e5ebf6ce3a099d2524483875ae561ca5d95676a71c6fae2236e4",
+    "experiments/diarization095/__init__.py": "80dc564ffe96769d7665625762c2867f8e28608da8929177672ba8deb8f02a41",
+    "experiments/diarization095/backends.py": "219d8c3835b6bb60b7f0113755de4336eaf47b61057aa622d8cbc9669de7ec06",
+    "experiments/diarization095/document.py": "a561aeaefbaea097c2364df20fcd4b6b436fd8822f31ba4ab0d350d64bb76103",
+    "experiments/diarization095/evaluate.py": "987f6b775eb47a965fccc6fe6cf43a03bf21b53b11eaab21062edb1fb5dd4aa6",
+    "experiments/diarization095/fixtures.py": "4471f42cca4a54c606f47e12e07e3a4565f6b95f56678cf2794cd5feb21bcff0",
+    "experiments/diarization095/make_fixtures.ps1": "7d9f80faaab5c7bff7e36de01d72c0b7811810c4d1faba3ef8d8b9a402612e71",
+    "experiments/diarization095/pipeline.py": "6f2eca6c1e718594d34608372a9eaf3dc8e63dfeedd7030e91bbcf2b2589e461",
+    "experiments/diarization095/prepare_community.py": "2a22864a8d484292ff41df0d9c760131fba7c6c57bb1023d300d904343512d08",
+    "experiments/diarization095/prepare_models.py": "e73387f40401d2177db29177c4d914434d68fa917d6da5bbecdf739338774309",
+    "experiments/diarization095/record_community_results.py": "bbc16ecba92888472dd0c4eb4421557ae915cb9a00120be97ceefc933dec62ec",
+    "experiments/diarization095/record_results.py": "cc0808c35c28373b391c9bcd7a20eba71e0b74ba82f9c6d1ded1df97d36cade5",
+    "experiments/diarization095/requirements-resolved.txt": "a72690055eb84d040a8045605c9268efd761ee37b9df7ea90577d7b9a17e4d85",
+    "experiments/diarization095/requirements.txt": "823bbe7e5770f32cf81d68c60dde09b8e6e9c85ff6523bb7f8190b086212cb52",
+    "experiments/diarization095/storage.py": "a56eacc6f953c78f7ff753d2580f2810c3a0b35bb392f773a1d1cd17041472a0",
+    "experiments/diarization095/validate.py": "ec2c611535fc94fed90b0114ab1eeda84604a4cc1a07f1d2e60e3c8f0889c5b1",
+    "experiments/diarization095/validate_recovery.py": "e2667e70a0ae4b1a9fa024ed45af75059ee9cd7c744fffd7cb3bc388e16182b1"
+  },
+  "new_inference_runs": 0,
+  "public_provider_requests": 0,
+  "installer_generated": false,
+  "companion_modified": false,
+  "pending": [
+    "Human visual/perceptual acceptance",
+    "Physical DPI/multi-monitor check",
+    "Clean Windows portability check"
+  ]
+}
