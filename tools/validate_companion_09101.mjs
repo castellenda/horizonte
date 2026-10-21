@@ -27,7 +27,7 @@ async function popup(name){
  report.toolbar_popup=false;const target=await call('Target.createTarget',{url:`chrome-extension://${id}/popup.html`,background:true});
  popupTarget=target.targetId;session=(await call('Target.attachToTarget',{targetId:target.targetId,flatten:true})).sessionId;
  await until(()=>evaluate("document.readyState==='complete'&&!!document.getElementById('enqueue')"),'Companion document');
- await sleep(300);await call('Target.activateTarget',{targetId:popupTarget});await call('Emulation.setDeviceMetricsOverride',{width:380,height:600,deviceScaleFactor:1,mobile:false},session);
+ await sleep(300);await call('Target.activateTarget',{targetId:popupTarget});await call('Emulation.setFocusEmulationEnabled',{enabled:true},session);await call('Emulation.setDeviceMetricsOverride',{width:380,height:600,deviceScaleFactor:1,mobile:false},session);
 }
 async function shot(name){const r=await call('Page.captureScreenshot',{format:'png'},session);fs.writeFileSync(path.join(base,name+'.png'),Buffer.from(r.data,'base64'));}
 const report={passed:false,browser,extension_id:id,version:manifest.version,qa_host:JSON.parse(fs.readFileSync(path.join(installed,'companion/host_config.json'))).qa_host,production_host_unchanged:true,checks:{}};
@@ -35,7 +35,7 @@ const report={passed:false,browser,extension_id:id,version:manifest.version,qa_h
 function queue(){return JSON.parse(fs.readFileSync(path.join(state,'multi-downloads.json'),'utf8'));}
 async function input(url){await evaluate("document.getElementById('url').focus();document.getElementById('url').select()");await call('Input.insertText',{text:url},session);assert(await evaluate("document.getElementById('url').value")===url,'URL input typing');}
 async function last(){return (await evaluate("chrome.storage.local.get('lastTask')")).lastTask?.id;}
-async function download(url,scope='video',double=false){await select('download');const previous=await last();await input(url);if(scope==='playlist')await evaluate("document.getElementById('scope-playlist').click()");await until(()=>evaluate("!document.getElementById('enqueue').disabled"),'Download enabled');await evaluate("document.getElementById('enqueue').click();"+(double?"document.getElementById('enqueue').click();":""));return await until(async()=>{const id=await last();return id&&id!==previous&&queue().items.some(t=>t.id===id)?id:null;},'DOM download persisted',40);}
+async function download(url,scope='video',double=false){await evaluate("document.getElementById('tab-download').click()");await refresh();const previous=await last();await input(url);if(scope==='playlist')await evaluate("document.getElementById('scope-playlist').click()");await until(()=>evaluate("!document.getElementById('enqueue').disabled"),'Download enabled');await evaluate("document.getElementById('enqueue').click();"+(double?"document.getElementById('enqueue').click();":""));return await until(async()=>{const id=await last();return id&&id!==previous&&queue().items.some(t=>t.id===id)?id:null;},'DOM download persisted',40);}
 async function complete(id){await until(()=>observed().tasks.find(t=>t.id===id)?.state==='completed','actual media completed',180);}
 async function refresh(){await evaluate("document.dispatchEvent(new Event('visibilitychange'))");await sleep(200);}
 async function taskAction(button,double=false){await until(()=>evaluate(`!document.getElementById('${button}').hidden&&!document.getElementById('${button}').disabled`),'available '+button);await evaluate(`document.getElementById('${button}').click();`+(double?`document.getElementById('${button}').click();`:''));await until(()=>evaluate("!document.getElementById('enqueue').disabled"),'action settles');return await evaluate("({text:document.getElementById('result').textContent,error:document.getElementById('result').classList.contains('error')})");}
@@ -45,13 +45,13 @@ try{
  ws=new WebSocket('ws://127.0.0.1:'+port[0]+port[1]);await new Promise((resolve,reject)=>{ws.onopen=resolve;ws.onerror=reject;});
  ws.onmessage=event=>{const r=JSON.parse(event.data);const pending=calls.get(r.id);if(pending){calls.delete(r.id);clearTimeout(pending.timer);r.error?pending.reject(Error(JSON.stringify(r.error))):pending.resolve(r.result);}};
  await until(async()=>(await call('Target.getTargets')).targetInfos.find(t=>t.type==='service_worker'&&t.url===`chrome-extension://${id}/background.js`),'extension loaded',15);
- await popup('cold');assert((await send('ping')).code==='APP_CLOSED','Popup never starts closed app');report.checks.popup_does_not_launch=true;
+ await popup('cold');await shot('download-before');assert((await send('ping')).code==='APP_CLOSED','Popup never starts closed app');report.checks.popup_does_not_launch=true;
  const origin=`http://127.0.0.1:${server.address().port}`;
  async function lastTranscription(){return (await evaluate("chrome.storage.local.get('lastTranscription')")).lastTranscription?.id;}
  async function transcribe(speakers=false,timecodes=false,url=origin+'/speech.wav',closeEarly=false){
   const previous=await lastTranscription();await input(url);await evaluate("document.getElementById('transcribe').click()");
   assert(await evaluate("!document.getElementById('transcription-options').hidden"),'Navigation shows transcription options');assert((await lastTranscription())===previous,'First click starts no work');
-  await evaluate(`document.getElementById('speakers').checked=${speakers};document.getElementById('timecodes').checked=${timecodes};`);await shot('options');
+  await evaluate(`document.getElementById('speakers').checked=${speakers};document.getElementById('timecodes').checked=${timecodes};`);await shot('transcription-before');
   await until(()=>evaluate("!document.getElementById('start-transcription').disabled"),'transcription button ready',10);await evaluate("document.getElementById('start-transcription').click()");
   if(closeEarly)await until(async()=>{const value=await evaluate("chrome.storage.local.get(['pendingTranscription','lastTranscription'])");return value.pendingTranscription||value.lastTranscription?.id!==previous&&value.lastTranscription;},'background accepted browser intent',5);
   if(closeEarly){await call('Target.closeTarget',{targetId:popupTarget});await until(()=>{const file=path.join(state,'companion-transcriptions.json');if(!fs.existsSync(file))return false;return Object.values(JSON.parse(fs.readFileSync(file)).tasks).some(t=>t.id!==previous);},'closed popup durable receipt',40);await popup('reopened');}

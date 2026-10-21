@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+  "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+  "version": "0.9.10.1",
+  "qa_host": "com.horizonte.downloader.qa091001",
+  "production_host_unchanged": true,
+  "checks": {},
+  "toolbar_popup": false,
+  "native_metrics": {
+    "innerWidth": 380,
+    "innerHeight": 530,
+    "bodyWidth": 380,
+    "rootWidth": 380,
+    "scrollWidth": 380,
+    "scrollHeight": 530
+  },
+  "programmatic_native_popup": true
+}

@@ -1,0 +1,389 @@
+{
+  "passed": true,
+  "visual_fixtures_only": true,
+  "layouts": [
+    {
+      "language": "pt-BR",
+      "state": "before",
+      "height": 280,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": false,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "pt-BR",
+      "state": "download-active",
+      "height": 474,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": true,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "pt-BR",
+      "state": "download-completed",
+      "height": 515,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": true,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "pt-BR",
+      "state": "transcription-before",
+      "height": 330,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": false,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "pt-BR",
+      "state": "transcription-active",
+      "height": 486,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": true,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "pt-BR",
+      "state": "transcription-completed",
+      "height": 566,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": true,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "en",
+      "state": "before",
+      "height": 280,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": false,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "en",
+      "state": "download-active",
+      "height": 474,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": true,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "en",
+      "state": "download-completed",
+      "height": 515,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": true,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "en",
+      "state": "transcription-before",
+      "height": 330,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": false,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "en",
+      "state": "transcription-active",
+      "height": 486,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": true,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "en",
+      "state": "transcription-completed",
+      "height": 566,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": true,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "es",
+      "state": "before",
+      "height": 280,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": false,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "es",
+      "state": "download-active",
+      "height": 474,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": true,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "es",
+      "state": "download-completed",
+      "height": 515,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": true,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "es",
+      "state": "transcription-before",
+      "height": 344,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": false,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "es",
+      "state": "transcription-active",
+      "height": 500,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": true,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "es",
+      "state": "transcription-completed",
+      "height": 580,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": true,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "de",
+      "state": "before",
+      "height": 280,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": false,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "de",
+      "state": "download-active",
+      "height": 474,
+      "width": 380,
+      "buttons": [
+        "cancel"
+      ],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": true,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "de",
+      "state": "download-completed",
+      "height": 515,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "task-open"
+      ],
+      "equalMain": true,
+      "options": false,
+      "download": true,
+      "task": true,
+      "pending": true,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "de",
+      "state": "transcription-before",
+      "height": 330,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": false,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "de",
+      "state": "transcription-active",
+      "height": 486,
+      "width": 380,
+      "buttons": [],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": true,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    },
+    {
+      "language": "de",
+      "state": "transcription-completed",
+      "height": 566,
+      "width": 380,
+      "buttons": [
+        "copy-transcript",
+        "transcript-open",
+        "transcript-reveal"
+      ],
+      "equalMain": true,
+      "options": true,
+      "download": false,
+      "task": true,
+      "pending": false,
+      "bodyWidth": 380,
+      "rootWidth": 380
+    }
+  ],
+  "navigation_is_read_only": true,
+  "empty_transcription_has_no_download_fallback": true,
+  "small_window": {
+    "content": 571,
+    "viewport": 300,
+    "overflow": "visible"
+  }
+}

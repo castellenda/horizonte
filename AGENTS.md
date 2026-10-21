@@ -1,6 +1,6 @@
 # 0.9.10.1 — correção de telas do Companion
 
-Pedido atual: restaurar 380 CSS px e navegação Baixar/Transcrever sem iniciar tarefas; cada tela só apresenta sua tarefa, sem fallback e sem Última transcrição. Preservar motores/concorrência/versões. Base v0.9.10-candidate em v0.9.10.1-prechange; host exclusivo .qa091001, nunca alterar .qa0910/estáveis. Validar layout antes da compilação única e operações reais depois. Ler RELEASE-0.9.10.1.md.
+Pedido atual: restaurar 380 CSS px e navegação Baixar/Transcrever sem iniciar tarefas; cada tela só apresenta sua tarefa, sem fallback e sem Última transcrição. Preservar motores/concorrência/versões. Base v0.9.10-candidate em v0.9.10.1-prechange; host exclusivo .qa091001, nunca alterar .qa0910/estáveis. Candidata compilada uma vez, layout e integração real passaram. Tag v0.9.10.1-candidate; não reutilizar versão. Popup nativo aberto por API confirmou 380×530, sem scrollbar. Fila limpa, testes arquivados. Clique físico/Chrome/Edge/extração pública nova pendentes; não declarar aprovação humana. Ler RELEASE-0.9.10.1.md.
 
 # 0.9.10 — candidata QA entregue: não reutilizar a versão
 

@@ -1,3 +1,7 @@
+# 0.9.10.1 — candidata de teste concluída
+
+Telas Baixar/Transcrever isoladas e largura intrínseca de 380 CSS px restaurada. Popup nativo Brave medido 380×530 sem rolagem; aberto por API. 45 Python, 20 JS, 24 layouts e integração real compilada com concorrência, falhas isoladas, clipboard e resultados passaram. Uma compilação app/host; .qa091001 próprio, versões/hosts anteriores preservados. Testes arquivados, fila limpa. Ler RELEASE-0.9.10.1.md; clique físico/Chrome/Edge/extração pública nova pendentes. Sem aprovação humana.
+
 # 0.9.10 — candidata QA com transcrição no Companion
 
 Baixar/Transcrever, opções compactas e duas atividades com IDs/recibos/progresso independentes. Fila FIFO original e um worker de transcrição existente por vez, incluindo tarefas manuais. Concorrência real nas duas ordens, falhas isoladas, janela oculta, fechamento/reabertura, três modos avançados, projetos e clipboard de 280.664 caracteres validados. Brave/Edge reais por documento popup em aba; Chrome/gesto físico/extração pública nova pendentes. Uma compilação do app e host; JS externo atualizado sem recompilar os binários. Produção, .qa, .qa0992 e 49 artefatos preservados; novo host .qa0910. Fila entregue limpa e testes arquivados sem exclusões. Limitada retomada de recibo após interrupção manual; consultar RELEASE-0.9.10.md e checkpoints/v0.9.10. Tag final v0.9.10-candidate; não é aprovação humana.

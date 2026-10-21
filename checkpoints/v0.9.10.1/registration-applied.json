@@ -1,0 +1,166 @@
+{
+  "applied": true,
+  "application": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\HorizonteDownloader-0.9.10.1.exe",
+  "qa_manifest": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\companion\\com.horizonte.downloader.qa091001.json",
+  "writes": [
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa091001",
+      "view": 512,
+      "before": null,
+      "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\companion\\com.horizonte.downloader.qa091001.json"
+    },
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa091001",
+      "view": 256,
+      "before": null,
+      "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\companion\\com.horizonte.downloader.qa091001.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa091001",
+      "view": 512,
+      "before": null,
+      "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\companion\\com.horizonte.downloader.qa091001.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa091001",
+      "view": 256,
+      "before": null,
+      "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\companion\\com.horizonte.downloader.qa091001.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa091001",
+      "view": 512,
+      "before": null,
+      "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\companion\\com.horizonte.downloader.qa091001.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa091001",
+      "view": 256,
+      "before": null,
+      "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\companion\\com.horizonte.downloader.qa091001.json"
+    }
+  ],
+  "stable_unchanged": true,
+  "stable_values": [
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.2\\companion\\com.horizonte.downloader.json"
+    },
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+    },
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+    },
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa0910",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\companion\\com.horizonte.downloader.qa0910.json"
+    },
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.2\\companion\\com.horizonte.downloader.json"
+    },
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+    },
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+    },
+    {
+      "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa0910",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\companion\\com.horizonte.downloader.qa0910.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.2\\companion\\com.horizonte.downloader.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa0910",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\companion\\com.horizonte.downloader.qa0910.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.2\\companion\\com.horizonte.downloader.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+    },
+    {
+      "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa0910",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\companion\\com.horizonte.downloader.qa0910.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.1\\companion\\com.horizonte.downloader.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa0910",
+      "view": 512,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\companion\\com.horizonte.downloader.qa0910.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.1\\companion\\com.horizonte.downloader.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+    },
+    {
+      "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa0910",
+      "view": 256,
+      "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10\\companion\\com.horizonte.downloader.qa0910.json"
+    }
+  ]
+}

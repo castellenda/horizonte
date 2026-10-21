@@ -1,0 +1,32 @@
+{
+  "version": "0.9.10.1",
+  "candidate_only": true,
+  "base": "v0.9.10-candidate",
+  "checkpoint_before_edit": "v0.9.10.1-prechange",
+  "prebuild": "v0.9.10.1-prebuild",
+  "engines_changed": false,
+  "tests": {
+    "python": {
+      "passed": 45
+    },
+    "javascript": {
+      "passed": 20
+    },
+    "layouts": 24,
+    "navigation_without_work": true,
+    "empty_transcription_without_download_fallback": true,
+    "real_companion": "brave-real.json",
+    "native_toolbar_popup": "native-popup.json"
+  },
+  "pending": [
+    "Human visual approval",
+    "Physical toolbar click/activeTab gesture (native popup opened programmatically)",
+    "Chrome/Edge not rerun in this UI-only correction",
+    "Fresh public YouTube extraction not rerun; local speech/HTTP media used"
+  ],
+  "artifact": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\HorizonteDownloader-0.9.10.1.exe",
+  "exe_sha256": "428812f864e7f24059802112e984e7200e64520474a2eb0708427ca11f2c1370",
+  "previous_artifacts_preserved": true,
+  "test_state_archived": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\qa-state-validation-20261021",
+  "exports_retained": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.1\\qa-state\\exports"
+}
