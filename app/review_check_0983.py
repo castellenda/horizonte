@@ -48,7 +48,7 @@ def refinement_checks(w,p,base,report,settle,wait):
     player.toggle();settle(80);assert player.device.position()>=player.timeline.value()
     # Seeking to the end while playing must stop there, never restart at zero.
     click(1);assert player.timeline.value()==player.timeline.maximum() and not player.playing
-    player.stop();assert player.play_button.property('playback_icon')=='play' and '#ED707A' in player.stop_button.styleSheet()
+    player.stop();assert player.play_button.property('playback_icon')=='play' and not hasattr(player,'stop_button')
     prepare(301,302,context=1);click(.5);assert abs(player.begin+player.timeline.value()/1000-302)<.05
     prepare(317,318,continuous=True);click(.8);assert abs(player.begin+player.timeline.value()/1000-319.4)<.05
     player.stop();player.context_options.setCurrentIndex(0);player.continuous.setChecked(False)
@@ -95,8 +95,8 @@ def refinement_checks(w,p,base,report,settle,wait):
             w.resize(width,height);settle();p.update_layout_size();settle()
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.review_scroller);settle()
             p.review_scroller.verticalScrollBar().setValue(0);w.grab().save(str(base/f'ux0983-{language}-{width}-review.png'))
-            for control in (p.assignment_apply,player.play_button,player.stop_button):assert control.height()>=30
-            assert player.play_button.height()==player.stop_button.height() and abs(player.play_button.width()-player.stop_button.width())<=1
+            for control in (p.assignment_apply,player.play_button,player.speed_button):assert control.height()>=30
+            assert player.play_button.height()==player.speed_button.height() and abs(player.context_options.buttons[0].width()-player.context_options.buttons[1].width())<=1
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);settle()
             p.input_scroller.verticalScrollBar().setValue(0);w.grab().save(str(base/f'ux0983-{language}-{width}-settings.png'))
             assert p.input_panel.width()<=p.input_scroller.viewport().width()

@@ -1,3 +1,7 @@
+# 0.9.8.5 — candidata de teste
+
+Atualização pontual do player sobre 37e4bb7 / v0.9.8.4-final. Menu de velocidades 1×/1,5×/2× no lugar de Parar; controles de contexto com fonte/altura iguais ao principal. Reprodução MCI sobre variantes FFmpeg atempo com pitch preservado; posição nativa convertida para tempos originais. Sem inferência nova, dependências novas, modelos duplicados, Companion ou mudanças de motores. Capturas reais antes de build, relatório RELEASE-0.9.8.5.md e evidências data/review-0985. Execução em segundo plano/Companion 0.9.9 ainda fora do escopo.
+
 # 0.9.8.4 — candidata de teste
 
 Entrega técnica 0.9.8.4 concluída em uma compilação incremental, fonte e EXE aprovados. 355 casos (354 aprovados, 1 ignorado); capturas reais apresentadas antes da compilação. Checkpoint v0.9.8.4-final. Aguarda avaliação visual/perceptiva do usuário. Nenhuma nova funcionalidade iniciada.

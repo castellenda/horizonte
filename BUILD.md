@@ -1,3 +1,7 @@
+# Build 0.9.8.5 — candidata incremental única
+
+Após validar a fonte e apresentar capturas reais em três janelas: tools/build_code_update.py --version 0.9.8.5 --output-dir dist/HorizonteDownloader-0.9.8.5. Reutilizar dependências por links NTFS e FFmpeg existente. Metadados, launcher e versão 0.9.8.5. Sem instalador, modelos, ambientes ou build do Companion. Antes/depois executar --review-check-098 com ux0985 e flags anteriores: mede WAV nativo 1×/1,5×/2×, duração/pitch, mudanças ao tocar/pausar, offset/contexto e seek. Não alterar código de produção após a compilação única.
+
 # Build 0.9.8.4 — candidata incremental única
 
 Compilação única concluída (~78 s), metadados 0.9.8.4 e manifesto de fontes conferidos. EXE real aprovado nos diagnósticos nativos sobre áudio salvo. 2.009 recursos reutilizados por links NTFS e 111 catálogos independentes. SHA e detalhes em RELEASE-0.9.8.4.md.

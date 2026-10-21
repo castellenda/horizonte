@@ -32,7 +32,7 @@ try:
             target=base/f'{language}-{width}-review.png';w.grab().save(str(target));report['screens'].append(str(target))
             assert not hasattr(p,'internal_button') and p.advanced_group.findChildren(QCheckBox)==[]
             assert p.input_panel.width()<=p.input_scroller.viewport().width()
-            assert abs(p.review_player.play_button.width()-p.review_player.stop_button.width())<=1
+            assert abs(p.review_player.context_options.buttons[0].width()-p.review_player.context_options.buttons[1].width())<=1
             assert 'border:1px solid #30465B' in p.revision_text.styleSheet()
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);settle();p.update_layout_size();settle()
             p.input_scroller.verticalScrollBar().setValue(0)

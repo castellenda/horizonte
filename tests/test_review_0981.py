@@ -71,7 +71,7 @@ class Corrections0981(base.SelectionUI):
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.review_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             self.assertFalse(hasattr(p,'full_range_button'))
             self.assertEqual(p.review_player.context_options.layout().spacing(),p.review_player.layout().spacing()+1)
-            self.assertIn('#ED707A',p.review_player.stop_button.styleSheet())
+            self.assertFalse(hasattr(p.review_player,'stop_button'));self.assertEqual(p.review_player.speed_button.text(),'1×')
         p.ring.present(100,'completed');img=p.ring.grab().toImage();points=[]
         for y in range(img.height()):
             for x in range(img.width()):

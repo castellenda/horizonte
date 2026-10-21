@@ -44,8 +44,8 @@ try:
                 assert all(c.height()>=32 for c in (p.language,p.device,p.output,p.destination))
                 buttons=(p.open_result_button,p.save_result_button,p.export_result_button)
                 assert len({b.height() for b in buttons})==1 and max(b.width() for b in buttons)-min(b.width() for b in buttons)<=1
-                assert p.review_player.play_button.height()==p.review_player.stop_button.height()
-                assert abs(p.review_player.play_button.width()-p.review_player.stop_button.width())<=1
+                assert p.review_player.play_button.height()==p.review_player.speed_button.height()
+                assert abs(p.review_player.context_options.buttons[0].width()-p.review_player.context_options.buttons[1].width())<=1
                 assert not hasattr(p.review_player,'frame_button')
                 assert not p.expected_speakers.isEditable()
                 assert p.expected_speakers.width()>=110
