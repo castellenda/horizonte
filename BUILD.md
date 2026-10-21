@@ -1,3 +1,7 @@
+# Build 0.9.10.1
+
+Uma compilação incremental do app/host após layout; --version 0.9.10.1 --qa --qa-host com.horizonte.downloader.qa091001 --output-dir dist/HorizonteDownloader-0.9.10.1. Não reutilizar ou sobrescrever a entrega 0.9.10. Modelos/ambientes preservados.
+
 # Build 0.9.10 — candidata existente, não recompilar com o mesmo número
 
 Uma execução de tools/build_companion.py --version 0.9.10 e uma de tools/build_code_update.py --version 0.9.10 --qa --qa-host com.horizonte.downloader.qa0910 --output-dir dist/HorizonteDownloader-0.9.10. FileVersion 0.9.10.0. Dependências imutáveis por links NTFS; modelos e ambientes existentes via advanced-runtime.json; sem instalador. Assets JS externos receberam correção MV3 e fallback de tipo sem recompilar EXE/host; build.json separa fontes compiladas e extensão externa, com manifestos inicial/final. Não sobrescrever esta entrega. Registro restrito em tools/register_companion_qa.py, com plano antes de --apply; .qa0910 apenas, preservando produção/.qa/.qa0992. Dados QA arquivados e fila entregue limpa; não apagar mídia/versões sem autorização. Ver RELEASE-0.9.10.md.

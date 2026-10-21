@@ -6,21 +6,25 @@ for(const node of document.querySelectorAll('[data-label]'))node.setAttribute('a
 const $=id=>document.getElementById(id);$('url').placeholder=t('urlLabel');const life=chrome.runtime.connect({name:'companion-popup'});
 let current='',scope='video',manual=false,activeTab=null,tracked=null,polling=false,timer=null,terminal=false,feedbackUntil=0,actionError=false;
 const taskButtons=['play','reveal','task-open','copy-transcript','transcript-open','transcript-reveal','cancel'];
-const busy=new Set(),references={},snapshots={};let selected='download';
+const busy=new Set(),references={},snapshots={},feedback={download:{},transcription:{}};let selected='download';
 const kindFor=command=>command==='transcribe'||command.startsWith('transcript_')?'transcription':'download';
+function setFeedback(kind,text,error=false){
+  feedback[kind]={text,error};
+  if(selected===kind){$('result').textContent=text;$('result').className=error?'error':'';actionError=error;}
+}
 function buttons(){
   $('enqueue').disabled=busy.has('download')||!validUrl(current)||!downloadURL(current,scope);
-  $('transcribe').disabled=!validUrl(current)||!describeSource(current).video;
+  // Navigation remains available even when the current page has no usable URL.
   $('start-transcription').disabled=busy.has('transcription')||!validUrl(current)||!describeSource(current).video||['starting','processing'].includes(snapshots.transcription?.state);
   for(const id of taskButtons)$(id).disabled=busy.has('result');
 }
 function sourceChanged(){
-  const source=describeSource(current);$('scope').hidden=!source.mixed;
+  const source=describeSource(current);$('scope').hidden=selected!=='download'||!source.mixed;
   if(scope==='playlist'&&!source.playlist)scope='video';
   $('scope-video').setAttribute('aria-pressed',String(scope==='video'));
   $('scope-playlist').setAttribute('aria-pressed',String(scope==='playlist'));
   $('scope-playlist').disabled=!source.playlist||busy.has('download');
-  $('source-hint').textContent=source.mix?t('mixLimit'):'';
+  $('source-hint').textContent=selected==='download'&&source.mix?t('mixLimit'):'';
   buttons();
 }
 function connection(result){
@@ -35,6 +39,7 @@ function render(task){
   $('task').hidden=false;$('task-title').textContent=task.title||t(selected==='transcription'?'transcriptionFallback':'taskFallback');$('task-title').title=task.title||'';$('task-source').textContent=tracked.source||'';
   $('thumbnail').src=/^data:image\/png;base64,[a-zA-Z0-9+/=]+$/.test(task.thumbnail||'')?task.thumbnail:'logo.svg';
   const transcription=selected==='transcription';
+  $('task-heading').textContent=t(transcription?'transcriptionActivity':'lastTask');
   $('state').textContent=t(transcription?(task.state==='completed'?'transcriptionCompleted':task.state==='processing'?task.stage||'transcription':task.state):task.state);$('state').className=task.state==='failed'?'failed':'';$('task').dataset.state=task.state;
   const metadata=[task.format,task.resolution?task.resolution+'p':'',task.size_bytes?new Intl.NumberFormat(chrome.i18n.getUILanguage(),{maximumFractionDigits:1}).format(task.size_bytes/1048576)+' MB':''];$('metadata').textContent=metadata.filter(Boolean).join(' · ');
   terminal=['completed','failed','cancelled','interrupted'].includes(task.state);$('progress-row').hidden=terminal||['waiting','pending_analysis'].includes(task.state);
@@ -44,7 +49,7 @@ function render(task){
   const actions=transcription?[['copy-transcript','transcript_text'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']]:[['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel']];
   for(const [id,command] of actions)$(id).hidden=!allowed.has(command)||(id==='task-open'&&!terminal);
   buttons();
-  if(task.state==='completed'&&!actionError&&Date.now()>feedbackUntil)$('result').textContent='';
+  if(task.state==='completed'&&!actionError&&Date.now()>feedbackUntil)setFeedback(selected,'');
 }
 async function syncTab(force=false){
   if(manual&&!force)return;
@@ -63,12 +68,18 @@ async function syncTab(force=false){
 }
 function showActivity(){
   tracked=references[selected]||null;
-  $('activities').hidden=!references.download&&!references.transcription;
-  for(const kind of ['download','transcription']){
-    const button=$('activity-'+kind),task=snapshots[kind];
-    button.textContent=t(kind==='download'?'downloadActivity':'transcriptionActivity')+(task?' · '+t(task.state):'');
-    button.disabled=!references[kind];button.setAttribute('aria-pressed',String(selected===kind));
-  }
+  const transcription=selected==='transcription';
+  $('tab-download').className=transcription?'secondary':'';
+  $('transcribe').className=transcription?'':'secondary';
+  $('tab-download').setAttribute('aria-pressed',String(!transcription));
+  $('transcribe').setAttribute('aria-pressed',String(transcription));
+  $('enqueue').hidden=transcription;
+  $('transcription-options').hidden=!transcription;
+  $('pending').hidden=transcription;
+  $('result').textContent=feedback[selected].text||'';
+  $('result').className=feedback[selected].error?'error':'';
+  actionError=!!feedback[selected].error;
+  sourceChanged();
   $('task').hidden=!tracked;$('task').setAttribute('aria-label',t(selected==='transcription'?'transcriptionActivity':'downloadActivity'));
   for(const id of taskButtons)$(id).hidden=true;
   if(tracked&&snapshots[selected])render(snapshots[selected]);
@@ -84,7 +95,7 @@ async function refresh(){
           const stored=await chrome.storage.local.get(['lastTask','lastTranscription','selectedActivity']);
           references.download=stored.lastTask||null;references.transcription=stored.lastTranscription||null;
           selected=stored.selectedActivity||selected;
-          if(!references[selected])selected=references.download?'download':'transcription';
+          // Keep the selected screen even when its task reference is empty.
           const kinds=['download','transcription'].filter(kind=>references[kind]);
           const results=await Promise.all(kinds.map(kind=>send(kind==='download'?'status':'transcript_status',undefined,references[kind].id)));
           if(!results.length)connection(await send('ping'));
@@ -95,7 +106,7 @@ async function refresh(){
           }
           showActivity();
           if(tracked&&!snapshots[selected]){
-            const result=results[kinds.indexOf(selected)];$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent=t(result?.code||'error');$('task-title').textContent=t(selected==='transcription'?'transcriptionFallback':'taskFallback');
+            const result=results[kinds.indexOf(selected)];$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent=t(result?.code||'error');$('task-title').textContent=t(selected==='transcription'?'transcriptionFallback':'taskFallback');$('task-heading').textContent=t(selected==='transcription'?'transcriptionActivity':'lastTask');$('metadata').textContent='';$('task-source').textContent=tracked.source||'';$('thumbnail').src='logo.svg';$('task').dataset.state='interrupted';
             // Explicit result actions can restart a closed app; status never does.
             if(result?.code==='APP_CLOSED')for(const id of selected==='transcription'?['copy-transcript','transcript-open','transcript-reveal']:['task-open'])$(id).hidden=false;
           }
@@ -105,21 +116,20 @@ async function refresh(){
   }finally{timer=setTimeout(refresh,terminal?4000:1500);}
 }
 async function action(command,url,task_id,options={}){
-  const key=['enqueue','transcribe'].includes(command)?kindFor(command):'result';
-  if(busy.has(key))return;busy.add(key);buttons();$('result').textContent=t('connecting');actionError=false;
+  const activity=['enqueue','transcribe'].includes(command)?kindFor(command):selected;
+  const key=['enqueue','transcribe'].includes(command)?activity:'result';
+  if(busy.has(key))return;
+  busy.add(key);buttons();setFeedback(activity,t('connecting'));
   try{
-    const result=await send(command,url,task_id,options);connection(result);feedbackUntil=Date.now()+3500;actionError=!result?.ok;
-    if(result.ok&&['enqueue','transcribe'].includes(command)){
-      selected=kindFor(command);await chrome.storage.local.set({selectedActivity:selected});
-      if(command==='transcribe'){$('transcription-options').hidden=true;$('transcribe').setAttribute('aria-expanded','false');}
-    }
-    $('result').textContent=result?.ok?t(command==='transcribe'?'transcriptionAccepted':command==='enqueue'?(result.queue_state==='paused'?'queuePaused':'accepted'):command==='cancel'?'cancelRequested':command==='reveal'||command==='transcript_reveal'?(result.focused?'folderOpened':'folderBackground'):'actionDone'):t(result?.code);
-    $('result').className=result?.ok?'':'error';
+    const result=await send(command,url,task_id,options);connection(result);feedbackUntil=Date.now()+3500;
+    const message=result?.ok?t(command==='transcribe'?'transcriptionAccepted':command==='enqueue'?(result.queue_state==='paused'?'queuePaused':'accepted'):command==='cancel'?'cancelRequested':command==='reveal'||command==='transcript_reveal'?(result.focused?'folderOpened':'folderBackground'):'actionDone'):t(result?.code);
+    // Late replies belong to their originating screen and never change navigation.
+    setFeedback(activity,message,!result?.ok);
   }finally{busy.delete(key);sourceChanged();await refresh();}
 }
 async function copyTranscript(){
   if(!tracked||selected!=='transcription'||busy.has('result'))return;
-  const id=tracked.id;busy.add('result');buttons();$('result').textContent=t('copying');
+  const id=tracked.id;busy.add('result');buttons();setFeedback('transcription',t('copying'));
   try{
     let cursor=0,token,hash,total,text='';
     do{
@@ -135,8 +145,8 @@ async function copyTranscript(){
     const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
     if([...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,'0')).join('')!==hash)throw Error('COPY_FAILED');
     await navigator.clipboard.writeText(text);
-    $('result').textContent=t('copied');$('result').className='';actionError=false;
-  }catch(error){$('result').textContent=t(['COPY_EXPIRED','RESULT_NOT_FOUND','RESULT_NOT_READY'].includes(error.message)?error.message:'COPY_FAILED');$('result').className='error';actionError=true;}
+    setFeedback('transcription',t('copied'));
+  }catch(error){setFeedback('transcription',t(['COPY_EXPIRED','RESULT_NOT_FOUND','RESULT_NOT_READY'].includes(error.message)?error.message:'COPY_FAILED'),true);}
   finally{feedbackUntil=Date.now()+3500;busy.delete('result');buttons();}
 }
 $('url').addEventListener('input',()=>{
@@ -147,11 +157,13 @@ $('use-page').onclick=async()=>{manual=false;$('url').blur();await syncTab(true)
 $('scope-video').onclick=()=>{scope='video';sourceChanged();};
 $('scope-playlist').onclick=()=>{scope='playlist';sourceChanged();};
 $('enqueue').onclick=()=>{const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url);};
-$('transcribe').onclick=()=>{const panel=$('transcription-options');panel.hidden=!panel.hidden;$('transcribe').setAttribute('aria-expanded',String(!panel.hidden));};
+async function selectScreen(kind){selected=kind;showActivity();await chrome.storage.local.set({selectedActivity:kind});}
+$('tab-download').onclick=()=>selectScreen('download');
+$('transcribe').onclick=()=>selectScreen('transcription');
 $('start-transcription').onclick=()=>{const url=describeSource(current).video;if(url&&validUrl(current))return action('transcribe',url,undefined,{speakers:$('speakers').checked,timecodes:$('timecodes').checked});};
 for(const [id,command] of [['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']])$(id).onclick=()=>tracked&&action(command,undefined,tracked.id);
 $('copy-transcript').onclick=copyTranscript;
-for(const kind of ['download','transcription'])$('activity-'+kind).onclick=async()=>{selected=kind;await chrome.storage.local.set({selectedActivity:kind});showActivity();};
+
 chrome.tabs.onActivated.addListener(()=>void syncTab());
 chrome.tabs.onUpdated.addListener((id,change)=>{if(id===activeTab&&(change.url||change.title||change.status==='complete'))void syncTab();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
