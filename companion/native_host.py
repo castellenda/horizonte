@@ -31,7 +31,9 @@ def verified_exchange(request,application,probe_timeout=1500):
 def dispatch(request):
     base=Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
     config=json.loads((base/'host_config.json').read_text(encoding='utf-8'))
-    if set(config)-{'application','qa'} or 'application' not in config or ('qa' in config and type(config['qa']) is not bool):raise ValueError('HOST_CONFIG')
+    if set(config)-{'application','qa','qa_host'} or 'application' not in config or ('qa' in config and type(config['qa']) is not bool):raise ValueError('HOST_CONFIG')
+    from .packaging import host_for_config
+    host_for_config(config)
     # Shipping hosts always use the main per-user application namespace.
     # Test state overrides must never make a headless fixture look connected.
     os.environ.pop('DOWNLOADER_DATA',None)
@@ -40,7 +42,7 @@ def dispatch(request):
     if not re.fullmatch(r'HorizonteDownloader-0\.9\.\d+(?:\.\d+)?\.exe',application.name) or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
     try:return verified_exchange(request,application)
     except (OSError,TimeoutError):
-        if request['command'] not in ('enqueue','open','retry','task_open'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.9.1')
+        if request['command'] not in ('enqueue','open','retry','task_open'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.9.2')
     subprocess.Popen([str(application)]+(['--background'] if request['command'] in ('enqueue','retry') else [])+(['--qa-observe'] if config.get('qa') else []),cwd=application.parent,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True)
     deadline=time.monotonic()+10

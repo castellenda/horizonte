@@ -1,3 +1,7 @@
+# 0.9.9.2 — candidata corretiva do Companion
+
+Base 3a5a7a2 preservada em v0.9.9.2-prechange. Campo editável, seleção vídeo/playlist/Mix e layout compacto corrigidos. Python 46, JS 17, eventos simulados 7, layouts 20 e oito verificações de processo passaram. Brave/Edge usaram input/botões reais, com download, erro/recuperação, retry e playlist RSS concluída. Uma tentativa pública falhou na análise genérica; causa não estabelecida, sem repetição. Chrome/clique físico pendentes. Não aprovada. .qa0992 preserva produção e .qa anterior; nenhum motor/modelo alterado. Consulte relatório e checkpoints/v0.9.9.2.
+
 # 0.9.9.1 — integração QA corrigida
 
 Candidata incremental, não aprovada. Empacotamento QA escolhe o host .qa e o assistente valida coerência antes de registrar. Registro de produção preservado byte a byte. 45 testes unitários, 8 verificações de ciclo de vida e comandos reais da extensão em Brave/Edge passaram; 12 downloads locais conferidos por hash. Clique físico/activeTab no Brave pessoal e Chrome pendentes. Sem instalador novo. Evidências e instruções completas em RELEASE-0.9.9.1.md e checkpoints/v0.9.9.1.

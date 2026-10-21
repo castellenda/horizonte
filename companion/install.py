@@ -5,14 +5,14 @@ import sys
 import winreg
 from .identity import EXTENSION_ID
 from .protocol import HOST_NAME
+from .packaging import host_for_config
 
 PREFIXES=('Software\\Google\\Chrome','Software\\BraveSoftware\\Brave-Browser','Software\\Microsoft\\Edge')
 
 def register(base=None,remove=False):
     base=Path(base or Path(sys.executable).parent).resolve()
     config=base/'host_config.json'
-    qa=config.is_file() and json.loads(config.read_text(encoding='utf-8')).get('qa') is True
-    name=HOST_NAME+('.qa' if qa else '')
+    name=host_for_config(json.loads(config.read_text(encoding='utf-8')) if config.is_file() else {})
     manifest=base/(name+'.json')
     if not remove:
         data=dict(name=name,description='Horizonte Downloader Companion',path=str(base/'HorizonteCompanionHost.exe'),

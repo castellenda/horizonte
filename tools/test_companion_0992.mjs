@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {describeSource,downloadURL} from '../companion/extension/source.js';
+let cases=0;async function test(name,fn){await fn();cases++;console.log('PASS',name);}
+const video='https://www.youtube.com/watch?v=abcdefghijk';
+await test('ordinary video',()=>assert.equal(downloadURL(video),video));
+await test('finite list defaults to video',()=>{const s=describeSource(video+'&list=PL123&index=5');assert(s.mixed);assert.equal(s.video,video);assert.equal(downloadURL(video+'&list=PL123','playlist'),'https://www.youtube.com/playlist?list=PL123');});
+await test('Mix only downloads its individual video',()=>{const s=describeSource(video+'&list=RDabcdefghijk&start_radio=1');assert(s.mix);assert.equal(s.playlist,null);assert.equal(downloadURL(video+'&list=RDabcdefghijk'),video);});
+await test('pure finite playlist is preserved',()=>assert.equal(downloadURL('https://www.youtube.com/playlist?list=PL123'),'https://www.youtube.com/playlist?list=PL123'));
+await test('pure Mix cannot enumerate',()=>assert.equal(downloadURL('https://www.youtube.com/playlist?list=RD123'),null));
+await test('short links and mobile watch normalize',()=>{assert.equal(downloadURL('https://youtu.be/abcdefghijk?list=PL123'),video);assert.equal(downloadURL('https://m.youtube.com/watch?v=abcdefghijk&start_radio=1&list=RD123'),video);});
+await test('host spoof and unrelated query are untouched',()=>{for(const x of ['https://youtube.com.evil.invalid/watch?v=abcdefghijk&list=PL123','http://127.0.0.1/media?list=123'])assert.equal(downloadURL(x),x);});
+await test('video id and playlist id are validated',()=>{assert.equal(describeSource('https://youtube.com/watch?v=not-an-id').video,null);assert.equal(describeSource(video+'&list=%3Cscript%3E').playlist,null);});
+
+const listeners={},stored={},calls=[];let nextResult=null;
+globalThis.chrome={i18n:{getUILanguage:()=> 'pt-BR'},runtime:{id:'owned',getURL:p=>'chrome-extension://owned/'+p,
+ onConnect:{addListener:f=>listeners.connect=f},onMessage:{addListener:f=>listeners.message=f},onInstalled:{addListener(){}},onStartup:{addListener(){}},
+ async sendNativeMessage(host,request){calls.push(structuredClone(request));return nextResult?await nextResult(request):{v:1,id:request.id,ok:true,connected:true,pending:1,task_ids:['a'.repeat(32)]};}},
+ storage:{local:{async get(keys){if(typeof keys==='string')keys=[keys];return structuredClone(Object.fromEntries(keys.filter(k=>k in stored).map(k=>[k,stored[k]])));},async set(value){Object.assign(stored,structuredClone(value));},async remove(key){delete stored[key];}}},
+ contextMenus:{onClicked:{addListener:f=>listeners.context=f},async removeAll(){},create(){}},action:{async setBadgeText(){},async setBadgeBackgroundColor(){},async setTitle(){}}};
+await import('../companion/extension/background.js');
+const send=(command,url,task_id)=>new Promise(resolve=>listeners.message({command,url,task_id},{id:'owned',url:'chrome-extension://owned/popup.html'},resolve));
+await test('mixed video reaches protocol as individual URL',async()=>{const r=await send('enqueue',video+'&list=PL123');assert(r.ok);assert.equal(calls.at(-1).url,video);});
+await test('Mix rejection does not call host or block next URL',async()=>{const n=calls.length;assert.equal((await send('enqueue','https://youtube.com/playlist?list=RD123')).code,'MIX_UNSUPPORTED');assert.equal(calls.length,n);assert((await send('enqueue','https://example.invalid/next')).ok);assert.equal(calls.at(-1).url,'https://example.invalid/next');});
+await test('definitive rejection clears pending receipt',async()=>{nextResult=r=>({v:1,id:r.id,ok:false,code:'CHOICE_REQUIRED'});await send('enqueue','https://example.invalid/rejected');assert.equal(stored.pending,undefined);nextResult=null;assert((await send('enqueue','https://example.invalid/recovered')).ok);});
+await test('uncertain transport retry reuses request id',async()=>{nextResult=()=>{throw Error('disconnected');};assert.equal((await send('enqueue','https://example.invalid/uncertain')).code,'HOST_ERROR');const id=stored.pending.id;nextResult=null;await send('enqueue','https://example.invalid/uncertain');assert.equal(calls.at(-1).id,id);assert.equal(stored.pending,undefined);});
+await test('new URL never reuses an old uncertain URL',async()=>{nextResult=()=>{throw Error('disconnect');};await send('enqueue','https://example.invalid/old');const old=stored.pending.id;nextResult=null;await send('enqueue','https://example.invalid/new');assert.notEqual(calls.at(-1).id,old);assert.equal(calls.at(-1).url,'https://example.invalid/new');});
+await test('serial mutations preserve order, status stays responsive',async()=>{let release;nextResult=r=>r.url?.endsWith('/first')?new Promise(resolve=>release=()=>resolve({v:1,id:r.id,ok:true,connected:true,pending:0,task_ids:['a'.repeat(32)]})):{v:1,id:r.id,ok:true,connected:true,pending:0,task_ids:['b'.repeat(32)]};const a=send('enqueue','https://example.invalid/first');while(!release)await new Promise(r=>setTimeout(r,0));const b=send('enqueue','https://example.invalid/second');assert((await send('ping')).connected);release();await Promise.all([a,b]);assert.equal(calls.at(-1).url,'https://example.invalid/second');nextResult=null;});
+await test('task actions carry only the correct task id',async()=>{for(const command of ['retry','play','reveal']){await send(command,undefined,'a'.repeat(32));assert.equal(calls.at(-1).task_id,'a'.repeat(32));assert.equal(calls.at(-1).url,undefined);}});
+await test('unauthorized origin never sends to host',async()=>{const n=calls.length;const r=await new Promise(resolve=>listeners.message({command:'ping'},{id:'other',url:'https://evil.invalid'},resolve));assert.equal(r.code,'INVALID_ORIGIN');assert.equal(calls.length,n);});
+const {t}=await import('../companion/extension/messages.js');
+await test('four languages include all new controls and limits',()=>{for(const language of ['pt-BR','en','es','de']){chrome.i18n.getUILanguage=()=>language;for(const key of ['enqueue','usePage','urlLabel','scopeLabel','videoOnly','playlistOnly','manualURL','mixLimit','MIX_UNSUPPORTED'])assert.notEqual(t(key),t('error'));}});
+console.log(JSON.stringify({passed:true,cases}));

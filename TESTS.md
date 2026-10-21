@@ -1,3 +1,7 @@
+# Testes 0.9.9.2
+
+46 execuções Python, 17 JS (tools/test_companion_0992.mjs), sete eventos de navegação simulados (tools/test_popup_source_0992.mjs), 20 layouts (tools/preview_companion_0992.mjs) e oito verificações do EXE aprovados. tools/validate_companion_0992.mjs usa input/botões reais, extensão/host/EXE/fila verdadeiros, perfis Brave/Edge separados, URLs YouTube conferidas pausadas sem extração e downloads/playlist RSS locais. Play/reveal enviaram solicitações reais ao Windows; replay de double click não duplicou tarefa. Capturas reais e JSON em checkpoints/v0.9.9.2. tools/validate_public_companion_0992.mjs fez uma única operação YouTube: análise falhou, causa não estabelecida. Chrome e clique físico pendentes; não marcar aprovação nem repetir pedidos públicos sem necessidade. Logs e fixtures em data/companion-0992.
+
 # Testes 0.9.9.1 — integração QA
 
 45 casos unitários únicos aprovados, incluídos test_companion_packaging_0991 (o assistente recusa alvo incoerente antes de registrar). EXE: validate_background_099.py, oito verificações aprovadas. validate_browser_099.mjs usa extensão já preparada, perfil separado, comandos reais do documento popup ao host e downloads locais; não altera o target para esconder erro de empacotamento. Brave/Edge aprovados nesse percurso. Clique físico da barra/activeTab não automatizado; Chrome não carregou extensão automaticamente. Não confundir status de IPC no assistente com validação completa no navegador. Evidências consolidadas em checkpoints/v0.9.9.1/validation.json; detalhes em RELEASE-0.9.9.1.md.

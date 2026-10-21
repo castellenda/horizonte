@@ -1,3 +1,7 @@
+# Build 0.9.9.2 — candidata QA existente
+
+Uma compilação do host e do app: tools/build_companion.py --version 0.9.9.2; tools/build_code_update.py --version 0.9.9.2 --qa --qa-host com.horizonte.downloader.qa0992 --output-dir dist/HorizonteDownloader-0.9.9.2. Guard de espaço considera links NTFS; diretório vazio de uma preparação abortada pode ser retomado, mas build existente não pode ser sobrescrito. Não repetir versão entregue. Um refresh posterior somente de extensão externa preservou todos os hashes de código compilado e EXE; build-source-manifest.json distingue compiled_source_files e external_extension_assets. Sem instalador novo. Preparação restrita do host em tools/register_companion_qa.py, plano antes de --apply. Nunca alterar produção ou QA anteriores para testar esta candidata.
+
 # Build 0.9.9.1 — candidata QA já compilada
 
 Uma compilação de host e uma de código, sem novo instalador. tools/build_companion.py --version 0.9.9.1; tools/build_code_update.py --version 0.9.9.1 --qa --output-dir dist/HorizonteDownloader-0.9.9.1. Recursos por links NTFS, runtime avançado existente reutilizado. Não repetir build com mesmo número nem alterar fontes de produção sem nova versão. Preparação QA com tools/register_companion_qa.py <pasta> --report <arquivo>, plano somente leitura; --apply escreve somente .qa. Produção requer payload próprio e autorização antes de mexer em registro estável.

@@ -14,3 +14,17 @@ body{padding:14px}header{padding-bottom:12px}main{padding-top:12px}h1{font-size:
 #state,#state.failed{color:var(--task-color,#8999AD);background:#1a2a39}#task progress::-webkit-progress-value{background:var(--task-color)}#task progress:indeterminate{background:linear-gradient(100deg,#0a151e 20%,var(--task-color) 50%,#0a151e 80%);background-size:200% 100%;animation:pulse 1.5s linear infinite}
 
 #result{color:#55E2AB}.error,#result.error{color:#ED707A}
+
+/* 0.9.9.2: compact flow, with natural scrolling on small/zoomed displays. */
+body{padding:12px}header{gap:8px;padding-bottom:10px}header img{width:32px;height:32px}header strong{font-size:15px}main{padding-top:10px}
+h1{display:block;overflow:visible;font-size:14px;line-height:1.35;margin:4px 0 7px;overflow-wrap:anywhere}
+#url{display:block;width:100%;height:34px;max-height:none;margin:0 0 8px;padding:7px 8px;font:12px "Segoe UI",sans-serif;color:#c5def3}
+#url:focus{outline:2px solid #70edc5;outline-offset:1px}
+.source-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.text-button{width:auto;min-height:22px;padding:0 2px;border:0;border-radius:3px;background:none;color:#a5c9ed;font-size:11px;font-weight:400}
+#scope{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:7px}.scope-option{min-height:27px;padding:4px 6px;font-size:11px}.scope-option[aria-pressed="true"]{background:#173c36;border-color:#4be5b4;color:#5be7bc}
+#source-hint{font-size:11px;line-height:1.35;color:#a7bdce;margin:0 0 7px}#source-hint:empty,#task-error:empty,#result:empty{display:none}
+#task{padding:9px;margin-top:9px}.task-line{gap:9px;margin-top:6px}#thumbnail{width:56px;height:56px}h2{display:block;overflow:visible;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+#metadata{margin:4px 0}#state{margin:4px 0 1px;padding:3px 6px}#task-actions{margin-top:7px;gap:5px}button{min-height:31px;padding:6px 8px}
+button.tertiary{background:transparent;color:#a5c9ed;border-color:#2c485d;font-weight:400;min-height:27px;padding:4px 8px}footer p{margin-top:7px}
+
+body{padding:10px}header{padding-bottom:8px}main{padding-top:8px}h1{margin-bottom:6px}#task{padding:8px;margin-top:7px}#task-actions{gap:4px}footer p{margin-top:6px}

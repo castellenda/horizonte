@@ -1,5 +1,6 @@
 import {t,validUrl} from './messages.js';
 import {host} from './native-target.js';
+import {downloadURL} from './source.js';
 const commands=new Set(['ping','enqueue','open','status','cancel','retry','reveal','play','task_open']);
 const reads=new Set(['ping','status']);
 const mutations=new Set(['enqueue','open','cancel','retry','reveal','play','task_open']);
@@ -19,6 +20,7 @@ async function execute(command,url,task_id){
   const isUrl=['enqueue','open'].includes(command),isTask=!isUrl&&command!=='ping';
   if(isUrl&&!validUrl(url))return {ok:false,code:'INVALID_URL'};
   if(isTask&&!/^[a-f0-9]{32}$/.test(task_id||''))return {ok:false,code:'INVALID_ID'};
+  if(command==='enqueue'){const selected=downloadURL(url);if(!selected)return {ok:false,code:'MIX_UNSUPPORTED'};url=selected;}
   const stored=await chrome.storage.local.get(['pending','lastTask']);
   const same=stored.pending?.command===command&&stored.pending?.url===url&&stored.pending?.task_id===task_id&&Date.now()/1000-stored.pending.created<604800;
   const request=mutations.has(command)&&same?stored.pending:{v:1,id:crypto.randomUUID().replaceAll('-',''),created:Math.floor(Date.now()/1000),command,...(isUrl?{url}:{}),...(isTask?{task_id}:{})};
@@ -30,7 +32,9 @@ async function execute(command,url,task_id){
     if(!Array.isArray(result.task_ids)||!result.task_ids.length||!result.task_ids.every(x=>/^[a-f0-9]{32}$/.test(x)))return {ok:false,code:'PROTOCOL_VERSION'};
     await chrome.storage.local.set({lastTask:{id:result.task_ids[0],source:isUrl?new URL(url).origin:stored.lastTask?.source||'',at:Date.now()}});
   }
-  if(result.ok&&mutations.has(command))await chrome.storage.local.remove('pending');
+  // Keep the same id only for uncertain delivery; definitive rejection must
+  // not poison later attempts or a different URL. Serial rejects also recover.
+  if(mutations.has(command)&&(result.ok||!['HOST_ERROR','APP_START_TIMEOUT','APP_EXITING'].includes(result.code)))await chrome.storage.local.remove('pending');
   return result;
 }
 const authorized=sender=>sender.id===chrome.runtime.id&&sender.url?.startsWith(chrome.runtime.getURL('popup.html'));

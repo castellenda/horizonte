@@ -1,0 +1,665 @@
+{
+  "version": "0.9.9.2",
+  "approved": false,
+  "status": "Technical QA candidate; public YouTube extraction and Chrome validation remain pending",
+  "python_tests": {
+    "companion": 31,
+    "host_startup": 3,
+    "background": 12,
+    "passed": 46
+  },
+  "javascript_tests": {
+    "passed": 17,
+    "log": "data/companion-0992/unit-extension.log"
+  },
+  "navigation_events": {
+    "passed": true,
+    "browser_api_simulation_only": true,
+    "cases": [
+      "initial active page",
+      "same-tab SPA URL update",
+      "manual input survives tab change",
+      "explicit return to active page",
+      "unreadable/new-tab page clears stale automatic URL",
+      "Mix defaults to individual video and blocks enumeration",
+      "ordinary page recovers after Mix"
+    ]
+  },
+  "visual": {
+    "passed": true,
+    "visual_fixtures_only": true,
+    "layouts": [
+      {
+        "language": "pt-BR",
+        "state": "before",
+        "height": 239,
+        "width": 380,
+        "buttons": [],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "pt-BR",
+        "state": "downloading",
+        "height": 454,
+        "width": 380,
+        "buttons": [
+          "cancel"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "pt-BR",
+        "state": "completed",
+        "height": 495,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "pt-BR",
+        "state": "completed-list",
+        "height": 550,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "pt-BR",
+        "state": "completed-mix",
+        "height": 587,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "en",
+        "state": "before",
+        "height": 239,
+        "width": 380,
+        "buttons": [],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "en",
+        "state": "downloading",
+        "height": 454,
+        "width": 380,
+        "buttons": [
+          "cancel"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "en",
+        "state": "completed",
+        "height": 495,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "en",
+        "state": "completed-list",
+        "height": 550,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "en",
+        "state": "completed-mix",
+        "height": 572,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "es",
+        "state": "before",
+        "height": 239,
+        "width": 380,
+        "buttons": [],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "es",
+        "state": "downloading",
+        "height": 454,
+        "width": 380,
+        "buttons": [
+          "cancel"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "es",
+        "state": "completed",
+        "height": 495,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "es",
+        "state": "completed-list",
+        "height": 550,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "es",
+        "state": "completed-mix",
+        "height": 587,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "de",
+        "state": "before",
+        "height": 239,
+        "width": 380,
+        "buttons": [],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "de",
+        "state": "downloading",
+        "height": 454,
+        "width": 380,
+        "buttons": [
+          "cancel"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "de",
+        "state": "completed",
+        "height": 495,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "de",
+        "state": "completed-list",
+        "height": 550,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      },
+      {
+        "language": "de",
+        "state": "completed-mix",
+        "height": 572,
+        "width": 380,
+        "buttons": [
+          "play",
+          "reveal",
+          "redownload"
+        ],
+        "retry": false,
+        "details": false
+      }
+    ],
+    "small_window": {
+      "content": 572,
+      "viewport": 300,
+      "overflow": "visible"
+    }
+  },
+  "core": {
+    "passed": true,
+    "frozen": true,
+    "checks": {
+      "visible_to_hidden_worker_and_history": true,
+      "hidden_enqueue_same_instance": true,
+      "single_instance_normal_and_silent_invocation": true,
+      "auto_off_persists_without_worker": true,
+      "complete_exit": true,
+      "restart_preserves_pause_and_never_starts_old_tasks": true,
+      "open_restores_without_download": true,
+      "manual_resume_fifo": true
+    },
+    "requests": [
+      "/one.mp4",
+      "/one.mp4",
+      "/one.mp4",
+      "/two.mp4",
+      "/two.mp4",
+      "/two.mp4",
+      "/three.mp4",
+      "/three.mp4",
+      "/three.mp4",
+      "/four.mp4",
+      "/four.mp4",
+      "/four.mp4"
+    ],
+    "history": 4,
+    "final_pid": 67544
+  },
+  "brave": {
+    "passed": true,
+    "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+    "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+    "version": "0.9.9.2",
+    "qa_host": "com.horizonte.downloader.qa0992",
+    "production_host_unchanged": true,
+    "checks": {
+      "popup_does_not_launch": true,
+      "real_dom_cold_hidden_download": true,
+      "hidden_reuse": true,
+      "youtube_scope_without_public_requests": true,
+      "recovery_after_real_failure": true,
+      "redownload_correct_source": true,
+      "open_visible_and_paused": true,
+      "local_finite_playlist": true,
+      "cold_open_no_download": true
+    },
+    "toolbar_popup": false,
+    "completed_layout": {
+      "height": 459,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "redownload"
+      ]
+    },
+    "youtube_scope": [
+      {
+        "input": "https://www.youtube.com/watch?v=abcdefghijk",
+        "scope": "video",
+        "persisted": "https://www.youtube.com/watch?v=abcdefghijk",
+        "id": "dfbf70d5cfb147908fede59220f0e7b1"
+      },
+      {
+        "input": "https://www.youtube.com/watch?v=abcdefghijk&list=PL123&index=2",
+        "scope": "video",
+        "persisted": "https://www.youtube.com/watch?v=abcdefghijk",
+        "id": "34c46d20c7e246bab7baada3e9a33883"
+      },
+      {
+        "input": "https://www.youtube.com/watch?v=abcdefghijk&list=RDabcdefghijk&start_radio=1",
+        "scope": "video",
+        "persisted": "https://www.youtube.com/watch?v=abcdefghijk",
+        "id": "0aea6ab0a4074574964daf721395c902"
+      },
+      {
+        "input": "https://www.youtube.com/watch?v=abcdefghijk&list=PL123",
+        "scope": "playlist",
+        "persisted": "https://www.youtube.com/playlist?list=PL123",
+        "id": "e1ffd9cd902c469a95de40a882043e7b"
+      }
+    ],
+    "history": 16,
+    "main_pid": 15268,
+    "queue_count": 26,
+    "local_http_requests": 24,
+    "scope": "Actual popup input and DOM buttons -> real extension -> installed QA host -> compiled main app and local workers. YouTube URLs verified while paused, then cancelled without public extraction."
+  },
+  "edge": {
+    "passed": true,
+    "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+    "version": "0.9.9.2",
+    "qa_host": "com.horizonte.downloader.qa0992",
+    "production_host_unchanged": true,
+    "checks": {
+      "popup_does_not_launch": true,
+      "real_dom_cold_hidden_download": true,
+      "hidden_reuse": true,
+      "youtube_scope_without_public_requests": true,
+      "recovery_after_real_failure": true,
+      "redownload_correct_source": true,
+      "open_visible_and_paused": true,
+      "local_finite_playlist": true,
+      "cold_open_no_download": true
+    },
+    "toolbar_popup": false,
+    "completed_layout": {
+      "height": 459,
+      "width": 380,
+      "buttons": [
+        "play",
+        "reveal",
+        "redownload"
+      ]
+    },
+    "youtube_scope": [
+      {
+        "input": "https://www.youtube.com/watch?v=abcdefghijk",
+        "scope": "video",
+        "persisted": "https://www.youtube.com/watch?v=abcdefghijk",
+        "id": "78f12bfec850464fa176c7d2e945d22a"
+      },
+      {
+        "input": "https://www.youtube.com/watch?v=abcdefghijk&list=PL123&index=2",
+        "scope": "video",
+        "persisted": "https://www.youtube.com/watch?v=abcdefghijk",
+        "id": "872c163ec4c04f18806e77205267d958"
+      },
+      {
+        "input": "https://www.youtube.com/watch?v=abcdefghijk&list=RDabcdefghijk&start_radio=1",
+        "scope": "video",
+        "persisted": "https://www.youtube.com/watch?v=abcdefghijk",
+        "id": "ecef1bbed67d442ebb46016c1b35a0f3"
+      },
+      {
+        "input": "https://www.youtube.com/watch?v=abcdefghijk&list=PL123",
+        "scope": "playlist",
+        "persisted": "https://www.youtube.com/playlist?list=PL123",
+        "id": "7492bdd801564cdebc7ceb4bddbad050"
+      }
+    ],
+    "history": 23,
+    "main_pid": 65652,
+    "queue_count": 37,
+    "local_http_requests": 24,
+    "scope": "Actual popup input and DOM buttons -> real extension -> installed QA host -> compiled main app and local workers. YouTube URLs verified while paused, then cancelled without public extraction."
+  },
+  "chrome": {
+    "passed": false,
+    "browser": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+    "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+    "version": "0.9.9.2",
+    "qa_host": "com.horizonte.downloader.qa0992",
+    "production_host_unchanged": true,
+    "checks": {},
+    "error": "Error: Timeout extension loaded\n    at until (file:///C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/tools/validate_companion_0992.mjs:8:168)\n    at async file:///C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/tools/validate_companion_0992.mjs:47:2",
+    "local_http_requests": 0,
+    "scope": "Actual popup input and DOM buttons -> real extension -> installed QA host -> compiled main app and local workers. YouTube URLs verified while paused, then cancelled without public extraction."
+  },
+  "windows_actions": {
+    "play": {
+      "text": "Ação enviada ao Windows.",
+      "error": false
+    },
+    "reveal": {
+      "text": "Pasta solicitada. Se não aparecer, confira o Explorador na barra de tarefas.",
+      "error": false
+    }
+  },
+  "public_youtube_attempt": {
+    "passed": false,
+    "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+    "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+    "version": "0.9.9.2",
+    "qa_host": "com.horizonte.downloader.qa0992",
+    "production_host_unchanged": true,
+    "checks": {},
+    "toolbar_popup": false,
+    "public_url": "https://www.youtube.com/watch?v=BaW_jenozKc",
+    "public_operations": 1,
+    "task_id": "675c1c3b607e4fc09e6dbd3a0d66f4bb",
+    "task": {
+      "id": "675c1c3b607e4fc09e6dbd3a0d66f4bb",
+      "title": "",
+      "state": "failed",
+      "percent": null,
+      "format": "MP4",
+      "resolution": null,
+      "size_bytes": null,
+      "available": false,
+      "missing": false,
+      "actions": [
+        "retry",
+        "task_open"
+      ],
+      "error": "DOWNLOAD_FAILED"
+    },
+    "technical_error": "Não foi possível analisar o endereço. Consulte os detalhes da operação.",
+    "local_http_requests": 2,
+    "scope": "One public YouTube operation through actual URL input and Download button; no credentials, playlist extraction or repeated manual attempts."
+  },
+  "registration": {
+    "applied": true,
+    "application": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\HorizonteDownloader-0.9.9.2.exe",
+    "qa_manifest": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json",
+    "writes": [
+      {
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+        "view": 512,
+        "before": null,
+        "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+      },
+      {
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+        "view": 256,
+        "before": null,
+        "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+      },
+      {
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+        "view": 512,
+        "before": null,
+        "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+      },
+      {
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+        "view": 256,
+        "before": null,
+        "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+      },
+      {
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+        "view": 512,
+        "before": null,
+        "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+      },
+      {
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa0992",
+        "view": 256,
+        "before": null,
+        "after": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\companion\\com.horizonte.downloader.qa0992.json"
+      }
+    ],
+    "stable_unchanged": true,
+    "stable_values": [
+      {
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.2\\companion\\com.horizonte.downloader.json"
+      },
+      {
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+        "view": 512,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+      },
+      {
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.2\\companion\\com.horizonte.downloader.json"
+      },
+      {
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+        "view": 256,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+      },
+      {
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.2\\companion\\com.horizonte.downloader.json"
+      },
+      {
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+        "view": 512,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+      },
+      {
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.2\\companion\\com.horizonte.downloader.json"
+      },
+      {
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+        "view": 256,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+      },
+      {
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.1\\companion\\com.horizonte.downloader.json"
+      },
+      {
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+        "view": 512,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+      },
+      {
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.1\\companion\\com.horizonte.downloader.json"
+      },
+      {
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader.qa",
+        "view": 256,
+        "value": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.1\\companion\\com.horizonte.downloader.qa.json"
+      }
+    ]
+  },
+  "preservation": {
+    "protected_source_files": {
+      "app/download_queue.py": "f264eefb5eac4d58fa40ea3a3f35cd67d4c838befde7c67cd82521b5b72721e6",
+      "app/playlists.py": "7f5e0d6d98aa6a045166f875f725b50f934163fead1f95f80545fd0c72a885b9",
+      "app/queue_view.py": "f274cb048d7d94fa2226920d23776ce25a48021494de01ba1f4967d00a63f6e7",
+      "app/review_check_095.py": "df00c784ae1054b2b0ae97bb4263ef45fd2c0e2a4c2b0e2d9524cd51cda31ec6",
+      "app/review_check_096.py": "9ff38f3baaa10c49119a6b335d275d0cced4347a91e51b4780a0e609914e1321",
+      "app/review_check_097.py": "2208e70e412ac107537f16156e7d3e943ae95d8cc5bb7bb2af5e975827b85272",
+      "app/review_check_0981.py": "c8a1ee0f13d49007199ef892635e67da28cdde28482695c6517faebd7dfc9bb9",
+      "app/review_check_0982.py": "6e6ed764e73aff85b3ccb15e63e8dfc2b2ca71e6a95cfbbae6a4b9f921b87157",
+      "app/review_check_0983.py": "385cd7c85f612e7a2f3ecafeda1f44f960b56abe137e96db0eaadfde76472cad",
+      "app/review_check_0985.py": "cdcf06ba914630c09e74c6ce3c5bf2e9a30d0657add8d0b1817b247a25244d1a",
+      "app/review_player.py": "173ed66d6c9fef1b442655a887e4200cac3cde499b58763d240d4607efc06813",
+      "app/review_selection.py": "e11d84dc10cef6ccbb544836875627f99875a14d893c7165d37828d4b67218f4",
+      "app/review_tempo.py": "0ae05cda3321c00886e5c7c625aba83394223015d85ae6e15c8eeb46ecffaab7",
+      "app/review_timeline.py": "309ff6a7b708a5a719a3239135ae7f0a86648a34c68d19f27ae7ec4e29f2609f",
+      "app/transcript_search.py": "683916ab9dafd752ae4e9a0b3886a36aff30dfc5cf744296f53d254786f3f86d",
+      "app/transcription.py": "de5587a007006abd370e384053c218737de6c5ec61b0d9463e2d54d0d4b02a27",
+      "app/transcription_layout.py": "ed5e16fdcfa8ba7faea506c3b4bf04a83381bacb38edb77d4c8438858bdeaf09",
+      "app/transcription_project.py": "2312323e6f8a96919dd821297bd459c833165cf51e8f0ffe8465ab886bf5865c",
+      "app/transcription_review.py": "3477e83b71ab85c7c5046b95f35c7a009fc38cfa53d7a6b77f0024587bfe57be",
+      "app/transcription_source.py": "6c09ef4902e6e553f8285516f59be0f7fa5a79fece6aba9c78bbae815459a80f",
+      "app/transcription_view.py": "c699a6e1854da6b9f03164d3f056eaf4abf377a2dfdb64ab3c73be3ad53044e9",
+      "app/worker.py": "dd97650e53ce0ccce67483efe874881afe78e72a4d44dd4b81fbd5891992c7dc",
+      "experiments/diarization095/README.md": "2829f93d57f9e5ebf6ce3a099d2524483875ae561ca5d95676a71c6fae2236e4",
+      "experiments/diarization095/__init__.py": "80dc564ffe96769d7665625762c2867f8e28608da8929177672ba8deb8f02a41",
+      "experiments/diarization095/backends.py": "219d8c3835b6bb60b7f0113755de4336eaf47b61057aa622d8cbc9669de7ec06",
+      "experiments/diarization095/document.py": "a561aeaefbaea097c2364df20fcd4b6b436fd8822f31ba4ab0d350d64bb76103",
+      "experiments/diarization095/evaluate.py": "987f6b775eb47a965fccc6fe6cf43a03bf21b53b11eaab21062edb1fb5dd4aa6",
+      "experiments/diarization095/fixtures.py": "4471f42cca4a54c606f47e12e07e3a4565f6b95f56678cf2794cd5feb21bcff0",
+      "experiments/diarization095/make_fixtures.ps1": "7d9f80faaab5c7bff7e36de01d72c0b7811810c4d1faba3ef8d8b9a402612e71",
+      "experiments/diarization095/pipeline.py": "6f2eca6c1e718594d34608372a9eaf3dc8e63dfeedd7030e91bbcf2b2589e461",
+      "experiments/diarization095/prepare_community.py": "2a22864a8d484292ff41df0d9c760131fba7c6c57bb1023d300d904343512d08",
+      "experiments/diarization095/prepare_models.py": "e73387f40401d2177db29177c4d914434d68fa917d6da5bbecdf739338774309",
+      "experiments/diarization095/record_community_results.py": "bbc16ecba92888472dd0c4eb4421557ae915cb9a00120be97ceefc933dec62ec",
+      "experiments/diarization095/record_results.py": "cc0808c35c28373b391c9bcd7a20eba71e0b74ba82f9c6d1ded1df97d36cade5",
+      "experiments/diarization095/requirements-resolved.txt": "a72690055eb84d040a8045605c9268efd761ee37b9df7ea90577d7b9a17e4d85",
+      "experiments/diarization095/requirements.txt": "823bbe7e5770f32cf81d68c60dde09b8e6e9c85ff6523bb7f8190b086212cb52",
+      "experiments/diarization095/storage.py": "a56eacc6f953c78f7ff753d2580f2810c3a0b35bb392f773a1d1cd17041472a0",
+      "experiments/diarization095/validate.py": "ec2c611535fc94fed90b0114ab1eeda84604a4cc1a07f1d2e60e3c8f0889c5b1",
+      "experiments/diarization095/validate_recovery.py": "e2667e70a0ae4b1a9fa024ed45af75059ee9cd7c744fffd7cb3bc388e16182b1",
+      "requirements.lock.txt": "a06d95456a7f0040705fa34bbd430e26f5a11ff2af27da01b3b7f9e9d04eb4c3"
+    },
+    "stable_and_previous_qa_registrations_unchanged": true,
+    "previous_executable": "dist/HorizonteDownloader-0.9.9.1/HorizonteDownloader-0.9.9.1.exe",
+    "previous_executable_sha256": "af4b3bfb1633d35a373e7745049701a6efba46092985049676c6a0208c10f7cb",
+    "fixture_sha256": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+    "verified_local_media": {
+      "data/companion-0992/core/exports/four [four].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [brave-after-error-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [brave-cold-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [brave-final-after-error-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [brave-final-cold-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [brave-final-held-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [brave-final-hidden-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [brave-held-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [brave-hidden-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [edge-after-error-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [edge-cold-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [edge-held-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Horizonte local review (1) [edge-hidden-1].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/one [one].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/three [three].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/two [two].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Finite RSS playlist/0001 - brave-final-listA [brave-final-listA].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Finite RSS playlist/0002 - brave-final-listB [brave-final-listB].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Finite RSS playlist (2)/0001 - edge-listA [edge-listA].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d",
+      "data/companion-0992/core/exports/Finite RSS playlist (2)/0002 - edge-listB [edge-listB].mp4": "bd59bde8690d2c0280a19df2f0bce3106d62541ce0d32ba0378e7357efac5c5d"
+    },
+    "count": 20,
+    "all_media_byte_identical": true,
+    "test_state_archived": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.9.2\\qa-state-validation-20261021"
+  },
+  "known_limits": [
+    "One public YouTube operation failed at analysis with a generic technical message; no provider-side cause established, no repeated manual requests.",
+    "Chrome did not auto-load the unpacked extension; manual installation in isolated profile remains pending.",
+    "Physical toolbar activation/activeTab grant not automated; actual URL input and DOM buttons validated in Brave/Edge.",
+    "Windows play/reveal requests returned success; audiovisual playback and focus still depend on the default player/Explorer.",
+    "A multi-player HTML page is outside the existing supported playlist route; the successful local finite playlist test used RSS. No engine modification made."
+  ]
+}

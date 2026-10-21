@@ -6,7 +6,7 @@ import sys
 import winreg
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from companion.identity import EXTENSION_ID
-from companion.packaging import validate_target
+from companion.packaging import validate_target,host_for_config
 
 PREFIXES=('Software\\Google\\Chrome','Software\\BraveSoftware\\Brave-Browser','Software\\Microsoft\\Edge')
 QA_NAME='com.horizonte.downloader.qa'
@@ -29,19 +29,20 @@ def main():
     if config.get('qa') is not True:raise ValueError('QA-only application required')
     application=(base/config['application']).resolve()
     if application.parent!=root or not application.is_file():raise ValueError('Application outside QA directory')
-    validate_target(base/'extension',qa=True)
+    qa_name=host_for_config(config)
+    validate_target(base/'extension',qa=True,host_name=config.get('qa_host'))
     host=base/'HorizonteCompanionHost.exe'
     if not host.is_file():raise ValueError('QA host missing')
-    manifest=base/(QA_NAME+'.json')
-    entries=[(prefix+'\\NativeMessagingHosts\\'+QA_NAME,view) for prefix in PREFIXES for view in (512,256)]
-    stable=[(prefix+'\\NativeMessagingHosts\\com.horizonte.downloader',view) for prefix in PREFIXES for view in (512,256)]
+    manifest=base/(qa_name+'.json')
+    entries=[(prefix+'\\NativeMessagingHosts\\'+qa_name,view) for prefix in PREFIXES for view in (512,256)]
+    stable=[(prefix+'\\NativeMessagingHosts\\'+name,view) for prefix in PREFIXES for view in (512,256) for name in ('com.horizonte.downloader','com.horizonte.downloader.qa') if name!=qa_name]
     before={(key,view):read(key,view) for key,view in stable}
     report={'applied':args.apply,'application':str(application),'qa_manifest':str(manifest),
             'writes':[{'key':key,'view':view,'before':read(key,view),'after':str(manifest)} for key,view in entries]}
     if args.apply:
-        manifest.write_text(json.dumps(dict(name=QA_NAME,description='Horizonte Downloader Companion QA',path=str(host),type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/']),indent=2),encoding='utf-8')
+        manifest.write_text(json.dumps(dict(name=qa_name,description='Horizonte Downloader Companion QA',path=str(host),type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/']),indent=2),encoding='utf-8')
         for key,view in entries:
-            assert key.endswith('\\'+QA_NAME)
+            assert key.endswith('\\'+qa_name)
             with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_WRITE|view) as handle:
                 winreg.SetValueEx(handle,'',0,winreg.REG_SZ,str(manifest))
     report['stable_unchanged']=all(read(key,view)==value for (key,view),value in before.items())

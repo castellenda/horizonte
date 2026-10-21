@@ -4,10 +4,23 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 from pathlib import Path
-from companion.packaging import prepare_extension, validate_target
+from companion.packaging import prepare_extension, validate_target, host_for_config
 
 
 class ExtensionPackaging(unittest.TestCase):
+    def test_versioned_qa_target_cannot_override_production(self):
+        self.assertEqual(host_for_config({}), 'com.horizonte.downloader')
+        self.assertEqual(host_for_config({'qa':True}), 'com.horizonte.downloader.qa')
+        name='com.horizonte.downloader.qa0992'
+        self.assertEqual(host_for_config({'qa':True,'qa_host':name}),name)
+        for config in ({'qa':False,'qa_host':name},{'qa':True,'qa_host':'com.horizonte.downloader'},{'qa':True,'qa_host':'other.host'},{'qa':True,'qa_host':'com.horizonte.downloader.qa/../../stable'}):
+            with self.assertRaises(ValueError):host_for_config(config)
+        with tempfile.TemporaryDirectory() as temp:
+            source=Path(__file__).resolve().parents[1]/'companion/extension'
+            prepare_extension(source,temp,qa=True,host_name=name)
+            validate_target(temp,qa=True,host_name=name)
+            with self.assertRaises(ValueError):validate_target(temp,qa=True)
+
     def test_both_flavours_preserve_identity_and_select_only_their_host(self):
         source=Path(__file__).resolve().parents[1]/'companion/extension'
         original={p.name:p.read_bytes() for p in source.iterdir() if p.is_file()}
