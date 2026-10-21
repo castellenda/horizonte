@@ -1,6 +1,6 @@
 # 0.9.8.4 — candidata de teste
 
-Entrega técnica 0.9.8.4 concluída em uma compilação incremental, fonte e EXE aprovados. 355 casos (354 aprovados, 1 ignorado); capturas reais apresentadas antes da compilação. Checkpoint v0.9.8.4-candidate. Aguarda avaliação visual/perceptiva do usuário. Nenhuma nova funcionalidade iniciada.
+Entrega técnica 0.9.8.4 concluída em uma compilação incremental, fonte e EXE aprovados. 355 casos (354 aprovados, 1 ignorado); capturas reais apresentadas antes da compilação. Checkpoint v0.9.8.4-final. Aguarda avaliação visual/perceptiva do usuário. Nenhuma nova funcionalidade iniciada.
 
 Base funcional 8170e07 / v0.9.8.3-final preservada. Ajuste pontual de apresentação: timecode próprio acima do locutor, indefinido neutro sem candidatos na UI, sobreposição original preservada. Painel direito compacto e neutro, sem Timecode completo/Selecionar fala/Manter indefinido. Clique no timecode central ainda seleciona e reproduz o intervalo completo. Atribuição explícita só na revisão de indefinidos, mantendo IDs, texto, timestamps e metadados, salvar/reabrir/exportar/desfazer. Player e switches aprovados não modificados. Testes locais sobre resultados existentes; sem novos modelos, dependências, inferência, instalador ou Companion. Evidências em data/review-0984 e RELEASE-0.9.8.4.md.
 

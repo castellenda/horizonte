@@ -58,6 +58,8 @@ Abra **Abrir Horizonte 0.9.8.4.cmd**. Executável:
 C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\4k-downloader-0.7\dist\HorizonteDownloader-0.9.8.4\HorizonteDownloader-0.9.8.4.exe
 ```
 
-Checkpoint de entrega: `v0.9.8.4-candidate`. Uma única compilação incremental, sem novos ambientes, dependências ou modelos. Política permanente de versões mantida em AGENTS.md; versões anteriores ficam preservadas, e exclusões dependem de autorização humana.
+Checkpoint de entrega: `v0.9.8.4-final`. Uma única compilação incremental, sem novos ambientes, dependências ou modelos. Política permanente de versões mantida em AGENTS.md; versões anteriores ficam preservadas, e exclusões dependem de autorização humana.
 
-SHA-256 do EXE: `f10455588bd32e176dcea743540b5ac3ad9290d21b1c028e57c85708351c1225`. Fonte em `ca4abde` / `v0.9.8.4-source-review`. Checkpoint de entrega imutável `v0.9.8.4-candidate` e bundle incremental contra `v0.9.8.3-final`. Sem exclusão de builds; ausências históricas já registradas no inventário anterior permanecem documentadas, sem restaurar ou excluir artefatos antigos.
+SHA-256 do EXE: `f10455588bd32e176dcea743540b5ac3ad9290d21b1c028e57c85708351c1225`. Fonte em `ca4abde` / `v0.9.8.4-source-review`. Checkpoint de entrega imutável `v0.9.8.4-final` e bundle incremental contra `v0.9.8.3-final`. Sem exclusão de builds; ausências históricas já registradas no inventário anterior permanecem documentadas, sem restaurar ou excluir artefatos antigos.
+
+Nota do inventário final: cinco referências da pasta `dist/HorizonteDownloader-0.9.7` estão ausentes (EXE, SHA, launcher, README e runtime). Nenhum comando desta tarefa excluiu essa pasta; momento e causa da ausência não determinados. Hashes originais mantidos em `unavailable_historical_artifacts`. A tag `v0.9.8.4-candidate` permanece imutável; `v0.9.8.4-final` registra o inventário atualizado, com o mesmo EXE testado. Versões 0.9.8.2/0.9.8.3/0.9.8.4 conferidas intactas.

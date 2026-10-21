@@ -9,11 +9,6 @@
   "companion_updated": false,
   "additional_artifacts": {
     "distribuicao-0.9.3/HorizonteDownloader-Setup-0.9.3.exe": "14cb43e713b68e91e2b0216b1e5005ca613bd6e59d824246ded8c635b8a66cc8",
-    "dist/HorizonteDownloader-0.9.7/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
-    "dist/HorizonteDownloader-0.9.7/Abrir Horizonte 0.9.7.cmd": "1a6f63315dc11185ce5d220da639470fed88a7b27169cd207c4c0c11220e1b27",
-    "dist/HorizonteDownloader-0.9.7/LEIA-ME-0.9.7.txt": "ec2023707497842633c1ee5d3043b902701ef89e0d39fab64bea8a8c2ea8173f",
-    "dist/HorizonteDownloader-0.9.7/HorizonteDownloader-0.9.7.exe.sha256": "4ab7ca6cd58e83093f2761018d0f9177851a0bea1d073a9defe0ddb9bcab3cce",
-    "dist/HorizonteDownloader-0.9.7/HorizonteDownloader-0.9.7.exe": "3789d2396bec3dfdcf6f3d26ced355164508fc52d3a8a470579ea18d4b8cff39",
     "dist/HorizonteDownloader-0.9.8/Abrir Horizonte 0.9.8.cmd": "3d307eedf9f019448c09e438e890a854cd0e876f27a5b045d12848a8f6f64009",
     "dist/HorizonteDownloader-0.9.8/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
     "dist/HorizonteDownloader-0.9.8/HorizonteDownloader-0.9.8.exe.sha256": "88fbd341fe9e25baf64db40b101a3198a292aa0a56717bb0fdb5535a7cc964c5",
@@ -62,6 +57,11 @@
     "dist/HorizonteDownloader-0.9.6/Abrir Horizonte 0.9.6.cmd": "9c8ae6ab1300b514620d57d622a91b4883f2fcd90df7893bede2ea7d8c471436",
     "dist/HorizonteDownloader-0.9.6/LEIA-ME-0.9.6.txt": "ff1bad327c21ad99bea71e0339e66227694f996345897d06fd17bc1fd42e294e",
     "dist/HorizonteDownloader-0.9.6/HorizonteDownloader-0.9.6.exe.sha256": "7c66bdb856ec1af6786d7bac902ebba2fd6426b47eeb22fa2dad46c058458c9b",
-    "dist/HorizonteDownloader-0.9.6/HorizonteDownloader-0.9.6.exe": "1db417d4d7cf778094db3a0bd70ca29cdba1872ce706521e9c1c4a094fa5abc2"
+    "dist/HorizonteDownloader-0.9.6/HorizonteDownloader-0.9.6.exe": "1db417d4d7cf778094db3a0bd70ca29cdba1872ce706521e9c1c4a094fa5abc2",
+    "dist/HorizonteDownloader-0.9.7/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.7/Abrir Horizonte 0.9.7.cmd": "1a6f63315dc11185ce5d220da639470fed88a7b27169cd207c4c0c11220e1b27",
+    "dist/HorizonteDownloader-0.9.7/LEIA-ME-0.9.7.txt": "ec2023707497842633c1ee5d3043b902701ef89e0d39fab64bea8a8c2ea8173f",
+    "dist/HorizonteDownloader-0.9.7/HorizonteDownloader-0.9.7.exe.sha256": "4ab7ca6cd58e83093f2761018d0f9177851a0bea1d073a9defe0ddb9bcab3cce",
+    "dist/HorizonteDownloader-0.9.7/HorizonteDownloader-0.9.7.exe": "3789d2396bec3dfdcf6f3d26ced355164508fc52d3a8a470579ea18d4b8cff39"
   }
 }

@@ -697,5 +697,13 @@
     "Human visual/perceptual acceptance",
     "Physical DPI/multi-monitor check",
     "Clean Windows portability check"
-  ]
+  ],
+  "inventory_note": "Final audit found five absent 0.9.7 references; no task action deleted them. Original hashes retained. Exact absence time/cause unknown. 0.9.8.2/0.9.8.3/0.9.8.4 EXEs verified intact. Candidate tag retained immutable, final inventory checkpoint v0.9.8.4-final.",
+  "missing_historical_097": {
+    "dist/HorizonteDownloader-0.9.7/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.7/Abrir Horizonte 0.9.7.cmd": "1a6f63315dc11185ce5d220da639470fed88a7b27169cd207c4c0c11220e1b27",
+    "dist/HorizonteDownloader-0.9.7/LEIA-ME-0.9.7.txt": "ec2023707497842633c1ee5d3043b902701ef89e0d39fab64bea8a8c2ea8173f",
+    "dist/HorizonteDownloader-0.9.7/HorizonteDownloader-0.9.7.exe.sha256": "4ab7ca6cd58e83093f2761018d0f9177851a0bea1d073a9defe0ddb9bcab3cce",
+    "dist/HorizonteDownloader-0.9.7/HorizonteDownloader-0.9.7.exe": "3789d2396bec3dfdcf6f3d26ced355164508fc52d3a8a470579ea18d4b8cff39"
+  }
 }
