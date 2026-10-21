@@ -37,7 +37,8 @@ function sourceChanged(){
   $('scope-playlist').setAttribute('aria-pressed',String(scope!=='video'));
   $('scope-playlist').disabled=!(source.playlist||source.mixURL)||busy.has('download');
   $('mix-count-row').hidden=!download||scope!=='mix';
-  $('source-hint').hidden=!download||scope!=='mix';$('source-hint').textContent='ⓘ '+t('mixLimitShort');$('source-details').textContent=t('mixMaximum');$('source-details').hidden=true;document.body.dataset.compact=download&&scope==='mix'?'mix':'';
+  $('source-hint').hidden=!download||scope!=='mix';$('source-hint').textContent='ⓘ '+t('mixLimitShort');$('source-details').textContent=t('mixMaximum');$('source-details').hidden=true;document.body.dataset.compact=download&&['mix','playlist'].includes(scope)?scope:'';
+  $('mix-count-row').querySelector('span').textContent=t('mixCountShort');$('mix-count').setAttribute('aria-label',t('mixCount'));
   $('enqueue').textContent=scope==='mix'?t('startMix').replace('{count}',$('mix-count').value):scope==='playlist'?t('startPlaylist'):t('startDownload');
   buttons();
 }

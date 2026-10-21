@@ -27,7 +27,7 @@ def validate_url(value):
 
 def summarize(info, audio_language=None):
     from .audio_tracks import choose_context
-    info,audio_selection=choose_context(info,audio_language)
+    _,audio_selection=choose_context(info,audio_language)
     if info.get('has_drm'):
         raise ValueError('Este conteúdo foi identificado como protegido por DRM.')
     if info.get('_type') in ('playlist', 'multi_video') or info.get('entries') is not None:
@@ -94,7 +94,7 @@ def download_plan(catalog, selected, kind, container):
     parts = [_part(selected)]
     expect_audio = selected['has_audio']
     if not expect_audio:
-        audios = [f for f in catalog['formats'] if f['has_audio'] and not f['has_video']]
+        audios = [f for f in policy_formats(catalog) if f['has_audio'] and not f['has_video']]
         if container == 'mp4':
             audios = [f for f in audios if mp4_audio(f)]
             if not audios and any(f['has_audio'] for f in catalog['formats']):
@@ -113,8 +113,15 @@ def _part(format):
     return {'id': format['format_id'], 'size': format.get('filesize') or format.get('filesize_approx')}
 
 
+def policy_formats(catalog):
+    """Apply the default audio policy without removing explicit manual choices."""
+    chosen=set(catalog.get('audio_selection',{}).get('format_ids',[]))
+    return [f for f in catalog['formats'] if not chosen or not f['has_audio'] or f['format_id'] in chosen]
+
+
 def automatic_selection(catalog, kind, container, height=None):
     """Choose an exact, playable combination; never upscale or silently drop sound."""
+    catalog=dict(catalog,formats=policy_formats(catalog))
     for candidate in available_formats(catalog, kind, container, height):
         try:
             return candidate, download_plan(catalog, candidate, kind, container)

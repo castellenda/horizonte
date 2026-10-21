@@ -63,7 +63,7 @@ def playlist_summary(info, url, on_discovery=None, limit=None):
             'extractor': info.get('extractor_key') or info.get('extractor')}
 
 
-def select_playlist_format(catalog, kind, container, height=None, audio_language=None):
+def select_playlist_format(catalog, kind, container, height=None):
     if kind == 'video' and height is not None:
         # This is a maximum per item, never an upscale or permission to exceed it.
         catalog = dict(catalog, formats=[f for f in catalog['formats']

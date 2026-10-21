@@ -1,5 +1,5 @@
 """Controlled extractor metadata, real HTTP, yt-dlp, FFmpeg and final PCM evidence."""
-import json,os,sys,subprocess,threading,traceback
+import json,os,sys,subprocess,threading,traceback,uuid
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from functools import partial
@@ -15,7 +15,7 @@ subprocess.run([ffmpeg,'-nostdin','-v','error','-y','-f','lavfi','-i','color=bla
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self,*a):pass
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(Handler,directory=str(base)));threading.Thread(target=server.serve_forever,daemon=True).start()
-origin=f'http://127.0.0.1:{server.server_port}'
+origin=f'http://127.0.0.1:{server.server_port}';run_id=uuid.uuid4().hex[:8]
 from yt_dlp import YoutubeDL as RealYDL
 from yt_dlp.extractor.common import InfoExtractor
 class TracksIE(InfoExtractor):
@@ -38,14 +38,14 @@ try:
     with patch('yt_dlp.YoutubeDL',YDL):
         for fmt in ('mp4','mkv','mp3','m4a'):
             for lang,hz in [(None,440),('pt-PT',660)]:
-                events=[];job=dict(action='queued_download',url=origin+'/track-case/'+fmt+str(hz),kind='audio' if fmt in ('mp3','m4a') else 'video',container=fmt,height=None,destination=str(base/'outputs'),audio_language=lang)
+                events=[];job=dict(action='queued_download',url=origin+'/track-case/'+fmt+str(hz)+'-'+run_id,kind='audio' if fmt in ('mp3','m4a') else 'video',container=fmt,height=None,destination=str(base/'outputs'),audio_language=lang)
                 with patch('app.worker.emit',side_effect=lambda e,**v:events.append((e,v))):worker.execute(job)
                 result=next(v for e,v in events if e=='complete');path=Path(result['path']);actual=frequency(path);assert abs(actual-hz)<2,(fmt,lang,actual)
                 report['outputs'].append(dict(format=fmt,requested_language=lang,path=str(path),frequency_hz=actual,audio_logs=[v['message'] for e,v in events if e=='log' and v['message'].startswith('Audio selected')]))
                 print(fmt,lang,actual,flush=True)
         for lang,hz in [(None,440),('pt-BR',880)]:
-            media=base/('transcription-'+str(hz));media.mkdir(exist_ok=True);events=[]
-            path,metadata=extract_audio(dict(url=origin+'/track-case/transcript'+str(hz),action='transcribe',audio_language=lang),media,lambda e,**v:events.append((e,v)),lambda:None)
+            media=base/('transcription-'+str(hz)+'-'+run_id);media.mkdir(exist_ok=True);events=[]
+            path,metadata=extract_audio(dict(url=origin+'/track-case/transcript'+str(hz)+'-'+run_id,action='transcribe',audio_language=lang),media,lambda e,**v:events.append((e,v)),lambda:None)
             actual=frequency(path);assert abs(actual-hz)<2,(lang,actual)
             report['outputs'].append(dict(role='transcription',frequency_hz=actual,metadata=metadata,path=str(path)))
     report['passed']=True

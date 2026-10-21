@@ -1,0 +1,2315 @@
+{
+  "version": "0.9.10.3",
+  "technical_checks_passed": true,
+  "unit_summary": {
+    "total": 427,
+    "passed": 425,
+    "skipped": 1,
+    "known_baseline_failures": 1
+  },
+  "checks": {
+    "speaker": {
+      "passed": true,
+      "fixture": true,
+      "anchor_before": 513,
+      "positions": [
+        {
+          "speaker": "speaker_01",
+          "anchor_y": 513,
+          "scroll": 19
+        },
+        {
+          "speaker": "speaker_02",
+          "anchor_y": 513,
+          "scroll": 19
+        },
+        {
+          "speaker": "speaker_01",
+          "anchor_y": 513,
+          "scroll": 19
+        }
+      ],
+      "preserved": [
+        "text",
+        "timestamps",
+        "segment IDs",
+        "selection",
+        "highlight",
+        "group boundaries"
+      ]
+    },
+    "language": {
+      "passed": true,
+      "cases": [
+        {
+          "name": "portuguese",
+          "language": "pt",
+          "diagnostic": {
+            "requested_language": null,
+            "detected_language": "pt",
+            "samples": [
+              {
+                "offset": 0.0,
+                "speech_seconds": 40.95,
+                "language": "pt",
+                "probability": 0.9995
+              },
+              {
+                "offset": 1.55,
+                "speech_seconds": 40.79,
+                "language": "pt",
+                "probability": 0.9995
+              },
+              {
+                "offset": 3.1,
+                "speech_seconds": 41.22,
+                "language": "pt",
+                "probability": 0.999
+              },
+              {
+                "offset": 4.65,
+                "speech_seconds": 41.1,
+                "language": "pt",
+                "probability": 0.9995
+              },
+              {
+                "offset": 6.2,
+                "speech_seconds": 40.18,
+                "language": "pt",
+                "probability": 0.9995
+              }
+            ],
+            "method": "bounded-multi-region-vad-whisper"
+          }
+        },
+        {
+          "name": "instrumental",
+          "language": "pt",
+          "diagnostic": {
+            "requested_language": null,
+            "detected_language": "pt",
+            "samples": [
+              {
+                "offset": 15.3,
+                "speech_seconds": 4.47,
+                "language": "pt",
+                "probability": 0.9995
+              },
+              {
+                "offset": 30.6,
+                "speech_seconds": 18.68,
+                "language": "pt",
+                "probability": 0.9995
+              },
+              {
+                "offset": 45.9,
+                "speech_seconds": 32.51,
+                "language": "pt",
+                "probability": 0.9995
+              },
+              {
+                "offset": 61.2,
+                "speech_seconds": 40.18,
+                "language": "pt",
+                "probability": 0.9995
+              }
+            ],
+            "method": "bounded-multi-region-vad-whisper"
+          }
+        },
+        {
+          "name": "silence",
+          "language": "pt",
+          "diagnostic": {
+            "requested_language": null,
+            "detected_language": "pt",
+            "samples": [
+              {
+                "offset": 15.3,
+                "speech_seconds": 4.89,
+                "language": "pt",
+                "probability": 0.999
+              },
+              {
+                "offset": 30.6,
+                "speech_seconds": 19.19,
+                "language": "pt",
+                "probability": 0.9995
+              },
+              {
+                "offset": 45.9,
+                "speech_seconds": 32.67,
+                "language": "pt",
+                "probability": 0.9995
+              },
+              {
+                "offset": 61.2,
+                "speech_seconds": 40.02,
+                "language": "pt",
+                "probability": 0.9995
+              }
+            ],
+            "method": "bounded-multi-region-vad-whisper"
+          }
+        },
+        {
+          "name": "english",
+          "language": "en",
+          "diagnostic": {
+            "requested_language": null,
+            "detected_language": "en",
+            "samples": [
+              {
+                "offset": 0,
+                "speech_seconds": 19.98,
+                "language": "en",
+                "probability": 0.9751
+              }
+            ],
+            "method": "bounded-multi-region-vad-whisper"
+          }
+        },
+        {
+          "name": "inconclusive",
+          "error": "N\u00e3o foi poss\u00edvel identificar o idioma: fala insuficiente ou inconclusiva. Selecione o idioma no aplicativo e tente novamente."
+        }
+      ],
+      "fixtures": "Synthesized speech and instrumental/silent intros; not the user YouTube video",
+      "device": "cuda",
+      "compute": "float16",
+      "ambiguous_rejected": true
+    },
+    "language_guard": {
+      "passed": true,
+      "cases": [
+        {
+          "name": "english-advanced",
+          "passed": true,
+          "code": 1,
+          "error": "O alinhamento avan\u00e7ado validado est\u00e1 dispon\u00edvel para \u00e1udio em portugu\u00eas. A transcri\u00e7\u00e3o simples continua dispon\u00edvel.",
+          "complete": false
+        },
+        {
+          "name": "silence-error",
+          "passed": true,
+          "code": 1,
+          "error": "N\u00e3o foi poss\u00edvel identificar o idioma: fala insuficiente ou inconclusiva. Selecione o idioma no aplicativo e tente novamente.",
+          "complete": false
+        },
+        {
+          "name": "manual-portuguese",
+          "passed": true,
+          "code": 0,
+          "error": null,
+          "complete": true
+        }
+      ]
+    },
+    "audio_tracks": {
+      "passed": true,
+      "controlled_extractor": true,
+      "real_media": true,
+      "outputs": [
+        {
+          "format": "mp4",
+          "requested_language": null,
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\outputs\\Controlled tracks mp4440 [mp4440].mp4",
+          "frequency_hz": 440.0,
+          "audio_logs": [
+            "Audio selected: {\"format_ids\": [\"v\", \"original\"], \"languages\": [\"en\"]}"
+          ]
+        },
+        {
+          "format": "mp4",
+          "requested_language": "pt-PT",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\outputs\\Controlled tracks mp4660 [mp4660].mp4",
+          "frequency_hz": 660.0,
+          "audio_logs": [
+            "Audio selected: {\"format_ids\": [\"v\", \"ptpt\"], \"languages\": [\"pt-PT\"]}"
+          ]
+        },
+        {
+          "format": "mkv",
+          "requested_language": null,
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\outputs\\Controlled tracks mkv440 [mkv440].mkv",
+          "frequency_hz": 440.0,
+          "audio_logs": [
+            "Audio selected: {\"format_ids\": [\"v\", \"original\"], \"languages\": [\"en\"]}"
+          ]
+        },
+        {
+          "format": "mkv",
+          "requested_language": "pt-PT",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\outputs\\Controlled tracks mkv660 [mkv660].mkv",
+          "frequency_hz": 660.0,
+          "audio_logs": [
+            "Audio selected: {\"format_ids\": [\"v\", \"ptpt\"], \"languages\": [\"pt-PT\"]}"
+          ]
+        },
+        {
+          "format": "mp3",
+          "requested_language": null,
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\outputs\\Controlled tracks mp3440 [mp3440].mp3",
+          "frequency_hz": 440.0,
+          "audio_logs": [
+            "Audio selected: {\"format_ids\": [\"original\"], \"languages\": [\"en\"]}"
+          ]
+        },
+        {
+          "format": "mp3",
+          "requested_language": "pt-PT",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\outputs\\Controlled tracks mp3660 [mp3660].mp3",
+          "frequency_hz": 660.0,
+          "audio_logs": [
+            "Audio selected: {\"format_ids\": [\"ptpt\"], \"languages\": [\"pt-PT\"]}"
+          ]
+        },
+        {
+          "format": "m4a",
+          "requested_language": null,
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\outputs\\Controlled tracks m4a440 [m4a440].m4a",
+          "frequency_hz": 440.0,
+          "audio_logs": [
+            "Audio selected: {\"format_ids\": [\"original\"], \"languages\": [\"en\"]}"
+          ]
+        },
+        {
+          "format": "m4a",
+          "requested_language": "pt-PT",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\outputs\\Controlled tracks m4a660 [m4a660].m4a",
+          "frequency_hz": 660.0,
+          "audio_logs": [
+            "Audio selected: {\"format_ids\": [\"ptpt\"], \"languages\": [\"pt-PT\"]}"
+          ]
+        },
+        {
+          "role": "transcription",
+          "frequency_hz": 440.0,
+          "metadata": {
+            "audio_selection": {
+              "requested_language": null,
+              "media_language": "pt-BR",
+              "reason": "identified-original",
+              "format_ids": [
+                "original"
+              ],
+              "languages": [
+                "en"
+              ]
+            },
+            "title": "Controlled tracks transcript440",
+            "duration": 3,
+            "platform": "Tracks",
+            "thumbnail": null,
+            "selected_audio": {
+              "format_ids": [
+                "original"
+              ],
+              "languages": [
+                "en"
+              ]
+            }
+          },
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\transcription-440\\source.m4a"
+        },
+        {
+          "role": "transcription",
+          "frequency_hz": 880.0,
+          "metadata": {
+            "audio_selection": {
+              "requested_language": "pt-br",
+              "media_language": "pt-BR",
+              "reason": "explicit-language",
+              "format_ids": [
+                "dub"
+              ],
+              "languages": [
+                "pt-BR"
+              ]
+            },
+            "title": "Controlled tracks transcript880",
+            "duration": 3,
+            "platform": "Tracks",
+            "thumbnail": null,
+            "selected_audio": {
+              "format_ids": [
+                "dub"
+              ],
+              "languages": [
+                "pt-BR"
+              ]
+            }
+          },
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\audio-tracks\\transcription-880\\source.m4a"
+        }
+      ]
+    },
+    "formats_and_mix": {
+      "passed": true,
+      "formats": [
+        {
+          "format": "mp4",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\formats-source\\mp4\\master [master].mp4",
+          "streams": [
+            "video",
+            "audio"
+          ],
+          "bytes": 551921
+        },
+        {
+          "format": "mkv",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\formats-source\\mkv\\master [master].mkv",
+          "streams": [
+            "video",
+            "audio"
+          ],
+          "bytes": 531394
+        },
+        {
+          "format": "mp3",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\formats-source\\mp3\\master [master].mp3",
+          "streams": [
+            "audio"
+          ],
+          "bytes": 1028925
+        },
+        {
+          "format": "m4a",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\formats-source\\m4a\\master [master].m4a",
+          "streams": [
+            "audio"
+          ],
+          "bytes": 325724
+        }
+      ],
+      "mix": [
+        {
+          "limit": 10,
+          "enumerated": 10,
+          "unavailable": 1,
+          "verified": 9,
+          "format": "m4a",
+          "manifest": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\formats-source\\state\\playlist-queues\\3d9438c2e91a4c63b84fe4bc5d69c53b.json"
+        },
+        {
+          "limit": 20,
+          "enumerated": 20,
+          "unavailable": 1,
+          "verified": 19,
+          "format": "m4a",
+          "manifest": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\companion-09103\\formats-source\\state\\playlist-queues\\f4efd1f03f2347ad8c28bccc3d56e8b8.json"
+        }
+      ]
+    },
+    "layout": {
+      "passed": true,
+      "visual_fixtures_only": true,
+      "layouts": [
+        {
+          "language": "pt-BR",
+          "state": "before",
+          "context": "video",
+          "height": 320,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "before",
+          "context": "playlist",
+          "height": 357,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "before",
+          "context": "mix",
+          "height": 398,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "download-active",
+          "context": "video",
+          "height": 515,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "download-active",
+          "context": "playlist",
+          "height": 551,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "download-active",
+          "context": "mix",
+          "height": 582,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "download-completed",
+          "context": "video",
+          "height": 556,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "download-completed",
+          "context": "playlist",
+          "height": 593,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "download-completed",
+          "context": "mix",
+          "height": 597,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "transcription-before",
+          "context": "video",
+          "height": 334,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": false,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "transcription-active",
+          "context": "video",
+          "height": 490,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": true,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "pt-BR",
+          "state": "transcription-completed",
+          "context": "video",
+          "height": 570,
+          "width": 380,
+          "buttons": [
+            "copy-transcript",
+            "transcript-open",
+            "transcript-reveal"
+          ],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": true,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "before",
+          "context": "video",
+          "height": 320,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "before",
+          "context": "playlist",
+          "height": 357,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "before",
+          "context": "mix",
+          "height": 398,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "download-active",
+          "context": "video",
+          "height": 515,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "download-active",
+          "context": "playlist",
+          "height": 551,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "download-active",
+          "context": "mix",
+          "height": 582,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "download-completed",
+          "context": "video",
+          "height": 556,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "download-completed",
+          "context": "playlist",
+          "height": 593,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "download-completed",
+          "context": "mix",
+          "height": 597,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "transcription-before",
+          "context": "video",
+          "height": 334,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": false,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "transcription-active",
+          "context": "video",
+          "height": 490,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": true,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "en",
+          "state": "transcription-completed",
+          "context": "video",
+          "height": 570,
+          "width": 380,
+          "buttons": [
+            "copy-transcript",
+            "transcript-open",
+            "transcript-reveal"
+          ],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": true,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "before",
+          "context": "video",
+          "height": 320,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "before",
+          "context": "playlist",
+          "height": 357,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "before",
+          "context": "mix",
+          "height": 398,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "download-active",
+          "context": "video",
+          "height": 515,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "download-active",
+          "context": "playlist",
+          "height": 551,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "download-active",
+          "context": "mix",
+          "height": 582,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "download-completed",
+          "context": "video",
+          "height": 556,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "download-completed",
+          "context": "playlist",
+          "height": 593,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "download-completed",
+          "context": "mix",
+          "height": 597,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "transcription-before",
+          "context": "video",
+          "height": 348,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": false,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "transcription-active",
+          "context": "video",
+          "height": 504,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": true,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "es",
+          "state": "transcription-completed",
+          "context": "video",
+          "height": 584,
+          "width": 380,
+          "buttons": [
+            "copy-transcript",
+            "transcript-open",
+            "transcript-reveal"
+          ],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": true,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "before",
+          "context": "video",
+          "height": 320,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "before",
+          "context": "playlist",
+          "height": 357,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "before",
+          "context": "mix",
+          "height": 398,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": false,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "download-active",
+          "context": "video",
+          "height": 515,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "download-active",
+          "context": "playlist",
+          "height": 551,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "download-active",
+          "context": "mix",
+          "height": 582,
+          "width": 380,
+          "buttons": [
+            "cancel"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "download-completed",
+          "context": "video",
+          "height": 556,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "download-completed",
+          "context": "playlist",
+          "height": 593,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "download-completed",
+          "context": "mix",
+          "height": 597,
+          "width": 380,
+          "buttons": [
+            "play",
+            "reveal",
+            "task-open"
+          ],
+          "equalMain": true,
+          "options": false,
+          "download": true,
+          "task": true,
+          "pending": true,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "transcription-before",
+          "context": "video",
+          "height": 334,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": false,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "transcription-active",
+          "context": "video",
+          "height": 490,
+          "width": 380,
+          "buttons": [],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": true,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        },
+        {
+          "language": "de",
+          "state": "transcription-completed",
+          "context": "video",
+          "height": 570,
+          "width": 380,
+          "buttons": [
+            "copy-transcript",
+            "transcript-open",
+            "transcript-reveal"
+          ],
+          "equalMain": true,
+          "options": true,
+          "download": false,
+          "task": true,
+          "pending": false,
+          "bodyWidth": 380,
+          "rootWidth": 380
+        }
+      ],
+      "navigation_is_read_only": true,
+      "empty_transcription_has_no_download_fallback": true,
+      "context": [
+        {
+          "context": "video",
+          "nav": 64.33333587646484,
+          "heading": 107,
+          "scope": false,
+          "mix": false,
+          "width": 380,
+          "format": true,
+          "background": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        },
+        {
+          "context": "playlist",
+          "nav": 64.33333587646484,
+          "heading": 107,
+          "scope": true,
+          "mix": false,
+          "width": 380,
+          "format": true,
+          "background": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        },
+        {
+          "context": "mix",
+          "nav": 58.333335876464844,
+          "heading": 97,
+          "scope": true,
+          "mix": true,
+          "width": 380,
+          "format": true,
+          "background": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        }
+      ],
+      "format_picker": {
+        "passed": true,
+        "keyboard": true,
+        "escape": true,
+        "outside": true,
+        "focus": true,
+        "formats": 4,
+        "overlay": {
+          "top": 310.5625,
+          "bottom": 443.8958435058594,
+          "left": 192,
+          "right": 370,
+          "height": 597,
+          "expanded": "true"
+        }
+      },
+      "manual_source_persisted": true,
+      "small_window": {
+        "content": 574,
+        "viewport": 300,
+        "overflow": "visible"
+      }
+    },
+    "compiled_integration": {
+      "passed": true,
+      "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "version": "0.9.10.3",
+      "qa_host": "com.horizonte.downloader.qa091003",
+      "production_host_unchanged": true,
+      "checks": {
+        "popup_does_not_launch": true,
+        "transcription_then_download_and_failure_independent": true,
+        "popup_closed_before_ack_and_reopened_same_task": true,
+        "manual_draft_survives_reopen": true,
+        "independent_progress": {
+          "download": {
+            "id": "bca71ba85c094911a1d5189322e2637d",
+            "title": "brave-real-held",
+            "state": "downloading",
+            "percent": 2.8234463692244347,
+            "format": "MP4",
+            "resolution": null,
+            "size_bytes": null,
+            "available": false,
+            "missing": false,
+            "actions": [
+              "cancel",
+              "task_open"
+            ]
+          },
+          "transcription": {
+            "id": "f4ef6faf4fd84d97a0465911c7ab758b",
+            "kind": "transcription",
+            "title": "",
+            "state": "starting",
+            "stage": "preparing",
+            "percent": null,
+            "error": null,
+            "available": false,
+            "format": "TXT \u00b7 SRT",
+            "thumbnail": "",
+            "speakers": true,
+            "timecodes": true,
+            "actions": []
+          },
+          "download_pid": 41484,
+          "transcription_pid": 68036
+        },
+        "download_then_transcription_completion_independent": true,
+        "transcription_failure_download_survives": true,
+        "actual_clipboard": {
+          "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff",
+          "characters": 280664
+        },
+        "large_unicode_copy_restored_original": true,
+        "download_actions": true,
+        "language_guard": true,
+        "playlist_and_mix_regression": true,
+        "cold_copy_no_reprocessing": true,
+        "open_correct_project": true,
+        "shell_actions_skipped": true
+      },
+      "toolbar_popup": false,
+      "formats": [
+        {
+          "format": "mp4",
+          "id": "cb96cd8943884b9786375171349500d0",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\qa-state\\exports\\master [master].mp4",
+          "types": [
+            "video",
+            "audio"
+          ]
+        },
+        {
+          "format": "mkv",
+          "id": "531c229c98c74055963c75a8cb1915a7",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\qa-state\\exports\\master [master].mkv",
+          "types": [
+            "video",
+            "audio"
+          ]
+        },
+        {
+          "format": "mp3",
+          "id": "c7eac8cc9e2f45ea89b5688174e627e6",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\qa-state\\exports\\master [master].mp3",
+          "types": [
+            "audio"
+          ]
+        },
+        {
+          "format": "m4a",
+          "id": "5fc71c55a353441eb622674a4f8d797c",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\qa-state\\exports\\master [master].m4a",
+          "types": [
+            "audio"
+          ]
+        }
+      ],
+      "copy_diagnostic": {
+        "chunks": [
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 0,
+            "next": 6000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 6000,
+            "next": 12000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 12000,
+            "next": 18000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 18000,
+            "next": 24000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 24000,
+            "next": 30000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 30000,
+            "next": 36000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 36000,
+            "next": 42000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 42000,
+            "next": 48000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 48000,
+            "next": 54000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 54000,
+            "next": 60000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 60000,
+            "next": 66000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 66000,
+            "next": 72000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 72000,
+            "next": 78000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 78000,
+            "next": 84000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 84000,
+            "next": 90000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 90000,
+            "next": 96000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 96000,
+            "next": 102000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 102000,
+            "next": 108000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 108000,
+            "next": 114000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 114000,
+            "next": 120000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 120000,
+            "next": 126000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 126000,
+            "next": 132000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 132000,
+            "next": 138000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 138000,
+            "next": 144000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 144000,
+            "next": 150000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 150000,
+            "next": 156000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 156000,
+            "next": 162000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 162000,
+            "next": 168000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 168000,
+            "next": 174000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 174000,
+            "next": 180000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 180000,
+            "next": 186000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 186000,
+            "next": 192000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 192000,
+            "next": 198000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 198000,
+            "next": 204000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 204000,
+            "next": 210000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 210000,
+            "next": 216000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 216000,
+            "next": 222000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 222000,
+            "next": 228000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 228000,
+            "next": 234000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 234000,
+            "next": 240000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 240000,
+            "next": 246000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 246000,
+            "next": 252000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 252000,
+            "next": 258000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 258000,
+            "next": 264000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 264000,
+            "next": 270000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 270000,
+            "next": 276000,
+            "length": 6000,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          },
+          {
+            "ok": true,
+            "code": "TRANSCRIPT_TEXT",
+            "total": 280664,
+            "cursor": 276000,
+            "next": null,
+            "length": 4664,
+            "sha256": "02cc1d0f6f73252656faa28291bca29cb0dba8cb8d8e508a404713076b8eafff"
+          }
+        ],
+        "writes": [
+          {
+            "ok": true,
+            "length": 280664
+          }
+        ]
+      },
+      "youtube_scope": [
+        "https://www.youtube.com/watch?v=abcdefghijk",
+        "https://www.youtube.com/watch?v=abcdefghijk",
+        "https://www.youtube.com/playlist?list=PL123"
+      ],
+      "mix_transport": [
+        {
+          "count": 10,
+          "id": "63a718ce963a45589a10d565b77a9efd"
+        },
+        {
+          "count": 20,
+          "id": "f4f70e770c3741c2bf39be75ea962f7b"
+        },
+        {
+          "count": 50,
+          "id": "8d8bc271160444419c4a36456395d1ca"
+        },
+        {
+          "count": 100,
+          "id": "4823589843f547699a439385493a544b"
+        }
+      ],
+      "main_pid": 67268,
+      "transcription_ids": [
+        "9d678b1e5f76492b8e280a029057f955",
+        "f4ef6faf4fd84d97a0465911c7ab758b",
+        "90f97692d037477bad6a502e4e22545b"
+      ],
+      "history": 8,
+      "local_http_requests": 72,
+      "scope": "Actual popup document DOM (not physical toolbar) -> real native host -> compiled main -> actual download/ASR/alignment/diarization. Local owned media, separate profile and QA namespace. No public extraction.",
+      "test_arguments": [
+        "--no-shell-actions",
+        "--large-copy"
+      ]
+    },
+    "compiled_formats": {
+      "passed": true,
+      "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "version": "0.9.10.3",
+      "qa_host": "com.horizonte.downloader.qa091003",
+      "production_host_unchanged": true,
+      "checks": {},
+      "toolbar_popup": false,
+      "formats": [
+        {
+          "id": "73ab4e3af8d24e6fb17c58d11eb36ea1",
+          "format": "mp4",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\qa-state\\exports\\case-mp4 [case-mp4].mp4",
+          "types": [
+            "video",
+            "audio"
+          ]
+        },
+        {
+          "id": "aaf2affb98cd4ab3b2d2f8d6e0b2039a",
+          "format": "mkv",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\qa-state\\exports\\case-mkv [case-mkv].mkv",
+          "types": [
+            "video",
+            "audio"
+          ]
+        },
+        {
+          "id": "6d81693f588e414c98c053a751a73897",
+          "format": "mp3",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\qa-state\\exports\\case-mp3 [case-mp3].mp3",
+          "types": [
+            "audio"
+          ]
+        },
+        {
+          "id": "867bc3627d5648f5977b600fa169202e",
+          "format": "m4a",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\qa-state\\exports\\case-m4a [case-m4a].m4a",
+          "types": [
+            "audio"
+          ]
+        }
+      ],
+      "scope": "Real custom format picker -> real host/IPC/compiled worker -> local HLS -> final media verification, distinct fixture media IDs"
+    },
+    "compiled_review": {
+      "passed": true,
+      "frozen": true,
+      "executable": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.10.3\\HorizonteDownloader-0.9.10.3.exe",
+      "pcm": [
+        {
+          "start": 300,
+          "end": 300.25,
+          "begin": 300.0,
+          "duration": 0.25,
+          "sha256": "a873e5cfc2564a085f73f5bab3585471595687dd9a26bc37d294e8a7a91a4133"
+        },
+        {
+          "start": 300.25,
+          "end": 312.25,
+          "begin": 300.25,
+          "duration": 12.0,
+          "sha256": "f7fcf70afa96f85111ed13247362586017a37b1c639cc56d3c00c3566670587f"
+        },
+        {
+          "start": 310.2,
+          "end": 311.3,
+          "begin": 310.2,
+          "duration": 1.1,
+          "sha256": "5bfe4a03f3403cafddcf3b5d20ea40422518f7becf124693eb82cdd87a29d8e1"
+        },
+        {
+          "start": 319,
+          "end": 320,
+          "begin": 319.0,
+          "duration": 1.0,
+          "sha256": "7da0d4d8d909e9fb315d3c1767de41a290dd2d789506e0e123bb62141ca4dc5a"
+        }
+      ],
+      "native": [
+        {
+          "interval": [
+            300.25,
+            312.25
+          ],
+          "initial_ms": 90,
+          "paused_ms": 102,
+          "final_ms": 12000,
+          "stop_error_ms": 0
+        },
+        {
+          "interval": [
+            300,
+            300.25
+          ],
+          "final_ms": 250
+        },
+        {
+          "interval": [
+            310.2,
+            311.3
+          ],
+          "final_ms": 1100
+        },
+        {
+          "interval": [
+            319,
+            320
+          ],
+          "final_ms": 1000
+        }
+      ],
+      "screens": [
+        {
+          "language": "pt_BR",
+          "width": 1672,
+          "mode": "three",
+          "status_height": 112,
+          "input_scroll": 0,
+          "review_scroll": 0,
+          "outer_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 1448,
+          "mode": "three",
+          "status_height": 112,
+          "input_scroll": 0,
+          "review_scroll": 0,
+          "outer_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 1100,
+          "mode": "two",
+          "status_height": 112,
+          "input_scroll": 69,
+          "review_scroll": 416,
+          "outer_scroll": 0
+        },
+        {
+          "language": "pt_BR",
+          "width": 850,
+          "mode": "stack",
+          "status_height": 112,
+          "input_scroll": 301,
+          "review_scroll": 152,
+          "outer_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1672,
+          "mode": "three",
+          "status_height": 112,
+          "input_scroll": 0,
+          "review_scroll": 0,
+          "outer_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1448,
+          "mode": "three",
+          "status_height": 112,
+          "input_scroll": 0,
+          "review_scroll": 0,
+          "outer_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 1100,
+          "mode": "two",
+          "status_height": 112,
+          "input_scroll": 69,
+          "review_scroll": 416,
+          "outer_scroll": 0
+        },
+        {
+          "language": "en",
+          "width": 850,
+          "mode": "stack",
+          "status_height": 125,
+          "input_scroll": 301,
+          "review_scroll": 152,
+          "outer_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1672,
+          "mode": "three",
+          "status_height": 112,
+          "input_scroll": 0,
+          "review_scroll": 0,
+          "outer_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1448,
+          "mode": "three",
+          "status_height": 112,
+          "input_scroll": 0,
+          "review_scroll": 0,
+          "outer_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 1100,
+          "mode": "two",
+          "status_height": 112,
+          "input_scroll": 69,
+          "review_scroll": 416,
+          "outer_scroll": 0
+        },
+        {
+          "language": "es",
+          "width": 850,
+          "mode": "stack",
+          "status_height": 112,
+          "input_scroll": 301,
+          "review_scroll": 152,
+          "outer_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1672,
+          "mode": "three",
+          "status_height": 112,
+          "input_scroll": 0,
+          "review_scroll": 0,
+          "outer_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1448,
+          "mode": "three",
+          "status_height": 112,
+          "input_scroll": 0,
+          "review_scroll": 0,
+          "outer_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 1100,
+          "mode": "two",
+          "status_height": 112,
+          "input_scroll": 69,
+          "review_scroll": 416,
+          "outer_scroll": 0
+        },
+        {
+          "language": "de",
+          "width": 850,
+          "mode": "stack",
+          "status_height": 113,
+          "input_scroll": 301,
+          "review_scroll": 152,
+          "outer_scroll": 0
+        }
+      ],
+      "optional_context_continuous_waveform_seek": true,
+      "exact_ranges_save_reopen_exports_undo_project_binding": true,
+      "ux0983_native_click_drag_pause_resume_clock_offset_context": {
+        "seek_target_ms": 7215,
+        "native_position_ms": 7276,
+        "paused_drift_limit_ms": 5
+      },
+      "ux0984_separate_timecode_neutral_unknown_overlap_no_redundant_controls": true,
+      "ux0983_explicit_assignment_names_exports_undo_overlap_scoped": true,
+      "ux0983_four_languages_three_windows_switches_timecode_neutral_panel": true,
+      "speed0985": {
+        "playback": [
+          {
+            "rate": 1.0,
+            "wall_seconds": 10.186999999976251,
+            "original_seconds": 10,
+            "pcm_seconds": 10.0,
+            "pitch_hz": 220.0
+          },
+          {
+            "rate": 1.5,
+            "wall_seconds": 6.796999999962281,
+            "original_seconds": 10,
+            "pcm_seconds": 6.6680625,
+            "pitch_hz": 220.00393667575852
+          },
+          {
+            "rate": 2.0,
+            "wall_seconds": 5.202999999979511,
+            "original_seconds": 10,
+            "pcm_seconds": 5.009875,
+            "pitch_hz": 219.96556800319368
+          }
+        ],
+        "context": [
+          {
+            "rate": 1.0,
+            "wall_seconds": 6.172000000020489,
+            "original_interval": [
+              302,
+              308
+            ]
+          },
+          {
+            "rate": 1.5,
+            "wall_seconds": 4.203000000037719,
+            "original_interval": [
+              302,
+              308
+            ]
+          },
+          {
+            "rate": 2.0,
+            "wall_seconds": 3.1560000000172295,
+            "original_interval": [
+              302,
+              308
+            ]
+          }
+        ],
+        "transitions": {
+          "before_change_ms": 1867,
+          "half_second_source_advance_ms": 968,
+          "paused_source_ms": 2870
+        },
+        "mci_direct_speed": "O driver n\u00e3o reconhece o par\u00e2metro especificado.",
+        "cancel_pending_tempo_releases_media": true,
+        "session_retention_cleanup_seek_pitch_and_controls": true
+      },
+      "compact_tabs_preserve_project_and_widgets": true,
+      "missing_media_disabled": true
+    },
+    "native_brave": {
+      "passed": true,
+      "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "version": "0.9.10.3",
+      "qa_host": "com.horizonte.downloader.qa091003",
+      "production_host_unchanged": true,
+      "checks": {},
+      "toolbar_popup": false,
+      "contexts": [
+        {
+          "context": "video",
+          "innerWidth": 380,
+          "innerHeight": 520,
+          "bodyWidth": 380,
+          "rootWidth": 380,
+          "scrollWidth": 380,
+          "scrollHeight": 520,
+          "nav": 64.33333587646484,
+          "heading": 107,
+          "rootBackground": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        },
+        {
+          "context": "playlist",
+          "innerWidth": 380,
+          "innerHeight": 575,
+          "bodyWidth": 380,
+          "rootWidth": 380,
+          "scrollWidth": 380,
+          "scrollHeight": 576,
+          "nav": 64.33333587646484,
+          "heading": 107,
+          "rootBackground": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        },
+        {
+          "context": "mix",
+          "innerWidth": 380,
+          "innerHeight": 579,
+          "bodyWidth": 380,
+          "rootWidth": 380,
+          "scrollWidth": 380,
+          "scrollHeight": 580,
+          "nav": 58.333335876464844,
+          "heading": 97,
+          "rootBackground": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        },
+        {
+          "context": "transcription",
+          "innerWidth": 380,
+          "innerHeight": 533,
+          "bodyWidth": 380,
+          "rootWidth": 380,
+          "scrollWidth": 380,
+          "scrollHeight": 534,
+          "nav": 64.33333587646484,
+          "heading": 107,
+          "rootBackground": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        }
+      ],
+      "programmatic_native_popup": true
+    },
+    "native_edge": {
+      "passed": true,
+      "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "version": "0.9.10.3",
+      "qa_host": "com.horizonte.downloader.qa091003",
+      "production_host_unchanged": true,
+      "checks": {},
+      "toolbar_popup": false,
+      "contexts": [
+        {
+          "context": "video",
+          "innerWidth": 380,
+          "innerHeight": 520,
+          "bodyWidth": 380,
+          "rootWidth": 380,
+          "scrollWidth": 380,
+          "scrollHeight": 520,
+          "nav": 64.33333587646484,
+          "heading": 107,
+          "rootBackground": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        },
+        {
+          "context": "playlist",
+          "innerWidth": 380,
+          "innerHeight": 575,
+          "bodyWidth": 380,
+          "rootWidth": 380,
+          "scrollWidth": 380,
+          "scrollHeight": 576,
+          "nav": 64.33333587646484,
+          "heading": 107,
+          "rootBackground": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        },
+        {
+          "context": "mix",
+          "innerWidth": 380,
+          "innerHeight": 579,
+          "bodyWidth": 380,
+          "rootWidth": 380,
+          "scrollWidth": 380,
+          "scrollHeight": 580,
+          "nav": 58.333335876464844,
+          "heading": 97,
+          "rootBackground": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        },
+        {
+          "context": "transcription",
+          "innerWidth": 380,
+          "innerHeight": 533,
+          "bodyWidth": 380,
+          "rootWidth": 380,
+          "scrollWidth": 380,
+          "scrollHeight": 534,
+          "nav": 64.33333587646484,
+          "heading": 107,
+          "rootBackground": "rgb(12, 23, 32)",
+          "colorScheme": "dark"
+        }
+      ],
+      "programmatic_native_popup": true
+    }
+  },
+  "limitations": [
+    "Known preexisting ring pixel assertion",
+    "Chrome/physical toolbar gestures not tested",
+    "Exact user The Last of Us audio not reproduced; public YouTube/Mix not extracted",
+    "Shell media player/folder actions skipped in this integration run",
+    "Six historical portable artifact references already absent",
+    "Generic fixture identical media ID can reuse output basename across formats; retested with distinct media IDs"
+  ]
+}

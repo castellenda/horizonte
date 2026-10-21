@@ -1,6 +1,6 @@
 import os,json,subprocess,sys,re,time
 from pathlib import Path
-root=Path(__file__).resolve().parents[1];out=root/'data/companion-09103/unit-files';out.mkdir(parents=True,exist_ok=True)
+root=Path(__file__).resolve().parents[1];out=root/'data/companion-09103/unit-files-final';out.mkdir(parents=True,exist_ok=True)
 env=dict(os.environ,QT_QPA_PLATFORM='windows',QT_SCALE_FACTOR='1');rows=[]
 for p in sorted((root/'tests').glob('test_*.py')):
  start=time.monotonic()

@@ -83,3 +83,9 @@ body[data-compact="mix"] #task{margin-top:5px}
 body[data-compact="mix"] .task-line{margin-top:4px}
 body[data-compact="mix"] #progress-row{margin-top:6px}
 body[data-compact="mix"] #task-actions{margin-top:5px}
+body[data-compact="mix"] #download-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);column-gap:8px;align-items:center}
+body[data-compact="mix"] #scope,body[data-compact="mix"] #source-hint{grid-column:1/-1}
+body[data-compact="mix"] #mix-count-row,body[data-compact="mix"] .select-row{gap:4px}
+body[data-compact="mix"] #mix-count{width:78px;padding-left:4px;padding-right:4px}
+body[data-compact="playlist"] #task-actions{grid-template-columns:1fr 1fr}
+body[data-compact="playlist"] #play,body[data-compact="playlist"] #cancel{grid-column:1/-1}

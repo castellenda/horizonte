@@ -11,6 +11,19 @@ def media():
         dict(format_id='ptpt',vcodec='none',acodec='aac',language='pt-PT')])
 
 class AudioPolicy(unittest.TestCase):
+    def test_manual_alternative_remains_available_while_automatic_prefers_original(self):
+        from app.catalog import summarize,automatic_selection,available_formats,download_plan
+        info=media()
+        for f in info['formats']:
+            f.update(url='https://example.invalid/'+f['format_id'],ext='m4a' if f['vcodec']=='none' else 'mp4')
+        catalog=summarize(info);choices=available_formats(catalog,'audio','m4a')
+        dubbed=next(f for f in choices if f['format_id']=='dub')
+        self.assertEqual(download_plan(catalog,dubbed,'audio','m4a')['format'],'dub')
+        self.assertIn(automatic_selection(catalog,'audio','m4a')[0]['format_id'],('original','original-low'))
+        video=next(f for f in catalog['formats'] if f['format_id']=='video')
+        self.assertNotIn('dub',download_plan(catalog,video,'video','mkv')['format'])
+        explicit=summarize(info,'pt-PT')
+        self.assertEqual(automatic_selection(explicit,'audio','m4a')[0]['format_id'],'ptpt')
     def test_original_qualities_and_video_preserved_without_mutation(self):
         info=media();before=copy.deepcopy(info);selected,diag=choose_context(info)
         self.assertEqual([f['format_id'] for f in selected['formats']],['video','original','original-low'])
