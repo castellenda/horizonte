@@ -1,0 +1,22 @@
+{
+  "missing": {
+    "dist/HorizonteDownloader-0.9.8.3/Abrir Horizonte 0.9.8.3.cmd": "3ad45dbed5dbe0497040b626c1b319769ebd677f3aacfaffc5188933821439d2",
+    "dist/HorizonteDownloader-0.9.8.3/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.8.3/HorizonteDownloader-0.9.8.3.exe.sha256": "1d62771dab9291f85f5aaa361b51bec9f057ed0c4d889f5dcf0f10883991c529",
+    "dist/HorizonteDownloader-0.9.8.3/LEIA-ME-0.9.8.3.txt": "1991ab69fe1f72245b1a169d06e471b4747bc81897e8cd3381fb1c0a332d1db2",
+    "dist/HorizonteDownloader-0.9.8.3/HorizonteDownloader-0.9.8.3.exe": "17f1522200f38096989d9468049b7300d8261c0889df5d255bc9ec54f5ae4d95",
+    "dist/HorizonteDownloader-0.9.8.4/Abrir Horizonte 0.9.8.4.cmd": "50607b5e51a4441e26e5d8cb8ea7ce327c7d65ea48e2665d84e4f121c1920c42",
+    "dist/HorizonteDownloader-0.9.8.4/advanced-runtime.json": "4e0f742cff3f33704ae527e266778d854de3ef14b53ff014daf7e3f2a9a551aa",
+    "dist/HorizonteDownloader-0.9.8.4/HorizonteDownloader-0.9.8.4.exe.sha256": "f670e00efb44e76395bfcb92d73ab971186e9ceefe8f2169bee93183d8759351",
+    "dist/HorizonteDownloader-0.9.8.4/LEIA-ME-0.9.8.4.txt": "1211a863b41266e5808d2d30847057e6dc6376ff8d9ddd9c7beca7761b379bb8",
+    "dist/HorizonteDownloader-0.9.8.4/HorizonteDownloader-0.9.8.4.exe": "f10455588bd32e176dcea743540b5ac3ad9290d21b1c028e57c85708351c1225"
+  },
+  "runtime_manifest": {
+    "path": "dist/HorizonteDownloader-0.9.9.1/companion/com.horizonte.downloader.qa.json",
+    "historical_sha256": "dcced90aac00cf5fd03fe0d082c1d3ceeca331f2184ed917e3d7a14cc8168e5f",
+    "current_sha256": "3c971b93c2520a191b24f9d8797e9848063c619e9e436e2e27cf9182e658ab07",
+    "observed_description": "Horizonte Downloader Companion",
+    "identity_path_origins_unchanged": true,
+    "note": "Current content matches the compiled registration template. Historical fingerprint preserved; prior manifest not modified by this task."
+  }
+}

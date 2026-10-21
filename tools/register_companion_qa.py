@@ -40,7 +40,7 @@ def main():
     report={'applied':args.apply,'application':str(application),'qa_manifest':str(manifest),
             'writes':[{'key':key,'view':view,'before':read(key,view),'after':str(manifest)} for key,view in entries]}
     if args.apply:
-        manifest.write_text(json.dumps(dict(name=qa_name,description='Horizonte Downloader Companion QA',path=str(host),type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/']),indent=2),encoding='utf-8')
+        manifest.write_text(json.dumps(dict(name=qa_name,description='Horizonte Downloader Companion',path=str(host),type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/']),indent=2),encoding='utf-8')
         for key,view in entries:
             assert key.endswith('\\'+qa_name)
             with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,key,0,winreg.KEY_WRITE|view) as handle:

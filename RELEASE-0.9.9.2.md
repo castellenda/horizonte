@@ -14,7 +14,7 @@ O campo permite colar/editar. Atualizações de aba/navegação e consulta peri�
 
 ## Isolamento e distribuição
 
-O único novo registro usa **com.horizonte.downloader.qa0992**, validado por allowlist QA. Foram verificadas ambas as visões HKCU nos três navegadores. As chaves de produção e `.qa` da 0.9.9.1 continuaram idênticas, com seus manifestos e artefatos preservados. A extensão conserva o ID `mngcnjnknimoicjclmkmmkphgekjpepb`; testar versões com o mesmo ID em perfis separados.
+O único novo registro usa **com.horizonte.downloader.qa0992**, validado por allowlist QA. Foram verificadas ambas as visões HKCU nos três navegadores. As chaves de produção e `.qa` da 0.9.9.1 continuaram idênticas, sem alterar os arquivos anteriores neste trabalho. A extensão conserva o ID `mngcnjnknimoicjclmkmmkphgekjpepb`; testar versões com o mesmo ID em perfis separados.
 
 Host: `C:\Users\phcbr\.codex\.chatgpt-projects\g-p-6ad214a114a0819185dfaec94162adb7\4k-downloader-0.7\dist\HorizonteDownloader-0.9.9.2\companion\HorizonteCompanionHost.exe`
 
@@ -88,3 +88,7 @@ tools/build_companion.py
 tools/register_companion_qa.py
 
 Novos: companion/extension/source.js e ferramentas locais de teste/preview, RELEASE-0.9.9.2.md e checkpoints/v0.9.9.2. Modificações fora do Companion limitam-se a versionamento, escolha do namespace QA e empacotamento; worker, playlists, fila, player e transcrição não foram alterados.
+
+## Auditoria final de referências históricas
+
+A verificação completa encontrou dez referências da 0.9.8.3/0.9.8.4 ausentes no disco. Não houve exclusão nem reconstrução por esta tarefa; os hashes originais foram preservados em unavailable_historical_artifacts e no registro historical-artifact-audit.json. O manifesto da QA 0.9.9.1 também difere do hash anterior apenas no texto descritivo observado: o conteúdo atual corresponde ao formato de registro do host compilado, com nome, caminho e ID autorizado corretos. O manifesto antigo não foi editado por esta tarefa. A divergência de auditoria não foi tratada como falha do novo Companion nem como autorização para modificar a instalação estável. A 0.9.8.5 e o EXE 0.9.9.1 passaram na comparação por hash. Checkpoint final v0.9.9.2-final preserva também v0.9.9.2-candidate, sem mover tags nem recompilar o binário.
