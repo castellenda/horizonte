@@ -1,3 +1,5 @@
+Auditoria final: tag v0.9.10.2-audited-candidate. Fontes/candidata/0.9.10.1 verificadas; auditoria histórica global encontra 6 referências antigas ausentes. Não alegar auditoria histórica completa, remover hashes esperados ou reconstruir/restaurar versões sem novo escopo.
+
 # 0.9.10.2 — downloads contextuais do Companion
 
 Pedido atual: navegação fixa no topo, rascunho persistido, formato por tarefa MP4/MKV/MP3/M4A, playlist tradicional e Mix com limite 10/20/50/100. Reutilizar worker/fila/FFmpeg. Escopo/limite validado no protocolo e persistido por tarefa; enumeração lazy limitada e ciclos interrompidos. Transcrever preservado. Base v0.9.10.1-candidate em v0.9.10.2-prechange. Candidata usa .qa091002 próprio; não alterar hosts anteriores. Candidata compilada uma vez; formatos reais, Mix controlado e concorrência passaram. Popups nativos Brave/Edge validados, Chrome/gestos físicos pendentes. 414 casos: 412 pass, 1 skip, falha do anel preexistente no baseline. Não reutilizar versão entregue; fila limpa e testes arquivados. Sem instalação/modelos novos. Ler RELEASE-0.9.10.2.md.

@@ -39,5 +39,10 @@
     "New public YouTube extraction not run; local/controlled media used",
     "Preexisting ring pixel-centering test has identical failure on 0.9.10.1"
   ],
-  "sha256": "ab1063fe1bce89ef0ea4b7c64513b2c959ad82611ec20a09bd440fd7cc7e480e"
+  "sha256": "ab1063fe1bce89ef0ea4b7c64513b2c959ad82611ec20a09bd440fd7cc7e480e",
+  "artifact_audit": {
+    "current_and_previous_09101_verified": true,
+    "historical_missing_references": 6,
+    "complete_historical_audit_passed": false
+  }
 }

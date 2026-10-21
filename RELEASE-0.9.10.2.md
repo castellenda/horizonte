@@ -74,10 +74,16 @@ Pendente Chrome: não carregou automaticamente a extensão sem compactação no 
 
 ## Artefatos, arquivos e checkpoint
 
-Uma compilação do app e uma do host. SHA-256 do EXE: **ab1063fe1bce89ef0ea4b7c64513b2c959ad82611ec20a09bd440fd7cc7e480e**. Fontes do manifesto compilado foram conferidas após os testes; nenhuma alteração posterior de código de produção. Todas as versões anteriores foram preservadas.
+Uma compilação do app e uma do host. SHA-256 do EXE: **ab1063fe1bce89ef0ea4b7c64513b2c959ad82611ec20a09bd440fd7cc7e480e**. Fontes do manifesto compilado foram conferidas após os testes; nenhuma alteração posterior de código de produção. A 0.9.10.1 e a nova candidata passaram na conferência de hashes; nenhum pacote anterior foi sobrescrito por esta atualização.
 
 Alterados: popup.html/css/js, source.js, messages.js e background.js; campos aditivos em companion/protocol.py; política na app/companion_bridge.py; encaminhamento na queue_view.py; limite em worker.py/playlists.py; preservação de limite no retry e apresentação de áudio em companion_tasks.py. Identificação nova nos arquivos de versão da GUI/host/extensão. Suporte: scripts de build/registro QA, testes e documentação. [Lista completa](checkpoints/v0.9.10.2/changed-files.json).
 
-Checkpoints: v0.9.10.2-prechange, v0.9.10.2-context-source, v0.9.10.2-prebuild e final v0.9.10.2-candidate. Não reutilizar esse número em outra entrega.
+Checkpoints: v0.9.10.2-prechange, v0.9.10.2-context-source, v0.9.10.2-prebuild v0.9.10.2-candidate e auditoria final v0.9.10.2-audited-candidate. Não reutilizar esse número em outra entrega.
 
 Fila entregue limpa. Registros/projetos de teste arquivados em qa-state-validation-20261021; exportações retidas em qa-state/exports. Destinos iniciais: Downloads/Horizonte Downloader QA 0.9.10.2 e subpasta Transcrições. Não foi alterado o perfil pessoal do Brave.
+
+## Observação da auditoria histórica
+
+A verificação global encontrou seis referências antigas ausentes: cinco arquivos da pasta portátil dist/HorizonteDownloader-0.9.8.5 (launcher, advanced-runtime.json, checksum, LEIA-ME e EXE) e o EXE portátil dist/HorizonteDownloader-0.9.9. A causa e o momento da ausência não foram estabelecidos. Esta atualização não executou exclusão ou sobrescrita dessas versões. Os hashes esperados continuam no checkpoint, sem ocultar a pendência. Isso não demonstra que uma instalação separada em Programs esteja ausente.
+
+A 0.9.10.1 preservada e todos os artefatos atuais foram verificados separadamente. As fontes do checkpoint também foram conferidas. Portanto, a candidata tem seus arquivos verificados, mas a auditoria de todo o histórico permanece parcial. Ver artifact-audit.json e historical-artifact-check.json em checkpoints/v0.9.10.2.

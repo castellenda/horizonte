@@ -1,3 +1,5 @@
+Auditoria 0.9.10.2: candidata e 0.9.10.1 verificadas; seis referências portáteis antigas 0.9.8.5/0.9.9 ausentes, sem causa estabelecida. Não remover seus hashes esperados. Tag final v0.9.10.2-audited-candidate; ver RELEASE-0.9.10.2.md.
+
 # 0.9.10.2 — candidata de teste concluída
 
 Companion contextual: navegação fixa no topo, fonte manual persistida, MP4/MKV/MP3/M4A por tarefa e Mix limitado 10/20/50/100. Percurso compilado Brave, formatos reais, Mixes controlados e concorrência passaram. Popups nativos Brave/Edge validados; Chrome/gestos físicos/extração pública nova pendentes. Suíte 414: 412 pass, 1 skip, 1 teste antigo do anel falha também no baseline. Uma compilação app/host, .qa091002 próprio, anteriores preservados. Fila limpa, testes arquivados. Ler RELEASE-0.9.10.2.md; sem aprovação humana.
