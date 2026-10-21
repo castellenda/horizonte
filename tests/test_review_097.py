@@ -34,7 +34,7 @@ class UX097(unittest.TestCase):
         cursor=p.preview.textCursor();cursor.setPosition(span['start']);cursor.setPosition(span['start']+2,QTextCursor.MoveMode.KeepAnchor);p.preview.setTextCursor(cursor)
         self.assertFalse(p.active_range['precise']);self.assertFalse(p.listen_button.isEnabled());self.assertFalse(p.review_player.selection_playable)
         p.listen_selected();self.assertFalse(p.review_player.playing)
-        p.full_range_button.click();self.assertTrue(p.review_player.selection_playable);self.assertTrue(p.listen_button.isEnabled())
+        cursor=p.preview.textCursor();cursor.clearSelection();cursor.setPosition(p.review_headers[0]['start']+1);p.preview.setTextCursor(cursor);self.assertTrue(p.review_player.selection_playable);self.assertTrue(p.listen_button.isEnabled())
         self.assertIsNone(p.active_range)
 
     def test_old_clip_cannot_be_played_after_a_new_selection(self):

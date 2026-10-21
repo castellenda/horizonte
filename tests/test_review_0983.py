@@ -47,8 +47,8 @@ class Refinements0983(base.SelectionUI):
             target=Path(self.temp.name)/('assigned.'+kind);data.export(p.project,target,kind);self.assertIn('João',target.read_text(encoding='utf-8'))
         p.undo_review();self.assertNotIn('4',p.project['edits']['assignments']);self.assertEqual(p.project['document'],original)
         p.focus_identifiers(['4']);p.assignment_buttons['speaker_02'].click();p.assignment_apply.click();self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})
-        p.assignment_buttons[None].click();self.assertTrue(p.assignment_apply.isEnabled());p.assignment_apply.click()
-        self.assertIsNone(p.project['edits']['assignments']['4']);self.assertNotIn('6',p.project['edits']['assignments']);self.assertTrue(rows[3]['overlap'])
+        self.assertNotIn(None,p.assignment_buttons);p.undo_review()
+        self.assertNotIn('4',p.project['edits']['assignments']);self.assertNotIn('6',p.project['edits']['assignments']);self.assertTrue(rows[3]['overlap'])
 
     def test_partial_words_never_relabel_unselected_remainder(self):
         p=self.load();s=p.review_spans[0];a=s['start']+ranges.units('🙂 ');self.select(p,a,a+4)
@@ -56,7 +56,7 @@ class Refinements0983(base.SelectionUI):
         self.assertFalse(p.assignment_apply.isEnabled());self.assertIsNone(p.assignment_state)
         p.assignment_apply.click();self.assertEqual(p.project,before)
         self.assertIn('00:05:',p.selection_timecode.text());self.assertIn('#62C5E8',p.selection_timecode.styleSheet());self.assertIn('italic',p.selection_timecode.styleSheet())
-        p.full_range_button.click();self.assertIsNotNone(p.assignment_state)
+        cursor=p.preview.textCursor();cursor.clearSelection();cursor.setPosition(p.review_headers[0]['start']+1);p.preview.setTextCursor(cursor);self.assertIsNotNone(p.assignment_state)
         self.assertFalse(hasattr(p,'internal_button'));self.assertTrue(p.utterance_select.isHidden())
 
     def test_stale_assignment_choice_does_not_leak_to_another_utterance(self):

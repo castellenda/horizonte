@@ -1,3 +1,7 @@
+# 0.9.8.4 — candidata de teste
+
+Base funcional 8170e07 / v0.9.8.3-final preservada. Ajuste pontual de apresentação: timecode próprio acima do locutor, indefinido neutro sem candidatos na UI, sobreposição original preservada. Painel direito compacto e neutro, sem Timecode completo/Selecionar fala/Manter indefinido. Clique no timecode central ainda seleciona e reproduz o intervalo completo. Atribuição explícita só na revisão de indefinidos, mantendo IDs, texto, timestamps e metadados, salvar/reabrir/exportar/desfazer. Player e switches aprovados não modificados. Testes locais sobre resultados existentes; sem novos modelos, dependências, inferência, instalador ou Companion. Evidências em data/review-0984 e RELEASE-0.9.8.4.md.
+
 Checkpoint final `v0.9.8.3-final`, com mesma candidata compilada. Treze referências históricas da 0.9.5 (duas candidatas) e 0.9.6 já ausentes foram registradas como indisponíveis, preservando hashes e tags; nenhuma exclusão/reconstrução ou alteração do binário.
 
 # 0.9.8.3 — polimento de revisão

@@ -69,7 +69,7 @@ class Corrections0981(base.SelectionUI):
                 self.assertLessEqual(abs(p.operation.mapTo(p.widget(),QPoint()).y()-p.source_card.mapTo(p.widget(),QPoint()).y()),2)
             self.assertGreaterEqual(p.ring.width(),72)
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.review_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
-            for control in (p.full_range_button,):self.assertGreaterEqual(control.width(),control.sizeHint().width())
+            self.assertFalse(hasattr(p,'full_range_button'))
             self.assertEqual(p.review_player.context_options.layout().spacing(),p.review_player.layout().spacing()+1)
             self.assertIn('#ED707A',p.review_player.stop_button.styleSheet())
         p.ring.present(100,'completed');img=p.ring.grab().toImage();points=[]

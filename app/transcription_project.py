@@ -184,25 +184,23 @@ def render(project,speakers=True,timecodes=True,translate=lambda s:s):
 
 
 def render_review(project,speakers=True,timecodes=True,translate=lambda s:s):
-    """One flowing document; UTF-16 Qt offsets point to exact original utterances."""
+    """Presentation only; UTF-16 body/header offsets retain immutable utterance IDs."""
     def size(value):return len(value.encode('utf-16-le'))//2
     chunks=[];spans=[];headers=[];blocks=[];position=0
     by_id={row['id']:row for row in project['document']['segments']}
     for group in groups(project):
         if chunks:chunks.append('\n\n');position+=2;blocks.append([])
-        prefix=[];pieces=[];header_position=position
+        group_start=position
         if timecodes:
             value='['+timestamp(group['start'],True)+' → '+timestamp(group['end'],True)+']'
-            prefix.append(value);pieces.append(dict(start=header_position,end=header_position+size(value),speaker_id=None,kind='timecode'));header_position+=size(value)+1
-        if speakers:
-            value=name(project,group['speaker_id'],translate)
-            if group['ambiguous'] and group['candidates']:value+=' ('+' / '.join(dict.fromkeys(name(project,c['speaker_id'],translate) for c in group['candidates']))+')'
-            prefix.append(value+':');pieces.append(dict(start=header_position,end=header_position+size(value+':'),speaker_id=group['speaker_id'] if not group['ambiguous'] else None,kind='speaker'))
+            headers.append(dict(start=position,end=position+size(value),speaker_id=None,kind='timecode',group_ids=group['ids']))
+            chunks.append(value+'\n');position+=size(value)+1;blocks.append(group['ids'])
+        prefix=[];speaker=None if group['ambiguous'] else group['speaker_id']
+        if speakers:prefix.append(name(project,speaker,translate))
         if group['overlap'] and (speakers or timecodes):prefix.append('['+translate('Sobreposição')+']')
-        heading=' '.join(prefix)
-        group_start=position
-        if heading:
-            headers.extend(dict(piece,group_ids=group['ids']) for piece in pieces)
+        if prefix:
+            heading=' '.join(prefix)+':'
+            headers.append(dict(start=position,end=position+size(heading),speaker_id=speaker if speakers else None,kind='speaker',group_ids=group['ids']))
             chunks.append(heading+' ');position+=size(heading)+1
         for index,identifier in enumerate(group['ids']):
             if index:chunks.append(' ');position+=1
@@ -211,6 +209,7 @@ def render_review(project,speakers=True,timecodes=True,translate=lambda s:s):
         for span in spans[-len(group['ids']):]:span['group_end']=position
         blocks.extend([group['ids']]*(group['text'].count('\n')+1))
     return ''.join(chunks),spans,headers,blocks
+
 
 
 def export(project,path,kind,speakers=True,timecodes=True,translate=lambda s:s):

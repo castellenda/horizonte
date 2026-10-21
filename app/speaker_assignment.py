@@ -35,7 +35,7 @@ def state(p):
 
 
 def changed(p):
-    if not p.assignment_state:return False
+    if not p.assignment_state or p.assignment_pending not in data.active_speakers(p.project):return False
     rows={r['id']:r for r in p.project['document']['segments']};assignments=p.project['edits']['assignments']
     for key in p.assignment_state[1]:
         row=rows[key];uncertain=key not in assignments and (row.get('ambiguous') or row.get('speaker_id') is None)
@@ -45,12 +45,15 @@ def changed(p):
 
 def refresh(p):
     if not hasattr(p,'assignment_box'):return
-    value=state(p);p.assignment_box.setVisible(bool(p.project and p.project['document']['speakers'] and p.review_ids))
+    value=state(p)
+    rows={r['id']:r for r in p.project['document']['segments']} if p.project else {}
+    unresolved=bool(p.project and any(key in rows and (data.effective(p.project,rows[key]) is None or (rows[key].get('ambiguous') and key not in p.project['edits']['assignments'])) for key in p.review_ids))
+    p.assignment_box.setVisible(bool(unresolved and p.project['document']['speakers']))
     if not value:
         for control in p.assignment_buttons.values():control.setEnabled(False)
         p.assignment_apply.setEnabled(False);p.assignment_state=None;p.assignment_signature=None
-        p.assignment_hint.setText(tr('Para definir o locutor, selecione o timecode completo.'));return
-    options=[(key,data.name(p.project,key,tr)) for key in data.active_speakers(p.project)]+[(None,tr('Manter indefinido'))]
+        p.assignment_hint.setText(tr('Para definir o locutor, clique no timecode no texto transcrito.'));return
+    options=[(key,data.name(p.project,key,tr)) for key in data.active_speakers(p.project)]
     signature=(value,tuple(options))
     if signature!=p.assignment_signature:
         previous_pending=p.assignment_pending if value==p.assignment_state else None
@@ -71,6 +74,7 @@ def refresh(p):
 
 
 def choose(p,key):
+    if key not in p.assignment_buttons:return
     p.assignment_pending=key;p.assignment_apply.setEnabled(not p.busy() and state(p)==p.assignment_state and changed(p))
 
 
@@ -90,5 +94,5 @@ def reflow(p):
         for n,control in enumerate(p.assignment_buttons.values()):p.assignment_grid.addWidget(control,n//columns,n%columns)
         for n in range(2):p.assignment_grid.setColumnStretch(n,1 if n<columns else 0)
     for key,control in p.assignment_buttons.items():
-        name=data.name(p.project,key,tr) if key else tr('Manter indefinido')
+        name=data.name(p.project,key,tr)
         control.setText(control.fontMetrics().elidedText(name,Qt.TextElideMode.ElideRight,max(30,(available-(columns-1)*5)//columns-14)))

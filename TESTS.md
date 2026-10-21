@@ -1,3 +1,7 @@
+# Testes 0.9.8.4
+
+Validar quebras de linha e offsets UTF-16 incluindo emoji, acentos e corpos multilinha; combinações de locutor/timecode; desconhecido visual neutro mesmo com candidato modelado; cabeçalhos e mapas de blocos corretos. Testar clique central após seleção livre, correção de palavras, copiar tudo, pesquisa e navegação, nomes inline, atribuições explícitas para ambos os participantes, dados originais/sobreposição intocados, salvar/reabrir/exportar/desfazer e controles redundantes ausentes. Testes de revisão anteriores adaptados ao clique no timecode em vez do botão removido. Quatro idiomas × três janelas, escalas Qt 100/125/150%, áudio nativo local e comparação PCM com resultados previamente salvos. Nenhuma nova inferência de IA ou requisição pública. Evidências finais em RELEASE-0.9.8.4.md.
+
 # Testes 0.9.8.3 — controles e áudio nativo
 
 Resultado final compilado: --review-check-098 com todos os flags passou, inclusive ux0982 corrigido na fonte antes de compilar. --integration-check-095 com cinco casos simples/avançado URL HTTP local/arquivo, cancelar/retomar, download e falha de dependência passou. Fonte: 346 casos, um skip; 69 regressões de revisão após ajuste final de disposição e 11 específicos antes do build. Relatórios brutos em data/review-0983 e resumo em checkpoints/v0.9.8.3.

@@ -1,3 +1,7 @@
+# Build 0.9.8.4 — candidata incremental única
+
+Após validar fonte, áudio nativo e apresentar capturas reais em três tamanhos: tools/build_code_update.py --version 0.9.8.4 --output-dir dist/HorizonteDownloader-0.9.8.4. Nome, janela e FileVersion/ProductVersion 0.9.8.4. Reutilizar recursos imutáveis por links NTFS, catálogos independentes e runtime avançado já disponível. Uma compilação de código, nenhum instalador ou reconstrução de componentes pesados. Não alterar fontes de produção após compilar. QA --review-check-098 com ux097/ux0981/ux0982/ux0983; o helper verifica também contratos 0.9.8.4 de apresentação/controles e áudio salvo. Não executar --integration-check-095 nesta rodada: motores intactos e pedido explícito de reutilizar resultados.
+
 # Build 0.9.8.3 — candidata incremental única
 
 Executada uma compilação de código (~33s). EXE e metadados 0.9.8.3 conferidos; 2.009 arquivos imutáveis reutilizados e traduções independentes. Fonte do manifesto/EXE anterior preservados. QA de revisão completa e inferência real passaram no próprio EXE; não foi necessário helper externo nem segunda compilação.

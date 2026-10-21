@@ -60,6 +60,16 @@ def refinement_checks(w,p,base,report,settle,wait):
     ids=data.active_speakers(project);data.rename(project,ids[0],'Participante α');data.rename(project,ids[1],'Participante β')
     target_path=base/'speaker-project.json';data.save(project,target_path);p.load_project(target_path);original=copy.deepcopy(p.project['document'])
     p.focus_identifiers([row['id']]);assert not p.assignment_apply.isEnabled()
+    assert not hasattr(p,'full_range_button') and p.selection_kind.isHidden()
+    assert None not in p.assignment_buttons and '(' not in p.selection_speaker.text()
+    visual=p.preview.toPlainText()
+    assert ']\n'+tr('Locutor indefinido')+' ['+tr('Sobreposição')+']: ' in visual
+    for header in p.review_headers:
+        if header['kind']=='timecode':
+            raw=visual.encode('utf-16-le');assert raw[header['end']*2:(header['end']+1)*2].decode('utf-16-le')=='\n'
+    assert len(p.block_segments)==p.preview.document().blockCount()
+    report['ux0984_separate_timecode_neutral_unknown_overlap_no_redundant_controls']=True
+
     assert p.assignment_buttons[ids[0]].toolTip()=='Participante α'
     p.assignment_buttons[ids[0]].click();assert row['id'] not in p.project['edits']['assignments']
     p.assignment_apply.click();assert p.project['edits']['assignments']=={row['id']:ids[0]}
@@ -69,9 +79,9 @@ def refinement_checks(w,p,base,report,settle,wait):
     for kind in ('txt','srt','vtt','json'):
         target_file=base/('speaker-correction.'+kind);data.export(p.project,target_file,kind)
         assert 'Participante α' in target_file.read_text(encoding='utf-8')
-    p.assignment_buttons[ids[1]].click();p.assignment_apply.click();assert p.project['edits']['assignments'][row['id']]==ids[1]
-    p.assignment_buttons[None].click();p.assignment_apply.click();assert p.project['edits']['assignments'][row['id']] is None
-    p.undo_review();assert p.project['edits']['assignments'][row['id']]==ids[1]
+    p.undo_review();p.focus_identifiers([row['id']]);p.assignment_buttons[ids[1]].click();p.assignment_apply.click();assert p.project['edits']['assignments'][row['id']]==ids[1]
+    assert None not in p.assignment_buttons
+    p.undo_review();assert row['id'] not in p.project['edits']['assignments']
     assert another['id'] not in p.project['edits']['assignments'] and p.project['document']==original
     assert p.selection_timecode.text()=='['+data.timestamp(row['start'],True)+' → '+data.timestamp(row['end'],True)+']'
     assert '#62C5E8' in p.selection_timecode.styleSheet() and 'italic' in p.selection_timecode.styleSheet()
@@ -85,7 +95,7 @@ def refinement_checks(w,p,base,report,settle,wait):
             w.resize(width,height);settle();p.update_layout_size();settle()
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.review_scroller);settle()
             p.review_scroller.verticalScrollBar().setValue(0);w.grab().save(str(base/f'ux0983-{language}-{width}-review.png'))
-            for control in (p.assignment_apply,p.full_range_button,player.play_button,player.stop_button):assert control.height()>=30
+            for control in (p.assignment_apply,player.play_button,player.stop_button):assert control.height()>=30
             assert player.play_button.height()==player.stop_button.height() and abs(player.play_button.width()-player.stop_button.width())<=1
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);settle()
             p.input_scroller.verticalScrollBar().setValue(0);w.grab().save(str(base/f'ux0983-{language}-{width}-settings.png'))
