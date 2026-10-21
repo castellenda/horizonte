@@ -1,0 +1,274 @@
+{
+  "version": "0.9.10.4",
+  "release_kind": "extension-only",
+  "application_version": "0.9.10.3",
+  "passed": true,
+  "baseline": {
+    "passed": true,
+    "version": "0.9.10.3",
+    "fixture": true,
+    "native_popup": false,
+    "checks": [
+      "Reproduced outside pointerdown close followed by implicit label click reopening"
+    ],
+    "label_click_reopened": true,
+    "label_event_trace": [
+      {
+        "type": "pointerdown",
+        "target": "format-trigger",
+        "hidden": true
+      },
+      {
+        "type": "click",
+        "target": "format-trigger",
+        "hidden": false
+      },
+      {
+        "type": "pointerdown",
+        "target": "SPAN",
+        "hidden": true
+      },
+      {
+        "type": "click",
+        "target": "SPAN",
+        "hidden": true
+      },
+      {
+        "type": "click",
+        "target": "format-trigger",
+        "hidden": false
+      }
+    ]
+  },
+  "source": {
+    "passed": true,
+    "version": "0.9.10.4",
+    "fixture": true,
+    "native_popup": false,
+    "checks": [
+      "Outside click on visible label stays closed",
+      "Outside header pointer click stays closed",
+      "10 repeated open/close cycles",
+      "All four formats selected with pointer, close and focus restored",
+      "Arrow keys, Home, End, Enter, Space, Escape, Tab",
+      "Focus outside closes without reopening",
+      "Download/transcription navigation closes and preserves format",
+      "Measured menu direction, matching SVG chevron, centered flex items, no overflow"
+    ],
+    "label_click_reopened": false,
+    "label_event_trace": [
+      {
+        "type": "pointerdown",
+        "target": "SPAN",
+        "hidden": true
+      },
+      {
+        "type": "click",
+        "target": "SPAN",
+        "hidden": false
+      },
+      {
+        "type": "pointerdown",
+        "target": "SPAN",
+        "hidden": true
+      },
+      {
+        "type": "click",
+        "target": "SPAN",
+        "hidden": true
+      }
+    ],
+    "directions": [
+      {
+        "above": true,
+        "chevron": "up",
+        "top": 62.5625,
+        "bottom": 195.89584350585938,
+        "left": 192,
+        "right": 370,
+        "innerHeight": 340,
+        "innerWidth": 380,
+        "scrollWidth": 380,
+        "scrollHeight": 340,
+        "centers": [
+          {
+            "tag": "svg",
+            "width": 16,
+            "center": 214.39584350585938
+          },
+          {
+            "tag": "SPAN",
+            "width": 42.66666793823242,
+            "center": 214.39584350585938
+          },
+          {
+            "tag": "svg",
+            "width": 12,
+            "center": 214.39584350585938
+          }
+        ]
+      },
+      {
+        "above": false,
+        "chevron": "down",
+        "top": 232.89584350585938,
+        "bottom": 366.22918701171875,
+        "left": 192,
+        "right": 370,
+        "innerHeight": 600,
+        "innerWidth": 380,
+        "scrollWidth": 380,
+        "scrollHeight": 600,
+        "centers": [
+          {
+            "tag": "svg",
+            "width": 16,
+            "center": 214.39584350585938
+          },
+          {
+            "tag": "SPAN",
+            "width": 42.66666793823242,
+            "center": 214.39584350585938
+          },
+          {
+            "tag": "svg",
+            "width": 12,
+            "center": 214.39584350585938
+          }
+        ]
+      }
+    ],
+    "runtime_errors": []
+  },
+  "native": {
+    "passed": true,
+    "version": "0.9.10.4",
+    "fixture": false,
+    "native_popup": true,
+    "checks": [
+      "Outside click on visible label stays closed",
+      "Outside header pointer click stays closed",
+      "10 repeated open/close cycles",
+      "All four formats selected with pointer, close and focus restored",
+      "Arrow keys, Home, End, Enter, Space, Escape, Tab",
+      "Focus outside closes without reopening",
+      "Download/transcription navigation closes and preserves format",
+      "Measured menu direction, matching SVG chevron, centered flex items, no overflow"
+    ],
+    "native_ping": {
+      "v": 1,
+      "id": "3c826b2abba94135a1610e6b6e3536d8",
+      "ok": true,
+      "code": "CONNECTED",
+      "connected": true,
+      "pending": 0,
+      "app_version": "0.9.10.3",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "pid": 45604
+    },
+    "native_target": "export const host=\"com.horizonte.downloader.qa091003\";",
+    "label_click_reopened": false,
+    "label_event_trace": [
+      {
+        "type": "pointerdown",
+        "target": "SPAN",
+        "hidden": true
+      },
+      {
+        "type": "click",
+        "target": "SPAN",
+        "hidden": false
+      },
+      {
+        "type": "pointerdown",
+        "target": "SPAN",
+        "hidden": true
+      },
+      {
+        "type": "click",
+        "target": "SPAN",
+        "hidden": true
+      }
+    ],
+    "directions": [
+      {
+        "above": true,
+        "chevron": "up",
+        "top": 39.66666793823242,
+        "bottom": 173.0000114440918,
+        "left": 192,
+        "right": 370,
+        "innerHeight": 278,
+        "innerWidth": 380,
+        "scrollWidth": 380,
+        "scrollHeight": 279,
+        "centers": [
+          {
+            "tag": "svg",
+            "width": 16,
+            "center": 191.5
+          },
+          {
+            "tag": "SPAN",
+            "width": 42.66666793823242,
+            "center": 191.5
+          },
+          {
+            "tag": "svg",
+            "width": 12,
+            "center": 191.5
+          }
+        ]
+      }
+    ],
+    "runtime_errors": []
+  },
+  "contracts": {
+    "passed": true,
+    "cases": 23,
+    "log": "data/companion-09104/contracts.log"
+  },
+  "previous_files_verified": 15,
+  "previous_hashes": {
+    "dist/HorizonteDownloader-0.9.10.3-final/HorizonteDownloader-0.9.10.3.exe": "1cc9fe01ce1455f820aec4bea5cd8e7bdd35dd2cc28c18639ddf08cbc1a61486",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/background.js": "3dfa8f7aaa69aa2e207da587d2c7009f624c1aa58cc13c55caa5b3958f9f1918",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/format-picker.js": "fb7c1fcc7811a6a0d1bb198bbb84eca0e4ad3ded5130efadb4b055bac94499ff",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/manifest.json": "3c3001b03f77a1dfafbf8e09a140950d299f0c768c7894c355c63a315fa3a91d",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/messages.js": "77e1856204b56bd17f44679959dd055c92889bc8b00e8ca4d6a49588848f3a51",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/native-target.js": "976c6cf663475066ea892ff671ae31d1db24d07ce6598585b244647a5354c670",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/popup.css": "d61ccbbfb83b8d5639cd52081aec91ac0dd904c84b8e59125e00aa1365b9e883",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/popup.html": "2fb7bd7eb94f6f0554d06ab6191bedeffdb80c209f36cf08bbded620469f61b0",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/popup.js": "8e07badef7531b0034df95c73ba292a37854d3b0ea1650aa841bb015bea98659",
+    "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/source.js": "b7e0eeaded4f6aaf9dbb0154e2f1193302dd374c82871e6f4da28407bc41d1b3"
+  },
+  "changed_extension_files": [
+    "format-picker.js",
+    "manifest.json",
+    "popup.css",
+    "popup.html"
+  ],
+  "registry_writes": false,
+  "engines_changed": false,
+  "executable_recompiled": false,
+  "extension_path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteCompanion-0.9.10.4\\extension",
+  "limits": [
+    "Brave only in this step",
+    "Native popup opened by API; not a physical toolbar gesture",
+    "Above/below viewports in source test use explicit Chrome API fixtures",
+    "No new media download or ASR run for this UI-only change"
+  ]
+}
