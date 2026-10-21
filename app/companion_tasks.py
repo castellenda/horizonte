@@ -40,7 +40,7 @@ def task_snapshot(window,item):
     title=item.get('title') or ''
     if title==item['url']:title=''
     result=dict(id=item['id'],title=title[:300],state=state,percent=percent,
-        format=item['job'].get('container','').upper(),resolution=item.get('resolution') or item['job'].get('height'),
+        format=item['job'].get('container','').upper(),resolution=(item.get('resolution') or item['job'].get('height')) if item['job'].get('kind')=='video' else None,
         size_bytes=file.stat().st_size if file and file.is_file() else None,available=bool(file),
         missing=state=='completed' and not file,
         actions=(['reveal','play','retry','task_open'] if file else ['retry','task_open'] if state in ('completed','failed','cancelled') else ['cancel','task_open']))
@@ -67,6 +67,7 @@ def handle_task(window,request,common):
         if item['status'] not in ('failed','cancelled','completed'):return response(request,False,'TASK_NOT_READY',**common)
         job={k:item['job'][k] for k in ('kind','container','height','destination')};job['action']='queued_download'
         if item['job'].get('scope'):job['scope']=item['job']['scope']
+        if item['job'].get('mix_limit'):job['mix_limit']=item['job']['mix_limit']
         auto=window.store.get('companion_auto_start','1')=='1' and not q.user_paused
         ids=q.add([item['url']],job,external_request=(request['id'],digest),start=None,hold=not auto)
         if auto:q.auto_run=True;q.refresh();q.schedule()

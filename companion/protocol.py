@@ -12,7 +12,7 @@ MAX_AGE=7*86400
 HOST_NAME='com.horizonte.downloader'
 
 def validate(message,now=None):
-    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url','task_id','speakers','timecodes','cursor','copy_token'}:
+    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url','task_id','speakers','timecodes','cursor','copy_token','format','download_type','mix_limit'}:
         raise ValueError('INVALID_MESSAGE')
     if type(message.get('v')) is not int or message['v']!=VERSION:raise ValueError('PROTOCOL_VERSION')
     if not isinstance(message.get('id'),str) or not re.fullmatch(r'[a-f0-9]{32}',message['id']):raise ValueError('INVALID_ID')
@@ -22,6 +22,13 @@ def validate(message,now=None):
     task_commands=('status','cancel','retry','reveal','play','task_open','transcript_status','transcript_open','transcript_reveal','transcript_text')
     if message.get('command') not in ('ping','enqueue','open','activate','assistant','transcribe',*task_commands):raise ValueError('INVALID_COMMAND')
     command=message['command']
+    if command=='enqueue':
+        if 'format' in message and message['format'] not in ('mp4','mkv','mp3','m4a'):raise ValueError('INVALID_MESSAGE')
+        if 'download_type' in message and message['download_type'] not in ('video','playlist','mix'):raise ValueError('INVALID_MESSAGE')
+        if message.get('download_type')=='mix':
+            if type(message.get('mix_limit')) is not int or message['mix_limit'] not in (10,20,50,100):raise ValueError('INVALID_MESSAGE')
+        elif 'mix_limit' in message:raise ValueError('INVALID_MESSAGE')
+    elif {'format','download_type','mix_limit'}&message.keys():raise ValueError('INVALID_MESSAGE')
     if command=='transcribe':
         if any(type(message.get(key)) is not bool for key in ('speakers','timecodes')):raise ValueError('INVALID_MESSAGE')
     elif {'speakers','timecodes'}&message.keys():raise ValueError('INVALID_MESSAGE')

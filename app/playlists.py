@@ -18,9 +18,15 @@ def safe_folder_name(title):
     return value
 
 
-def playlist_summary(info, url, on_discovery=None):
+def playlist_summary(info, url, on_discovery=None, limit=None):
     items = []
-    for position, raw in enumerate(info.get('entries') or [], 1):
+    entries=info.get('entries') or []
+    if limit is not None:
+        from itertools import islice
+        if type(limit) is not int or limit not in (10,20,50,100):raise ValueError('Invalid Mix limit')
+        entries=islice(entries,limit)
+    seen=set()
+    for position, raw in enumerate(entries, 1):
         entry = raw or {}
         candidate = entry.get('webpage_url') or entry.get('url')
         multi_video = (info.get('_type') == 'multi_video' or
@@ -32,6 +38,10 @@ def playlist_summary(info, url, on_discovery=None):
             candidate = None
         if not candidate and entry.get('id') and str(entry.get('ie_key') or entry.get('extractor_key') or '').lower() == 'youtube':
             candidate = 'https://www.youtube.com/watch?v=' + str(entry['id'])
+        if limit is not None and candidate:
+            identity=str(entry.get('id') or candidate)
+            if identity in seen:break
+            seen.add(identity)
         availability = entry.get('availability')
         available = bool(candidate) and availability not in ('private', 'premium_only', 'subscriber_only', 'needs_auth')
         title = entry.get('title') or f'Vídeo {position}'

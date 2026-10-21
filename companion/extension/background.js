@@ -20,7 +20,11 @@ async function execute(command,url,task_id,options={}){
   const isUrl=['enqueue','open','transcribe'].includes(command),isTask=!isUrl&&command!=='ping';
   if(isUrl&&!validUrl(url))return {ok:false,code:'INVALID_URL'};
   if(isTask&&!/^[a-f0-9]{32}$/.test(task_id||''))return {ok:false,code:'INVALID_ID'};
-  if(command==='enqueue'){const selected=downloadURL(url);if(!selected)return {ok:false,code:'MIX_UNSUPPORTED'};url=selected;}
+  if(command==='enqueue'){
+    const type=options.download_type||'video';
+    if(!['video','playlist','mix'].includes(type)||options.format!==undefined&&!['mp4','mkv','mp3','m4a'].includes(options.format)||type==='mix'&&![10,20,50,100].includes(options.mix_limit)||type!=='mix'&&options.mix_limit!==undefined)return {ok:false,code:'INVALID_MESSAGE'};
+    const selected=downloadURL(url,type);if(!selected)return {ok:false,code:'MIX_UNSUPPORTED'};url=selected;
+  }
   if(command==='transcribe'){
     url=describeSource(url).video;
     if(!url)return {ok:false,code:'INDIVIDUAL_VIDEO_REQUIRED'};
@@ -29,10 +33,10 @@ async function execute(command,url,task_id,options={}){
   const transcription=command==='transcribe'||command.startsWith('transcript_');
   const pendingKey=transcription?'pendingTranscription':'pendingDownload';
   const stored=await chrome.storage.local.get([pendingKey,'pending','lastTask']);
-  const extras=command==='transcribe'?{speakers:options.speakers,timecodes:options.timecodes}:command==='transcript_text'?{cursor:options.cursor??0,...(options.copy_token?{copy_token:options.copy_token}:{})}:{};
+  const extras=command==='enqueue'?{...(options.format?{format:options.format}:{}),...(options.download_type?{download_type:options.download_type}:{}),...(options.mix_limit?{mix_limit:options.mix_limit}:{})}:command==='transcribe'?{speakers:options.speakers,timecodes:options.timecodes}:command==='transcript_text'?{cursor:options.cursor??0,...(options.copy_token?{copy_token:options.copy_token}:{})}:{};
   const payload={command,...(isUrl?{url}:{}),...(isTask?{task_id}:{}),...extras};
   const pending=stored[pendingKey]||(!transcription?stored.pending:null);
-  const same=pending&&Object.keys(payload).every(key=>pending[key]===payload[key])&&Date.now()/1000-pending.created<604800;
+  const same=pending&&JSON.stringify(Object.fromEntries(Object.keys(payload).sort().map(k=>[k,payload[k]])))===JSON.stringify(Object.fromEntries(Object.keys(pending).filter(k=>!['id','v','created'].includes(k)).sort().map(k=>[k,pending[k]])))&&Date.now()/1000-pending.created<604800;
   const request=mutations.has(command)&&same?pending:{v:1,id:crypto.randomUUID().replaceAll('-',''),created:Math.floor(Date.now()/1000),...payload};
   if(mutations.has(command))await chrome.storage.local.set({[pendingKey]:request});
   let result;try{result=await send(request);}catch{return {ok:false,code:'HOST_ERROR',retryable:true};}

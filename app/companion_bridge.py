@@ -70,7 +70,7 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version='0.9.10.1',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
+        common=dict(connected=True,pending=pending,app_version='0.9.10.2',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
         if command=='ping':
@@ -88,13 +88,25 @@ class CompanionServer(QObject):
             if previous:
                 if previous['fingerprint']!=digest:raise ValueError('REQUEST_CONFLICT')
                 return response(request,True,'ACCEPTED',duplicate=True,task_ids=previous['ids'],**common)
-            if mixed_video_playlist(request['url']):return response(request,False,'CHOICE_REQUIRED',**common)
+            if mixed_video_playlist(request['url']) and request.get('download_type')!='mix':return response(request,False,'CHOICE_REQUIRED',**common)
             # Same policy snapshot, persistence, planner and serial scheduler as
             # an internal addition. No extractor runs in the IPC handler.
             # False preserves scheduler state, including an intentional pause;
             # it must not stop an active queue when auto-start is disabled.
             auto=window.store.get('companion_auto_start','1')=='1' and not q.user_paused
-            ids=q.add([request['url']],q.policy(),external_request=(request['id'],digest),start=None,hold=not auto)
+            job=q.policy()
+            if request.get('format'):
+                job.update(kind='audio' if request['format'] in ('mp3','m4a') else 'video',container=request['format'])
+            if request.get('download_type')=='mix':
+                from urllib.parse import urlsplit,parse_qs
+                parsed=urlsplit(request['url']);query=parse_qs(parsed.query);mix_id=query.get('list',[''])[0]
+                import re
+                if parsed.hostname not in ('www.youtube.com','youtube.com','music.youtube.com','m.youtube.com') or parsed.path!='/watch' or not re.fullmatch(r'[A-Za-z0-9_-]{11}',query.get('v',[''])[0]) or not (mix_id=='RDMM' or re.fullmatch(r'RD[A-Za-z0-9_-]{11,200}',mix_id)):
+                    return response(request,False,'INVALID_MESSAGE',**common)
+                job.update(scope='mix',mix_limit=request['mix_limit'])
+            elif request.get('download_type')=='playlist':job['scope']='playlist'
+            elif request.get('download_type')=='video':job['scope']='video'
+            ids=q.add([request['url']],job,external_request=(request['id'],digest),start=None,hold=not auto)
             if auto:q.auto_run=True;q.refresh();q.schedule()
             common['pending']=sum(item['status']=='pending' for item in q.model.items)
             return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,persisted=True,queue_state='paused' if q.user_paused else 'waiting',**common)

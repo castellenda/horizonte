@@ -65,15 +65,20 @@ def execute(job):
         scope = job.get('scope', 'auto')
         discovery = dict(options, noplaylist=scope == 'video', extract_flat='in_playlist' if scope != 'video' else False,
                          lazy_playlist=True, ignoreerrors=True)
+        if scope=='mix':
+            limit=job.get('mix_limit')
+            if type(limit) is not int or limit not in (10,20,50,100):raise ValueError('Invalid Mix limit')
+            discovery.update(noplaylist=False,playlistend=limit,playlist_items=f'1:{limit}')
         if is_vimeo(url): discovery['ignoreerrors'] = False
         with YoutubeDL(discovery) as ydl:
             info = extract(ydl, url)
             if not info: raise ValueError(options['logger'].last_error or 'Não foi possível analisar o endereço. Consulte os detalhes da operação.')
             if info.get('_type') in ('playlist', 'multi_video') or info.get('entries') is not None:
                 from .playlists import playlist_summary
-                playlist = playlist_summary(info, url, lambda count: emit('discovery', count=count))
+                playlist = playlist_summary(info, url, lambda count: emit('discovery', count=count),limit=job['mix_limit'] if scope=='mix' else None)
                 emit('playlist', playlist=playlist)
                 return
+            if scope=='mix':raise ValueError('Não foi possível enumerar este Mix. Selecione o vídeo atual ou tente novamente.')
             catalog = summarize(info)
             if is_vimeo(url):
                 catalog.update(source_url=url, extraction_url=info['horizonte_extraction_url'])

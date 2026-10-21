@@ -1,3 +1,7 @@
+# 0.9.10.2 — downloads contextuais do Companion
+
+Pedido atual: navegação fixa no topo, rascunho persistido, formato por tarefa MP4/MKV/MP3/M4A, playlist tradicional e Mix com limite 10/20/50/100. Reutilizar worker/fila/FFmpeg. Escopo/limite validado no protocolo e persistido por tarefa; enumeração lazy limitada e ciclos interrompidos. Transcrever preservado. Base v0.9.10.1-candidate em v0.9.10.2-prechange. Candidata usa .qa091002 próprio; não alterar hosts anteriores. Uma compilação após testes dirigidos. Sem instalação/modelos novos. Ler RELEASE-0.9.10.2.md.
+
 # 0.9.10.1 — correção de telas do Companion
 
 Pedido atual: restaurar 380 CSS px e navegação Baixar/Transcrever sem iniciar tarefas; cada tela só apresenta sua tarefa, sem fallback e sem Última transcrição. Preservar motores/concorrência/versões. Base v0.9.10-candidate em v0.9.10.1-prechange; host exclusivo .qa091001, nunca alterar .qa0910/estáveis. Candidata compilada uma vez, layout e integração real passaram. Tag v0.9.10.1-candidate; não reutilizar versão. Popup nativo aberto por API confirmou 380×530, sem scrollbar. Fila limpa, testes arquivados. Clique físico/Chrome/Edge/extração pública nova pendentes; não declarar aprovação humana. Ler RELEASE-0.9.10.1.md.

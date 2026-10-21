@@ -267,7 +267,7 @@ class DownloadQueueView(QFrame):
                 self.window.start_job(dict(action='playlist_download',manifest=item['manifest']))
             elif item['job']['action']=='queued_download':
                 self.phase='analyzing'
-                self.window.start_job(dict(action='analyze',url=item['url'],scope=item['job'].get('scope','auto')))
+                self.window.start_job(dict(action='analyze',url=item['url'],scope=item['job'].get('scope','auto'),**({'mix_limit':item['job']['mix_limit']} if item['job'].get('scope')=='mix' else {})))
             else:
                 self.phase='starting'
                 self.window.start_job(copy.deepcopy(item['job']))

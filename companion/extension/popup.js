@@ -4,7 +4,7 @@ document.documentElement.lang=chrome.i18n.getUILanguage();
 for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n);
 for(const node of document.querySelectorAll('[data-label]'))node.setAttribute('aria-label',t(node.dataset.label));
 const $=id=>document.getElementById(id);$('url').placeholder=t('urlLabel');const life=chrome.runtime.connect({name:'companion-popup'});
-let current='',scope='video',manual=false,activeTab=null,tracked=null,polling=false,timer=null,terminal=false,feedbackUntil=0,actionError=false;
+let current='',pageURL='',scope='video',manual=false,activeTab=null,tracked=null,polling=false,timer=null,terminal=false,feedbackUntil=0,actionError=false;
 const taskButtons=['play','reveal','task-open','copy-transcript','transcript-open','transcript-reveal','cancel'];
 const busy=new Set(),references={},snapshots={},feedback={download:{},transcription:{}};let selected='download';
 const kindFor=command=>command==='transcribe'||command.startsWith('transcript_')?'transcription':'download';
@@ -18,13 +18,26 @@ function buttons(){
   $('start-transcription').disabled=busy.has('transcription')||!validUrl(current)||!describeSource(current).video||['starting','processing'].includes(snapshots.transcription?.state);
   for(const id of taskButtons)$(id).disabled=busy.has('result');
 }
+function saveDraft(){
+  return chrome.storage.local.set({sourceDraft:{url:current,title:$('title').textContent,manual,scope,limit:Number($('mix-count').value)},downloadFormat:$('file-format').value});
+}
 function sourceChanged(){
-  const source=describeSource(current);$('scope').hidden=selected!=='download'||!source.mixed;
-  if(scope==='playlist'&&!source.playlist)scope='video';
+  const source=describeSource(current),download=selected==='download';
+  $('download-options').hidden=!download;
+  $('scope').hidden=!download||!source.collection;
+  if(scope==='playlist'&&!source.playlist||scope==='mix'&&!source.mixURL)scope='video';
+  if(!source.video&&source.playlist)scope='playlist';
+  $('scope-video').disabled=!source.video;
+  $('scope-video').className='scope-option'+(scope==='video'?'':' secondary');
+  $('scope-playlist').className='scope-option'+(scope==='video'?' secondary':'');
+  $('scope-video').textContent=t('currentVideo');
   $('scope-video').setAttribute('aria-pressed',String(scope==='video'));
-  $('scope-playlist').setAttribute('aria-pressed',String(scope==='playlist'));
-  $('scope-playlist').disabled=!source.playlist||busy.has('download');
-  $('source-hint').textContent=selected==='download'&&source.mix?t('mixLimit'):'';
+  $('scope-playlist').textContent=t(source.mixURL?'mix':'wholePlaylist');
+  $('scope-playlist').setAttribute('aria-pressed',String(scope!=='video'));
+  $('scope-playlist').disabled=!(source.playlist||source.mixURL)||busy.has('download');
+  $('mix-count-row').hidden=!download||scope!=='mix';
+  $('source-hint').textContent=download&&scope==='mix'?t('mixMaximum'):'';
+  $('enqueue').textContent=scope==='mix'?t('startMix').replace('{count}',$('mix-count').value):scope==='playlist'?t('startPlaylist'):t('startDownload');
   buttons();
 }
 function connection(result){
@@ -52,19 +65,18 @@ function render(task){
   if(task.state==='completed'&&!actionError&&Date.now()>feedbackUntil)setFeedback(selected,'');
 }
 async function syncTab(force=false){
-  if(manual&&!force)return;
   try{
     const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
-    if(!tab||!validUrl(tab.url||'')){
-      if(!manual&&document.activeElement!==$('url')){current='';activeTab=tab?.id??null;$('url').value='';$('title').textContent=t('currentPage');sourceChanged();}
-      return;
-    }
-    activeTab=tab.id;
-    if((force||!manual)&&document.activeElement!==$('url')){
-      if(current!==tab.url){current=tab.url;scope='video';$('url').value=current;actionError=false;$('result').textContent='';sourceChanged();}
-      $('title').textContent=tab.title||new URL(tab.url).hostname;$('title').title=tab.title||'';
-    }
-  }catch{/* A tab can disappear while the popup is opening. Manual URL remains usable. */}
+    activeTab=tab?.id??null;pageURL=validUrl(tab?.url||'')?tab.url:'';
+    if(manual&&!force)return;
+    // Focus outside the browser may hide activeTab metadata. Retain the chosen
+    // source until a real page is available or the user explicitly replaces it.
+    if(!pageURL&&!force)return;
+    if(document.activeElement===$('url'))return;
+    if(current!==pageURL){current=pageURL;scope='video';$('url').value=current;setFeedback(selected,'');}
+    $('title').textContent=pageURL?(tab.title||new URL(pageURL).hostname):t('currentPage');
+    $('title').title=$('title').textContent;sourceChanged();await saveDraft();
+  }catch{/* Retain the selected source while a browser tab is unavailable. */}
 }
 function showActivity(){
   tracked=references[selected]||null;
@@ -151,12 +163,14 @@ async function copyTranscript(){
 }
 $('url').addEventListener('input',()=>{
   manual=true;current=$('url').value.trim();scope='video';actionError=false;$('result').textContent='';$('result').className='';
-  $('title').textContent=validUrl(current)?new URL(current).hostname:t('manualURL');sourceChanged();
+  $('title').textContent=validUrl(current)?new URL(current).hostname:t('manualURL');sourceChanged();void saveDraft();
 });
 $('use-page').onclick=async()=>{manual=false;$('url').blur();await syncTab(true);};
-$('scope-video').onclick=()=>{scope='video';sourceChanged();};
-$('scope-playlist').onclick=()=>{scope='playlist';sourceChanged();};
-$('enqueue').onclick=()=>{const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url);};
+$('scope-video').onclick=()=>{scope='video';sourceChanged();void saveDraft();};
+$('scope-playlist').onclick=()=>{scope=describeSource(current).mixURL?'mix':'playlist';sourceChanged();void saveDraft();};
+$('enqueue').onclick=()=>{const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url,undefined,{format:$('file-format').value,download_type:scope,...(scope==='mix'?{mix_limit:Number($('mix-count').value)}:{})});};
+$('file-format').onchange=()=>void saveDraft();
+$('mix-count').onchange=()=>{sourceChanged();void saveDraft();};
 async function selectScreen(kind){selected=kind;showActivity();await chrome.storage.local.set({selectedActivity:kind});}
 $('tab-download').onclick=()=>selectScreen('download');
 $('transcribe').onclick=()=>selectScreen('transcription');
@@ -168,4 +182,8 @@ chrome.tabs.onActivated.addListener(()=>void syncTab());
 chrome.tabs.onUpdated.addListener((id,change)=>{if(id===activeTab&&(change.url||change.title||change.status==='complete'))void syncTab();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
 window.addEventListener('pagehide',()=>{clearTimeout(timer);life.disconnect();});
-sourceChanged();await syncTab();await refresh();
+const saved=await chrome.storage.local.get(['sourceDraft','downloadFormat']);
+if(['mp4','mkv','mp3','m4a'].includes(saved.downloadFormat))$('file-format').value=saved.downloadFormat;
+const draft=saved.sourceDraft;if(draft&&typeof draft.url==='string'&&draft.url.length<=8192){current=draft.url;manual=draft.manual===true;scope=['video','playlist','mix'].includes(draft.scope)?draft.scope:'video';$('url').value=current;$('title').textContent=draft.title||t('manualURL');if([10,20,50,100].includes(draft.limit))$('mix-count').value=String(draft.limit);}
+for(const option of $('file-format').options)option.textContent=option.value.toUpperCase()+' — '+t(['mp3','m4a'].includes(option.value)?'audioKind':'videoKind');
+showActivity();await syncTab();await refresh();
