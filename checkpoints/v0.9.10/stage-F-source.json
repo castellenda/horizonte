@@ -1,0 +1,18 @@
+{
+  "version": "0.9.10",
+  "full_suite_executions": 398,
+  "initial_failures": [
+    "stale expected manifest version 0.9.9",
+    "stale expected window title 0.9.9"
+  ],
+  "functional_failures": 0,
+  "skipped": 1,
+  "version_assertions_updated": true,
+  "targeted_rerun": {
+    "installer": 6,
+    "ui": 5,
+    "host_transcription": 4,
+    "passed": true
+  },
+  "build_pending": true
+}
