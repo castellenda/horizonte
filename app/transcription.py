@@ -160,7 +160,11 @@ def extract_audio(job, media, emit, check):
         def warning(self,message): emit('log',message=str(message))
         def error(self,message): emit('log',message=extraction_message(message))
     class Capture(PostProcessor):
-        def run(self,info): paths.append(info['filepath']); return [],info
+        def run(self,info):
+            from .audio_tracks import selected_diagnostic
+            metadata['selected_audio']=selected_diagnostic(info)
+            emit('log',message='Audio selected: '+json.dumps(metadata['selected_audio'],ensure_ascii=True))
+            paths.append(info['filepath']);return [],info
     class SpeechFormats(PostProcessor):
         def run(self,info):
             selected=speech_format_context(info)
@@ -182,8 +186,11 @@ def extract_audio(job, media, emit, check):
               else ydl.extract_info(url,download=False))
         check()
         if not info: raise ValueError('Não foi possível analisar este link.')
+        from .audio_tracks import choose_context
+        info,audio_selection=choose_context(info,job.get('audio_language'))
+        emit('log',message='Audio selection: '+json.dumps(audio_selection,ensure_ascii=True))
         if info.get('entries') is not None: raise ValueError('Use o link de um vídeo individual para transcrever.')
-        metadata=dict(title=info.get('title') or info.get('id') or 'Transcrição',duration=info.get('duration'),platform=platform_name(url,info.get('extractor')),thumbnail=info.get('thumbnail'))
+        metadata=dict(audio_selection=audio_selection,title=info.get('title') or info.get('id') or 'Transcrição',duration=info.get('duration'),platform=platform_name(url,info.get('extractor')),thumbnail=info.get('thumbnail'))
         emit('metadata',**metadata)
         if job.get('action')=='analyze': return None,metadata
         emit('stage',message='Extraindo o áudio temporário…')
@@ -222,7 +229,7 @@ def execute(job,emit):
         original=json.loads(marker.read_text(encoding='utf-8'))
         if original.get('source','url')!=job.get('source','url'):
             raise ValueError('A tarefa retomada usa configurações diferentes.')
-        for key in ('url','language','output','destination','file','file_identity'):
+        for key in ('url','language','audio_language','output','destination','file','file_identity'):
             if original.get(key)!=job.get(key): raise ValueError('A tarefa retomada usa configurações diferentes.')
     else: atomic_json(marker,job)
     def check():
@@ -271,6 +278,28 @@ def execute(job,emit):
         check(); load_next()
         state=json.loads(checkpoint.read_text(encoding='utf-8')) if checkpoint.exists() else dict(duration=duration,blocks=[],segments=[])
         if abs(state['duration']-duration)>.5: raise ValueError('A origem mudou de duração. Inicie uma nova tarefa para evitar timestamps incorretos.')
+        language=job.get('language') or state.get('language')
+        if not language:
+            from .speech_language import detect
+            while True:
+                try:
+                    language,diagnostic=detect(model,audio,duration,media,check);break
+                except ValueError as exc:
+                    if getattr(exc,'diagnostic',None):
+                        state['language_detection']=exc.diagnostic;atomic_json(checkpoint,state)
+                        emit('log',message='Speech language: '+json.dumps(exc.diagnostic,ensure_ascii=True))
+                    raise
+                except RuntimeError as exc:
+                    if device=='cpu':raise
+                    load_next(exc)
+            state['language_detection']=diagnostic
+        diagnostic=dict(state.get('language_detection') or {},requested_language=job.get('language'),detected_language=None if job.get('language') else language,method='manual' if job.get('language') else (state.get('language_detection') or {}).get('method','saved-checkpoint'))
+        state['language_detection']=diagnostic
+        emit('log',message='Speech language: '+json.dumps(diagnostic,ensure_ascii=True))
+        state['language']=language
+        atomic_json(checkpoint,state)
+        if job.get('advanced_metadata') and language!='pt':
+            raise ValueError('O alinhamento avançado validado está disponível para áudio em português. A transcrição simples continua disponível.')
         total=math.ceil(duration/BLOCK_SECONDS)
         for index in range(total):
             check()
@@ -283,9 +312,9 @@ def execute(job,emit):
             while True:
                 accepted=[]
                 try:
-                    segments,info=model.transcribe(str(chunk),language=job.get('language') or None,beam_size=5,
+                    segments,info=model.transcribe(str(chunk),language=language,beam_size=5,
                                                    vad_filter=True,condition_on_previous_text=False)
-                    if job.get('advanced_metadata'):state['language']=info.language
+                    # The speech-based decision stays consistent across blocks.
                     for segment in segments:
                         check(); a=max(0,begin+segment.start); b=min(duration,begin+segment.end)
                         midpoint=(a+b)/2

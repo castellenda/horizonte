@@ -156,6 +156,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 if not self.destination.text().strip():raise ValueError(tr('Escolha a pasta de destino.'))
                 job=dict(id=uuid.uuid4().hex,action=action,url=url,destination=destination,
                          language=self.language.currentData(),device=self.device.currentData(),output=self.output.currentData(),source=source)
+                if self.window.store.get('audio_language'):job['audio_language']=self.window.store.get('audio_language')
                 if source=='local':job['file']=self.local_path
                 if action=='transcribe' and (self.identify_speakers.isChecked() or self.include_timecodes.isChecked()):
                     from .advanced_runtime import configuration

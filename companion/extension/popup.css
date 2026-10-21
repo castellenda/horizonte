@@ -60,3 +60,26 @@ html{background:#0c1720;color-scheme:dark}header{min-width:0}header>div{min-widt
 select{font:12px "Segoe UI",sans-serif;background:#111f2c;color:#edf4fc;border:1px solid #2c485d;border-radius:7px;padding:5px 7px;min-height:29px}
 select:focus-visible{outline:2px solid #70edc5;outline-offset:1px}
 #download-options{margin-bottom:7px}#scope-video:disabled{opacity:.5}
+
+.format-picker{position:relative;display:inline-block;flex-shrink:0}
+#format-trigger{width:104px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:29px;padding:5px 8px;font-size:12px}
+.format-picker svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;flex-shrink:0}
+#format-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;width:178px;padding:4px;background:#142635;border:1px solid #334e64;border-radius:8px;box-shadow:0 6px 20px #0008}
+#format-menu.above{top:auto;bottom:calc(100% + 4px)}
+#format-menu{max-height:calc(100vh - 24px);overflow-y:auto}
+#format-menu .format-option{display:flex;align-items:center;gap:8px;min-height:31px;padding:6px 8px;border:0;background:transparent;color:#d2e3f4;text-align:left;font-size:12px;font-weight:400}
+#format-menu .format-option[aria-selected="true"]{color:#4be5b4;background:#173c36}
+#format-menu .format-option[aria-selected="true"]:after{content:'✓';margin-left:auto}
+#source-hint{font-size:11px;margin:3px 0;min-height:18px;display:block;text-align:left}
+#source-details{position:absolute;z-index:25;left:10px;right:10px;background:#142635;padding:10px;border:1px solid #334e64;border-radius:7px;color:#d2e3f4;font-size:12px}
+body[data-compact="mix"] #mix-count-row,body[data-compact="mix"] .select-row{margin:4px 0}
+body[data-compact="mix"] #task-actions{grid-template-columns:1fr 1fr}
+body[data-compact="mix"] #play,body[data-compact="mix"] #cancel{grid-column:1/-1}
+body[data-compact="mix"]{padding-top:8px;padding-bottom:8px}
+body[data-compact="mix"] header{padding-bottom:6px}
+body[data-compact="mix"] main{padding-top:6px}
+body[data-compact="mix"] .main-actions{margin-bottom:6px}
+body[data-compact="mix"] #task{margin-top:5px}
+body[data-compact="mix"] .task-line{margin-top:4px}
+body[data-compact="mix"] #progress-row{margin-top:6px}
+body[data-compact="mix"] #task-actions{margin-top:5px}

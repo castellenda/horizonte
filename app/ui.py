@@ -88,7 +88,7 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader 0.9.10.2 — candidata de teste')
+        self.setWindowTitle('Horizonte Downloader 0.9.10.3 — candidata de teste')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -623,7 +623,9 @@ class Window(QMainWindow):
         self.reset_preview('loading'); self.rebuild_qualities()
         self.stage.setText(tr('Analisando o link…')); self.progress.setRange(0, 0)
         self.pending_url = url
-        self.start_job({'action': 'analyze', 'url': url, 'scope': scope})
+        job={'action': 'analyze', 'url': url, 'scope': scope}
+        if self.store.get('audio_language'):job['audio_language']=self.store.get('audio_language')
+        self.start_job(job)
 
     def download(self):
         if self.busy(): return

@@ -42,15 +42,14 @@ class Presentation0984(base.SelectionUI):
         self.assertTrue(p.selection_info.isHidden())
         self.assertIn('italic',p.selection_timecode.styleSheet());self.assertIn('#62C5E8',p.selection_timecode.styleSheet())
 
-    def test_unknown_is_retained_without_choice_and_assignments_hide_after_apply(self):
+    def test_unknown_is_retained_without_choice_and_assignments_stay_editable(self):
         p=self.load();before=copy.deepcopy(p.project['document']);p.focus_identifiers(['4'])
         from app.speaker_assignment import choose
-        choose(p,None);p.assignment_apply.click()
+        choose(p,None)
         self.assertEqual(p.project['edits']['assignments'],{})
         for key in ('speaker_01','speaker_02'):
-            p.assignment_buttons[key].click();self.assertEqual(p.project['edits']['assignments'],{})
-            p.assignment_apply.click();self.assertEqual(p.project['edits']['assignments'],{'4':key})
-            self.assertTrue(p.assignment_box.isHidden());self.assertIn('[Sobreposição]',p.preview.toPlainText())
+            p.assignment_buttons[key].click();self.assertEqual(p.project['edits']['assignments'],{'4':key})
+            self.assertFalse(p.assignment_box.isHidden());self.assertIn('[Sobreposição]',p.preview.toPlainText())
             self.assertEqual(p.project['document'],before)
             p.undo_review();p.focus_identifiers(['4']);self.assertEqual(p.project['edits']['assignments'],{})
 

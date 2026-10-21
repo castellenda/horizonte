@@ -78,6 +78,7 @@ class CompanionTranscriptions(QObject):
         if not destination:return response(request,False,'TRANSCRIPTION_DESTINATION',**common)
         job=dict(id=identifier,action='transcribe',source='url',url=url,destination=str(Path(destination).expanduser().resolve()),
             language=language,device=self.page.device.currentData(),output=self.page.output.currentData())
+        if self.window.store.get('audio_language'):job['audio_language']=self.window.store.get('audio_language')
         if advanced:
             try:
                 from .advanced_runtime import configuration
@@ -124,6 +125,7 @@ class CompanionTranscriptions(QObject):
         elif name in ('error','cancelled'):
             text=event.get('message','');task.update(details=text,percent=None)
             task['error']='ADVANCED_LANGUAGE_UNSUPPORTED' if 'português' in text and task['job'].get('advanced') else 'TRANSCRIPTION_FAILED'
+            if 'identificar o idioma' in text:task['error']='LANGUAGE_UNCERTAIN'
             if name=='cancelled':task['error']='TRANSCRIPTION_INTERRUPTED'
         self.timer.start()
 

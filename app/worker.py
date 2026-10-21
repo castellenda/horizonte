@@ -57,7 +57,7 @@ def execute(job):
             if entry_index: settings.update(noplaylist=False, playlist_items=str(entry_index))
             if is_vimeo(item_url): settings = metadata_options(settings)
             with YoutubeDL(settings) as ydl:
-                return summarize(select_entry(extract(ydl, validate_url(item_url)), entry_index, entry_id))
+                return summarize(select_entry(extract(ydl, validate_url(item_url)), entry_index, entry_id),job.get('policy',{}).get('audio_language'))
         return run_queue(queue, metadata, execute, emit)
     url = validate_url(job['url'])
     if is_vimeo(url): options = metadata_options(options)
@@ -79,7 +79,7 @@ def execute(job):
                 emit('playlist', playlist=playlist)
                 return
             if scope=='mix':raise ValueError('Não foi possível enumerar este Mix. Selecione o vídeo atual ou tente novamente.')
-            catalog = summarize(info)
+            catalog = summarize(info,job.get('audio_language'))
             if is_vimeo(url):
                 catalog.update(source_url=url, extraction_url=info['horizonte_extraction_url'])
             emit('catalog', catalog=catalog)
@@ -91,7 +91,7 @@ def execute(job):
         check_cancelled()
         if not info or info.get('_type') in ('playlist', 'multi_video') or info.get('entries') is not None:
             raise ValueError('Adicione vídeos individuais à fila. Para playlists, use a análise de playlist.')
-        catalog = summarize(info)
+        catalog = summarize(info,job.get('audio_language'))
         selected, plan = select_playlist_format(catalog, job['kind'], job['container'], job.get('height'))
         job = dict(job, plan=plan, selected_has_video=selected['has_video'])
         emit('queue_metadata', title=catalog['title'])
@@ -104,6 +104,8 @@ def execute(job):
 
     class CaptureFinal(PostProcessor):
         def run(self, info):
+            from .audio_tracks import selected_diagnostic
+            emit('log',message='Audio selected: '+json.dumps(selected_diagnostic(info),ensure_ascii=True))
             paths.append(info['filepath'])
             return [], info
 

@@ -73,7 +73,7 @@ def recognize(config):
     (task_directory(identifier)/'cancel').unlink(missing_ok=True)
     execute(job,forward)
     state=read(task_directory(identifier)/'checkpoint.json')
-    return dict(segments=state['segments'],language=state.get('language') or config['language'],duration=state['duration'],
+    return dict(segments=state['segments'],language=state.get('language') or config['language'],language_detection=state.get('language_detection'),duration=state['duration'],
                 engine='existing app.transcription.execute / faster-whisper Turbo',**device)
 
 

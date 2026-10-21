@@ -35,7 +35,7 @@ def main():
     if not host.is_file():raise ValueError('QA host missing')
     manifest=base/(qa_name+'.json')
     entries=[(prefix+'\\NativeMessagingHosts\\'+qa_name,view) for prefix in PREFIXES for view in (512,256)]
-    stable=[(prefix+'\\NativeMessagingHosts\\'+name,view) for prefix in PREFIXES for view in (512,256) for name in ('com.horizonte.downloader','com.horizonte.downloader.qa','com.horizonte.downloader.qa0992','com.horizonte.downloader.qa0910','com.horizonte.downloader.qa091001') if name!=qa_name]
+    stable=[(prefix+'\\NativeMessagingHosts\\'+name,view) for prefix in PREFIXES for view in (512,256) for name in ('com.horizonte.downloader','com.horizonte.downloader.qa','com.horizonte.downloader.qa0992','com.horizonte.downloader.qa0910','com.horizonte.downloader.qa091001','com.horizonte.downloader.qa091002') if name!=qa_name]
     before={(key,view):read(key,view) for key,view in stable}
     report={'applied':args.apply,'application':str(application),'qa_manifest':str(manifest),
             'writes':[{'key':key,'view':view,'before':read(key,view),'after':str(manifest)} for key,view in entries]}

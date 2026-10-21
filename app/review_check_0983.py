@@ -59,7 +59,7 @@ def refinement_checks(w,p,base,report,settle,wait):
     another=copy.deepcopy(row);another.update(id='qa-unresolved-other',start=318,end=319);project['document']['segments'].append(another)
     ids=data.active_speakers(project);data.rename(project,ids[0],'Participante α');data.rename(project,ids[1],'Participante β')
     target_path=base/'speaker-project.json';data.save(project,target_path);p.load_project(target_path);original=copy.deepcopy(p.project['document'])
-    p.focus_identifiers([row['id']]);assert not p.assignment_apply.isEnabled()
+    p.focus_identifiers([row['id']]);assert not hasattr(p,'assignment_apply')
     assert not hasattr(p,'full_range_button') and p.selection_kind.isHidden()
     assert None not in p.assignment_buttons and '(' not in p.selection_speaker.text()
     visual=p.preview.toPlainText()
@@ -71,15 +71,15 @@ def refinement_checks(w,p,base,report,settle,wait):
     report['ux0984_separate_timecode_neutral_unknown_overlap_no_redundant_controls']=True
 
     assert p.assignment_buttons[ids[0]].toolTip()=='Participante α'
-    p.assignment_buttons[ids[0]].click();assert row['id'] not in p.project['edits']['assignments']
-    p.assignment_apply.click();assert p.project['edits']['assignments']=={row['id']:ids[0]}
+    p.assignment_buttons[ids[0]].click();assert p.project['edits']['assignments'][row['id']]==ids[0]
+    assert p.project['edits']['assignments']=={row['id']:ids[0]}
     assert p.project['document']==original and tr('Sobreposição') in p.preview.toPlainText()
     p.save_project();p.reset_project();p.load_project(target_path);p.focus_identifiers([row['id']])
     assert p.project['edits']['assignments'][row['id']]==ids[0]
     for kind in ('txt','srt','vtt','json'):
         target_file=base/('speaker-correction.'+kind);data.export(p.project,target_file,kind)
         assert 'Participante α' in target_file.read_text(encoding='utf-8')
-    p.undo_review();p.focus_identifiers([row['id']]);p.assignment_buttons[ids[1]].click();p.assignment_apply.click();assert p.project['edits']['assignments'][row['id']]==ids[1]
+    p.undo_review();p.focus_identifiers([row['id']]);p.assignment_buttons[ids[1]].click();assert p.project['edits']['assignments'][row['id']]==ids[1]
     assert None not in p.assignment_buttons
     p.undo_review();assert row['id'] not in p.project['edits']['assignments']
     assert another['id'] not in p.project['edits']['assignments'] and p.project['document']==original
@@ -95,7 +95,7 @@ def refinement_checks(w,p,base,report,settle,wait):
             w.resize(width,height);settle();p.update_layout_size();settle()
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.review_scroller);settle()
             p.review_scroller.verticalScrollBar().setValue(0);w.grab().save(str(base/f'ux0983-{language}-{width}-review.png'))
-            for control in (p.assignment_apply,player.play_button,player.speed_button):assert control.height()>=30
+            for control in (player.play_button,player.speed_button):assert control.height()>=30
             assert player.play_button.height()==player.speed_button.height() and abs(player.context_options.buttons[0].width()-player.context_options.buttons[1].width())<=1
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);settle()
             p.input_scroller.verticalScrollBar().setValue(0);w.grab().save(str(base/f'ux0983-{language}-{width}-settings.png'))

@@ -31,7 +31,7 @@ def execute(job):
         job['file_identity']=identity
     if marker.exists():
         original=read(marker)
-        for key in ('source','file','url','language','destination','output','advanced_options','file_identity'):
+        for key in ('source','file','url','language','audio_language','destination','output','advanced_options','file_identity'):
             if original.get(key)!=job.get(key):raise ValueError('A tarefa retomada usa configurações diferentes.')
     else:atomic(marker,job)
     if done.exists():
@@ -93,6 +93,7 @@ def execute(job):
             value=invoke(name,config,store,progress);metrics[name]={k:v for k,v in value.items() if k!='result'}
             return value['result']
         prepared=stage('extraction');recognized=stage('asr')
+        emit('log',message='Speech language: '+json.dumps(recognized.get('language_detection',{}),ensure_ascii=True))
         config['language']=recognized.get('language') or job.get('language')
         if config['language']!='pt':raise ValueError('O alinhamento avançado validado está disponível para áudio em português. A transcrição simples continua disponível.')
         aligned=stage('alignment')
@@ -105,7 +106,8 @@ def execute(job):
             for key in ('start','end','asr_start','asr_end'):
                 if isinstance(row.get(key),(int,float)):row[key]=round(row[key]+offset,6)
         doc['metadata'].update(analyzed_start=offset,analyzed_end=offset+prepared['duration'],
-            timecode_reference='original_source',input_title=source_info['metadata']['title'])
+            timecode_reference='original_source',input_title=source_info['metadata']['title'],
+            language_detection=recognized.get('language_detection'),audio_selection=source_info['metadata'].get('audio_selection'),selected_audio=source_info['metadata'].get('selected_audio'))
         project_source=dict(kind=job.get('source'),file=job.get('file'),sample_audio=str(work/'audio.wav'),
             sample_audio_offset=offset,original_identity=job.get('file_identity'),title=source_info['metadata']['title'])
         if job.get('source')=='url':project_source['url']=job['url']

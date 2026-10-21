@@ -16,8 +16,6 @@ def build(p,layout):
     box.addWidget(label(tr('Definir locutor'),'fieldLabel'))
     p.assignment_hint=label(tr('Escolha o locutor correto para este trecho.'),'muted');p.assignment_hint.setWordWrap(True);p.assignment_hint.setStyleSheet('font-size:11px;');box.addWidget(p.assignment_hint)
     p.assignment_grid=QGridLayout();p.assignment_grid.setSpacing(5);box.addLayout(p.assignment_grid)
-    p.assignment_apply=compact(button(tr('Aplicar correção de locutor'),'check',lambda:apply(p),True),34)
-    p.assignment_apply.setMinimumWidth(0);p.assignment_apply.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.assignment_apply.setStyleSheet('font-size:12px;padding:4px;');box.addWidget(p.assignment_apply)
     p.assignment_buttons={};p.assignment_group=QButtonGroup(p.assignment_box);p.assignment_signature=None;p.assignment_pending=None;p.assignment_state=None
     layout.addWidget(p.assignment_box);p.assignment_box.hide()
 
@@ -48,10 +46,10 @@ def refresh(p):
     value=state(p)
     rows={r['id']:r for r in p.project['document']['segments']} if p.project else {}
     unresolved=bool(p.project and any(key in rows and (data.effective(p.project,rows[key]) is None or (rows[key].get('ambiguous') and key not in p.project['edits']['assignments'])) for key in p.review_ids))
-    p.assignment_box.setVisible(bool(unresolved and p.project['document']['speakers']))
+    p.assignment_box.setVisible(bool(p.project and p.project['document']['speakers'] and any(rows.get(key,{}).get('ambiguous') or rows.get(key,{}).get('speaker_id') is None or key in p.project['edits']['assignments'] for key in p.review_ids)))
     if not value:
         for control in p.assignment_buttons.values():control.setEnabled(False)
-        p.assignment_apply.setEnabled(False);p.assignment_state=None;p.assignment_signature=None
+        p.assignment_state=None;p.assignment_signature=None
         p.assignment_hint.setText(tr('Para definir o locutor, clique no timecode no texto transcrito.'));return
     options=[(key,data.name(p.project,key,tr)) for key in data.active_speakers(p.project)]
     signature=(value,tuple(options))
@@ -70,17 +68,43 @@ def refresh(p):
         p.assignment_columns=None;reflow(p)
     p.assignment_hint.setText(tr('Escolha o locutor correto para este trecho.'))
     for key,control in p.assignment_buttons.items():control.setChecked(key==p.assignment_pending);control.setEnabled(not p.busy())
-    p.assignment_apply.setEnabled(not p.busy() and changed(p))
+
 
 
 def choose(p,key):
     if key not in p.assignment_buttons:return
-    p.assignment_pending=key;p.assignment_apply.setEnabled(not p.busy() and state(p)==p.assignment_state and changed(p))
+    p.assignment_pending=key;apply(p)
 
 
 def apply(p):
     if p.busy() or state(p)!=p.assignment_state or not changed(p):return
-    ids=list(p.assignment_state[1]);data.assign(p.project,ids,p.assignment_pending);p.review_change()
+    from PySide6.QtGui import QTextCursor
+    from PySide6.QtCore import QSignalBlocker,QTimer
+    project_id=p.project['id'];ids=list(p.assignment_state[1]);before=next(s for s in p.review_spans if s['id']==ids[0])
+    cursor=QTextCursor(p.preview.document());cursor.setPosition(before['start']);top=p.preview.cursorRect(cursor).top()
+    scrolls=[(w.verticalScrollBar(),w.verticalScrollBar().value()) for w in (p,p.preview,p.review_scroller)]
+    selected=p.preview.textCursor().hasSelection()
+    data.assign(p.project,ids,p.assignment_pending);p.review_change()
+    def restore():
+        if not p.project or p.project['id']!=project_id or p.review_ids!=ids:return
+        spans=[s for s in p.review_spans if s['id'] in ids]
+        if not spans:return
+        p.setting_review=True
+        with QSignalBlocker(p.preview):
+            cursor=QTextCursor(p.preview.document());cursor.setPosition(spans[0]['start'])
+            if selected:cursor.setPosition(spans[-1]['end'],QTextCursor.MoveMode.KeepAnchor)
+            p.preview.setTextCursor(cursor)
+        p.setting_review=False
+        for bar,value in scrolls:bar.setValue(value)
+        anchor=QTextCursor(p.preview.document());anchor.setPosition(spans[0]['start'])
+        bar=p.preview.verticalScrollBar();position=bar.value();current=p.preview.cursorRect(anchor).top()
+        # QPlainTextEdit scrolls in visual lines, rather than pixels.
+        probe=position+1 if position<bar.maximum() else position-1
+        bar.setValue(probe);step=p.preview.cursorRect(anchor).top()-current
+        bar.setValue(position)
+        if step:bar.setValue(position+round((top-current)*(probe-position)/step))
+        p.highlight_identifiers(ids)
+    restore();QTimer.singleShot(0,restore)
 
 
 def reflow(p):

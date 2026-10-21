@@ -25,7 +25,9 @@ def validate_url(value):
     return value
 
 
-def summarize(info):
+def summarize(info, audio_language=None):
+    from .audio_tracks import choose_context
+    info,audio_selection=choose_context(info,audio_language)
     if info.get('has_drm'):
         raise ValueError('Este conteúdo foi identificado como protegido por DRM.')
     if info.get('_type') in ('playlist', 'multi_video') or info.get('entries') is not None:
@@ -34,7 +36,7 @@ def summarize(info):
         raise ValueError('Transmissões ao vivo ainda não são suportadas nesta versão.')
     fields = ('format_id', 'ext', 'width', 'height', 'fps', 'vcodec', 'acodec',
               'abr', 'vbr', 'tbr', 'quality', 'dynamic_range', 'filesize', 'filesize_approx',
-              'audio_channels', 'language', 'format_note')
+              'audio_channels', 'language', 'format_note','language_preference')
     formats = []
     source = info.get('formats') or [info]
     # YoutubeDL returns formats sorted worst-to-best using its codec, FPS,
@@ -59,7 +61,7 @@ def summarize(info):
             formats.append(item)
     if not formats:
         raise ValueError('Nenhum formato acessível sem DRM foi encontrado.')
-    return {'id': info.get('id'), 'title': info.get('title') or 'Vídeo sem título',
+    return {'audio_selection':audio_selection,'id': info.get('id'), 'title': info.get('title') or 'Vídeo sem título',
             'duration': info.get('duration'), 'webpage_url': info.get('webpage_url'),
             'author': info.get('uploader') or info.get('channel') or info.get('creator'),
             'thumbnail': info.get('thumbnail'), 'extractor': info.get('extractor_key') or info.get('extractor'),

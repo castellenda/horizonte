@@ -37,31 +37,31 @@ class Refinements0983(base.SelectionUI):
     def test_assignment_is_explicit_scoped_reversible_and_keeps_overlap(self):
         p=self.load();original=copy.deepcopy(p.project['document']);rows=p.project['document']['segments'];other=copy.deepcopy(rows[3]);other.update(id='6',start=320,end=321);rows.append(other)
         original=copy.deepcopy(p.project['document']);data.rename(p.project,'speaker_01','João');p.render_project();p.focus_identifiers(['4'])
-        self.assertIn('João',p.assignment_buttons['speaker_01'].toolTip());self.assertFalse(p.assignment_apply.isEnabled())
-        p.assignment_buttons['speaker_01'].click();self.assertTrue(p.assignment_apply.isEnabled());self.assertNotIn('4',p.project['edits']['assignments'])
-        with patch.object(p,'start',side_effect=AssertionError('No ML')):p.assignment_apply.click()
+        self.assertIn('João',p.assignment_buttons['speaker_01'].toolTip());self.assertFalse(hasattr(p,'assignment_apply'))
+        with patch.object(p,'start',side_effect=AssertionError('No ML')):p.assignment_buttons['speaker_01'].click()
         self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_01'});self.assertEqual(p.project['document'],original)
-        self.assertIn('Sobreposição',p.preview.toPlainText());self.assertFalse(p.assignment_apply.isEnabled())
+        self.assertIn('Sobreposição',p.preview.toPlainText());self.assertFalse(p.assignment_box.isHidden())
         p.save_project();p.load_project(p.project_path)
         for kind in ('txt','srt','vtt','json'):
             target=Path(self.temp.name)/('assigned.'+kind);data.export(p.project,target,kind);self.assertIn('João',target.read_text(encoding='utf-8'))
         p.undo_review();self.assertNotIn('4',p.project['edits']['assignments']);self.assertEqual(p.project['document'],original)
-        p.focus_identifiers(['4']);p.assignment_buttons['speaker_02'].click();p.assignment_apply.click();self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})
+        p.focus_identifiers(['4']);p.assignment_buttons['speaker_02'].click();self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})
         self.assertNotIn(None,p.assignment_buttons);p.undo_review()
         self.assertNotIn('4',p.project['edits']['assignments']);self.assertNotIn('6',p.project['edits']['assignments']);self.assertTrue(rows[3]['overlap'])
 
     def test_partial_words_never_relabel_unselected_remainder(self):
         p=self.load();s=p.review_spans[0];a=s['start']+ranges.units('🙂 ');self.select(p,a,a+4)
         self.assertIsNotNone(p.active_range);before=copy.deepcopy(p.project)
-        self.assertFalse(p.assignment_apply.isEnabled());self.assertIsNone(p.assignment_state)
-        p.assignment_apply.click();self.assertEqual(p.project,before)
+        self.assertIsNone(p.assignment_state)
+        for control in p.assignment_buttons.values():control.click()
+        self.assertEqual(p.project,before)
         self.assertIn('00:05:',p.selection_timecode.text());self.assertIn('#62C5E8',p.selection_timecode.styleSheet());self.assertIn('italic',p.selection_timecode.styleSheet())
         cursor=p.preview.textCursor();cursor.clearSelection();cursor.setPosition(p.review_headers[0]['start']+1);p.preview.setTextCursor(cursor);self.assertIsNotNone(p.assignment_state)
         self.assertFalse(hasattr(p,'internal_button'));self.assertTrue(p.utterance_select.isHidden())
 
     def test_stale_assignment_choice_does_not_leak_to_another_utterance(self):
-        p=self.load();p.focus_identifiers(['4']);p.assignment_buttons['speaker_02'].click();self.assertTrue(p.assignment_apply.isEnabled())
-        p.focus_identifiers(['1']);self.assertFalse(p.assignment_apply.isEnabled());p.assignment_apply.click();self.assertEqual(p.project['edits']['assignments'],{})
+        p=self.load();p.focus_identifiers(['4']);p.assignment_buttons['speaker_02'].click()
+        p.focus_identifiers(['1']);self.assertTrue(p.assignment_box.isHidden());self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})
 
     def prepared(self,playing=False):
         p=self.load();self.w.resize(1672,1000);self.w.show();self.w.navigate('transcribe');QTest.qWait(40)

@@ -117,7 +117,7 @@ class DownloadQueueView(QFrame):
         destination = window.destination.text().strip()
         if not destination:
             raise ValueError(tr('Escolha uma pasta de destino.'))
-        return dict(action='queued_download', kind=window.kind.currentData(),
+        return dict(**({'audio_language':window.store.get('audio_language')} if window.store.get('audio_language') else {}),action='queued_download', kind=window.kind.currentData(),
                     container=window.container.currentData(), height=window.quality.currentData(),
                     destination=str(Path(destination).expanduser().resolve()))
 
@@ -145,7 +145,7 @@ class DownloadQueueView(QFrame):
                 selected=window.selected_playlist_indices()
                 if not selected:raise ValueError(tr('Selecione pelo menos um vídeo.'))
                 job.update(action='playlist_download',playlist=copy.deepcopy(window.playlist),selected=selected,
-                           policy={key:job[key] for key in ('kind','container','height')})
+                           policy={key:job[key] for key in ('kind','container','height','audio_language') if key in job})
                 title=window.playlist['title']
             else:
                 scope=self.scope(url)
@@ -267,7 +267,7 @@ class DownloadQueueView(QFrame):
                 self.window.start_job(dict(action='playlist_download',manifest=item['manifest']))
             elif item['job']['action']=='queued_download':
                 self.phase='analyzing'
-                self.window.start_job(dict(action='analyze',url=item['url'],scope=item['job'].get('scope','auto'),**({'mix_limit':item['job']['mix_limit']} if item['job'].get('scope')=='mix' else {})))
+                self.window.start_job(dict(action='analyze',url=item['url'],scope=item['job'].get('scope','auto'),**({'audio_language':item['job']['audio_language']} if item['job'].get('audio_language') else {}),**({'mix_limit':item['job']['mix_limit']} if item['job'].get('scope')=='mix' else {})))
             else:
                 self.phase='starting'
                 self.window.start_job(copy.deepcopy(item['job']))
@@ -338,7 +338,7 @@ class DownloadQueueView(QFrame):
                         selected=[entry['index'] for entry in playlist['items'] if entry['available']]
                         if not selected:raise ValueError(tr('Selecione pelo menos um vídeo.'))
                         job.update(action='playlist_download',playlist=playlist,selected=selected,
-                                   policy={key:job[key] for key in ('kind','container','height')})
+                                   policy={key:job[key] for key in ('kind','container','height','audio_language') if key in job})
                     else:
                         catalog=self.analysis['catalog']
                         selected,plan=select_playlist_format(catalog,job['kind'],job['container'],job.get('height'))
