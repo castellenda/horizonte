@@ -1,0 +1,116 @@
+{
+  "passed": true,
+  "registry_previous_unchanged": true,
+  "cold": {
+    "v": 1,
+    "id": "47f673b2a5194fe484e369fdc387e131",
+    "ok": true,
+    "code": "APP_CLOSED",
+    "connected": false,
+    "host_version": "0.9.10.3"
+  },
+  "hidden": {
+    "v": 1,
+    "id": "089e5a6b187349879bed42a603f307dd",
+    "ok": true,
+    "code": "CONNECTED",
+    "connected": true,
+    "pending": 0,
+    "app_version": "0.9.12",
+    "protocol": 1,
+    "capabilities": [
+      "task_status",
+      "task_actions",
+      "auto_start",
+      "background",
+      "transcription",
+      "parallel_activities",
+      "transcript_chunks"
+    ],
+    "pid": 46892
+  },
+  "visible": {
+    "v": 1,
+    "id": "6ba048afa261419e87ceb826cae95b07",
+    "ok": true,
+    "code": "CONNECTED",
+    "connected": true,
+    "pending": 0,
+    "app_version": "0.9.12",
+    "protocol": 1,
+    "capabilities": [
+      "task_status",
+      "task_actions",
+      "auto_start",
+      "background",
+      "transcription",
+      "parallel_activities",
+      "transcript_chunks"
+    ],
+    "pid": 46892
+  },
+  "hidden_again": {
+    "v": 1,
+    "id": "b06a28792a294b60b5ce78280007633a",
+    "ok": true,
+    "code": "CONNECTED",
+    "connected": true,
+    "pending": 0,
+    "app_version": "0.9.12",
+    "protocol": 1,
+    "capabilities": [
+      "task_status",
+      "task_actions",
+      "auto_start",
+      "background",
+      "transcription",
+      "parallel_activities",
+      "transcript_chunks"
+    ],
+    "pid": 46892
+  },
+  "real_extension": {
+    "v": 1,
+    "id": "32040203ce52447fb1cecb2818580c90",
+    "ok": true,
+    "code": "CONNECTED",
+    "connected": true,
+    "pending": 0,
+    "app_version": "0.9.12",
+    "protocol": 1,
+    "capabilities": [
+      "task_status",
+      "task_actions",
+      "auto_start",
+      "background",
+      "transcription",
+      "parallel_activities",
+      "transcript_chunks"
+    ],
+    "pid": 46892
+  },
+  "final_observed": {
+    "pid": 46892,
+    "visible": false,
+    "window_id": 26282544,
+    "tray_visible": true,
+    "tray_geometry": [
+      2318,
+      1392,
+      32,
+      48
+    ],
+    "active": null,
+    "phase": null,
+    "auto": true,
+    "paused": false,
+    "history": 0,
+    "url": "",
+    "tasks": [],
+    "transcription_active": null,
+    "transcription_worker_pid": null,
+    "download_worker_pid": null,
+    "project_id": null,
+    "transcriptions": []
+  }
+}

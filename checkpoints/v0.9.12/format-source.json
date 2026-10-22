@@ -1,0 +1,100 @@
+{
+  "passed": true,
+  "version": "0.9.12",
+  "fixture": true,
+  "native_popup": false,
+  "checks": [
+    "Outside click on visible label stays closed",
+    "Outside header pointer click stays closed",
+    "10 repeated open/close cycles",
+    "All four formats selected with pointer, close and focus restored",
+    "Arrow keys, Home, End, Enter, Space, Escape, Tab",
+    "Focus outside closes without reopening",
+    "Download/transcription navigation closes and preserves format",
+    "Measured menu direction, matching SVG chevron, centered flex items, no overflow"
+  ],
+  "label_click_reopened": false,
+  "label_event_trace": [
+    {
+      "type": "pointerdown",
+      "target": "SPAN",
+      "hidden": true
+    },
+    {
+      "type": "click",
+      "target": "SPAN",
+      "hidden": false
+    },
+    {
+      "type": "pointerdown",
+      "target": "SPAN",
+      "hidden": true
+    },
+    {
+      "type": "click",
+      "target": "SPAN",
+      "hidden": true
+    }
+  ],
+  "directions": [
+    {
+      "above": true,
+      "chevron": "up",
+      "top": 62.5625,
+      "bottom": 195.89584350585938,
+      "left": 192,
+      "right": 370,
+      "innerHeight": 340,
+      "innerWidth": 380,
+      "scrollWidth": 380,
+      "scrollHeight": 340,
+      "centers": [
+        {
+          "tag": "svg",
+          "width": 16,
+          "center": 214.39584350585938
+        },
+        {
+          "tag": "SPAN",
+          "width": 42.66666793823242,
+          "center": 214.39584350585938
+        },
+        {
+          "tag": "svg",
+          "width": 12,
+          "center": 214.39584350585938
+        }
+      ]
+    },
+    {
+      "above": false,
+      "chevron": "down",
+      "top": 232.89584350585938,
+      "bottom": 366.22918701171875,
+      "left": 192,
+      "right": 370,
+      "innerHeight": 600,
+      "innerWidth": 380,
+      "scrollWidth": 380,
+      "scrollHeight": 600,
+      "centers": [
+        {
+          "tag": "svg",
+          "width": 16,
+          "center": 214.39584350585938
+        },
+        {
+          "tag": "SPAN",
+          "width": 42.66666793823242,
+          "center": 214.39584350585938
+        },
+        {
+          "tag": "svg",
+          "width": 12,
+          "center": 214.39584350585938
+        }
+      ]
+    }
+  ],
+  "runtime_errors": []
+}

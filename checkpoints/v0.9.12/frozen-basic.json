@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "flag": "--self-check",
+      "returncode": 0
+    },
+    {
+      "flag": "--transcription-check",
+      "returncode": 0
+    }
+  ]
+}

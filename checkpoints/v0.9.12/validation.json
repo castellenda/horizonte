@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "version": "0.9.12",
+  "base": "v0.9.10.4-candidate",
+  "baseline_commit": "f97cd20539af1bbd818667dbc22dd7b26c4abd3f",
+  "unit_cases": 428,
+  "unit_passed": 427,
+  "unit_skipped": 1,
+  "companion_layouts": 72,
+  "status_colors": 10,
+  "native_extension_connected": true,
+  "visible_and_hidden_ipc": true,
+  "previous_registrations_unchanged": true,
+  "old_payload_files_preserved": 39,
+  "preserved_hashes_verified": true,
+  "source_and_executable_fingerprint_match": true,
+  "human_approval": false,
+  "ai_runs": 0,
+  "public_downloads": 0,
+  "limits": [
+    "State screenshots are explicit offline fixtures rendered by real Qt/Brave controls; they do not claim a newly executed download or AI job.",
+    "Concurrency and failure isolation covered by source contracts and byte-identical existing controllers/workers; no new real ASR run.",
+    "Brave isolated profile popup opened via API; Chrome/Edge/physical toolbar gesture not revalidated.",
+    "Legacy --visual-check-094 probe is incompatible with current approved layout; no validation report generated. Its isolated process was closed. Current source checks and compiled self/transcription checks passed.",
+    "0.9.11 payload directories already absent at preservation inventory; source/tags/docs retained, expected historical hashes retained, cause unknown."
+  ],
+  "release_blockers": [
+    "Human validation of this candidate before V1.0."
+  ]
+}

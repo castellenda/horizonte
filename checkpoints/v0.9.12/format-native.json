@@ -1,0 +1,92 @@
+{
+  "passed": true,
+  "version": "0.9.12",
+  "fixture": false,
+  "native_popup": true,
+  "checks": [
+    "Outside click on visible label stays closed",
+    "Outside header pointer click stays closed",
+    "10 repeated open/close cycles",
+    "All four formats selected with pointer, close and focus restored",
+    "Arrow keys, Home, End, Enter, Space, Escape, Tab",
+    "Focus outside closes without reopening",
+    "Download/transcription navigation closes and preserves format",
+    "Measured menu direction, matching SVG chevron, centered flex items, no overflow"
+  ],
+  "native_ping": {
+    "v": 1,
+    "id": "32040203ce52447fb1cecb2818580c90",
+    "ok": true,
+    "code": "CONNECTED",
+    "connected": true,
+    "pending": 0,
+    "app_version": "0.9.12",
+    "protocol": 1,
+    "capabilities": [
+      "task_status",
+      "task_actions",
+      "auto_start",
+      "background",
+      "transcription",
+      "parallel_activities",
+      "transcript_chunks"
+    ],
+    "pid": 46892
+  },
+  "native_target": "export const host=\"com.horizonte.downloader.qa0912\";",
+  "label_click_reopened": false,
+  "label_event_trace": [
+    {
+      "type": "pointerdown",
+      "target": "SPAN",
+      "hidden": true
+    },
+    {
+      "type": "click",
+      "target": "SPAN",
+      "hidden": false
+    },
+    {
+      "type": "pointerdown",
+      "target": "SPAN",
+      "hidden": true
+    },
+    {
+      "type": "click",
+      "target": "SPAN",
+      "hidden": true
+    }
+  ],
+  "directions": [
+    {
+      "above": true,
+      "chevron": "up",
+      "top": 39.66666793823242,
+      "bottom": 173.0000114440918,
+      "left": 192,
+      "right": 370,
+      "innerHeight": 278,
+      "innerWidth": 380,
+      "scrollWidth": 380,
+      "scrollHeight": 279,
+      "centers": [
+        {
+          "tag": "svg",
+          "width": 16,
+          "center": 191.5
+        },
+        {
+          "tag": "SPAN",
+          "width": 42.66666793823242,
+          "center": 191.5
+        },
+        {
+          "tag": "svg",
+          "width": 12,
+          "center": 191.5
+        }
+      ]
+    }
+  ],
+  "runtime_errors": []
+}
