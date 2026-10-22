@@ -40,11 +40,11 @@ class CompanionQueue(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'REQUEST_CONFLICT'):self.bridge.handle(dict(r,url='https://example.invalid/different'))
         self.assertEqual(len(self.w.download_queue.model.items),1)
     def test_default_preferences_copied_and_add_during_active_is_serial(self):
-        q=self.w.download_queue;self.w.destination.setText(str(Path(self.temp.name)/'chosen'))
+        q=self.w.download_queue;self.w.download_workspace.defaults.destination.setText(str(Path(self.temp.name)/'chosen'))
         one=self.bridge.handle(request());q.model.update(one['task_ids'][0],companion_hold=False);q.model.begin();q.active_id=one['task_ids'][0]
         two=self.bridge.handle(request(identity='c'*32));self.assertTrue(two['ok'])
         self.assertEqual(sum(i['status']=='running' for i in q.model.items),1)
-        self.assertEqual(q.model.items[1]['job']['destination'],self.w.destination.text())
+        self.assertEqual(q.model.items[1]['job']['destination'],self.w.download_workspace.defaults.destination.text())
         self.assertIsNone(q.model.begin())
     def test_open_never_extracts_or_downloads(self):
         with patch('app.companion_bridge.focus_window'),patch.object(self.w,'start_job') as start:

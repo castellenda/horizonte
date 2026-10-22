@@ -43,7 +43,7 @@ def build_interface(self, Collapsible):
     self.brand_mark=BrandMark(52); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignTop)
     names=QVBoxLayout(); names.setSpacing(0)
     names.addWidget(label('Horizonte','brandName')); names.addWidget(label('Downloader','brandSub'))
-    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.9.10.3'),'version')); brand.addLayout(names,1)
+    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 0.9.11'),'version')); brand.addLayout(names,1)
     sidebar.addLayout(brand); sidebar.addSpacing(38)
     navigation=QVBoxLayout(); navigation.setContentsMargins(16,0,16,0); navigation.setSpacing(10)
     self.nav_buttons={}; self.nav_group=QButtonGroup(self)
@@ -75,17 +75,18 @@ def build_interface(self, Collapsible):
     layout.addWidget(self.entry_panel)
 
     url_row=QHBoxLayout(); url_row.setSpacing(16)
-    url_frame=QFrame(); url_frame.setObjectName('urlField'); url_frame.setFixedHeight(44)
+    url_frame=QFrame(); url_frame.setObjectName('urlField'); url_frame.setMinimumHeight(76)
     field=QHBoxLayout(url_frame); field.setContentsMargins(12,0,10,0); field.setSpacing(12)
     self.paste_button=QPushButton(); self.paste_button.setObjectName('ghost'); self.paste_button.setIcon(icon('link'))
     self.paste_button.setIconSize(QSize(22,22)); self.paste_button.setFixedSize(28,38)
     self.paste_button.setToolTip(tr('Colar URL da área de transferência')); self.paste_button.setAccessibleName(tr('Colar URL'))
     self.paste_button.clicked.connect(self.paste); field.addWidget(self.paste_button)
-    self.url=QLineEdit(); self.url.setObjectName('urlInput'); self.url.setClearButtonEnabled(True)
+    from .download_workspace import LinkInput
+    self.url=LinkInput(); self.url.setObjectName('urlInput');self.url.setMinimumHeight(68);self.url.setMaximumHeight(100)
     self.url.setPlaceholderText(tr('Cole o link de um vídeo ou de uma playlist'))
-    self.url.returnPressed.connect(lambda:self.download_queue.add_current()); field.addWidget(self.url,1)
+    field.addWidget(self.url,1)
     self.add_url_button=compact(button(tr('Adicionar à fila'),'download',lambda:self.download_queue.add_current(),True),44)
-    url_row.addWidget(url_frame,1); url_row.addWidget(self.add_url_button); self.entry_layout.addLayout(url_row)
+    self.entry_layout.addWidget(url_frame);self.entry_layout.addWidget(self.add_url_button)
     self.entry_actions=QHBoxLayout(); self.entry_actions.setSpacing(18)
     self.batch_button=compact(button(tr('Colar vários links de uma vez'),'link',lambda:self.download_queue.show_batch()),30)
     self.batch_button.setObjectName('ghost')
@@ -288,7 +289,7 @@ def build_interface(self, Collapsible):
     self.about_page=QWidget(); self.about_page.setObjectName('mainPage')
     about=QVBoxLayout(self.about_page); about.setContentsMargins(30,26,30,24); about.setSpacing(20)
     about.addWidget(label(tr('Sobre'),'pageTitle')); about.addWidget(BrandMark(88))
-    about.addWidget(label('Horizonte Downloader 0.9.10.3','operationTitle'))
+    about.addWidget(label('Horizonte Downloader 0.9.11','operationTitle'))
     description=label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs.\n'
@@ -298,3 +299,5 @@ def build_interface(self, Collapsible):
     self.about_scroll=QScrollArea();self.about_scroll.setWidgetResizable(True);self.about_scroll.setWidget(self.about_page)
     self.pages.addWidget(self.about_scroll)
     self.statusBar().hide()
+    from .download_workspace import DownloadWorkspace
+    self.download_workspace=DownloadWorkspace(self)

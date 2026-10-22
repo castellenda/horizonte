@@ -113,7 +113,7 @@ class Management(unittest.TestCase):
         from PySide6.QtTest import QTest
         self.w.resize(1366,768);self.w.show();self.app.processEvents()
         p=self.w.transcription_page
-        for combo,page in ((self.w.kind,'download'),(self.w.quality,'download'),(self.w.container,'download'),
+        for combo,page in ((self.w.download_workspace.defaults.kind,'download'),(self.w.download_workspace.defaults.height,'download'),(self.w.download_workspace.defaults.container,'download'),
                            (p.language,'transcribe'),(p.device,'transcribe'),(p.output,'transcribe'),(self.w.interface_language,'settings')):
             self.w.navigate(page);self.app.processEvents()
             scroll=p if page=='transcribe' else self.w.settings_scroll if page=='settings' else self.w.download_scroll

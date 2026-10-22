@@ -24,7 +24,7 @@ class Visual092(unittest.TestCase):
             item=q.model.get(identity)
             self.assertEqual(display_state(item,q.active_id,q.phase),state)
             self.assertIn(f'--task-color:{COLORS[state]}',css)
-            badge=q.table.cellWidget(0,1).findChild(type(self.w.transcription_page.status),'queueStatus')
+            badge=q.table.cellWidget(0,0).findChild(type(self.w.transcription_page.status),'queueStatus')
             self.assertEqual(badge.property('taskState'),state)
             if q.active_bar:
                 self.assertEqual(q.active_bar.property('taskState'),state)

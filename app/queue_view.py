@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, QSize, QUrl
 from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QPlainTextEdit,
-    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView, QMessageBox, QWidget, QLabel, QProgressBar, QButtonGroup, QPushButton, QCheckBox, QMenu)
+    QTableWidget, QTableWidgetItem, QHeaderView, QAbstractItemView, QMessageBox, QWidget, QLabel, QProgressBar, QButtonGroup, QPushButton, QCheckBox, QMenu, QInputDialog)
 from .download_queue import DownloadQueue
 from .paths import data_dir
 from .interface import label, button, compact
@@ -39,9 +39,9 @@ class DownloadQueueView(QFrame):
         self.setObjectName('panel')
         box = QVBoxLayout(self); box.setContentsMargins(14, 12, 14, 12); box.setSpacing(8)
         head = QHBoxLayout();self.heading=label(tr('Downloads'),'queueHeading');self.heading.setProperty('i18n_verbatim',True);head.addWidget(self.heading,1)
-        pace=label(tr('1 download por vez'), 'muted');pace.setWordWrap(False);head.addWidget(pace);box.addLayout(head)
+        pace=label(tr('1 download por vez'), 'muted');pace.hide();box.addLayout(head)
         self.filter_group=QButtonGroup(self);self.filter_buttons={}
-        filters=QHBoxLayout();filters.setSpacing(14)
+        filters=QHBoxLayout();filters.setSpacing(4)
         for key,title in (('all',tr('Todos')),('active',tr('Em andamento')),('completed',tr('Concluídos'))):
             item=compact(QPushButton(title),30);item.setObjectName('queueFilter');item.setCheckable(True)
             item.setChecked(key=='all');item.clicked.connect(lambda checked=False,value=key:self.set_filter(value))
@@ -50,7 +50,7 @@ class DownloadQueueView(QFrame):
         self.sort_combo=ComboBox();self.sort_combo.setProperty('compact',True);self.sort_combo.setFixedHeight(30)
         self.sort_combo.addItem(tr('Recentes primeiro'),'recent');self.sort_combo.addItem(tr('Ordem de execução'),'fifo')
         self.sort_combo.setToolTip(tr('A ordem visual não altera o processamento FIFO.'))
-        self.sort_combo.currentIndexChanged.connect(self.change_order);filters.addWidget(self.sort_combo)
+        self.sort_combo.currentIndexChanged.connect(self.change_order);head.addWidget(self.sort_combo)
         box.addLayout(filters)
         divider=QFrame();divider.setObjectName('separator');divider.setFixedHeight(1);box.addWidget(divider)
         self.batch = collapsible(tr('Colar vários links de uma vez'))
@@ -114,47 +114,38 @@ class DownloadQueueView(QFrame):
 
     def policy(self):
         window = self.window
+        if hasattr(window,'download_workspace'):
+            window.download_workspace.save_defaults()
+            return dict(action='queued_download',**window.download_workspace.defaults.values(),**({'audio_language':window.store.get('audio_language')} if window.store.get('audio_language') else {}))
         destination = window.destination.text().strip()
-        if not destination:
-            raise ValueError(tr('Escolha uma pasta de destino.'))
-        return dict(**({'audio_language':window.store.get('audio_language')} if window.store.get('audio_language') else {}),action='queued_download', kind=window.kind.currentData(),
-                    container=window.container.currentData(), height=window.quality.currentData(),
-                    destination=str(Path(destination).expanduser().resolve()))
+        if not destination:raise ValueError(tr('Escolha uma pasta de destino.'))
+        return dict(action='queued_download',kind=window.kind.currentData(),container=window.container.currentData(),height=window.quality.currentData(),destination=destination)
 
     def show_batch(self):
         self.batch.show();self.batch.set_open(True);self.input.setFocus()
 
     def scope(self,url):
+        from urllib.parse import urlsplit,parse_qs
+        parsed=urlsplit(url);query=parse_qs(parsed.query)
+        if parsed.hostname in ('youtube.com','www.youtube.com','music.youtube.com','m.youtube.com') and query.get('list',[''])[0].startswith('RD') and not query.get('v'):raise ValueError(tr('Para analisar, informe apenas um link válido.'))
         if not mixed_video_playlist(url): return 'auto'
         choice=QMessageBox(self);choice.setWindowTitle(tr('Vídeo ou playlist?'))
         choice.setText(tr('Este link contém um vídeo e uma playlist. O que deseja analisar?'))
         video=choice.addButton(tr('Somente este vídeo'),QMessageBox.ButtonRole.AcceptRole)
-        playlist=choice.addButton(tr('Playlist completa'),QMessageBox.ButtonRole.ActionRole)
+        from urllib.parse import urlsplit,parse_qs
+        parsed=urlsplit(url);mix=parsed.hostname in ('youtube.com','www.youtube.com','music.youtube.com','m.youtube.com','youtu.be') and parse_qs(parsed.query).get('list',[''])[0].startswith('RD')
+        playlist=choice.addButton(tr('Mix (limite de itens)') if mix else tr('Playlist completa'),QMessageBox.ButtonRole.ActionRole)
         choice.addButton(tr('Cancelar'),QMessageBox.ButtonRole.RejectRole);choice.exec()
-        return 'video' if choice.clickedButton()==video else 'playlist' if choice.clickedButton()==playlist else None
+        if choice.clickedButton()==video:return 'video'
+        if choice.clickedButton()==playlist:
+            if mix:
+                value,ok=QInputDialog.getItem(self,tr('Mix (limite de itens)'),tr('Quantidade de vídeos ou músicas'),['10','20','50','100'],0,False)
+                return dict(scope='mix',mix_limit=int(value)) if ok else None
+            return 'playlist'
+        return None
 
     def add_current(self):
-        if self.model is None:return
-        window=self.window
-        try:
-            url=validate_url(window.url.text())
-            if not window.busy() and window.catalog and window.catalog_url==url:
-                self.add_analyzed();return
-            job=self.policy()
-            if not window.busy() and window.playlist and window.playlist['url']==url:
-                selected=window.selected_playlist_indices()
-                if not selected:raise ValueError(tr('Selecione pelo menos um vídeo.'))
-                job.update(action='playlist_download',playlist=copy.deepcopy(window.playlist),selected=selected,
-                           policy={key:job[key] for key in ('kind','container','height','audio_language') if key in job})
-                title=window.playlist['title']
-            else:
-                scope=self.scope(url)
-                if scope is None:return
-                job['scope']=scope;title=None
-            if not self.confirm(job):return
-            self.add([url],job,title,metadata=window.playlist if job['action']=='playlist_download' else None)
-            window.url.clear();window.auto_timer.stop()
-        except (OSError,ValueError,KeyError) as exc:self.error(str(exc))
+        return self.add_links()
 
     def confirm(self, job):
         if job['kind'] == 'audio' and job['container'] != 'original':
@@ -167,30 +158,29 @@ class DownloadQueueView(QFrame):
         self.notice.setText(message(text)); self.notice.show()
 
     def add_links(self):
-        if self.model is None: return
+        if self.model is None:return
+        from .download_workspace import parse_links
+        urls,invalid=parse_links(self.window.url.text())
         try:
-            urls = DownloadQueue.links(self.input.toPlainText())
-            job = self.policy()
-            if not self.confirm(job): return
-            # Resolve ambiguous video+playlist links with the same explicit choice
-            # as the single-link entry, without partially inserting a batch.
+            if not urls or len(urls)>100:raise ValueError(tr('Adicione de 1 a 100 links, um por linha.'))
+            job=self.policy()
+            if not self.confirm(job):return
             scopes=[]
             for url in urls:
                 scope=self.scope(url)
                 if scope is None:return
                 scopes.append(scope)
-            self.add(urls, job, scopes=scopes)
-            self.input.clear()
-            self.batch.set_open(False);self.batch.hide()
-        except (OSError, ValueError, KeyError) as exc:
-            self.error(str(exc))
+            self.add(urls,job,scopes=scopes)
+            self.window.url.setText('\n'.join(invalid));self.window.auto_timer.stop()
+            if invalid:self.error(tr('Os links inválidos foram mantidos no campo.'))
+        except (OSError,ValueError,KeyError) as exc:self.error(str(exc))
 
     def add_analyzed(self):
         window = self.window
         if window.busy() or window.playlist or self.model is None: return
         try:
             selected, plan = window.selected_download()
-            job = self.policy()
+            job = dict(action='queued_download',**window.download_workspace.analysis_policy())
             job.update(action='download', plan=copy.deepcopy(plan), selected_has_video=selected['has_video'],selected_height=selected.get('height'))
             if not self.confirm(job): return
             self.add([window.catalog_url], job, window.catalog['title'], metadata=window.catalog)
@@ -202,7 +192,6 @@ class DownloadQueueView(QFrame):
         identities=self.model.add(urls, job, title, scopes=scopes,external_request=external_request,hold=hold)
         if metadata:
             for identity in identities:self.save_metadata(identity,metadata)
-        self.window.store.set('destination',job['destination'])
         self.window.analysis_options.set_open(False)
         self.window.analysis_options.hide()
         self.window.clear_operation_feedback()
@@ -211,7 +200,7 @@ class DownloadQueueView(QFrame):
             self.auto_run = False
         elif start and not self.user_paused: self.auto_run = True
         self.notice.hide(); self.refresh(); self.table.scrollToTop(); self.schedule()
-        QTimer.singleShot(0, lambda: self.window.download_scroll.ensureWidgetVisible(self, 0, 16))
+        if hasattr(self.window,'download_workspace'):self.window.download_workspace.count_links()
         return identities
 
     def save_metadata(self, identity, metadata):
@@ -222,7 +211,7 @@ class DownloadQueueView(QFrame):
         if job.get('selected_height'):values['resolution']=job['selected_height']
         if parts and all(p.get('size') for p in parts):values['size_bytes']=sum(p['size'] for p in parts)
         self.model.update(identity,**values)
-        if not self.window.url.text().strip():self.window.display_preview(metadata,self.model.get(identity)['url'])
+        if hasattr(self.window,'download_workspace') and self.window.download_workspace.identity==identity:self.window.download_workspace.show_item(identity,True)
 
     def adopt(self,job):
         """Present existing direct-download and playlist-resume paths in this list."""
@@ -252,6 +241,7 @@ class DownloadQueueView(QFrame):
             item = self.model.begin()
             if not item:
                 self.auto_run = False; self.refresh(); return
+            self.model.update(item['id'],started=True)
             self.active_id = item['id']; self.completion = None; self.worker_error = ''
             self.phase='analyzing' if item['job']['action']=='queued_download' and not item.get('manifest') else 'starting'
             self.transfer={}
@@ -443,6 +433,7 @@ class DownloadQueueView(QFrame):
             self.active_bar.setRange(0,100 if percent is not None or state=='waiting' else 0)
             if state=='waiting':self.active_bar.setValue(0)
             if percent is not None:self.active_bar.setValue(min(99,int(percent)))
+        if hasattr(self.window,'download_workspace') and self.window.download_workspace.identity==self.active_id:self.window.download_workspace.show_item(self.active_id)
         if getattr(self,'active_metrics',None):
             transfer=self.transfer
             percent=item.get('percent') if state=='downloading' else None;parts=[f'{min(99,int(percent))}%' ] if percent is not None else []
@@ -503,6 +494,7 @@ class DownloadQueueView(QFrame):
 
     def refresh(self):
         if not hasattr(self,'model'):return
+        if hasattr(self.window,'download_workspace'):self.window.download_workspace.loading=True
         selected=self.selected_id();all_items=self.model.items if self.model else []
         items=self.visible_items();self.row_checks={}
         self.active_bar=None;self.active_badge=None;self.active_metrics=None
@@ -529,7 +521,8 @@ class DownloadQueueView(QFrame):
             title=QTableWidgetItem(item['title']);title.setData(Qt.ItemDataRole.UserRole,identity)
             self.table.setItem(row,0,title);self.table.setItem(row,1,QTableWidgetItem(self.status_text(item)))
             cell=QWidget();cell.setObjectName('queueCell');cell.setProperty('active',identity==self.active_id)
-            line=QHBoxLayout(cell);line.setContentsMargins(5,7,8,7);line.setSpacing(10)
+            row_box=QVBoxLayout(cell);row_box.setContentsMargins(6,8,6,8);row_box.setSpacing(4)
+            line=QHBoxLayout();line.setContentsMargins(0,0,0,0);line.setSpacing(8);row_box.addLayout(line)
             check=QCheckBox();check.setAccessibleName(tr('Selecionar download')+': '+item['title'])
             check.setChecked(identity in self.selected_ids and item['status']!='running');check.setEnabled(item['status']!='running')
             check.toggled.connect(lambda checked,identity=identity:self.select_record(identity,checked))
@@ -539,6 +532,7 @@ class DownloadQueueView(QFrame):
             text=QVBoxLayout();text.setSpacing(3)
             heading=ElideLabel(item['title']);heading.setObjectName('queueTitle');heading.setProperty('i18n_verbatim',True);heading.setToolTip(item['title'])
             text.addWidget(heading)
+            source=ElideLabel(item.get('author') or item.get('extractor') or '');source.setObjectName('muted');source.setProperty('i18n_verbatim',True);text.addWidget(source)
             height=item.get('resolution') or job.get('height')
             quality=str(height)+'p' if height else tr('Somente áudio') if job['kind']=='audio' else tr('Melhor disponível')
             parts=[job.get('container','').upper(),quality]
@@ -546,27 +540,27 @@ class DownloadQueueView(QFrame):
             meta=ElideLabel(' · '.join(parts));meta.setObjectName('muted');meta.setToolTip(job['destination']);text.addWidget(meta)
             line.addLayout(text,1);self.table.setCellWidget(row,0,cell)
             status_cell=QWidget();status_cell.setObjectName('queueCell');status_cell.setProperty('active',identity==self.active_id)
-            status_layout=QVBoxLayout(status_cell);status_layout.setContentsMargins(6,9,10,9);status_layout.setSpacing(5)
+            status_layout=QVBoxLayout(status_cell);status_layout.setContentsMargins(0,2,0,2);status_layout.setSpacing(3)
             badge=label(self.status_text(item),'queueStatus');badge.setProperty('status',item['status']);badge.setWordWrap(False)
             colorize(badge,display_state(item,self.active_id,self.phase))
-            badge.setToolTip(message(item.get('error') or ''));status_layout.addWidget(badge,0,Qt.AlignmentFlag.AlignLeft)
+            badge.setFixedHeight(26);badge.setToolTip(message(item.get('error') or ''));status_layout.addWidget(badge,0,Qt.AlignmentFlag.AlignLeft)
             if identity==self.active_id:
                 self.active_badge=badge;self.active_metrics=ElideLabel('');self.active_metrics.setObjectName('muted')
                 status_layout.addWidget(self.active_metrics)
-                self.active_bar=QProgressBar();self.active_bar.setTextVisible(False);status_layout.addWidget(self.active_bar)
+                self.active_bar=QProgressBar();self.active_bar.setFixedHeight(8);self.active_bar.setTextVisible(False);status_layout.addWidget(self.active_bar)
             elif item['status']=='pending':
                 status_layout.addWidget(label(tr('Posição na fila: {position}').format(position=pending.index(identity)+1),'muted'))
             elif item.get('size_bytes'):status_layout.addWidget(label(human_bytes(item['size_bytes']),'muted'))
-            self.table.setCellWidget(row,1,status_cell)
             actions=QWidget();buttons=QHBoxLayout(actions);buttons.setContentsMargins(0,0,0,0);buttons.setSpacing(3)
             glyph,tip=('trash',tr('Remover aguardando')) if item['status']=='pending' else ('close',tr('Cancelar')) if item['status']=='running' else ('folder',tr('Abrir pasta')) if item.get('path') and Path(item['path']).is_dir() else ('play',tr('Abrir arquivo')) if item.get('path') else ('info',tr('Detalhes da operação'))
             action=compact(button('',glyph,lambda checked=False,identity=identity:self.row_action(identity)),32);action.setFixedWidth(34)
             action.setObjectName('historyAction');action.setToolTip(tip);action.setAccessibleName(tip);buttons.addWidget(action)
             extra=compact(button('','info',lambda:None),30);extra.setFixedWidth(30);extra.setObjectName('ghost');extra.setToolTip(tr('Ações do download'))
             extra.clicked.connect(lambda checked=False,identity=identity,control=extra:self.row_menu(identity,control));buttons.addWidget(extra)
-            self.table.setCellWidget(row,2,actions)
-            self.table.setRowHeight(row,84 if identity==self.active_id else 76)
+            footer=QHBoxLayout();footer.setContentsMargins(20,0,0,0);footer.addWidget(status_cell,1);footer.addWidget(actions);row_box.addLayout(footer)
+            self.table.setRowHeight(row,148 if identity==self.active_id else 136)
             if identity==selected:self.table.selectRow(row)
+        self.table.setColumnHidden(1,True);self.table.setColumnHidden(2,True)
         self.empty.setVisible(not bool(items));self.empty.setText(tr('Nenhum item neste filtro.') if all_items else tr('Adicione um vídeo ou uma playlist para começar.'))
         self.table.setVisible(bool(items));self.table.setFixedHeight(sum(self.table.rowHeight(row) for row in range(min(4,len(items))))+2)
         self.toggle_button.setText(tr('Pausar fila') if self.auto_run else tr('Iniciar fila'));self.toggle_button.setObjectName('primary' if not self.auto_run else '')
@@ -579,12 +573,16 @@ class DownloadQueueView(QFrame):
         if self.model:self.update_progress()
         if any(item['id']==self.active_id for item in items):self.table.scrollToTop()
         self.update_layout()
+        if hasattr(self.window,'download_workspace'):
+            workspace=self.window.download_workspace;workspace.loading=False
+            if workspace.mode=='task':workspace.show_item(workspace.identity)
+            workspace.adapt();workspace.count_links()
 
     def resizeEvent(self,event):
         super().resizeEvent(event);self.update_layout()
 
     def update_layout(self):
-        if not hasattr(self,'history_button'):return
+        if not hasattr(self,'toggle_button'):return
         from PySide6.QtWidgets import QBoxLayout
         self.table.setColumnWidth(1,max(160,min(230,self.width()//4)))
         needed=sum(widget.fontMetrics().horizontalAdvance(widget.text())+58 for widget in
