@@ -21,7 +21,7 @@ def attach(window):
             value=control.read_text(encoding='utf-8')
             if value!=last:
                 last=value;item=json.loads(value)
-                if 'destination' in item:window.destination.setText(item['destination']);window.save_settings_destination()
+                if 'destination' in item:window.settings_destination.setText(item['destination']);window.save_settings_destination()
                 page=window.transcription_page
                 if 'transcription_destination' in item:page.destination.setText(item['transcription_destination'])
                 if 'transcription_language' in item:

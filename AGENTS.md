@@ -1,3 +1,7 @@
+# 0.9.11 — redesign de Baixar em validação
+
+Base v0.9.10.4-candidate preservada em v0.9.11-prechange. Três áreas redimensionáveis, padrões globais no Store e entrada única; ajustes individuais independentes, análise opcional, limite de resolução pelo seletor existente, fila FIFO e motores preservados. Fonte passou 27 checks novos, 428 regressões com retestes nativos e downloads locais reais. Uma compilação de código prevista; reutilizar host compatível existente, namespace QA exclusivo .qa0911, extensão 0.9.10.4 sem alteração de produto. Não registrar produção/hosts anteriores. Ver checkpoints/v0.9.11 ao concluir.
+
 # 0.9.10.4 — Companion: seletor de formatos
 
 Extensão apenas em dist/HorizonteCompanion-0.9.10.4/extension; app/host continuam 0.9.10.3, sem recompilação ou registro. Rótulo implícito reabria o menu depois de pointerdown externo; substituído por contêiner neutro, seta SVG direcional e alinhamento flex. Quatro arquivos de produto alterados. Brave nativo e testes acima/abaixo, foco, teclado, navegação e 23 contratos passaram. Versão anterior preservada por hashes; host QA .qa091003 e ID intactos. Tag v0.9.10.4-candidate; ver RELEASE-0.9.10.4.md. Clique físico/Edge/Chrome não revalidados. Aguardar validação humana; não iniciar novo trabalho no Companion nem a próxima etapa sem pedido.

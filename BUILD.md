@@ -1,3 +1,7 @@
+# Build 0.9.11
+
+.venv/Scripts/python.exe tools/build_code_update.py --version 0.9.11 --qa --qa-host com.horizonte.downloader.qa0911 --output-dir dist/HorizonteDownloader-0.9.11. Uma compilação de código; recursos imutáveis por links NTFS e host stdlib verificado da 0.9.10.3 reutilizado. Companion permanece 0.9.10.4; somente native-target.js do pacote aponta ao namespace QA novo. Não recompilar host, modelos ou instalador. Preservar todas as entregas anteriores.
+
 # Build 0.9.10.2
 
 Uma candidata incremental após validar os novos parâmetros e formatos reais. --version 0.9.10.2 --qa --qa-host com.horizonte.downloader.qa091002 --output-dir dist/HorizonteDownloader-0.9.10.2. Host deve compreender os campos aditivos; não reutilizar o host antigo. Dependências/modelos existentes preservados; nenhuma entrega anterior sobrescrita.

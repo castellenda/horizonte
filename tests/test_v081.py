@@ -105,7 +105,7 @@ class UnifiedQueue(unittest.TestCase):
         w=self.window;q=self.queue;q.user_paused=True
         w.url.setText('https://example.org/playlist');w.show_playlist(playlist())
         w.playlist_table.item(0,0).setCheckState(Qt.CheckState.Unchecked)
-        q.add_current()
+        w.download_workspace.add_analyzed()
         job=q.model.items[0]['job']
         self.assertEqual(job['action'],'playlist_download')
         self.assertEqual(job['selected'],[3])

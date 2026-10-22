@@ -329,7 +329,7 @@ class Window(QMainWindow):
         for widget in self.preference_fields:self.controls_layout.removeWidget(widget)
         columns=1 if hasattr(self,'download_workspace') else 2 if self.width()<1180 else 4
         for index,widget in enumerate(self.preference_fields):self.controls_layout.addWidget(widget,index//columns,index%columns)
-        for index in range(4):self.controls_layout.setColumnStretch(index, (140,160,105,245)[index] if columns==4 else 1 if index<2 else 0)
+        for index in range(4):self.controls_layout.setColumnStretch(index, (1 if index==0 else 0) if hasattr(self,'download_workspace') else (140,160,105,245)[index] if columns==4 else 1 if index<2 else 0)
         if self.width()<1180 and not hasattr(self,'download_workspace'):self.preview_layout.addWidget(self.quick_preferences)
         else:self.preview_info_layout.addWidget(self.quick_preferences)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)
