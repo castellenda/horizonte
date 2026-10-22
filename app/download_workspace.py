@@ -221,7 +221,10 @@ class DownloadWorkspace:
         q=self.w.download_queue;item=q.model.get(self.identity)
         if not item or item['status']!='pending' or item.get('started') or item.get('manifest'):return
         try:
-            job=copy.deepcopy(item['job']);job.update(self.task_options.values());job['action']='queued_download'
+            job=copy.deepcopy(item['job']);job.update(self.task_options.values())
+            if job['action']=='playlist_download':
+                job['policy']={key:job[key] for key in ('kind','container','height','audio_language') if key in job}
+            else:job['action']='queued_download'
             for key in ('plan','selected_has_video','selected_height'):job.pop(key,None)
             q.model.update(self.identity,job=job);q.refresh();self.show_item(self.identity,True)
         except (ValueError,OSError) as exc:q.error(str(exc))
@@ -255,6 +258,8 @@ class DownloadWorkspace:
         w.download_queue.setVisible(not (not wide and self.details_requested))
         w.thumbnail.setFixedSize(248,140)
         w.main_layout.setContentsMargins(12,16,12,12)
-        if wide:self.splitter.setSizes([250,max(400,w.download_scroll.viewport().width()-570),285])
+        layout_width=w.download_scroll.viewport().width()
+        if wide and getattr(self,'layout_width',None)!=layout_width:self.splitter.setSizes([250,max(400,layout_width-570),285])
+        self.layout_width=layout_width
         self.start.setEnabled(w.download_queue.toggle_button.isEnabled());self.start.setText(w.download_queue.toggle_button.text())
 
