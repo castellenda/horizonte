@@ -18,6 +18,7 @@ parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dis
 parser.add_argument('--version',default='0.8.2')
 parser.add_argument('--qa',action='store_true',help='Package an isolated QA host, extension and data namespace')
 parser.add_argument('--qa-host',help='Version-specific QA-only Native Messaging name')
+parser.add_argument('--resource-checkpoint',type=Path,default=ROOT/'CHECKPOINT.json',help='Verified checkpoint record for unchanged resources')
 args=parser.parse_args()
 if args.qa_host and not args.qa:parser.error('--qa-host requires --qa')
 if not re.fullmatch(r'\d+\.\d+(?:\.\d+){0,2}',args.version):parser.error('Invalid numeric application version')
@@ -32,7 +33,7 @@ if not distribution.is_relative_to((ROOT/'dist').resolve()) or distribution==(RO
 if modern and distribution.exists() and any(distribution.iterdir()):raise RuntimeError('A release directory already exists. Never overwrite a delivered version.')
 distribution.mkdir(parents=True,exist_ok=True)
 def checkpoint_distribution():
-    recorded=json.loads((ROOT/'CHECKPOINT.json').read_text(encoding='utf-8'))
+    recorded=json.loads(args.resource_checkpoint.read_text(encoding='utf-8'))
     executable=(ROOT/recorded['executable']).resolve()
     if not executable.is_relative_to((ROOT/'dist').resolve()) or not executable.is_file() or digest(executable)!=recorded['executable_sha256']:
         raise RuntimeError('Checkpoint executable is unavailable or changed; cannot reuse its resources.')

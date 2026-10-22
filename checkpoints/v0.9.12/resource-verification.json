@@ -1,0 +1,11 @@
+{
+  "resource_checkpoint": "v0.9.10.4-candidate:CHECKPOINT.json",
+  "executable": "dist/HorizonteDownloader-0.9.10.3-final/HorizonteDownloader-0.9.10.3.exe",
+  "sha256": "1cc9fe01ce1455f820aec4bea5cd8e7bdd35dd2cc28c18639ddf08cbc1a61486",
+  "missing_before_build": [
+    "dist/HorizonteDownloader-0.9.11",
+    "dist/HorizonteDownloader-0.9.11-final"
+  ],
+  "cause_of_absence": "Unknown; already absent when current preservation inventory ran.",
+  "compilation_started": false
+}
