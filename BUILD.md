@@ -233,3 +233,8 @@ O build completo também aponta sua saída para dist/HorizonteDownloader-0.8.1-r
 Permanecem yt-dlp 2026.8.19, EJS 0.8.0 e Node 24.19.0; a consulta oficial não encontrou estável posterior. Não houve reinstalação de pacotes nem alteração de runtime/modelo. O novo BUILD.json inclui o diagnóstico do executável e hashes das partes. Não misturar instaladores. Relatório: YOUTUBE-DIAGNOSTIC-0.8.1.md. Não instalar automaticamente; instalação limpa e licenças de redistribuição permanecem pendentes.
 
 Os 2.009 recursos imutáveis da nova distribuição foram comparados por tamanho e hash com a r2 e ligados via NTFS; 4.403.349.739 bytes de cópias duplicadas foram liberados. Catálogos permanecem independentes. O instalador gerado tem 2.992.980.315 bytes em três partes; EXE portátil SHA-256 1d9538cd4077e274599e740c59b697ea7f3d207050123163f28ae58554039741. Detalhes em checkpoints/v0.8.1-youtube-test/artifacts.json.
+
+
+# Correção 0.9.12.2 — revisão de áudio
+
+MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut com PCM via Python Unicode, buffers limitados e relógio nativo. UI/FFmpeg/atempo/motores intactos. Fonte e EXE `dist/HorizonteDownloader-0.9.12.2-final` aprovados; 86/88 regressões, duas falhas visuais iguais à base. Sem ASR novo; 0.9.12 preservada. Ver RELEASE-0.9.12.2.md e checkpoints/v0.9.12.2/validation.json. Nova candidata com estado próprio e snapshot do histórico; host QA próprio não registrado. Companion atual continua na candidata anterior; ativação separada fora deste escopo. Validação humana pendente.

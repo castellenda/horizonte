@@ -1,0 +1,20 @@
+{
+  "source_passed": true,
+  "frozen_passed": true,
+  "native_files": 6,
+  "frozen_intervals_speeds": 9,
+  "regressions": {
+    "run": 88,
+    "passed": 86,
+    "failures_preexisting": [
+      "layout compact breakpoint 400 vs 320",
+      "ring ink centering 1.5 vs 1"
+    ],
+    "baseline_confirmed": "6a54082"
+  },
+  "original_exe_preserved": true,
+  "no_models_or_asr_run": true,
+  "no_registered_hosts_changed": true,
+  "executable": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\dist\\HorizonteDownloader-0.9.12.2-final\\HorizonteDownloader-0.9.12.2.exe",
+  "executable_sha256": "e61e5b3716f4a652ed29931d3479a537ca11443c84bd0b5d588d5bfc1e6feef2"
+}

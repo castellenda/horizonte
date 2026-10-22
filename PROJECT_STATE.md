@@ -267,3 +267,8 @@ Continuidade atual: branch `fix/0.8.1-youtube`, candidata de teste sobre fe1463e
 Alteração limitada: mensagem específica compartilhada nos workers, análise preserva essa explicação; diagnóstico offline de código yt-dlp/EJS, hashes dos scripts e Node; empacotador verifica o EXE real contra o lock. Nenhuma mudança de dependência, cookie, credencial, layout ou modelo. Testes reais do novo EXE: fila/playlist HTTP própria, MP3, transcrição local e HTTP com retomada passaram. YouTube individual/fila/áudio/transcrição e transferência de playlist continuam bloqueados. Interface comparada por pixels em quatro idiomas a 100%. Detalhes e limites no relatório.
 
 Artefatos novos em dist/HorizonteDownloader-0.8.1-youtube-test e distribuicao-0.8.1-youtube-test, sem substituir entregas anteriores. Executável e instalador candidatos para diagnóstico/teste, não solução validada para o acesso YouTube. Não criar backups integrais; Git e manifestos protegem as alterações pequenas.
+
+
+# Correção 0.9.12.2 — revisão de áudio
+
+MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut com PCM via Python Unicode, buffers limitados e relógio nativo. UI/FFmpeg/atempo/motores intactos. Fonte e EXE `dist/HorizonteDownloader-0.9.12.2-final` aprovados; 86/88 regressões, duas falhas visuais iguais à base. Sem ASR novo; 0.9.12 preservada. Ver RELEASE-0.9.12.2.md e checkpoints/v0.9.12.2/validation.json. Nova candidata com estado próprio e snapshot do histórico; host QA próprio não registrado. Companion atual continua na candidata anterior; ativação separada fora deste escopo. Validação humana pendente.

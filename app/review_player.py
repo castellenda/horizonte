@@ -1,5 +1,5 @@
-"""Local, asynchronous audio review. Existing FFmpeg + Windows MCI only."""
-import array,ctypes,os,uuid,wave
+"""Local, asynchronous audio review. Existing FFmpeg + asynchronous Windows PCM audio."""
+import array,os,uuid,wave
 from pathlib import Path
 from PySide6.QtCore import QProcess,QTimer,Qt,Signal,QPointF,QSignalBlocker,QEvent
 from PySide6.QtGui import QPainter,QColor,QPen
@@ -25,34 +25,7 @@ def browser_url(source,start):
     return None
 
 
-class WaveDevice:
-    def __init__(self):self.alias='hd'+uuid.uuid4().hex;self.opened=False;self.api=None
-    def command(self,text):
-        if os.name!='nt':raise OSError('Windows audio is unavailable')
-        if self.api is None:
-            self.api=ctypes.WinDLL('winmm');self.api.mciSendStringW.argtypes=[ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_uint,ctypes.c_void_p]
-        result=ctypes.create_unicode_buffer(512);error=self.api.mciSendStringW(text,result,512,None)
-        if error:
-            self.api.mciGetErrorStringW(error,result,512);raise OSError(result.value or str(error))
-        return result.value
-    def open(self,path):
-        self.close();filename=str(Path(path).resolve())
-        # The legacy waveaudio string parser rejects some deep long paths.
-        # This is another name for the same file, never a copy or system change.
-        kernel=ctypes.WinDLL('kernel32');kernel.GetShortPathNameW.argtypes=[ctypes.c_wchar_p,ctypes.c_wchar_p,ctypes.c_uint]
-        short=ctypes.create_unicode_buffer(32768);length=kernel.GetShortPathNameW(filename,short,len(short))
-        if 0<length<len(short):filename=short.value
-        self.command(f'open "{filename}" type waveaudio alias {self.alias}');self.opened=True
-        self.command(f'set {self.alias} time format milliseconds')
-    def play(self,position=0,end=None):self.command(f'play {self.alias} from {max(0,int(position))}'+(f' to {int(end)}' if end is not None else ''))
-    def pause(self):self.command(f'pause {self.alias}')
-    def position(self):return int(self.command(f'status {self.alias} position'))
-    def mode(self):return self.command(f'status {self.alias} mode')
-    def close(self):
-        if self.opened:
-            try:self.command(f'close {self.alias}')
-            except OSError:pass
-        self.opened=False
+from .review_audio import WaveDevice
 
 
 def source_media(source):

@@ -165,3 +165,8 @@ Entrega atual: 0.8.2 revisão Vimeo r2, FileVersion 0.8.2.2, branch fix/0.8.2-vi
 - Antes de entregar: revise diff e exclusões, execute testes pertinentes, atualize PROJECT_STATE/BUILD/TESTS e registre o que foi ou não executado. Um teste não executado não é aprovado.
 - Registre commit e tag anotada imutável após aprovação. Não mova/reutilize uma tag aprovada. Gere um novo bundle Git pequeno e verifique-o; mantenha artefatos pesados externos com hash e origem.
 - Procedimento completo e recuperação: seção final de PROJECT_STATE.md. O Git protege o código; não substitui cópia externa dos modelos, binários e dados pessoais.
+
+
+# Correção 0.9.12.2 — revisão de áudio
+
+MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut com PCM via Python Unicode, buffers limitados e relógio nativo. UI/FFmpeg/atempo/motores intactos. Fonte e EXE `dist/HorizonteDownloader-0.9.12.2-final` aprovados; 86/88 regressões, duas falhas visuais iguais à base. Sem ASR novo; 0.9.12 preservada. Ver RELEASE-0.9.12.2.md e checkpoints/v0.9.12.2/validation.json. Nova candidata com estado próprio e snapshot do histórico; host QA próprio não registrado. Companion atual continua na candidata anterior; ativação separada fora deste escopo. Validação humana pendente.

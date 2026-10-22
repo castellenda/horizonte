@@ -32,12 +32,7 @@ def speed_checks(w,p,base,report,settle,wait):
         return elapsed
     report['speed0985']=dict(playback=[],context=[],transitions={})
     prepare(301,311);original_peaks=list(player.waveform.peaks)
-    player.device.open(player.clip)
-    try:
-        player.device.command(f'set {player.device.alias} speed 1500')
-        report['speed0985']['mci_direct_speed']='accepted'
-    except OSError as exc:report['speed0985']['mci_direct_speed']=str(exc)
-    player.device.close()
+    report['speed0985']['native_backend']=type(player.device).__module__
     for value in (1.,1.5,2.):
         ready(value)
         with wave.open(str(player.play_clip),'rb') as stream:

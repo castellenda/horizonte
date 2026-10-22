@@ -200,3 +200,8 @@ Executável testado: dist/HorizonteDownloader-0.8.1-youtube-test/HorizonteDownlo
 `tools/validate_youtube.py --executable EXE` executou os fluxos públicos sem credenciais e com logs redigidos. Vídeo individual, dois links públicos via worker da fila, áudio e transcrição URL bloqueados por confirmação de acesso. A amostra privada adicional foi corretamente distinta. Playlist pública de teste listada, mas transferência com zero itens verificados e um erro: código de processo zero não é aprovação. O relatório foi conferido contra o manifesto persistido, e o helper passou a validar verified/failed. Baseline r2 e 0.7 têm o mesmo bloqueio. Não declarar acesso YouTube restaurado; não extrapolar testes de HTTP local para YouTube/outros provedores.
 
 Evidências em data/youtube-diagnostic, resumo em YOUTUBE-DIAGNOSTIC-0.8.1.md e checkpoint desta candidata. O empacotador executa diagnóstico offline do artefato antes de compilar. Sem nova execução do ciclo de instalação/desinstalação nem extração integral do instalador nesta revisão.
+
+
+# Correção 0.9.12.2 — revisão de áudio
+
+MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut com PCM via Python Unicode, buffers limitados e relógio nativo. UI/FFmpeg/atempo/motores intactos. Fonte e EXE `dist/HorizonteDownloader-0.9.12.2-final` aprovados; 86/88 regressões, duas falhas visuais iguais à base. Sem ASR novo; 0.9.12 preservada. Ver RELEASE-0.9.12.2.md e checkpoints/v0.9.12.2/validation.json. Nova candidata com estado próprio e snapshot do histórico; host QA próprio não registrado. Companion atual continua na candidata anterior; ativação separada fora deste escopo. Validação humana pendente.
