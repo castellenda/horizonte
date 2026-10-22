@@ -85,7 +85,7 @@ class PlaylistInterfaceTests(unittest.TestCase):
         w = self.window
         w.url.setText('https://www.youtube.com/watch?v=abc&list=pl'); w.auto_timer.stop()
         first, second, third = object(), object(), object()
-        with patch('app.queue_view.QMessageBox') as box, patch.object(w, 'start_job') as start:
+        with patch('app.ui.QMessageBox') as box, patch.object(w, 'start_job') as start:
             box.return_value.addButton.side_effect = [first, second, third]
             box.return_value.clickedButton.return_value = first
             w.analyze()

@@ -1,0 +1,36 @@
+{
+  "base": "v0.9.10.4-candidate",
+  "base_commit": "f97cd20539af1bbd818667dbc22dd7b26c4abd3f",
+  "preserved_checkpoint": "v0.9.12-prechange",
+  "restored": [
+    "app/background.py",
+    "app/background_check.py",
+    "app/companion_bridge.py",
+    "app/download_queue.py",
+    "app/interface.py",
+    "app/queue_view.py",
+    "app/ui.py",
+    "main.py",
+    "tests/test_companion_queue.py",
+    "tests/test_installer_093.py",
+    "tests/test_playlist_ui.py",
+    "tests/test_ui_v02.py",
+    "tests/test_v05.py",
+    "tests/test_v081.py",
+    "tests/test_v082.py",
+    "tests/test_visual_092.py",
+    "translations/horizonte_de.qm",
+    "translations/horizonte_de.ts",
+    "translations/horizonte_en.qm",
+    "translations/horizonte_en.ts",
+    "translations/horizonte_es.qm",
+    "translations/horizonte_es.ts",
+    "translations/review.tsv"
+  ],
+  "later_files_preserved_unreferenced": [
+    "app/download_check_0911.py",
+    "app/download_workspace.py",
+    "tests/test_download_0911.py"
+  ],
+  "user_data_restored": false
+}

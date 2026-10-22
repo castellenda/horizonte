@@ -1,5 +1,5 @@
 """Presentation-only task colors; mirrored and checked against Companion CSS."""
-COLORS = dict(waiting='#8999AD', analyzing='#62C5E8', downloading='#538FFF',
+COLORS = dict(waiting='#8999AD', analyzing='#62C5E8', downloading='#E6B65E',
               processing='#E6B65E', completed='#55E2AB', failed='#ED707A', cancelled='#667382')
 
 def display_state(item, active_id=None, phase=None):

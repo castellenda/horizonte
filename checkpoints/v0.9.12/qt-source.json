@@ -1,0 +1,38 @@
+{
+  "passed": true,
+  "explicit_visual_fixtures": true,
+  "baseline": "v0.9.10.4-candidate",
+  "byte_identical_except_version": [
+    "app/interface.py",
+    "app/ui.py",
+    "app/queue_view.py",
+    "app/download_queue.py",
+    "app/transcription_view.py",
+    "app/transcription_layout.py",
+    "app/worker.py",
+    "app/transcription.py",
+    "companion/extension/popup.js",
+    "companion/extension/popup.html",
+    "companion/extension/background.js"
+  ],
+  "colors": {
+    "waiting": "#8999AD",
+    "analyzing": "#62C5E8",
+    "downloading": "#E6B65E",
+    "processing": "#E6B65E",
+    "completed": "#55E2AB",
+    "failed": "#ED707A",
+    "cancelled": "#667382"
+  },
+  "screens": [
+    "download-active.png",
+    "download-analysis.png",
+    "transcription-analyzing.png",
+    "transcription-cancelled.png",
+    "transcription-completed.png",
+    "transcription-failed.png",
+    "transcription-processing.png"
+  ],
+  "progress_unmodified": true,
+  "network_or_ai_runs": 0
+}

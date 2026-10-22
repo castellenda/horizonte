@@ -19,7 +19,7 @@ class Installer093(unittest.TestCase):
         digest=hashlib.sha256(base64.b64decode(manifest['key'])).hexdigest()[:32]
         self.assertEqual(''.join(chr(97+int(n,16)) for n in digest),EXTENSION_ID)
         self.assertRegex(manifest['version'],r'^\d+\.\d+\.\d+(?:\.\d+)?$')
-        self.assertIn(f"setWindowTitle('Horizonte Downloader 0.9.11 — candidata de teste')",(ROOT/'app/ui.py').read_text(encoding='utf-8'))
+        self.assertIn(f"setWindowTitle('Horizonte Downloader {manifest['version']} — candidata de teste')",(ROOT/'app/ui.py').read_text(encoding='utf-8'))
 
     def test_registers_exact_installed_host_and_origin_in_both_views(self):
         with tempfile.TemporaryDirectory() as temporary:

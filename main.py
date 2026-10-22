@@ -12,9 +12,6 @@ if getattr(sys,'frozen',False):
 
 
 if __name__ == '__main__':
-    if len(sys.argv)==3 and sys.argv[1]=='--download-check-0911':
-        from app.download_check_0911 import run
-        raise SystemExit(run(sys.argv[2]))
     if len(sys.argv)==3 and sys.argv[1]=='--review-check-098':
         from app.review_check_096 import run
         raise SystemExit(run(sys.argv[2]))

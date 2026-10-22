@@ -70,7 +70,7 @@ class UnifiedQueue(unittest.TestCase):
         with patch.object(w,'busy',return_value=True):
             w.set_busy(True)
             self.assertTrue(w.url.isEnabled());self.assertTrue(w.kind.isEnabled())
-            w.download_workspace.defaults.height.setCurrentIndex(w.download_workspace.defaults.height.findData(720))
+            w.quality.setCurrentIndex(w.quality.findData(720))
             w.url.setText('https://example.org/two');q.add_current()
         self.assertEqual(len(q.model.items),2)
         self.assertIsNone(q.model.items[0]['job']['height'])
@@ -93,9 +93,9 @@ class UnifiedQueue(unittest.TestCase):
         self.app.clipboard().setText('https://example.org/single');w.paste_button.click()
         self.assertEqual(w.url.text(),'https://example.org/single')
         self.app.clipboard().setText('https://example.org/one\nhttps://example.org/two');w.paste_button.click()
-        self.assertIs(q.input,w.url)
+        self.assertTrue(q.batch.toggle.isChecked())
         self.assertEqual(len(q.input.toPlainText().splitlines()),2)
-        w.add_url_button.click()
+        q.add_button.click()
         self.assertEqual(len(q.model.items),2)
         self.assertFalse(q.batch.toggle.isChecked())
 
@@ -105,7 +105,7 @@ class UnifiedQueue(unittest.TestCase):
         w=self.window;q=self.queue;q.user_paused=True
         w.url.setText('https://example.org/playlist');w.show_playlist(playlist())
         w.playlist_table.item(0,0).setCheckState(Qt.CheckState.Unchecked)
-        w.download_workspace.add_analyzed()
+        q.add_current()
         job=q.model.items[0]['job']
         self.assertEqual(job['action'],'playlist_download')
         self.assertEqual(job['selected'],[3])

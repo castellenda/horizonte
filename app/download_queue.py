@@ -93,9 +93,7 @@ class DownloadQueue:
         for index,url in enumerate(urls):
             settings = copy.deepcopy(job)
             settings['url'] = url
-            if scopes is not None:
-                if isinstance(scopes[index],dict):settings.update(scopes[index])
-                else:settings['scope']=scopes[index]
+            if scopes is not None:settings['scope']=scopes[index]
             item = dict(id=uuid.uuid4().hex, url=url, title=title or url, job=settings,
                         status='pending', percent=None, error='', path=None)
             if hold:item['companion_hold']=True

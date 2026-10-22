@@ -1,0 +1,16 @@
+{
+  "changed": [
+    "app/background.py",
+    "app/companion_bridge.py",
+    "app/interface.py",
+    "app/status_palette.py",
+    "app/ui.py",
+    "app/visuals.py",
+    "companion/extension/manifest.json",
+    "companion/extension/popup.css"
+  ],
+  "unreferenced_0911_modules_retained": [
+    "app/download_workspace.py",
+    "app/download_check_0911.py"
+  ]
+}

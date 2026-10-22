@@ -158,7 +158,9 @@ class StateBadge(QWidget):
     def paintEvent(self, event):
         p=QPainter(self); p.setRenderHint(QPainter.RenderHint.Antialiasing)
         successful=self.state=='success'; failed=self.state=='error'
-        color='#f18787' if failed else MINT
+        from .status_palette import COLORS
+        key={'success':'completed','error':'failed'}.get(self.state,self.state)
+        color=COLORS[key] if key in ('analyzing','downloading','processing','completed','failed') else MINT
         p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor(color if successful else '#21313d'))
         p.drawEllipse(QRectF(1,1,52,52))
         name='check' if successful else 'close' if failed else 'download'

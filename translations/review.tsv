@@ -86,19 +86,3 @@ Abrir Horizonte¦Open Horizonte¦Abrir Horizonte¦Horizonte öffnen
 Sair completamente¦Exit completely¦Salir completamente¦Vollständig beenden
 Sair cancela as operações em andamento e preserva a fila pendente. Deseja continuar?¦Exiting cancels current operations and preserves pending tasks. Continue?¦Salir cancela las operaciones actuales y conserva la cola pendiente. ¿Continuar?¦Beim Beenden werden laufende Vorgänge abgebrochen und wartende Aufgaben gespeichert. Fortfahren?
 Não foi possível encerrar todos os processos. Aguarde a operação terminar e tente sair novamente.¦Some processes could not stop. Wait for the operation to finish and try exiting again.¦No se pudieron detener todos los procesos. Espera a que termine la operación e intenta salir de nuevo.¦Nicht alle Prozesse konnten beendet werden. Warten Sie auf das Ende des Vorgangs und versuchen Sie es erneut.
-Enter adiciona um link. Ctrl+Enter confirma vários links.¦Enter adds one link. Ctrl+Enter confirms multiple links.¦Enter añade un enlace. Ctrl+Enter confirma varios enlaces.¦Enter fügt einen Link hinzu. Strg+Enter bestätigt mehrere Links.
-2. Configurações padrão¦2. Default settings¦2. Configuración predeterminada¦2. Standardeinstellungen
-Preferências para novos itens. A fila existente não será alterada.¦Preferences for new items. Existing queued items remain unchanged.¦Preferencias para nuevos elementos. La cola existente no cambiará.¦Einstellungen für neue Einträge. Bestehende Aufträge bleiben unverändert.
-Recolher detalhes¦Collapse details¦Ocultar detalles¦Details einklappen
-Selecione um item da fila ou analise um link.¦Select a queued item or analyze a link.¦Seleccione un elemento de la cola o analice un enlace.¦Wählen Sie einen Auftrag oder analysieren Sie einen Link.
-1. Adicionar links¦1. Add links¦1. Añadir enlaces¦1. Links hinzufügen
-Detalhes do item¦Item details¦Detalles del elemento¦Auftragsdetails
-Aplicar ao item¦Apply to item¦Aplicar al elemento¦Auf Eintrag anwenden
-Para analisar, informe apenas um link válido.¦Enter one valid link to analyze.¦Introduzca un único enlace válido para analizar.¦Geben Sie zur Analyse einen gültigen Link ein.
-{count} links identificados¦{count} links detected¦{count} enlaces detectados¦{count} Links erkannt
-Adicionar {count} à fila¦Add {count} to queue¦Añadir {count} a la cola¦{count} zur Warteschlange hinzufügen
-Solicitado: {requested} · Efetivo: {actual}¦Requested: {requested} · Actual: {actual}¦Solicitado: {requested} · Real: {actual}¦Angefordert: {requested} · Tatsächlich: {actual}
- · {count} inválidos¦ · {count} invalid¦ · {count} no válidos¦ · {count} ungültig
-Mix (limite de itens)¦Mix (item limit)¦Mix (límite de elementos)¦Mix (Eintragslimit)
-Quantidade de vídeos ou músicas¦Number of videos or songs¦Número de vídeos o canciones¦Anzahl der Videos oder Musiktitel
-Os links inválidos foram mantidos no campo.¦Invalid links were kept in the input.¦Los enlaces no válidos se conservaron en el campo.¦Ungültige Links bleiben im Eingabefeld.

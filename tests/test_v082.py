@@ -2,7 +2,6 @@
 import hashlib
 import os
 import tempfile
-from PySide6.QtTest import QTest
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -66,7 +65,7 @@ class Management(unittest.TestCase):
     def test_new_recent_item_is_visible_when_the_list_was_scrolled_to_bottom(self):
         ids=self.add(30)
         for identity in ids:self.q.model.update(identity,status='completed')
-        self.q.refresh();self.w.resize(1366,768);self.w.show();self.w.activateWindow();self.w.raise_();QTest.qWait(500);self.app.processEvents()
+        self.q.refresh();self.w.resize(1366,768);self.w.show();self.app.processEvents()
         self.q.table.scrollToBottom();self.app.processEvents()
         self.assertGreater(self.q.table.verticalScrollBar().value(),0)
         self.q.add(['https://example.invalid/new'],self.q.policy());self.app.processEvents()
@@ -112,17 +111,16 @@ class Management(unittest.TestCase):
     def test_popup_mouse_selection_reaches_second_option(self):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
-        self.w.resize(1366,768);self.w.show();self.w.activateWindow();self.w.raise_();QTest.qWait(500);self.app.processEvents()
+        self.w.resize(1366,768);self.w.show();self.app.processEvents()
         p=self.w.transcription_page
-        for combo,page in ((self.w.download_workspace.defaults.kind,'download'),(self.w.download_workspace.defaults.height,'download'),(self.w.download_workspace.defaults.container,'download'),
+        for combo,page in ((self.w.kind,'download'),(self.w.quality,'download'),(self.w.container,'download'),
                            (p.language,'transcribe'),(p.device,'transcribe'),(p.output,'transcribe'),(self.w.interface_language,'settings')):
             self.w.navigate(page);self.app.processEvents()
-            scroll=p if page=='transcribe' else self.w.settings_scroll if page=='settings' else self.w.download_workspace.left_scroll
+            scroll=p if page=='transcribe' else self.w.settings_scroll if page=='settings' else self.w.download_scroll
             scroll.ensureWidgetVisible(combo);self.app.processEvents()
-            from PySide6.QtCore import QTimer
-            previous=combo.currentIndex();self.w.activateWindow();self.w.raise_();QTimer.singleShot(0,lambda c=combo:QTest.mouseClick(c,Qt.MouseButton.LeftButton,pos=c.rect().center()));QTest.qWait(500);self.app.processEvents()
+            previous=combo.currentIndex();QTest.mouseClick(combo,Qt.MouseButton.LeftButton);self.app.processEvents()
             view=combo.view();rect=view.visualRect(combo.model().index(1,0))
-            self.assertTrue(view.isVisible(),f"{page}: {combo.itemText(0)} enabled={combo.isEnabled()} visible={combo.isVisible()} geometry={combo.geometry()}");self.assertTrue(view.viewport().rect().contains(rect.center()))
+            self.assertTrue(view.isVisible());self.assertTrue(view.viewport().rect().contains(rect.center()))
             QTest.mouseMove(view.viewport(),rect.center());QTest.qWait(250)
             QTest.mouseClick(view.viewport(),Qt.MouseButton.LeftButton,pos=rect.center());self.app.processEvents()
             self.assertEqual(combo.currentIndex(),1,combo.itemText(1));combo.setCurrentIndex(previous);self.app.processEvents()

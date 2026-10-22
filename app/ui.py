@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
 from .catalog import (validate_url, download_plan, automatic_selection,
                       available_resolutions, resolution_label)
 from .desktop import checked_file, reveal_file
-from .playlists import select_playlist_format, mixed_video_playlist
+from .playlists import mixed_video_playlist
 from .playlist_queue import QueueFile
 from .paths import root, data_dir, media_tools, default_download_dir, app_icon
 from .storage import Store
@@ -88,7 +88,7 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader 0.9.11 — candidata de teste')
+        self.setWindowTitle('Horizonte Downloader 0.9.12 — candidata de teste')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -139,11 +139,11 @@ class Window(QMainWindow):
         if page == 'history': self.history_page.refresh()
 
     def save_settings_destination(self):
-        if self._closing: return
+        if self.busy() or self._closing: return
         value = self.settings_destination.text().strip()
         if value:
-            self.download_workspace.defaults.destination.setText(value);self.download_workspace.save_defaults()
-        else: self.settings_destination.setText(self.download_workspace.defaults.destination.text())
+            self.destination.setText(value); self.store.set('destination', value)
+        else: self.settings_destination.setText(self.destination.text())
 
     def audio_shortcut(self):
         if self.busy(): return
@@ -305,9 +305,6 @@ class Window(QMainWindow):
         self.analysis_options.setVisible(bool(self.playlist) or self.advanced.toggle.isChecked())
         self.apply_layout_size()
         self.update_preview_size()
-        if hasattr(self,'download_workspace'):
-            self.download_workspace.set_mode(self.download_workspace.mode)
-            self.enqueue_button.setVisible(False)
 
     def apply_layout_size(self):
         if not hasattr(self, 'other_cards_layout'): return
@@ -327,10 +324,10 @@ class Window(QMainWindow):
         from PySide6.QtWidgets import QBoxLayout
         self.settings_destination_row.setDirection(QBoxLayout.Direction.TopToBottom if self.settings_scroll.viewport().width()<640 else QBoxLayout.Direction.LeftToRight)
         for widget in self.preference_fields:self.controls_layout.removeWidget(widget)
-        columns=1 if hasattr(self,'download_workspace') else 2 if self.width()<1180 else 4
+        columns=2 if self.width()<1180 else 4
         for index,widget in enumerate(self.preference_fields):self.controls_layout.addWidget(widget,index//columns,index%columns)
-        for index in range(4):self.controls_layout.setColumnStretch(index, (1 if index==0 else 0) if hasattr(self,'download_workspace') else (140,160,105,245)[index] if columns==4 else 1 if index<2 else 0)
-        if self.width()<1180 and not hasattr(self,'download_workspace'):self.preview_layout.addWidget(self.quick_preferences)
+        for index in range(4):self.controls_layout.setColumnStretch(index, (140,160,105,245)[index] if columns==4 else 1 if index<2 else 0)
+        if self.width()<1180:self.preview_layout.addWidget(self.quick_preferences)
         else:self.preview_info_layout.addWidget(self.quick_preferences)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)
         self.actions_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.download_scroll.viewport().width() < 900 else QBoxLayout.Direction.LeftToRight)
@@ -348,7 +345,6 @@ class Window(QMainWindow):
         brand_name.setStyleSheet('font-size:18px;' if self.width()<1000 else 'font-size:21px;' if compact else '')
         brand_sub.setStyleSheet('font-size:16px;' if self.width()<1000 else 'font-size:18px;' if compact else '')
         self.sidebar.layout().activate(); self.sidebar.position_decoration()
-        if hasattr(self,'download_workspace'):self.download_workspace.adapt()
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -369,12 +365,13 @@ class Window(QMainWindow):
 
     def paste(self):
         text=QApplication.clipboard().text().strip()
-        self.url.setText(text)
+        if len(text.splitlines())>1:
+            self.download_queue.show_batch();self.download_queue.input.setPlainText(text)
+        else:self.url.setText(text)
 
     def url_changed(self):
         self.auto_timer.stop()
         self.url_revision += 1
-        if hasattr(self,'download_workspace') and self.download_workspace.mode=='task':return
         self.reset_preview('pending' if self.url.text().strip() else 'idle')
         if not self.busy():
             self.operation_state = 'idle'
@@ -390,7 +387,7 @@ class Window(QMainWindow):
         if self.busy() and not self.download_queue.active_id: return
         path = QFileDialog.getExistingDirectory(self, tr('Escolher pasta de destino'), self.destination.text())
         if path:
-            self.destination.setText(path)
+            self.destination.setText(path); self.store.set('destination', path)
 
     def selected_playlist_indices(self):
         if not self.playlist: return []
@@ -514,8 +511,8 @@ class Window(QMainWindow):
             for height in (4320, 2160, 1440, 1080, 720, 480, 360, 240, 144):
                 self.quality.addItem(tr('Até ') + resolution_label(height), height)
         elif self.catalog and self.kind.currentData() == 'video':
-            for height in sorted(set(available_resolutions(self.catalog, self.container.currentData())) | ({previous} if previous else set()),reverse=True):
-                self.quality.addItem(tr('Até ')+resolution_label(height), height)
+            for height in available_resolutions(self.catalog, self.container.currentData()):
+                self.quality.addItem(resolution_label(height), height)
         index = self.quality.findData(previous)
         if index >= 0: self.quality.setCurrentIndex(index)
         self.quality.setEnabled(self.kind.currentData() == 'video' and (not self.busy() or bool(self.download_queue.active_id)))
@@ -561,7 +558,7 @@ class Window(QMainWindow):
             if row < 0: raise ValueError(tr('Escolha um formato nas opções avançadas.'))
             selected = self.rows[row]
             return selected, download_plan(self.catalog, selected, kind, container)
-        return select_playlist_format(self.catalog, kind, container, self.quality.currentData())
+        return automatic_selection(self.catalog, kind, container, self.quality.currentData())
 
     def update_download_state(self):
         if not hasattr(self, 'selection_summary') or not hasattr(self, 'manual'): return
@@ -605,21 +602,28 @@ class Window(QMainWindow):
     def analyze(self):
         if self.busy(): return
         self.auto_timer.stop()
-        try:
-            self.download_workspace.prepare_analysis()
-            url = validate_url(self.url.text())
+        try: url = validate_url(self.url.text())
         except ValueError as exc:
             QMessageBox.warning(self, tr('Link inválido'), translate_dialog_message(str(exc))); return
-        scope=self.download_queue.scope(url)
-        if scope is None:return
-        scope_options=scope if isinstance(scope,dict) else dict(scope=scope)
+        scope = 'auto'
+        if mixed_video_playlist(url):
+            choice = QMessageBox(self)
+            choice.setWindowTitle(tr('Vídeo ou playlist?'))
+            choice.setText(tr('Este link contém um vídeo e uma playlist. O que deseja analisar?'))
+            video_button = choice.addButton(tr('Somente este vídeo'), QMessageBox.ButtonRole.AcceptRole)
+            playlist_button = choice.addButton(tr('Playlist completa'), QMessageBox.ButtonRole.ActionRole)
+            choice.addButton(tr('Cancelar'), QMessageBox.ButtonRole.RejectRole)
+            choice.exec()
+            if choice.clickedButton() == video_button: scope = 'video'
+            elif choice.clickedButton() == playlist_button: scope = 'playlist'
+            else: return
         self.analysis_options.show();self.analysis_options.set_open(True)
         self.playlist = None; self.playlist_panel.hide(); self.advanced.show()
         self.queue_label.hide(); self.queue_progress.hide()
         self.reset_preview('loading'); self.rebuild_qualities()
         self.stage.setText(tr('Analisando o link…')); self.progress.setRange(0, 0)
         self.pending_url = url
-        job={'action':'analyze','url':url,**scope_options}
+        job={'action': 'analyze', 'url': url, 'scope': scope}
         if self.store.get('audio_language'):job['audio_language']=self.store.get('audio_language')
         self.start_job(job)
 

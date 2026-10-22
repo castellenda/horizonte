@@ -170,7 +170,7 @@ class HistoryInterface(unittest.TestCase):
 
     def test_only_existing_destination_setting_is_saved(self):
         self.window.settings_destination.setText(self.temp.name); self.window.save_settings_destination()
-        self.assertEqual(self.window.download_workspace.defaults.destination.text(),self.temp.name)
+        self.assertEqual(self.window.destination.text(),self.temp.name)
         self.assertEqual(self.window.store.get('destination'),self.temp.name)
 
     def test_close_saves_pending_destination_and_ignores_late_focus_signal(self):

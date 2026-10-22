@@ -5,7 +5,7 @@ body{padding:14px}header{padding-bottom:12px}main{padding-top:12px}h1{font-size:
 /* Same task palette as app/status_palette.py, verified by local tests. */
 #task[data-state="waiting"] {--task-color:#8999AD;}
 #task[data-state="analyzing"] {--task-color:#62C5E8;}
-#task[data-state="downloading"] {--task-color:#538FFF;}
+#task[data-state="downloading"] {--task-color:#E6B65E;}
 #task[data-state="processing"] {--task-color:#E6B65E;}
 #task[data-state="completed"] {--task-color:#55E2AB;}
 #task[data-state="failed"] {--task-color:#ED707A;}

@@ -77,7 +77,7 @@ assert output.is_file()
 assert inputs()==before,'Source changed during compilation; rebuild before packaging.'
 shutil.copy2(output,distribution/output.name)
 shutil.copytree(ROOT/'translations',distribution/'_internal/translations',dirs_exist_ok=True)
-if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5','0.9.9','0.9.9.1','0.9.9.2','0.9.10','0.9.10.1','0.9.10.2','0.9.10.3','0.9.11'):
+if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5','0.9.9','0.9.9.1','0.9.9.2','0.9.10','0.9.10.1','0.9.10.2','0.9.10.3','0.9.11','0.9.12'):
     companion=distribution/'companion';companion.mkdir(exist_ok=True)
     from companion.packaging import prepare_extension
     prepare_extension(ROOT/'companion/extension',companion/'extension',qa=args.qa,host_name=args.qa_host)
