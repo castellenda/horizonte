@@ -93,3 +93,11 @@ body[data-compact="playlist"] #play,body[data-compact="playlist"] #cancel{grid-c
 #format-trigger .format-value{flex:1;text-align:center;line-height:1}
 #format-trigger .format-chevron{width:12px;height:12px}
 #format-trigger .format-chevron[data-direction="up"]{transform:rotate(180deg)}
+
+/* 0.9.12.3: corner-only polish; native popup anchoring remains browser-owned. */
+html,body{border-radius:14px 0 14px 14px}
+#url,select{border-radius:9px}
+button{border-radius:9px}
+#task,#transcription-options{border-radius:12px}
+#format-menu,#source-details{border-radius:10px}
+#format-menu .format-option{border-radius:8px}
