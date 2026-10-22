@@ -64,13 +64,13 @@ try{
  if(process.argv.includes('--resume-results')){
   const prior=JSON.parse(fs.readFileSync(path.join(state,'companion-transcriptions.json')));const done=Object.values(prior.tasks).filter(t=>t.state==='completed').sort((a,b)=>b.created-a.created);
   first=done.find(t=>!t.speakers&&!t.timecodes).id;second=done.find(t=>t.speakers&&t.timecodes).id;
-  assert((await send('transcript_text',undefined,second,{cursor:0})).ok,'Reopen existing result without inference');pid=observed().pid;
+  assert((await send('transcript_text',undefined,second,{cursor:0})).ok,'Reopen existing result without inference');pid=await until(()=>observed().pid,'QA observer ready');
   await evaluate(`chrome.storage.local.set({lastTranscription:{id:${JSON.stringify(second)},source:'Local QA'},selectedActivity:'transcription'})`);await refresh();
   held=await download(origin+'/'+path.basename(base)+'-held.mp4');await until(()=>observed().tasks.find(t=>t.id===held)?.state==='downloading','held download for failure test');
   report.checks.prior_engine_evidence='brave-real/validation.json: both orders, independent worker PIDs, popup close/reopen and both completion orders passed. Remaining assertions resume existing saved projects without repeated inference.';
  }else{
  first=await transcribe(false,false,origin+'/speech.wav',true);
- await until(()=>observed().transcription_active===first,'cold hidden transcription');assert(!observed().visible&&observed().tray_visible,'Cold transcription hidden');pid=observed().pid;
+ await until(()=>observed().transcription_active===first,'cold hidden transcription');assert(!observed().visible&&observed().tray_visible,'Cold transcription hidden');pid=await until(()=>observed().pid,'QA observer ready');
  await input(origin+'/'+path.basename(base)+'-quick.mp4');assert(await evaluate("!document.getElementById('enqueue').disabled"),'Download stays enabled during ASR');
  const quick=await download(origin+'/'+path.basename(base)+'-quick.mp4');await complete(quick);assert(observed().transcription_active===first,'Download finished before ASR');
  const bad=await download(origin+'/missing.mp4');await until(()=>observed().tasks.find(t=>t.id===bad)?.state==='failed','failed download');assert(observed().transcription_active===first,'Download failure did not cancel transcription');

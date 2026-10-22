@@ -1,0 +1,462 @@
+{
+  "version": "0.9.11",
+  "technical_candidate": true,
+  "human_approval": false,
+  "final_executable": "dist/HorizonteDownloader-0.9.11-final/HorizonteDownloader-0.9.11.exe",
+  "exe_sha256": "dd36ba3f2d7fce6da63eaec26253b3cb06b55bda4c1fb0176d08a99bfd5a9095",
+  "unit_summary": {
+    "cases": 436,
+    "passed": 435,
+    "skipped": 1
+  },
+  "checks": {
+    "final_ui": {
+      "passed": true,
+      "checks": [
+        "Three links use the MKV/1080 defaults snapshot; duplicate suppressed",
+        "Invalid URL retained; valid submissions cleared",
+        "Enter adds one MP3; prior MKV tasks remain byte-equivalent",
+        "Plain Enter does not submit a multiline batch",
+        "Ctrl+Enter confirms the multiline batch",
+        "Defaults persisted in the existing Store",
+        "Restart restores defaults and queued snapshots",
+        "Resolution cap None, source [720]: actual 720; no upscale",
+        "Resolution cap None, source [1080]: actual 1080; no upscale",
+        "Resolution cap None, source [720, 1080, 2160]: actual 2160; no upscale",
+        "Resolution cap 1080, source [720]: actual 720; no upscale",
+        "Resolution cap 1080, source [720, 1080, 2160]: actual 1080; no upscale",
+        "Resolution cap 1080, source [720, 2160]: actual 720; no upscale",
+        "Incompatible MP4 representation rejected without recoding or format change",
+        "Analysis is optional, adds nothing and leaves global cap intact",
+        "Analyzed 2160p item uses its own settings, global remains 1080",
+        "Editing a pending item changes only that ID",
+        "FIFO unaffected by recent-first presentation",
+        "Running item settings are read-only",
+        "Failed item can retry without changing another task",
+        "Removing a queue record preserves the physical file",
+        "Queue state persists after changes",
+        "Usable queue and preparation at 1672x1000",
+        "Usable queue and preparation at 1100x800",
+        "Usable queue and preparation at 850x650",
+        "Compact details are reachable without squeezed columns",
+        "Closing compact details restores queue"
+      ],
+      "screens": [
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\final-exe-check\\1672-download.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\final-exe-check\\1100-download.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\final-exe-check\\850-download.png"
+      ],
+      "fixture_metadata": true
+    },
+    "source_ui": {
+      "passed": true,
+      "checks": [
+        "Three links use the MKV/1080 defaults snapshot; duplicate suppressed",
+        "Invalid URL retained; valid submissions cleared",
+        "Enter adds one MP3; prior MKV tasks remain byte-equivalent",
+        "Plain Enter does not submit a multiline batch",
+        "Ctrl+Enter confirms the multiline batch",
+        "Defaults persisted in the existing Store",
+        "Restart restores defaults and queued snapshots",
+        "Resolution cap None, source [720]: actual 720; no upscale",
+        "Resolution cap None, source [1080]: actual 1080; no upscale",
+        "Resolution cap None, source [720, 1080, 2160]: actual 2160; no upscale",
+        "Resolution cap 1080, source [720]: actual 720; no upscale",
+        "Resolution cap 1080, source [720, 1080, 2160]: actual 1080; no upscale",
+        "Resolution cap 1080, source [720, 2160]: actual 720; no upscale",
+        "Incompatible MP4 representation rejected without recoding or format change",
+        "Analysis is optional, adds nothing and leaves global cap intact",
+        "Analyzed 2160p item uses its own settings, global remains 1080",
+        "Editing a pending item changes only that ID",
+        "FIFO unaffected by recent-first presentation",
+        "Running item settings are read-only",
+        "Failed item can retry without changing another task",
+        "Removing a queue record preserves the physical file",
+        "Queue state persists after changes",
+        "Usable queue and preparation at 1672x1000",
+        "Usable queue and preparation at 1100x800",
+        "Usable queue and preparation at 850x650",
+        "Compact details are reachable without squeezed columns",
+        "Closing compact details restores queue"
+      ],
+      "screens": [
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\final-source\\1672-download.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\final-source\\1100-download.png",
+        "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\final-source\\850-download.png"
+      ],
+      "fixture_metadata": true
+    },
+    "real_downloads": {
+      "passed": true,
+      "checks": [
+        "Real direct download resolves metadata and transfers",
+        "Manual queue pause allows current transfer to finish",
+        "New links accepted during active transfer; manual pause preserves FIFO pending task",
+        "Resume downloads the next FIFO task",
+        "Both MKV outputs verified by existing FFprobe/FFmpeg and recorded in history",
+        "Failed metadata is recoverable",
+        "Retry succeeds with same task ID",
+        "Cancellation target is transferring",
+        "Cancellation persists without corrupting prior results",
+        "Real download finishes with the main window hidden"
+      ],
+      "media": "owned localhost MP4",
+      "engine": "existing Window QProcess and app.worker",
+      "tasks": [
+        {
+          "id": "a8082d916b5b4291826e72b145aa7cda",
+          "title": "one",
+          "status": "completed",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\real-source\\exports\\one [one].mkv",
+          "resolution": 180,
+          "verified": true
+        },
+        {
+          "id": "bfcabe0abd6d44b28ca8c96687e28b6f",
+          "title": "two",
+          "status": "completed",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\real-source\\exports\\two [two].mkv",
+          "resolution": 180,
+          "verified": true
+        },
+        {
+          "id": "ce2911d9f75f4093a54919790fdedd01",
+          "title": "retry",
+          "status": "completed",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\real-source\\exports\\retry [retry].mkv",
+          "resolution": 180,
+          "verified": true
+        },
+        {
+          "id": "ecc9d5ce780147259257773423fad822",
+          "title": "cancel",
+          "status": "cancelled",
+          "path": null,
+          "resolution": null,
+          "verified": null
+        },
+        {
+          "id": "ce24e07e466b4c2d92eee185a3b524a5",
+          "title": "hidden",
+          "status": "completed",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\real-source\\exports\\hidden [hidden].mkv",
+          "resolution": 180,
+          "verified": true
+        }
+      ],
+      "history_count": 4
+    },
+    "parallel_asr_validation_binary": {
+      "passed": true,
+      "application_directory": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.11",
+      "application_sha256": "daf28d7a03cb696128915f397e90b2468f51a36ff0d92b350e37b1fb638c59df",
+      "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "version": "0.9.10.4",
+      "qa_host": "com.horizonte.downloader.qa0911",
+      "production_host_unchanged": true,
+      "checks": {
+        "popup_does_not_launch": true,
+        "transcription_then_download_and_failure_independent": true,
+        "popup_closed_before_ack_and_reopened_same_task": true,
+        "manual_draft_survives_reopen": true,
+        "independent_progress": {
+          "download": {
+            "id": "d6d36697677e4006bc815a14877cdf27",
+            "title": "brave-real-held",
+            "state": "downloading",
+            "percent": 2.8234463692244347,
+            "format": "MP4",
+            "resolution": null,
+            "size_bytes": null,
+            "available": false,
+            "missing": false,
+            "actions": [
+              "cancel",
+              "task_open"
+            ]
+          },
+          "transcription": {
+            "id": "342ae0df3948453789b39976e6778172",
+            "kind": "transcription",
+            "title": "",
+            "state": "starting",
+            "stage": "preparing",
+            "percent": null,
+            "error": null,
+            "available": false,
+            "format": "TXT · SRT",
+            "thumbnail": "",
+            "speakers": true,
+            "timecodes": true,
+            "actions": []
+          },
+          "download_pid": 54824,
+          "transcription_pid": 59844
+        },
+        "download_then_transcription_completion_independent": true,
+        "transcription_failure_download_survives": true,
+        "actual_clipboard": {
+          "sha256": "7f1091b8da2ad9adae2762c1b75fecba76c330cf7cadeaa9fd18d8dcf0cc1c49",
+          "characters": 691
+        },
+        "open_correct_project": true,
+        "shell_actions_skipped": true,
+        "download_actions": true,
+        "language_guard": true,
+        "playlist_and_mix_regression": true,
+        "cold_copy_no_reprocessing": true
+      },
+      "toolbar_popup": false,
+      "formats": [
+        {
+          "format": "mp4",
+          "id": "d8bdcfd745b84e268db6451917aab054",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\native-exports\\master [master].mp4",
+          "types": [
+            "video",
+            "audio"
+          ]
+        },
+        {
+          "format": "mkv",
+          "id": "f7a1f75e21d247e9ba8b14e8478d39ac",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\native-exports\\master [master].mkv",
+          "types": [
+            "video",
+            "audio"
+          ]
+        },
+        {
+          "format": "mp3",
+          "id": "e23f48d9573e4e5f8f27dd99a56599ce",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\native-exports\\master [master].mp3",
+          "types": [
+            "audio"
+          ]
+        },
+        {
+          "format": "m4a",
+          "id": "c85f034d8ce043188b9d667746acaf2a",
+          "path": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\data\\download-0911\\native-exports\\master [master].m4a",
+          "types": [
+            "audio"
+          ]
+        }
+      ],
+      "youtube_scope": [
+        "https://www.youtube.com/watch?v=abcdefghijk",
+        "https://www.youtube.com/watch?v=abcdefghijk",
+        "https://www.youtube.com/playlist?list=PL123"
+      ],
+      "mix_transport": [
+        {
+          "count": 10,
+          "id": "fa26473f489c4a918ec03bf6512fc88d"
+        },
+        {
+          "count": 20,
+          "id": "f3d681799be14fbc8a94380422a035ad"
+        },
+        {
+          "count": 50,
+          "id": "5c5799ecff354184b34b99b7b7b927a1"
+        },
+        {
+          "count": 100,
+          "id": "9a2a781b2b3648a38a1d9f65182586d3"
+        }
+      ],
+      "main_pid": 36376,
+      "transcription_ids": [
+        "69a5ab0bc7e344f3bed1abdd8297faf7",
+        "342ae0df3948453789b39976e6778172",
+        "b01f1e08bbc04ae19e5147db0cf713e1"
+      ],
+      "history": 8,
+      "local_http_requests": 72,
+      "scope": "Actual popup document DOM (not physical toolbar) -> real native host -> compiled main -> actual download/ASR/alignment/diarization. Local owned media, separate profile and QA namespace. No public extraction."
+    },
+    "final_host_results": {
+      "passed": true,
+      "application_directory": "C:\\Users\\phcbr\\.codex\\.chatgpt-projects\\g-p-6ad214a114a0819185dfaec94162adb7\\4k-downloader-0.7\\dist\\HorizonteDownloader-0.9.11-final",
+      "application_sha256": "dd36ba3f2d7fce6da63eaec26253b3cb06b55bda4c1fb0176d08a99bfd5a9095",
+      "browser": "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+      "extension_id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "version": "0.9.10.4",
+      "qa_host": "com.horizonte.downloader.qa0911",
+      "production_host_unchanged": true,
+      "checks": {
+        "popup_does_not_launch": true,
+        "prior_engine_evidence": "brave-real/validation.json: both orders, independent worker PIDs, popup close/reopen and both completion orders passed. Remaining assertions resume existing saved projects without repeated inference.",
+        "transcription_failure_download_survives": true,
+        "actual_clipboard": {
+          "sha256": "7f1091b8da2ad9adae2762c1b75fecba76c330cf7cadeaa9fd18d8dcf0cc1c49",
+          "characters": 691
+        },
+        "open_correct_project": true,
+        "shell_actions_skipped": true,
+        "download_actions": true,
+        "language_guard": true,
+        "playlist_and_mix_regression": true,
+        "cold_copy_no_reprocessing": true
+      },
+      "toolbar_popup": false,
+      "youtube_scope": [
+        "https://www.youtube.com/watch?v=abcdefghijk",
+        "https://www.youtube.com/watch?v=abcdefghijk",
+        "https://www.youtube.com/playlist?list=PL123"
+      ],
+      "mix_transport": [
+        {
+          "count": 10,
+          "id": "1c59f1515aa844a49eb9256c858e943f"
+        },
+        {
+          "count": 20,
+          "id": "bb0d1d276c00435badbb10c9ad0de689"
+        },
+        {
+          "count": 50,
+          "id": "33b1db5847354e2dbc306338a5821cb6"
+        },
+        {
+          "count": 100,
+          "id": "83d0159ef4d543548534ac730927d42f"
+        }
+      ],
+      "main_pid": 44036,
+      "transcription_ids": [
+        "69a5ab0bc7e344f3bed1abdd8297faf7",
+        "342ae0df3948453789b39976e6778172",
+        "e8ca8786b9c34318a320193f195aae22"
+      ],
+      "history": 11,
+      "local_http_requests": 15,
+      "scope": "Actual popup document DOM (not physical toolbar) -> real native host -> compiled main -> actual download/ASR/alignment/diarization. Local owned media, separate profile and QA namespace. No public extraction."
+    },
+    "clean_hidden_final": {
+      "passed": true,
+      "cold": {
+        "v": 1,
+        "id": "bcedb47a96cb496cba0f26033e919e26",
+        "ok": true,
+        "code": "APP_CLOSED",
+        "connected": false,
+        "host_version": "0.9.10.3"
+      },
+      "warm": {
+        "v": 1,
+        "id": "a0b89952afb848f2a91119882bcaa8bf",
+        "ok": true,
+        "code": "CONNECTED",
+        "connected": true,
+        "pending": 0,
+        "app_version": "0.9.11",
+        "protocol": 1,
+        "capabilities": [
+          "task_status",
+          "task_actions",
+          "auto_start",
+          "background",
+          "transcription",
+          "parallel_activities",
+          "transcript_chunks"
+        ],
+        "pid": 39416
+      },
+      "observed": {
+        "pid": 39416,
+        "visible": false,
+        "window_id": 6097988,
+        "tray_visible": true,
+        "tray_geometry": [
+          2318,
+          1392,
+          32,
+          48
+        ],
+        "active": null,
+        "phase": null,
+        "auto": true,
+        "paused": false,
+        "history": 0,
+        "url": "",
+        "tasks": [],
+        "transcription_active": null,
+        "transcription_worker_pid": null,
+        "download_worker_pid": null,
+        "project_id": null,
+        "transcriptions": []
+      },
+      "exitcode": 0
+    }
+  },
+  "preservation": {
+    "files": 54,
+    "hashes": {
+      "app/transcription_view.py": "ca2d9dfce0ad0943e9e6bb1a9ca412da64654610639d5cbe9dc1845b8052eecf",
+      "app/transcription.py": "fa8391b8e6ef1589e803b8e48688b41bf97a6b9abbbf8b593cd6f3b014d3e4da",
+      "app/worker.py": "8b1c67ce69070e18fb63625619a0e9530c23cca60dc73abb1c758e0a3cf74f76",
+      "app/catalog.py": "3f755b1089238366d0f5cce4980219a7bf69ed94fb6bce9b4af4ebfd07eca079",
+      "app/playlists.py": "f03d836c804ace4a5ed228b2d2f93014e67d2e35922115fa1755829f0712f5f2",
+      "app/theme.py": "a4973e452f356547819e8510a3e0836cf3c7e028ccc41b6ecae56e2bca1e88a9",
+      "companion/extension/background.js": "3dfa8f7aaa69aa2e207da587d2c7009f624c1aa58cc13c55caa5b3958f9f1918",
+      "companion/extension/format-picker.js": "957e6836d6aa23e7c143107b60e0aa1eed5987578a75830e6407cb014e0f00f0",
+      "companion/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+      "companion/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+      "companion/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+      "companion/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+      "companion/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+      "companion/extension/manifest.json": "531763abfb044f705d9935b154a207b06d69199e1c8cf184c29ae053dfda5734",
+      "companion/extension/messages.js": "77e1856204b56bd17f44679959dd055c92889bc8b00e8ca4d6a49588848f3a51",
+      "companion/extension/native-target.js": "ea3053a93b377ce5b55bf6a9a3f896093a028c74ba61cf91ee39d0f1f3a35649",
+      "companion/extension/popup.css": "a983655813f45065f322f20c87272dae932f3e10d50500e5e18a4d5260906fee",
+      "companion/extension/popup.html": "b217d448abe33f92ddf6d003a61753b8a05def2c99ae9f3cc8d7a7883137e73b",
+      "companion/extension/popup.js": "8e07badef7531b0034df95c73ba292a37854d3b0ea1650aa841bb015bea98659",
+      "companion/extension/source.js": "b7e0eeaded4f6aaf9dbb0154e2f1193302dd374c82871e6f4da28407bc41d1b3",
+      "dist/HorizonteDownloader-0.9.10.3-final/HorizonteDownloader-0.9.10.3.exe": "1cc9fe01ce1455f820aec4bea5cd8e7bdd35dd2cc28c18639ddf08cbc1a61486",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/com.horizonte.downloader.qa091003.json": "ac6509956fc720d8ad35197f56d93dc053c6be45ed70f7745dfff715fa47e92c",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/HorizonteCompanionHost.exe": "33f9a451c4d72b9b3cb6f60490e4fa11cae69eb7304bbd0f911483fdf62ee737",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/host_config.json": "f7cd92fc21521a70551fb34a6ac92394d5500367101c7692bcd3421870c0853f",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/background.js": "3dfa8f7aaa69aa2e207da587d2c7009f624c1aa58cc13c55caa5b3958f9f1918",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/format-picker.js": "fb7c1fcc7811a6a0d1bb198bbb84eca0e4ad3ded5130efadb4b055bac94499ff",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/manifest.json": "3c3001b03f77a1dfafbf8e09a140950d299f0c768c7894c355c63a315fa3a91d",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/messages.js": "77e1856204b56bd17f44679959dd055c92889bc8b00e8ca4d6a49588848f3a51",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/native-target.js": "976c6cf663475066ea892ff671ae31d1db24d07ce6598585b244647a5354c670",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/popup.css": "d61ccbbfb83b8d5639cd52081aec91ac0dd904c84b8e59125e00aa1365b9e883",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/popup.html": "2fb7bd7eb94f6f0554d06ab6191bedeffdb80c209f36cf08bbded620469f61b0",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/popup.js": "8e07badef7531b0034df95c73ba292a37854d3b0ea1650aa841bb015bea98659",
+      "dist/HorizonteDownloader-0.9.10.3-final/companion/extension/source.js": "b7e0eeaded4f6aaf9dbb0154e2f1193302dd374c82871e6f4da28407bc41d1b3",
+      "dist/HorizonteCompanion-0.9.10.4/HorizonteCompanion-0.9.10.4.zip": "afcfd320bdea92c8bd96aaa652ecdb5e751bb661fb08fc130293d7d04a688b64",
+      "dist/HorizonteCompanion-0.9.10.4/LEIA-ME-0.9.10.4.txt": "4d2ef3609b2b8acfbae11c58a35eca3e1b79f350638254b8500f63b16e76a788",
+      "dist/HorizonteCompanion-0.9.10.4/extension/background.js": "3dfa8f7aaa69aa2e207da587d2c7009f624c1aa58cc13c55caa5b3958f9f1918",
+      "dist/HorizonteCompanion-0.9.10.4/extension/format-picker.js": "957e6836d6aa23e7c143107b60e0aa1eed5987578a75830e6407cb014e0f00f0",
+      "dist/HorizonteCompanion-0.9.10.4/extension/icon128.png": "2e8fbf19790fbbeaf56734436042498b1395b50ca44b0225d6bb367d0ad6aa62",
+      "dist/HorizonteCompanion-0.9.10.4/extension/icon16.png": "4a2532ad4d60da6270f632d328d574e7c9ec7fdfb17e381aea850e9d7c707926",
+      "dist/HorizonteCompanion-0.9.10.4/extension/icon32.png": "119c5367b79849e3a36218379f6d102271ffbcf9aa62f14f5a864d4107734cb1",
+      "dist/HorizonteCompanion-0.9.10.4/extension/icon48.png": "e065a950b2826567d0c9f58ec49bad39ba50ff00b32f95a63c1baf20c331fbba",
+      "dist/HorizonteCompanion-0.9.10.4/extension/logo.svg": "ed8fa8827ee09991086e658e517cb8ebffe76a7c1465d93705bbb4cf273fb751",
+      "dist/HorizonteCompanion-0.9.10.4/extension/manifest.json": "7b1466f09f2f728253abaea7f6c97e350755a9f122b4fed166604f68efd3e320",
+      "dist/HorizonteCompanion-0.9.10.4/extension/messages.js": "77e1856204b56bd17f44679959dd055c92889bc8b00e8ca4d6a49588848f3a51",
+      "dist/HorizonteCompanion-0.9.10.4/extension/native-target.js": "976c6cf663475066ea892ff671ae31d1db24d07ce6598585b244647a5354c670",
+      "dist/HorizonteCompanion-0.9.10.4/extension/popup.css": "a983655813f45065f322f20c87272dae932f3e10d50500e5e18a4d5260906fee",
+      "dist/HorizonteCompanion-0.9.10.4/extension/popup.html": "b217d448abe33f92ddf6d003a61753b8a05def2c99ae9f3cc8d7a7883137e73b",
+      "dist/HorizonteCompanion-0.9.10.4/extension/popup.js": "8e07badef7531b0034df95c73ba292a37854d3b0ea1650aa841bb015bea98659",
+      "dist/HorizonteCompanion-0.9.10.4/extension/source.js": "b7e0eeaded4f6aaf9dbb0154e2f1193302dd374c82871e6f4da28407bc41d1b3"
+    },
+    "stable_registration_unchanged": true
+  },
+  "limits": [
+    "Local owned media and controlled playlist/Mix cases; public examples not extracted again.",
+    "Brave profile; no new Chrome/Edge or physical toolbar gesture validation.",
+    "Actual parallel ASR/diarization ran in the preserved validation executable; final unchanged workers reuse saved projects.",
+    "External player/Explorer shell launch suppressed by the integration test."
+  ],
+  "test_records_archived_without_deleting_media": true
+}
