@@ -3,8 +3,8 @@ from pathlib import Path
 from PyInstaller.utils.hooks import collect_all
 from PyInstaller.utils.hooks import copy_metadata
 
-datas = [('C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/assets/horizonte.ico', 'assets'), ('C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/models', 'models'), ('C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/THIRD-PARTY.md', '.')]
-binaries = [('C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/gpu-runtime/*.dll', 'gpu-runtime'), ('C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/bin/node.exe', 'bin'), ('C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/bin/ffmpeg.exe', 'bin'), ('C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/bin/ffprobe.exe', 'bin')]
+datas = [('E:/Automações/Horizonte Downloader/Projeto-Atual/assets/horizonte.ico', 'assets'), ('E:/Automações/Horizonte Downloader/Projeto-Atual/models', 'models'), ('E:/Automações/Horizonte Downloader/Projeto-Atual/THIRD-PARTY.md', '.')]
+binaries = [('E:/Automações/Horizonte Downloader/Projeto-Atual/gpu-runtime/*.dll', 'gpu-runtime'), ('E:/Automações/Horizonte Downloader/Projeto-Atual/bin/node.exe', 'bin'), ('E:/Automações/Horizonte Downloader/Projeto-Atual/bin/ffmpeg.exe', 'bin'), ('E:/Automações/Horizonte Downloader/Projeto-Atual/bin/ffprobe.exe', 'bin')]
 datas.append((str(Path(SPECPATH)/'translations'), 'translations'))
 hiddenimports = []
 datas += copy_metadata('faster-whisper')
@@ -34,7 +34,7 @@ datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 
 a = Analysis(
-    ['C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/main.py'],
+    ['E:/Automações/Horizonte Downloader/Projeto-Atual/main.py'],
     pathex=[],
     binaries=binaries,
     datas=datas,
@@ -64,8 +64,8 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    version='C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/installer/version_info.txt',
-    icon=['C:/Users/phcbr/.codex/.chatgpt-projects/g-p-6ad214a114a0819185dfaec94162adb7/4k-downloader-0.7/assets/horizonte.ico'],
+    version='E:/Automações/Horizonte Downloader/Projeto-Atual/installer/version_info.txt',
+    icon=['E:/Automações/Horizonte Downloader/Projeto-Atual/assets/horizonte.ico'],
 )
 coll = COLLECT(
     exe,

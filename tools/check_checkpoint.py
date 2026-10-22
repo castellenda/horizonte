@@ -26,10 +26,26 @@ def git(*args):
 
 
 def within(relative):
-    path = (ROOT / relative).resolve()
-    if not path.is_relative_to(ROOT):
+    rel = Path(relative)
+    if rel.is_absolute() or '..' in rel.parts:
         raise ValueError('Manifest path escapes repository: ' + relative)
-    return path
+    path = (ROOT / rel).resolve()
+    if path.is_relative_to(ROOT):
+        return path
+    # Migration stores heavy resources in sibling directories owned by this project.
+    # Only explicitly mapped junctions inside the owned storage root are accepted.
+    marker = ROOT / '.horizonte-layout.json'
+    if marker.is_file():
+        layout = json.loads(marker.read_text(encoding='utf-8'))
+        storage = (ROOT / layout['storage_root']).resolve()
+        if storage == ROOT.parent:
+            for link, target in layout['junctions'].items():
+                prefix = Path(link)
+                expected = (ROOT / target).resolve()
+                if (rel == prefix or prefix in rel.parents) and expected.is_relative_to(storage):
+                    if (ROOT / prefix).resolve() == expected and path.is_relative_to(expected):
+                        return path
+    raise ValueError('Manifest path escapes repository: ' + relative)
 
 
 def main():

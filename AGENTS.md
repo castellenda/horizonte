@@ -1,3 +1,17 @@
+# Migração C: → E: — 2026-10-22
+
+Diretório principal de desenvolvimento: `E:\Automações\Horizonte Downloader\Projeto-Atual`.
+Trabalhe e compile aqui. O espelho C: é preservação temporária, não o local de novos builds.
+A branch migration/c-to-e-20261022 preserva as tags v0.9.10.4-candidate e v0.9.12-candidate.
+Não iniciar V1.0, atualização funcional ou exclusão dos originais sem novo pedido.
+Python privado em ../Recursos-e-Modelos/Python-3.12.14; ambientes locais reconfigurados, sem alterar Python global.
+Diretórios pesados usam junctions listadas em .horizonte-layout.json, exclusivamente dentro da pasta Horizonte Downloader no E:.
+Relatório e testes: ../Relatorios. Execute os comandos pelo Ambiente-Horizonte.cmd da pasta principal para manter caches e temporários no E:.
+Compilação 0.9.12.1 em dist/Verificacao-Migracao-E é somente uma prova técnica do build no E:, não uma nova entrega funcional.
+Hosts novos qa221004 (base), qa221012 (candidata), qa221099 (teste isolado). Hosts anteriores e instalação registrada permanecem intactos.
+Referências C: em documentos/checkpoints antigos e metadados históricos não devem ser reescritas em massa.
+Leia MIGRACAO-E.md antes de compilar ou remover qualquer origem. Se este chat ainda estiver vinculado ao espelho C:, abrir esta pasta como projeto local no Codex requer uma ação do usuário na interface.
+
 # 0.9.12 — base aprovada restaurada e cores de status
 
 Base efetiva v0.9.10.4-candidate (app 0.9.10.3 + Companion 0.9.10.4); redesign 0.9.11 revertido, código posterior preservado em v0.9.12-prechange e arquivos sem referência. Oito arquivos de produto diferem da base: três cores/paleta e cinco identificações de versão. 427 pass + 1 skip; 72 layouts, dez cores, popup Brave nativo e IPC aberto/oculto reais aprovados. Uma compilação, host compatível reutilizado, QA exclusivo .qa0912; registros anteriores iguais. Capturas de estados são fixtures explícitas, sem novos downloads públicos/IA. Pacotes 0.9.11 já ausentes no inventário: causa desconhecida, hashes históricos mantidos; recursos aprovados 0.9.10.3 verificados usados. Entrega dist/HorizonteDownloader-0.9.12, tag v0.9.12-candidate. Ver RELEASE-0.9.12.md. Validação humana pendente; não iniciar V1.0.

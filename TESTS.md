@@ -1,3 +1,17 @@
+# Migração C: → E: — 2026-10-22
+
+Diretório principal de desenvolvimento: `E:\Automações\Horizonte Downloader\Projeto-Atual`.
+Trabalhe e compile aqui. O espelho C: é preservação temporária, não o local de novos builds.
+A branch migration/c-to-e-20261022 preserva as tags v0.9.10.4-candidate e v0.9.12-candidate.
+Não iniciar V1.0, atualização funcional ou exclusão dos originais sem novo pedido.
+Python privado em ../Recursos-e-Modelos/Python-3.12.14; ambientes locais reconfigurados, sem alterar Python global.
+Diretórios pesados usam junctions listadas em .horizonte-layout.json, exclusivamente dentro da pasta Horizonte Downloader no E:.
+Relatório e testes: ../Relatorios. Execute os comandos pelo Ambiente-Horizonte.cmd da pasta principal para manter caches e temporários no E:.
+Compilação 0.9.12.1 em dist/Verificacao-Migracao-E é somente uma prova técnica do build no E:, não uma nova entrega funcional.
+Hosts novos qa221004 (base), qa221012 (candidata), qa221099 (teste isolado). Hosts anteriores e instalação registrada permanecem intactos.
+Referências C: em documentos/checkpoints antigos e metadados históricos não devem ser reescritas em massa.
+Leia MIGRACAO-E.md antes de compilar ou remover qualquer origem. Se este chat ainda estiver vinculado ao espelho C:, abrir esta pasta como projeto local no Codex requer uma ação do usuário na interface.
+
 # Validação 0.9.10.2
 
 414 execuções Python: 412 aprovadas, 1 skip, 1 falha do anel idêntica ao baseline. Reruns com estilo Fusion/backend Windows resolveram diferenças de testes isolados; expectativas antigas de versão corrigidas. 23 JS, 7 eventos e 24 layouts passaram. Formatos reais, Mixes locais 10/20, limites 50/100, integração compilada e concorrência passaram. Native popups Brave/Edge, sem excesso horizontal/faixa branca; Mix+resultado tem scroll vertical quando necessário. Chrome/gestos físicos/extração pública nova pendentes. Evidências em checkpoints/v0.9.10.2.

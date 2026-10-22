@@ -1,0 +1,83 @@
+{
+  "scope": "storage migration only, no functional update",
+  "checks": {
+    "formats": {
+      "passed": true,
+      "report": "E:\\Automações\\Horizonte Downloader\\Relatorios\\Testes\\basic\\validation.json",
+      "sha256": "fedf728ca6492a8c55dad6543396364c624675d6a3b1aa816f18920747e24fd6"
+    },
+    "ai": {
+      "passed": true,
+      "report": "E:\\Automações\\Horizonte Downloader\\Relatorios\\Testes\\ai\\validation.json",
+      "sha256": "f13efeb58c09d077c9a2a13e57a2164ac302237b721fcf230d5d3c4ff738b3e9"
+    },
+    "review": {
+      "passed": true,
+      "report": "E:\\Automações\\Horizonte Downloader\\Relatorios\\Testes\\review\\validation.json",
+      "sha256": "34a2f75a24f45a79659696e3ea3a834c565419e5fe9d67ee8d47e6901a23566e"
+    },
+    "mix": {
+      "passed": true,
+      "report": "E:\\Automações\\Horizonte Downloader\\Relatorios\\Testes\\mix-playlist\\validation.json",
+      "sha256": "4dfcef32d20626f5bb86b587cc30f9a55eeea17332ebbf8868544a1ef5ecc887"
+    },
+    "native": {
+      "passed": true,
+      "report": "E:\\Automações\\Horizonte Downloader\\Relatorios\\Testes\\native\\validation.json",
+      "sha256": "fb10a0a8123fffa7928ee7d9482d1cf00d8b53ff6fbf8262d15ec0df63455e33"
+    },
+    "primary": {
+      "passed": true,
+      "report": "E:\\Automações\\Horizonte Downloader\\Relatorios\\Testes\\primary.json",
+      "sha256": "462aa2405520f68087e8cd30453173d512ab05291432661d387422c00bb3e68b"
+    },
+    "approved_composition": {
+      "passed": true,
+      "report": "E:\\Automações\\Horizonte Downloader\\Relatorios\\base-aprovada-composicao.json",
+      "sha256": "25b7273c24909227ce7c830c44014c5228f67d800baf14f775fe5048d9d6614e"
+    }
+  },
+  "compilation": {
+    "passed": true,
+    "executable": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\dist\\Verificacao-Migracao-E\\HorizonteDownloader-0.9.12.1.exe",
+    "sha256": "7f3918fb5385f249275e1e9adcba554ee2db5dbbec6e09fec75f1ed6aff4c39b",
+    "technical_probe_only": true,
+    "new_release": false,
+    "app_product_sources_unchanged": true
+  },
+  "unit_tests": {
+    "passed": 26,
+    "modules": [
+      "test_playlists",
+      "test_context_download_09102"
+    ]
+  },
+  "previous_native_registrations_unchanged": true,
+  "critical": {
+    "dist/HorizonteDownloader-0.9.10.3-final/HorizonteDownloader-0.9.10.3.exe": {
+      "bytes": 16724922,
+      "sha256": "1cc9fe01ce1455f820aec4bea5cd8e7bdd35dd2cc28c18639ddf08cbc1a61486",
+      "original_executable_unchanged": true
+    },
+    "dist/HorizonteDownloader-0.9.12/HorizonteDownloader-0.9.12.exe": {
+      "bytes": 16725195,
+      "sha256": "cca5cd606c3408bd2e050458aa2f07572eec656905ceda19d115aa4f707b27a4",
+      "original_executable_unchanged": true
+    }
+  },
+  "copy": {
+    "files": 206245,
+    "bytes": 110155513901,
+    "errors": 0,
+    "changed_sources": []
+  },
+  "preserved_tags": {
+    "v0.9.10.4-candidate": "f97cd20539af1bbd818667dbc22dd7b26c4abd3f",
+    "v0.9.12-candidate": "04fcd579997764a3029c57d32af9670b2ce8a875"
+  },
+  "deletion_authorized": false,
+  "originals_deleted": false,
+  "remaining_user_step": "Open Projeto-Atual as local Codex project; original ChatGPT mirror remains managed on C.",
+  "remaining_original_native_hosts": "Kept untouched; production/stable host changes require separate user authorization.",
+  "public_service_extraction_retested": false
+}

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "storage_root": "..",
+  "junctions": {
+    "dist": "../Builds-e-Instaladores/Atual/dist",
+    "build-code": "../Builds-e-Instaladores/Atual/build-code",
+    "build-native-host": "../Builds-e-Instaladores/Atual/build-native-host",
+    "code-build": "../Builds-e-Instaladores/Atual/code-build",
+    "distribuicao-0.9.3": "../Builds-e-Instaladores/Atual/distribuicao-0.9.3",
+    "distribuicao-0.9.9": "../Builds-e-Instaladores/Atual/distribuicao-0.9.9",
+    "models": "../Recursos-e-Modelos/Atual/models",
+    "gpu-runtime": "../Recursos-e-Modelos/Atual/gpu-runtime",
+    "bin": "../Recursos-e-Modelos/Atual/bin",
+    ".venv": "../Recursos-e-Modelos/Atual/.venv",
+    "data/diarization-095/env": "../Recursos-e-Modelos/Atual/data/diarization-095/env",
+    "data/diarization-095/models": "../Recursos-e-Modelos/Atual/data/diarization-095/models",
+    "data/diarization-095/cache": "../Recursos-e-Modelos/Atual/data/diarization-095/cache"
+  }
+}
