@@ -10,7 +10,7 @@ from PySide6.QtCore import QObject, QTimer, QLockFile
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from companion.protocol import validate,encode,response,fingerprint,MAX_BYTES
 from companion.windows import pipe_name
-from .paths import data_dir
+from .paths import data_dir,root
 from .playlists import mixed_video_playlist
 
 def focus_window(window):
@@ -70,7 +70,7 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version='0.9.12.4',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
+        common=dict(connected=True,pending=pending,app_version='1.0.0-rc4',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
         if command=='ping':
@@ -146,7 +146,8 @@ def launch_single(app,window_factory):
         window.lifecycle=BackgroundController(window)
         if not background or not QSystemTrayIcon.isSystemTrayAvailable():window.show()
         if '--companion-assistant' in sys.argv:QTimer.singleShot(0,window.open_companion_assistant)
-        from .background_check import attach
-        attach(window)
+        if not (root()/'installation.json').is_file():
+            from .background_check import attach
+            attach(window)
         result=app.exec();window.lifecycle.dispose();return result
     finally:lock.unlock()

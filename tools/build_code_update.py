@@ -9,7 +9,7 @@ ROOT=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(ROOT))
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def inputs():
-    files=[ROOT/'main.py',ROOT/'installer/version_info.txt',ROOT/'requirements.lock.txt']
+    files=[ROOT/'entry/production.py',ROOT/'main.py',ROOT/'installer/version_info.txt',ROOT/'requirements.lock.txt']
     files+=list((ROOT/'experiments/diarization095').glob('*.py'))
     files+=list((ROOT/'companion').glob('*.py'))+list((ROOT/'companion/extension').glob('*'))+list((ROOT/'app').glob('*.py'))+list((ROOT/'translations').glob('*'))+list((ROOT/'assets').glob('*'))
     return {p.relative_to(ROOT).as_posix():digest(p) for p in files if p.is_file()}
@@ -17,6 +17,7 @@ before=inputs()
 parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dist/HorizonteDownloader-0.8.2')
 parser.add_argument('--version',default='0.8.2')
 parser.add_argument('--qa',action='store_true',help='Package an isolated QA host, extension and data namespace')
+parser.add_argument('--production',action='store_true',help='Use production entry point without QA diagnostics')
 parser.add_argument('--advanced-runtime',action='store_true',help='Package self-contained offline advanced runtime')
 parser.add_argument('--qa-host',help='Version-specific QA-only Native Messaging name')
 parser.add_argument('--resource-checkpoint',type=Path,default=ROOT/'CHECKPOINT.json',help='Verified checkpoint record for unchanged resources')
@@ -71,6 +72,12 @@ if modern or args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5'):
     version_path=ROOT/f'build-native-host/version-{args.version}.txt';version_path.parent.mkdir(exist_ok=True)
     version_path.write_text(version,encoding='utf-8')
     source=source.replace(str(ROOT/'installer/version_info.txt').replace('\\','/'),str(version_path).replace('\\','/'))
+if args.production:
+    source=source.replace('pathex=[],','pathex='+repr([str(ROOT)])+',')
+    source=source.replace(str(ROOT/'main.py').replace('\\','/'),str(ROOT/'entry/production.py').replace('\\','/'))
+    excluded=["app."+p.stem for p in (ROOT/'app').glob('*.py') if 'check' in p.stem]
+    source=source.replace('excludes=[],','excludes='+repr(excluded)+',')
+
 target=ROOT/'transcription-code-only.spec';target.write_text(source,encoding='utf-8')
 from PyInstaller.__main__ import run
 run(['--noconfirm','--workpath',str(ROOT/'build-code'),'--distpath',str(ROOT/'code-build'),str(target)])

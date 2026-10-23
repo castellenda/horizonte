@@ -24,7 +24,7 @@ def configuration():
         asr_python=path('asr_python','asr-python/python.exe' if standalone else '.venv/Scripts/python.exe'),
         alignment_model=path('alignment_model','data/diarization-095/models/alignment'),
         diarization_model=path('diarization_model','data/diarization-095/models/community-1'))
-    required=[Path(settings['python']),Path(settings['asr_python']),workspace/'app/advanced_engine.py',
+    required=[Path(settings['python']),Path(settings['asr_python']),(workspace/'app/advanced_engine.py' if (workspace/'app/advanced_engine.py').is_file() else workspace/'app/advanced_engine.pyc'),
         workspace/'models/whisper-turbo/model.bin',Path(settings['alignment_model'])/'pytorch_model.bin',
         Path(settings['alignment_model'])/'config.json',Path(settings['diarization_model'])/'config.yaml',
         Path(settings['diarization_model'])/'segmentation/pytorch_model.bin',

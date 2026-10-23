@@ -15,6 +15,12 @@ def register(base=None,remove=False):
     name=host_for_config(json.loads(config.read_text(encoding='utf-8')) if config.is_file() else {})
     manifest=base/(name+'.json')
     if not remove:
+        for prefix in PREFIXES:
+            for view in (winreg.KEY_WOW64_32KEY,winreg.KEY_WOW64_64KEY):
+                try:
+                    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,prefix+'\\NativeMessagingHosts\\'+name,0,winreg.KEY_READ|view) as handle:previous=winreg.QueryValueEx(handle,'')[0]
+                    if Path(previous).resolve()!=manifest:raise ValueError('HOST_ALREADY_REGISTERED')
+                except FileNotFoundError:pass
         data=dict(name=name,description='Horizonte Downloader Companion',path=str(base/'HorizonteCompanionHost.exe'),
                   type='stdio',allowed_origins=['chrome-extension://'+EXTENSION_ID+'/'])
         if not Path(data['path']).is_file():raise ValueError('HOST_NOT_INSTALLED')

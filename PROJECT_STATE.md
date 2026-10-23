@@ -277,3 +277,8 @@ MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut c
 ## Consolidação 0.9.12.4 — 23/10/2026
 
 Candidata integrada 0.9.12.4 em dist/HorizonteDownloader-0.9.12.4; abrir pelo caminho físico ou Abrir-Candidata-0.9.12.4.cmd. Runtime próprio sem workspace, config relativa. Testes reais completos, aprovação humana pendente. Companion .4 conserva visual .3; host .qa091224 isolado. Detalhes em RELEASE-0.9.12.4.md.
+
+
+## Instalador 1.0.0 RC4 — 23/10/2026
+
+Pedido autoriza a RC sobre 0.9.12.4. Entrega somente V1.0-Distribuicao/RC4, numerica 1.0.0.4; tentativas RC1/2/3 preservadas. Ver RELEASE-1.0.0-RC4.md e checkpoints/v1.0.0-rc4. Setup instalado/testado/desinstalado; quatro formatos, ASR GPU/CPU, locutores/alinhamento, concorrencia oculta e URLs publicas autorizadas passaram. WaveOut instalado passou 18 casos apos reconexao das saidas. Native Messaging habitual preservado; popup/registro limpo/GUI interativa/Windows sem NVIDIA e licencas/fontes correspondentes pendentes. NAO redistribuir nem oficializar sem resolver as pendencias e validar com o proprietario. Nao mover tags anteriores.

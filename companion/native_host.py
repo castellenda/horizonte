@@ -38,11 +38,14 @@ def dispatch(request):
     # Test state overrides must never make a headless fixture look connected.
     os.environ.pop('DOWNLOADER_DATA',None)
     if config.get('qa'):os.environ['DOWNLOADER_DATA']=str((base.parent/'qa-state').resolve())
+    else:
+        from app.installation import configure_environment
+        configure_environment(base.parent)
     application=(base/config['application']).resolve()
-    if not re.fullmatch(r'HorizonteDownloader-0\.9\.\d+(?:\.\d+)?\.exe',application.name) or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
+    if not re.fullmatch(r'HorizonteDownloader-(?:0\.9\.\d+(?:\.\d+)?|1\.0\.0\.\d+)\.exe',application.name) or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
     try:return verified_exchange(request,application)
     except (OSError,TimeoutError):
-        if request['command'] not in ('enqueue','open','retry','task_open','transcribe','transcript_text','transcript_open','transcript_reveal'):return response(request,True,'APP_CLOSED',connected=False,host_version='0.9.10.3')
+        if request['command'] not in ('enqueue','open','retry','task_open','transcribe','transcript_text','transcript_open','transcript_reveal'):return response(request,True,'APP_CLOSED',connected=False,host_version='1.0.0-rc4')
     subprocess.Popen([str(application)]+(['--background'] if request['command'] in ('enqueue','retry','transcribe','transcript_text','transcript_reveal') else [])+(['--qa-observe'] if config.get('qa') else []),cwd=application.parent,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True)
     deadline=time.monotonic()+10

@@ -94,3 +94,10 @@ Thumbs.db
 !/HorizonteDownloader-0.8.1.spec
 
 !/HorizonteDownloader-0.8.2.spec
+
+# Short, build-only junction to the RC payload (never distributed).
+/p/
+/installer/payload-rc*.iss
+/p3/
+
+/p4/

@@ -175,3 +175,8 @@ MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut c
 ## Consolidação 0.9.12.4 — 23/10/2026
 
 0.9.12.4 integrada: waveOut preservado; runtime avançado standalone offline com advanced-runtime.json relativo e NLTK incluído. Companion visual .3 preservado, manifesto .4 e host exclusivo .qa091224. Uma compilação, GPU/CPU/locutores/alinhamento/áudio/formatos/concorrência/Brave reais aprovados. Perfil habitual não substituído, aprovação humana/instalador limpo pendentes. Ver RELEASE-0.9.12.4.md. Não iniciar V1.0 sem pedido.
+
+
+## Instalador 1.0.0 RC4 — 23/10/2026
+
+Pedido autoriza a RC sobre 0.9.12.4. Entrega somente V1.0-Distribuicao/RC4, numerica 1.0.0.4; tentativas RC1/2/3 preservadas. Ver RELEASE-1.0.0-RC4.md e checkpoints/v1.0.0-rc4. Setup instalado/testado/desinstalado; quatro formatos, ASR GPU/CPU, locutores/alinhamento, concorrencia oculta e URLs publicas autorizadas passaram. WaveOut instalado passou 18 casos apos reconexao das saidas. Native Messaging habitual preservado; popup/registro limpo/GUI interativa/Windows sem NVIDIA e licencas/fontes correspondentes pendentes. NAO redistribuir nem oficializar sem resolver as pendencias e validar com o proprietario. Nao mover tags anteriores.

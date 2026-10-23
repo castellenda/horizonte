@@ -1,0 +1,721 @@
+{
+  "installation": {
+    "returncode": 0,
+    "installed": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4",
+    "existing_native_registry_preserved": true,
+    "companion_registration_skipped_to_preserve_developer": true
+  },
+  "validation": {
+    "passed": true,
+    "installed": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4",
+    "production_registry_modified": false,
+    "cases": [
+      {
+        "name": "cold_native_host_download",
+        "result": {
+          "v": 1,
+          "id": "e4be57fd1ae941d0ac889f793f779d24",
+          "ok": true,
+          "code": "TASK_STATUS",
+          "task": {
+            "id": "059b911860ca46bca2944a2bf1b0da34",
+            "title": "video",
+            "state": "completed",
+            "percent": 100,
+            "format": "MP4",
+            "resolution": 180,
+            "size_bytes": 544016,
+            "available": true,
+            "missing": false,
+            "actions": [
+              "reveal",
+              "play",
+              "retry",
+              "task_open"
+            ]
+          },
+          "connected": true,
+          "pending": 0,
+          "app_version": "1.0.0-rc4",
+          "protocol": 1,
+          "capabilities": [
+            "task_status",
+            "task_actions",
+            "auto_start",
+            "background",
+            "transcription",
+            "parallel_activities",
+            "transcript_chunks"
+          ],
+          "pid": 43340
+        }
+      },
+      {
+        "name": "format-mkv",
+        "result": {
+          "v": 1,
+          "id": "aa45bf65fda84687b6557b557b8d0c89",
+          "ok": true,
+          "code": "TASK_STATUS",
+          "task": {
+            "id": "723e76522e5445a19c87d91dc2ae7f66",
+            "title": "video",
+            "state": "completed",
+            "percent": 100,
+            "format": "MKV",
+            "resolution": 180,
+            "size_bytes": 523282,
+            "available": true,
+            "missing": false,
+            "actions": [
+              "reveal",
+              "play",
+              "retry",
+              "task_open"
+            ]
+          },
+          "connected": true,
+          "pending": 0,
+          "app_version": "1.0.0-rc4",
+          "protocol": 1,
+          "capabilities": [
+            "task_status",
+            "task_actions",
+            "auto_start",
+            "background",
+            "transcription",
+            "parallel_activities",
+            "transcript_chunks"
+          ],
+          "pid": 43340
+        }
+      },
+      {
+        "name": "format-mp3",
+        "result": {
+          "v": 1,
+          "id": "33c388e4b6bc4f3c87148f7ab02a5030",
+          "ok": true,
+          "code": "TASK_STATUS",
+          "task": {
+            "id": "3f75d3981026472b91af973c7d1e0ac3",
+            "title": "master",
+            "state": "completed",
+            "percent": 100,
+            "format": "MP3",
+            "resolution": null,
+            "size_bytes": 1028925,
+            "available": true,
+            "missing": false,
+            "actions": [
+              "reveal",
+              "play",
+              "retry",
+              "task_open"
+            ]
+          },
+          "connected": true,
+          "pending": 0,
+          "app_version": "1.0.0-rc4",
+          "protocol": 1,
+          "capabilities": [
+            "task_status",
+            "task_actions",
+            "auto_start",
+            "background",
+            "transcription",
+            "parallel_activities",
+            "transcript_chunks"
+          ],
+          "pid": 43340
+        }
+      },
+      {
+        "name": "format-m4a",
+        "result": {
+          "v": 1,
+          "id": "7792109a95e949569313a7729066f48b",
+          "ok": true,
+          "code": "TASK_STATUS",
+          "task": {
+            "id": "94150f30568b48c290eeb4671140def3",
+            "title": "master",
+            "state": "completed",
+            "percent": 100,
+            "format": "M4A",
+            "resolution": null,
+            "size_bytes": 325724,
+            "available": true,
+            "missing": false,
+            "actions": [
+              "reveal",
+              "play",
+              "retry",
+              "task_open"
+            ]
+          },
+          "connected": true,
+          "pending": 0,
+          "app_version": "1.0.0-rc4",
+          "protocol": 1,
+          "capabilities": [
+            "task_status",
+            "task_actions",
+            "auto_start",
+            "background",
+            "transcription",
+            "parallel_activities",
+            "transcript_chunks"
+          ],
+          "pid": 43340
+        }
+      },
+      {
+        "name": "simple-gpu",
+        "task_id": "afb99e30a3a34f66b32f035f9f296536",
+        "segments": 9,
+        "words": 0,
+        "speakers": 0
+      },
+      {
+        "name": "advanced-gpu",
+        "task_id": "b39537317f754e07b89e454fa50b783c",
+        "segments": 9,
+        "words": 77,
+        "speakers": 2,
+        "device": "cuda"
+      },
+      {
+        "name": "simple-cpu-fallback",
+        "task_id": "e2f058f440264f9e906c4beb8c0b5af8",
+        "result": {
+          "v": 1,
+          "id": "473373e67fde45a096959da7ae12f638",
+          "ok": true,
+          "code": "TASK_STATUS",
+          "task": {
+            "id": "e2f058f440264f9e906c4beb8c0b5af8",
+            "kind": "transcription",
+            "title": "two",
+            "state": "completed",
+            "stage": "completed",
+            "percent": 100,
+            "available": true,
+            "format": "TXT · SRT",
+            "speakers": false,
+            "timecodes": false,
+            "actions": [
+              "transcript_text",
+              "transcript_open",
+              "transcript_reveal"
+            ]
+          },
+          "connected": true,
+          "pending": 0,
+          "app_version": "1.0.0-rc4",
+          "protocol": 1,
+          "capabilities": [
+            "task_status",
+            "task_actions",
+            "auto_start",
+            "background",
+            "transcription",
+            "parallel_activities",
+            "transcript_chunks"
+          ],
+          "pid": 4896
+        }
+      },
+      {
+        "name": "advanced-cpu-fallback",
+        "task_id": "7d933f1e19754eb0933719b505989746",
+        "result": {
+          "v": 1,
+          "id": "faefaa4d8ded48d18da47039d1150a8a",
+          "ok": true,
+          "code": "TASK_STATUS",
+          "task": {
+            "id": "7d933f1e19754eb0933719b505989746",
+            "kind": "transcription",
+            "title": "two",
+            "state": "completed",
+            "stage": "completed",
+            "percent": 100,
+            "available": true,
+            "format": "TXT · SRT",
+            "speakers": true,
+            "timecodes": true,
+            "actions": [
+              "transcript_text",
+              "transcript_open",
+              "transcript_reveal"
+            ]
+          },
+          "connected": true,
+          "pending": 0,
+          "app_version": "1.0.0-rc4",
+          "protocol": 1,
+          "capabilities": [
+            "task_status",
+            "task_actions",
+            "auto_start",
+            "background",
+            "transcription",
+            "parallel_activities",
+            "transcript_chunks"
+          ],
+          "pid": 4896
+        }
+      }
+    ],
+    "cold": {
+      "v": 1,
+      "id": "361adddf77e24f2eba82d90a62a627cb",
+      "ok": true,
+      "code": "APP_CLOSED",
+      "connected": false,
+      "host_version": "1.0.0-rc4"
+    },
+    "pid": 43340,
+    "same_name_preserved": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\downloads\\video [video].mp4"
+  },
+  "parallel": {
+    "passed": true,
+    "installed": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4",
+    "production_registry_modified": false,
+    "cases": [],
+    "running_install_guard": {
+      "returncode": 7,
+      "executable_preserved": true
+    },
+    "parallel": [
+      {
+        "ordering": "transcribe-first",
+        "download_id": "8e83dbb88a324f5c9affe3ebe0cdcc45",
+        "transcription_id": "52879d6b94a94646a4e719e9bcc2d2df",
+        "overlap_download": "downloading",
+        "overlap_transcription": "processing",
+        "hidden": true,
+        "reconnected_pid": 34864
+      },
+      {
+        "ordering": "download-first",
+        "download_id": "081d12d346264cc38ed91e29b6da0880",
+        "transcription_id": "44f364b2fe564904a920aa20e23cb42d",
+        "overlap_download": "downloading",
+        "overlap_transcription": "processing",
+        "hidden": true,
+        "reconnected_pid": 34864
+      }
+    ]
+  },
+  "public-video": {
+    "passed": true,
+    "installed": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4",
+    "production_registry_modified": false,
+    "cases": [],
+    "analysis": {
+      "returncode": 0,
+      "title": "A parede assassina! - Dishonored",
+      "duration": 647,
+      "errors": []
+    },
+    "download": {
+      "v": 1,
+      "id": "01e13667f25143eda9436c4056f02e7d",
+      "ok": true,
+      "code": "TASK_STATUS",
+      "task": {
+        "id": "a80d66916f154fffb3100b90e10aaa57",
+        "title": "A parede assassina! - Dishonored",
+        "state": "completed",
+        "percent": 100,
+        "format": "M4A",
+        "resolution": null,
+        "size_bytes": 15497809,
+        "available": true,
+        "missing": false,
+        "actions": [
+          "reveal",
+          "play",
+          "retry",
+          "task_open"
+        ]
+      },
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc4",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "pid": 36364
+    },
+    "authorized_url": "https://www.youtube.com/watch?v=MBFf0B4cIh0",
+    "format": "m4a"
+  },
+  "public-lists": {
+    "passed": true,
+    "cases": [
+      {
+        "type": "mix",
+        "url": "https://www.youtube.com/watch?v=NJi6ts5D5s8&list=RDEMmH_-bTjGciVIiWf6odw9OA&start_radio=1",
+        "analysis_returncode": 0,
+        "analysis_errors": [],
+        "title": "Mix - Froid",
+        "enumerated": 10,
+        "selected": [
+          1,
+          2
+        ],
+        "completion": {
+          "event": "queue_complete",
+          "verified": 2,
+          "failed": 0,
+          "total": 2,
+          "unavailable": 0,
+          "directory": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\public-lists\\Mix - Froid",
+          "last_path": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\public-lists\\Mix - Froid\\0002 - Froid part. Cynthia Luz - Lamentável pt. III (Clipe Oficial) [VMnu8UgTQkg].mp4"
+        },
+        "returncode": 0,
+        "passed": true,
+        "files": [
+          {
+            "title": "Froid - Sk8 do Matheus (Clipe Oficial)",
+            "path": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\public-lists\\Mix - Froid\\0001 - Froid - Sk8 do Matheus (Clipe Oficial) [NJi6ts5D5s8].mp4",
+            "bytes": 6816927,
+            "sha256": "d8ef9b49336747ab9e66aed9f687512b5f8e09db0c16d81929c1bbe31cc04ac4",
+            "verification": {
+              "bytes": 6816927,
+              "duration": "265.729161",
+              "height": 144,
+              "video": [
+                "av1"
+              ],
+              "audio": [
+                "aac"
+              ],
+              "start_delta_seconds": 0.0,
+              "decoded_without_errors": true,
+              "sync_note": "Timestamps inspecionados; sincronismo perceptivo exige reprodução."
+            }
+          },
+          {
+            "title": "Froid part. Cynthia Luz - Lamentável pt. III (Clipe Oficial)",
+            "path": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\public-lists\\Mix - Froid\\0002 - Froid part. Cynthia Luz - Lamentável pt. III (Clipe Oficial) [VMnu8UgTQkg].mp4",
+            "bytes": 5367154,
+            "sha256": "69502cefbd33f4dfdf47a51b0167c76ce38365c65fa96d6563254df3f05a7814",
+            "verification": {
+              "bytes": 5367154,
+              "duration": "224.536961",
+              "height": 144,
+              "video": [
+                "av1"
+              ],
+              "audio": [
+                "aac"
+              ],
+              "start_delta_seconds": 0.0,
+              "decoded_without_errors": true,
+              "sync_note": "Timestamps inspecionados; sincronismo perceptivo exige reprodução."
+            }
+          }
+        ]
+      },
+      {
+        "type": "playlist",
+        "url": "https://www.youtube.com/watch?v=UuaiMZu0_0U&list=PL-Yk6AuaitGcx3Xc1YCp-bGOXG0wbw67z",
+        "analysis_returncode": 0,
+        "analysis_errors": [],
+        "title": "Froid playlist",
+        "enumerated": 150,
+        "selected": [
+          1,
+          2
+        ],
+        "completion": {
+          "event": "queue_complete",
+          "verified": 2,
+          "failed": 0,
+          "total": 2,
+          "unavailable": 0,
+          "directory": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\public-lists\\Froid playlist",
+          "last_path": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\public-lists\\Froid playlist\\0002 - Pseudosocial [sjdTFtqfKiY].mp4"
+        },
+        "returncode": 0,
+        "passed": true,
+        "files": [
+          {
+            "title": "Lamentável, Pt. III",
+            "path": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\public-lists\\Froid playlist\\0001 - Lamentável, Pt. III [UuaiMZu0_0U].mp4",
+            "bytes": 3885341,
+            "sha256": "c3bf290885c93cc83102716d8421f519f915d0f7e14e8ff389016fac99718d3c",
+            "verification": {
+              "bytes": 3885341,
+              "duration": "210.517347",
+              "height": 144,
+              "video": [
+                "av1"
+              ],
+              "audio": [
+                "aac"
+              ],
+              "start_delta_seconds": 0.0,
+              "decoded_without_errors": true,
+              "sync_note": "Timestamps inspecionados; sincronismo perceptivo exige reprodução."
+            }
+          },
+          {
+            "title": "Pseudosocial",
+            "path": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\public-lists\\Froid playlist\\0002 - Pseudosocial [sjdTFtqfKiY].mp4",
+            "bytes": 2394627,
+            "sha256": "ef14d0081f74dd8add5896a01c12e47087b56c84d23030bd6aaf9b63531f8341",
+            "verification": {
+              "bytes": 2394627,
+              "duration": "135.963084",
+              "height": 144,
+              "video": [
+                "av1"
+              ],
+              "audio": [
+                "aac"
+              ],
+              "start_delta_seconds": 0.0,
+              "decoded_without_errors": true,
+              "sync_note": "Timestamps inspecionados; sincronismo perceptivo exige reprodução."
+            }
+          }
+        ]
+      }
+    ],
+    "max_downloads_per_list": 2,
+    "via": "actual installed executable, existing playlist worker/FIFO; not browser popup"
+  },
+  "audio-export-tls": {
+    "audio_devices": 2,
+    "passed": true,
+    "python": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4\\advanced-runtime\\asr-python\\python.exe",
+    "base_prefix": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4\\advanced-runtime\\asr-python",
+    "audio": [
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 0,
+        "rate": 1,
+        "native_position_ms": 139
+      },
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 0,
+        "rate": 1.5,
+        "native_position_ms": 133
+      },
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 0,
+        "rate": 2,
+        "native_position_ms": 133
+      },
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 24,
+        "rate": 1,
+        "native_position_ms": 136
+      },
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 24,
+        "rate": 1.5,
+        "native_position_ms": 132
+      },
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 24,
+        "rate": 2,
+        "native_position_ms": 133
+      },
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 50.0013125,
+        "rate": 1,
+        "native_position_ms": 133
+      },
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 50.0013125,
+        "rate": 1.5,
+        "native_position_ms": 140
+      },
+      {
+        "drive": "C",
+        "unicode_source": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 385,
+        "start": 50.0013125,
+        "rate": 2,
+        "native_position_ms": 134
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 0,
+        "rate": 1,
+        "native_position_ms": 139
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 0,
+        "rate": 1.5,
+        "native_position_ms": 133
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 0,
+        "rate": 2,
+        "native_position_ms": 139
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 24,
+        "rate": 1,
+        "native_position_ms": 133
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 24,
+        "rate": 1.5,
+        "native_position_ms": 134
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 24,
+        "rate": 2,
+        "native_position_ms": 140
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 50.0013125,
+        "rate": 1,
+        "native_position_ms": 136
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 50.0013125,
+        "rate": 1.5,
+        "native_position_ms": 135
+      },
+      {
+        "drive": "E",
+        "unicode_source": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\audio-tests-4\\Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços Áudio revisão e espaços\\Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé Nome longo çãé\\Revisão — locutores e timecodes longo longo longo longo longo longo longo longo longo longo longo longo.wav",
+        "path_length": 405,
+        "start": 50.0013125,
+        "rate": 2,
+        "native_position_ms": 134
+      }
+    ],
+    "exports": [
+      "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\manual-exports-audio-retest\\Resultado revisão.txt",
+      "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\manual-exports-audio-retest\\Resultado revisão.srt",
+      "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\manual-exports-audio-retest\\Resultado revisão.vtt",
+      "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\manual-exports-audio-retest\\Resultado revisão.json"
+    ],
+    "missing_audio_rejected": true,
+    "saved_reopened": true,
+    "original_preserved": true,
+    "tls_status": 403,
+    "tls_verified": true,
+    "ca_bundle": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4\\_internal\\certifi\\cacert.pem",
+    "decoding_exports_tls_passed": true
+  },
+  "tls": {
+    "passed": true,
+    "python": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4\\advanced-runtime\\asr-python\\python.exe",
+    "ca_bundle": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4\\_internal\\certifi\\cacert.pem",
+    "explicit_bundled_ca_only": true,
+    "verification_required": true,
+    "http_status": 403,
+    "tls_verified": true
+  },
+  "browser-identity": {
+    "passed": true,
+    "profile": "E:\\Automações\\Horizonte Downloader\\Projeto-Atual\\data\\rc4-installed-tests\\brave-clean-profile-3",
+    "extension": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4\\companion\\extension",
+    "nativeRegistryChanged": false,
+    "fullNativePopupTest": "pending: production registry belongs to developer install; not replaced",
+    "worker": {
+      "url": "chrome-extension://mngcnjnknimoicjclmkmmkphgekjpepb/background.js",
+      "type": "service_worker"
+    },
+    "identity": {
+      "id": "mngcnjnknimoicjclmkmmkphgekjpepb",
+      "host": "export const host=\"com.horizonte.downloader\";\r\n"
+    }
+  },
+  "payload-integrity": {
+    "passed": true,
+    "installed_inventory_files": 25625,
+    "critical_hashes": 213,
+    "whisper_files_verified": 5,
+    "application_sha256": "0b38302a64bc75e98d540ec2c17bb36219d93f30489bd1474a095ef24da1304d",
+    "baseline_09124_preserved": true,
+    "companion_visual_and_logic_assets_identical_to_09124": true,
+    "relative_configuration": true,
+    "frozen_source_hashes_match": true,
+    "project_qa_sources_removed": true
+  },
+  "uninstallation": {
+    "passed": true,
+    "returncode": 0,
+    "only_test_installation": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC4",
+    "preserved_files": 320,
+    "native_registry_values_preserved": 86,
+    "idle_process_stopped_for_test": true,
+    "graceful_ui_close_test": "pending: Computer Use app approval timed out; idle test process stopped via process control",
+    "prior_versions_untouched": true
+  },
+  "version": "1.0.0 RC4",
+  "base": "0.9.12.4",
+  "human_approval": false,
+  "ready_for_redistribution": false,
+  "pending": [
+    "Clean Windows / actual computer without NVIDIA; VC++ prerequisite installation where absent",
+    "Full production Native Messaging registration + browser popup integration in clean Windows/account; existing registry preserved",
+    "Interactive GUI close/tray, popup reopen, visual comparison and manual review controls: Computer Use app approval timed out",
+    "Licenses/corresponding sources before sharing with third parties; code signing optional/not done"
+  ]
+}

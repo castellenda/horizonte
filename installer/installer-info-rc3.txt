@@ -1,0 +1,11 @@
+Horizonte Downloader 1.0.0 RC3 — candidata de instalação
+
+Esta candidata preserva a base funcional 0.9.12.4 e inclui os recursos offline de transcrição.
+Requer Windows 10 22H2/Windows 11 x64. Sem GPU NVIDIA compatível, utilize CPU.
+O driver NVIDIA não está incluído. O Visual C++ x64 será oferecido somente se necessário.
+
+Downloads e transcrições pessoais permanecem após desinstalar.
+O Companion deve ser carregado manualmente no navegador seguindo o guia.
+Um host já pertencente a outra instalação será preservado.
+
+Esta RC ainda depende de validação em Windows limpo e conclusão da auditoria de fontes/licenças antes de redistribuição. Não é a versão 1.0 oficial.

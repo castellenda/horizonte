@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0-rc4",
+  "parts": [
+    {
+      "file": "HorizonteDownloader-1.0.0-RC4-Setup-1.bin",
+      "bytes": 1795458560,
+      "sha256": "7e664088b07b508d11a111d88dfab397006dbaa477e5c2f390de5b8b27b78578"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC4-Setup-2.bin",
+      "bytes": 1800000000,
+      "sha256": "7a999ad6765f1d25e3745aef0ed4b38920afc8db9120e2cbca0ea7778803f080"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC4-Setup-3.bin",
+      "bytes": 1800000000,
+      "sha256": "5a90167cf8164f53bc4093609b82b843ca659766b602c84d96b515d9a023e276"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC4-Setup-4.bin",
+      "bytes": 1800000000,
+      "sha256": "8d4a3bdb32dc69362457fb63819c483993ec3759cd5595ad3c411ee1afc0fc48"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC4-Setup-5.bin",
+      "bytes": 197001078,
+      "sha256": "fbc44b19bb59b6782fa5fe04a4605497130cdb1349547cba788fca3e5fadd9c3"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC4-Setup.exe",
+      "bytes": 4541156,
+      "sha256": "55410555feb6370c708bc11b755c47e1ca08d95320b75af9b536453796de15d6"
+    },
+    {
+      "file": "GUIA-INSTALACAO.txt",
+      "bytes": 3475,
+      "sha256": "cb3c8cba8dce13862679bbb4342b64f5b6c7f17d2fb83ab7cf6904cbcf44fac7"
+    },
+    {
+      "file": "RELATORIO-RC4.md",
+      "bytes": 8681,
+      "sha256": "6ce1bcea5996e212e68b4ebcfcba124744d4a9e7dcaa44e08e097eed5be3c49e"
+    },
+    {
+      "file": "Verificar-Arquivos.cmd",
+      "bytes": 655,
+      "sha256": "7f51f20fec9ddb3fb1fbfe5b3cff5fd09d3b693e290462be020770005384a5ea"
+    }
+  ]
+}

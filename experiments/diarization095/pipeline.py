@@ -17,9 +17,11 @@ from experiments.diarization095.document import assemble,render_txt
 
 def environment(run):
     cache=ROOT/'data/diarization-095/cache'
-    temp=ROOT/'data/diarization-095/tmp';temp.mkdir(parents=True,exist_ok=True)
+    temp=Path(run).parent/'runtime-tmp';temp.mkdir(parents=True,exist_ok=True)
+    writable=Path(os.environ.get('DOWNLOADER_DATA',str(Path(run).parent)))/'runtime-cache'
+    writable.mkdir(parents=True,exist_ok=True)
     # Never consult a personal Hugging Face token cache or send telemetry.
-    return dict(os.environ,HF_HOME=str(cache/'huggingface'),
+    return dict(os.environ,HF_HOME=str(writable/'huggingface'),
                 HF_HUB_DISABLE_IMPLICIT_TOKEN='1',HF_HUB_OFFLINE='1',
                 HF_HUB_DISABLE_TELEMETRY='1',PYANNOTE_METRICS_ENABLED='0',
                 DO_NOT_TRACK='1',OTEL_SDK_DISABLED='true',

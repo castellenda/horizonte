@@ -243,3 +243,8 @@ MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut c
 ## Consolidação 0.9.12.4 — 23/10/2026
 
 0.9.12.4: tools/build_code_update.py --version 0.9.12.4 --qa --qa-host com.horizonte.downloader.qa091224 --advanced-runtime --output-dir dist/HorizonteDownloader-0.9.12.4. Já compilada e entregue: NÃO repetir o número. package_advanced_runtime empacota Python standalone/bibliotecas/modelos/NLTK por hardlinks imutáveis; destino deve ser novo. Configuração relativa advanced-runtime.json permite caminho de instalação próprio.
+
+
+## Instalador 1.0.0 RC4 — 23/10/2026
+
+Pedido autoriza a RC sobre 0.9.12.4. Entrega somente V1.0-Distribuicao/RC4, numerica 1.0.0.4; tentativas RC1/2/3 preservadas. Ver RELEASE-1.0.0-RC4.md e checkpoints/v1.0.0-rc4. Setup instalado/testado/desinstalado; quatro formatos, ASR GPU/CPU, locutores/alinhamento, concorrencia oculta e URLs publicas autorizadas passaram. WaveOut instalado passou 18 casos apos reconexao das saidas. Native Messaging habitual preservado; popup/registro limpo/GUI interativa/Windows sem NVIDIA e licencas/fontes correspondentes pendentes. NAO redistribuir nem oficializar sem resolver as pendencias e validar com o proprietario. Nao mover tags anteriores.

@@ -11,7 +11,7 @@ from companion.identity import EXTENSION_ID
 from companion.protocol import HOST_NAME
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--register',action='store_true');parser.add_argument('--version',choices=('0.9.2','0.9.3','0.9.9','0.9.9.1','0.9.9.2','0.9.10','0.9.10.1','0.9.10.2','0.9.10.3'),default='0.9.3');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--register',action='store_true');parser.add_argument('--version',choices=('0.9.2','0.9.3','0.9.9','0.9.9.1','0.9.9.2','0.9.10','0.9.10.1','0.9.10.2','0.9.10.3','1.0.0.1','1.0.0.2','1.0.0.3','1.0.0.4'),default='0.9.3');args=parser.parse_args()
     output=ROOT/f'dist/companion-{args.version}';output.mkdir(parents=True,exist_ok=True)
     version_path=ROOT/f'build-native-host/host-version-{args.version}.txt';version_path.parent.mkdir(exist_ok=True)
     numbers=tuple(map(int,args.version.split('.')));numbers=numbers+(0,) if len(numbers)==3 else numbers

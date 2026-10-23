@@ -1,10 +1,12 @@
 import json
+import hashlib
+import shutil
 import sys
 import traceback
 import uuid
 from pathlib import Path
 from .catalog import validate_url, summarize
-from .paths import media_tools
+from .paths import media_tools,data_dir
 from .verification import verify
 from .progress import TransferProgress
 from .runtime import extraction_options, select_entry, extraction_message
@@ -130,8 +132,21 @@ def execute(job):
         emit('stage', message='Combinando vídeo e áudio…' if 'Merger' in name else 'Preparando o arquivo final…',
              detail='Processando mídia: ' + name)
 
+    # A conversion must never consume a previously completed file as input.
+    # Stable per-selection staging also preserves partial transfers for retries.
+    staging_parent=(data_dir()/'download-temporary').resolve()
+    staging_parent.mkdir(parents=True,exist_ok=True)
+    selection={key:job.get(key) for key in ('url','kind','container','height','entry_index','entry_id','filename_prefix')}
+    selection['destination']=str(destination)
+    identifier=hashlib.sha256(json.dumps(selection,sort_keys=True).encode('utf-8')).hexdigest()[:24]
+    staging=staging_parent/identifier
+    if staging.is_symlink() or staging.resolve().parent!=staging_parent:
+        raise ValueError('Pasta temporaria insegura.')
+    staging.mkdir(exist_ok=True)
     options.update({'ffmpeg_location': str(Path(ffmpeg).parent), 'format': job['plan']['format'],
-                    'outtmpl': str(destination / (job.get('filename_prefix', '') + '%(title).160B [%(id)s].%(ext)s')),
+                    'paths': {'home': str(destination), 'temp': str(staging)},
+                    'keepvideo': True,  # Reused completed inputs are read-only; staging is cleaned after verification.
+                    'outtmpl': job.get('filename_prefix', '') + '%(title).160B [%(id)s].%(ext)s',
                     'windowsfilenames': True, 'progress_hooks': [progress], 'postprocessor_hooks': [postprocess]})
     postprocessors = []
     if job['kind'] == 'video':
@@ -181,6 +196,8 @@ def execute(job):
                 'content_type': job['kind'], 'height': verification.get('height'),
                 'thumbnail_url': info.get('thumbnail'),
                 'author': info.get('uploader') or info.get('channel') or info.get('creator')}
+    # Only successful transfers discard their own staging; failures retain resumable parts.
+    if staging.resolve().parent==staging_parent and not staging.is_symlink():shutil.rmtree(staging,ignore_errors=True)
     result = {'path': path, 'title': info.get('title'), 'verification': verification, 'metadata': metadata}
     emit('item_complete' if job.get('_playlist_item') else 'complete', **result)
     return result
