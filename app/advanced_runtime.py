@@ -6,23 +6,33 @@ from .paths import root
 
 
 def configuration():
+    install=root().resolve()
+    configured={}
     if getattr(sys,'frozen',False):
-        marker=root()/'advanced-runtime.json'
+        marker=install/'advanced-runtime.json'
         if not marker.is_file():raise ValueError('Recursos avançados indisponíveis. A transcrição simples continua disponível.')
-        workspace=Path(json.loads(marker.read_text(encoding='utf-8'))['workspace']).resolve()
-    else:workspace=root()
+        configured=json.loads(marker.read_text(encoding='utf-8'))
+        location=configured.get('runtime_root',configured.get('workspace'))
+        if not isinstance(location,str) or not location:raise ValueError('Runtime avançado sem caminho configurado.')
+        workspace=(install/location).resolve()
+    else:workspace=install
     base=workspace/'data/diarization-095'
-    settings=dict(workspace=str(workspace),python=str(base/'env/Scripts/python.exe'),
-        asr_python=str(workspace/'.venv/Scripts/python.exe'),alignment_model=str(base/'models/alignment'),
-        diarization_model=str(base/'models/community-1'))
+    def path(key,default):return str((workspace/configured.get(key,default)).resolve())
+    standalone='runtime_root' in configured
+    settings=dict(workspace=str(workspace),
+        python=path('python','advanced-python/python.exe' if standalone else 'data/diarization-095/env/Scripts/python.exe'),
+        asr_python=path('asr_python','asr-python/python.exe' if standalone else '.venv/Scripts/python.exe'),
+        alignment_model=path('alignment_model','data/diarization-095/models/alignment'),
+        diarization_model=path('diarization_model','data/diarization-095/models/community-1'))
     required=[Path(settings['python']),Path(settings['asr_python']),workspace/'app/advanced_engine.py',
         workspace/'models/whisper-turbo/model.bin',Path(settings['alignment_model'])/'pytorch_model.bin',
         Path(settings['alignment_model'])/'config.json',Path(settings['diarization_model'])/'config.yaml',
         Path(settings['diarization_model'])/'segmentation/pytorch_model.bin',
         Path(settings['diarization_model'])/'embedding/pytorch_model.bin',Path(settings['diarization_model'])/'plda/plda.npz']
-    if not all(p.is_file() for p in required):
-        raise ValueError('Recursos avançados indisponíveis. A transcrição simples continua disponível.')
+    missing=[str(p) for p in required if not p.is_file()]
+    if missing:raise ValueError('Recursos avançados indisponíveis. Arquivo ausente: '+missing[0])
     return settings
+
 
 
 def parse_time(text):

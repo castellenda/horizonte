@@ -272,3 +272,8 @@ Artefatos novos em dist/HorizonteDownloader-0.8.1-youtube-test e distribuicao-0.
 # Correção 0.9.12.2 — revisão de áudio
 
 MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut com PCM via Python Unicode, buffers limitados e relógio nativo. UI/FFmpeg/atempo/motores intactos. Fonte e EXE `dist/HorizonteDownloader-0.9.12.2-final` aprovados; 86/88 regressões, duas falhas visuais iguais à base. Sem ASR novo; 0.9.12 preservada. Ver RELEASE-0.9.12.2.md e checkpoints/v0.9.12.2/validation.json. Nova candidata com estado próprio e snapshot do histórico; host QA próprio não registrado. Companion atual continua na candidata anterior; ativação separada fora deste escopo. Validação humana pendente.
+
+
+## Consolidação 0.9.12.4 — 23/10/2026
+
+Candidata integrada 0.9.12.4 em dist/HorizonteDownloader-0.9.12.4; abrir pelo caminho físico ou Abrir-Candidata-0.9.12.4.cmd. Runtime próprio sem workspace, config relativa. Testes reais completos, aprovação humana pendente. Companion .4 conserva visual .3; host .qa091224 isolado. Detalhes em RELEASE-0.9.12.4.md.

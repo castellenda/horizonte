@@ -50,7 +50,7 @@ def run(config):
         p.destination.setText(str(exports));p.source.setCurrentIndex(p.source.findData('local'))
         for spec in cfg.get('cases',[]):
             name=spec['name'];events.clear();start=time.monotonic();before_ticks=len(heartbeats)
-            audio=workspace/'data/diarization-095/fixtures'/f"{spec.get('fixture','two')}.wav"
+            audio=Path(cfg.get('fixtures',workspace/'data/diarization-095/fixtures'))/f"{spec.get('fixture','two')}.wav"
             if spec.get('podcast'):audio=Path(cfg['podcast'])
             p.local_path=str(audio);p.local_file.setText(audio.name)
             p.source.setCurrentIndex(p.source.findData('url' if spec.get('url') else 'local'))

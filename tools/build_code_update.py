@@ -17,6 +17,7 @@ before=inputs()
 parser=argparse.ArgumentParser();parser.add_argument('--output-dir',default='dist/HorizonteDownloader-0.8.2')
 parser.add_argument('--version',default='0.8.2')
 parser.add_argument('--qa',action='store_true',help='Package an isolated QA host, extension and data namespace')
+parser.add_argument('--advanced-runtime',action='store_true',help='Package self-contained offline advanced runtime')
 parser.add_argument('--qa-host',help='Version-specific QA-only Native Messaging name')
 parser.add_argument('--resource-checkpoint',type=Path,default=ROOT/'CHECKPOINT.json',help='Verified checkpoint record for unchanged resources')
 args=parser.parse_args()
@@ -78,7 +79,7 @@ assert output.is_file()
 assert inputs()==before,'Source changed during compilation; rebuild before packaging.'
 shutil.copy2(output,distribution/output.name)
 shutil.copytree(ROOT/'translations',distribution/'_internal/translations',dirs_exist_ok=True)
-if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5','0.9.9','0.9.9.1','0.9.9.2','0.9.10','0.9.10.1','0.9.10.2','0.9.10.3','0.9.11','0.9.12'):
+if modern or args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5'):
     companion=distribution/'companion';companion.mkdir(exist_ok=True)
     from companion.packaging import prepare_extension
     prepare_extension(ROOT/'companion/extension',companion/'extension',qa=args.qa,host_name=args.qa_host)
@@ -89,5 +90,8 @@ if args.version in ('0.9','0.9.1','0.9.2','0.9.3','0.9.4','0.9.5','0.9.9','0.9.9
         if not host.is_file() or digest(host) not in expected:raise RuntimeError('Verified existing Companion host unavailable; no host was rebuilt.')
     shutil.copy2(host,companion/'HorizonteCompanionHost.exe')
     (companion/'host_config.json').write_text(json.dumps(dict(application=f'../HorizonteDownloader-{exe_version}.exe',**({'qa':True,**({'qa_host':args.qa_host} if args.qa_host else {})} if args.qa else {}))),encoding='utf-8')
+if args.advanced_runtime:
+    from tools.package_advanced_runtime import package
+    package(ROOT,distribution)
 (ROOT/'build-source-manifest.json').write_text(json.dumps(dict(source_files=before,exe_sha256=digest(output),executable=str(distribution/output.name),dependencies_reused_without_changes=True),indent=2),encoding='utf-8')
 print('Recompiled executable: '+str(output))

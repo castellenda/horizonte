@@ -205,3 +205,8 @@ Evidências em data/youtube-diagnostic, resumo em YOUTUBE-DIAGNOSTIC-0.8.1.md e 
 # Correção 0.9.12.2 — revisão de áudio
 
 MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut com PCM via Python Unicode, buffers limitados e relógio nativo. UI/FFmpeg/atempo/motores intactos. Fonte e EXE `dist/HorizonteDownloader-0.9.12.2-final` aprovados; 86/88 regressões, duas falhas visuais iguais à base. Sem ASR novo; 0.9.12 preservada. Ver RELEASE-0.9.12.2.md e checkpoints/v0.9.12.2/validation.json. Nova candidata com estado próprio e snapshot do histórico; host QA próprio não registrado. Companion atual continua na candidata anterior; ativação separada fora deste escopo. Validação humana pendente.
+
+
+## Consolidação 0.9.12.4 — 23/10/2026
+
+0.9.12.4: tools/test_advanced_runtime_09124.py (3 testes); tools/validate_consolidated_09124.py; tools/validate_review_save_09124.py; tools/audit_consolidated_09124.py. Evidências finais dist/HorizonteDownloader-0.9.12.4/validation/consolidated.json e checkpoints/v0.9.12.4/validation.json. GPU/CPU avançado e simples, 2 locutores/77 palavras alinhadas, waveOut longo Unicode 9 combinações, revisão/save/reopen/export, 4 formatos reais, Brave nativo/cold start/oculto/concorrência. Falha inicial NLTK corrigida no pacote; dois erros de suposição dos harnesses corrigidos, sem mudança no produto. Downloads públicos e instalação limpa não testados.

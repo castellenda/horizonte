@@ -1,0 +1,51 @@
+{
+  "version": "0.9.12.4",
+  "date": "2026-10-23",
+  "checks": {
+    "inference_gpu_cpu": true,
+    "waveout_unicode": true,
+    "save_reopen_export": true,
+    "formats": true,
+    "brave_companion": true,
+    "real_popup_result": true,
+    "integrity": true
+  },
+  "code_builds": 1,
+  "human_approval": false,
+  "public_network_downloads_tested": false,
+  "installer_built": false,
+  "executable": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Atual\\dist\\HorizonteDownloader-0.9.12.4\\HorizonteDownloader-0.9.12.4.exe",
+  "companion": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Atual\\dist\\HorizonteDownloader-0.9.12.4\\companion\\extension",
+  "gpu_cpu_cases": [
+    {
+      "name": "advanced-gpu",
+      "seconds": 40.532,
+      "speakers": 2,
+      "segments": 9,
+      "words": 77
+    },
+    {
+      "name": "advanced-cpu",
+      "seconds": 55.906,
+      "speakers": 2,
+      "segments": 9,
+      "words": 77
+    },
+    {
+      "name": "simple-gpu",
+      "seconds": 3.875
+    },
+    {
+      "name": "simple-cpu",
+      "seconds": 8.734
+    }
+  ],
+  "native_host": "com.horizonte.downloader.qa091224",
+  "profile": "isolated Brave profile; user profile unchanged",
+  "prior_tags_preserved": [
+    "v0.9.10.4-candidate",
+    "v0.9.12-candidate",
+    "v0.9.12.2-candidate",
+    "v0.9.12.3-companion-candidate"
+  ]
+}
