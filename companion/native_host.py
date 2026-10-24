@@ -45,7 +45,7 @@ def dispatch(request):
     if not re.fullmatch(r'HorizonteDownloader-(?:0\.9\.\d+(?:\.\d+)?|1\.0\.0\.\d+)\.exe',application.name) or not application.is_file():raise ValueError('APP_NOT_INSTALLED')
     try:return verified_exchange(request,application)
     except (OSError,TimeoutError):
-        if request['command'] not in ('enqueue','open','retry','task_open','transcribe','transcript_text','transcript_open','transcript_reveal'):return response(request,True,'APP_CLOSED',connected=False,host_version='1.0.0-rc4')
+        if request['command'] not in ('enqueue','open','retry','task_open','transcribe','transcript_text','transcript_open','transcript_reveal'):return response(request,True,'APP_CLOSED',connected=False,host_version='1.0.0-rc5')
     subprocess.Popen([str(application)]+(['--background'] if request['command'] in ('enqueue','retry','transcribe','transcript_text','transcript_reveal') else [])+(['--qa-observe'] if config.get('qa') else []),cwd=application.parent,
                      creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),close_fds=True)
     deadline=time.monotonic()+10
@@ -55,12 +55,13 @@ def dispatch(request):
     return response(request,False,'APP_START_TIMEOUT',connected=False)
 
 def main():
-    if len(sys.argv)==2 and sys.argv[1] in ('--register','--unregister'):
+    if len(sys.argv)==2 and sys.argv[1] in ('--register','--repair','--unregister','--check-registration'):
         try:
-            from .install import register
-            register(remove=sys.argv[1]=='--unregister');return 0
-        except Exception:
-            sys.stderr.write('Companion host registration failed.\n');return 1
+            from .install import register,inspect
+            result=inspect() if sys.argv[1]=='--check-registration' else register(remove=sys.argv[1]=='--unregister',repair_stale=sys.argv[1]=='--repair')
+            print(json.dumps(result,ensure_ascii=True));return 0
+        except Exception as exc:
+            sys.stderr.write('Companion registration: '+str(exc)+'\n');return 1
     if len(sys.argv)<2 or sys.argv[1]!='chrome-extension://'+EXTENSION_ID+'/':return 2
     if os.name=='nt':
         import msvcrt

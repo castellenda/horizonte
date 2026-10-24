@@ -215,3 +215,8 @@ MCI 304 comprovado em caminho longo real, WAV íntegro; WaveDevice usa waveOut c
 ## Instalador 1.0.0 RC4 — 23/10/2026
 
 Pedido autoriza a RC sobre 0.9.12.4. Entrega somente V1.0-Distribuicao/RC4, numerica 1.0.0.4; tentativas RC1/2/3 preservadas. Ver RELEASE-1.0.0-RC4.md e checkpoints/v1.0.0-rc4. Setup instalado/testado/desinstalado; quatro formatos, ASR GPU/CPU, locutores/alinhamento, concorrencia oculta e URLs publicas autorizadas passaram. WaveOut instalado passou 18 casos apos reconexao das saidas. Native Messaging habitual preservado; popup/registro limpo/GUI interativa/Windows sem NVIDIA e licencas/fontes correspondentes pendentes. NAO redistribuir nem oficializar sem resolver as pendencias e validar com o proprietario. Nao mover tags anteriores.
+
+
+## RC5 — reparo Native Messaging, 24/10/2026
+
+Base v1.0.0-rc4 preservada. Nova 1.0.0 RC5 / numerica 1.0.0.5 em V1.0-Distribuicao/RC5, instalada por Setup em LocalAppData/Programs/Horizonte Downloader 1.0 RC5. Reparador valida registros, salva backup antes de escrever, protege outros proprietarios validos e QA, recria manifesto absoluto/ID autorizado. Dez testes unitarios, Setup/reinstalacao com producao ausente, manifesto corrompido, host/IPC real aberto/oculto/cold, download e transcricao reais passaram, incluindo processo iniciado pelo Shell sem pacote Codex. Popup Brave e reinicio Windows continuam PENDENTES de validacao manual. Somente o autostart RC4 foi desativado com autorizacao e backup. Motores/player/assets identicos por hash. Ver RELEASE-1.0.0-RC5.md e checkpoints/v1.0.0-rc5. Nao reutilizar RC5 nem oficializar/publicar/distribuir sem nova validacao e resolver pendencias de licencas.

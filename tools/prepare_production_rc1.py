@@ -2,10 +2,10 @@
 import os,json,py_compile,shutil,hashlib,importlib.metadata as md
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
-A=(R/'dist/HorizonteDownloader-1.0.0-rc4').resolve();BASE=(R/'dist/HorizonteDownloader-0.9.12.4').resolve()
-assert A!=BASE and A.name=='HorizonteDownloader-1.0.0-rc4'
+A=(R/'dist/HorizonteDownloader-1.0.0-rc5').resolve();BASE=(R/'dist/HorizonteDownloader-0.9.12.4').resolve()
+assert A!=BASE and A.name=='HorizonteDownloader-1.0.0-rc5'
 assert not (A/'production-payload.json').exists(),'RC payload was already finalized'
-(A/'installation.json').write_text(json.dumps(dict(schema=1,version='1.0.0-rc4',data_namespace='Horizonte Downloader 1.0',channel='release-candidate'),indent=2),encoding='utf-8')
+(A/'installation.json').write_text(json.dumps(dict(schema=1,version='1.0.0-rc5',data_namespace='Horizonte Downloader 1.0',channel='release-candidate'),indent=2),encoding='utf-8')
 runtime=A/'advanced-runtime'
 removed=[]
 # Compile only application-owned runtime modules; vendor Python sources are required runtime libraries.
@@ -33,7 +33,7 @@ for root,dirs,files in os.walk(runtime,topdown=False):
   p=root/name
   if p.is_dir() and not any(p.iterdir()):p.rmdir()
 # No QA namespace in shipped companion or startup.
-assert json.loads((A/'companion/host_config.json').read_text())=={'application':'../HorizonteDownloader-1.0.0.4.exe'}
+assert json.loads((A/'companion/host_config.json').read_text())=={'application':'../HorizonteDownloader-1.0.0.5.exe'}
 assert 'qa' not in (A/'companion/extension/native-target.js').read_text().lower()
 licenses=A/'licenses';shutil.copytree(R/'installer/licenses',licenses)
 # Collect notices and exact declared versions from BOTH bundled environments.
@@ -67,8 +67,8 @@ Esta é uma RC para avaliação local. Fontes correspondentes de FFmpeg/Qt e rev
 p=A/'_internal/THIRD-PARTY.md'
 if p.exists():p.unlink()
 (A/'THIRD-PARTY.md').write_text((A/'licenses/MODELS.md').read_text(encoding='utf-8'),encoding='utf-8')
-(A/'production-payload.json').write_text(json.dumps(dict(version='1.0.0-rc4',base='0.9.12.4',project_sources='sourceless bytecode only; vendor runtime Python libraries retained',qa_removed=True,excluded_count=len(removed),credential_files_included=False),indent=2),encoding='utf-8')
+(A/'production-payload.json').write_text(json.dumps(dict(version='1.0.0-rc5',base='0.9.12.4',project_sources='sourceless bytecode only; vendor runtime Python libraries retained',qa_removed=True,excluded_count=len(removed),credential_files_included=False),indent=2),encoding='utf-8')
 critical=['app/advanced_engine.pyc','experiments/diarization095/pipeline.pyc','asr-python/python.exe','advanced-python/python.exe','data/diarization-095/models/community-1/config.yaml']
-(A/'advanced-runtime-manifest.json').write_text(json.dumps(dict(version='1.0.0-rc4',layout='standalone-python-sourceless-project-runtime',workspace_required=False,critical_sha256={p:hashlib.sha256((runtime/p).read_bytes()).hexdigest() for p in critical}),indent=2),encoding='utf-8')
-(R/'data/rc4-curation.json').write_text(json.dumps(dict(removed=removed,components=len(components)),indent=2),encoding='utf-8')
+(A/'advanced-runtime-manifest.json').write_text(json.dumps(dict(version='1.0.0-rc5',layout='standalone-python-sourceless-project-runtime',workspace_required=False,critical_sha256={p:hashlib.sha256((runtime/p).read_bytes()).hexdigest() for p in critical}),indent=2),encoding='utf-8')
+(R/'data/rc5-curation.json').write_text(json.dumps(dict(removed=removed,components=len(components)),indent=2),encoding='utf-8')
 print(json.dumps(dict(application=str(A),removed_development_files=len(removed),components=len(components))))

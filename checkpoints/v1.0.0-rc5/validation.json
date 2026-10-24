@@ -1,0 +1,564 @@
+{
+  "installation": {
+    "returncode": 0,
+    "installed": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5",
+    "tasks": "companion: automatic production registration and stale repair"
+  },
+  "setup-repair": {
+    "passed": true,
+    "initial_setup_backup": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\native-messaging-backups\\20261024T173736Z-ce5a2a28db8a412093661e7ca2804125.json",
+    "previous_values_saved": 6,
+    "reasons": [
+      "manifest_missing",
+      "manifest_missing",
+      "manifest_missing",
+      "manifest_missing",
+      "manifest_missing",
+      "manifest_missing"
+    ],
+    "manifest": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+    "application_sha256": "a3e4e2371a96fd777189c9afa48b56f0c10781a259a8be3215875d4ee2e540f6"
+  },
+  "integration": {
+    "passed": true,
+    "installed": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5",
+    "transport": "actual installed native host stdio + application named pipe; NOT browser popup",
+    "cold": {
+      "v": 1,
+      "id": "1d0dccce7be0460daf19c31d1dea5ad3",
+      "ok": true,
+      "code": "APP_CLOSED",
+      "connected": false,
+      "host_version": "1.0.0-rc5"
+    },
+    "cold_hidden": {
+      "v": 1,
+      "id": "4aedddaed2f949d998933c5ca6ce112e",
+      "ok": true,
+      "code": "CONNECTED",
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc5",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "application": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\HorizonteDownloader-1.0.0.5.exe",
+      "pid": 26596,
+      "main_application": true,
+      "visible": false
+    },
+    "download": {
+      "v": 1,
+      "id": "a501b94b113741ffa2c81cfe4557da9f",
+      "ok": true,
+      "code": "TASK_STATUS",
+      "task": {
+        "id": "792d74c2c3804a20be44eb320a8737ee",
+        "title": "RC5-11af964e75cc4891874231e8d5fdb7bf",
+        "state": "completed",
+        "percent": 100,
+        "format": "MP4",
+        "resolution": 180,
+        "size_bytes": 544016,
+        "available": true,
+        "missing": false,
+        "actions": [
+          "reveal",
+          "play",
+          "retry",
+          "task_open"
+        ]
+      },
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc5",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "pid": 26596
+    },
+    "open_connection": {
+      "v": 1,
+      "id": "6af6497c24984440b04d0e747fd6d23f",
+      "ok": true,
+      "code": "CONNECTED",
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc5",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "application": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\HorizonteDownloader-1.0.0.5.exe",
+      "pid": 26596,
+      "main_application": true,
+      "visible": true
+    },
+    "transcription": {
+      "v": 1,
+      "id": "1ead0fb8c6554b7b91b71df796a2443e",
+      "ok": true,
+      "code": "TASK_STATUS",
+      "task": {
+        "id": "d759b76d67d64b08a5396371988aaa4c",
+        "kind": "transcription",
+        "title": "RC5-11af964e75cc4891874231e8d5fdb7bf",
+        "state": "completed",
+        "stage": "completed",
+        "percent": 100,
+        "error": null,
+        "available": true,
+        "format": "TXT · SRT",
+        "speakers": false,
+        "timecodes": false,
+        "actions": [
+          "transcript_text",
+          "transcript_open",
+          "transcript_reveal"
+        ]
+      },
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc5",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "pid": 26596
+    },
+    "reconnection_same_instance": true
+  },
+  "integration-desktop": {
+    "controller_package_status": 15700,
+    "launch_mode": "integration-desktop",
+    "passed": true,
+    "installed": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5",
+    "transport": "actual installed native host stdio + application named pipe; NOT browser popup",
+    "cold": {
+      "v": 1,
+      "id": "f6c93343bc084543a074ca895908a403",
+      "ok": true,
+      "code": "APP_CLOSED",
+      "connected": false,
+      "host_version": "1.0.0-rc5"
+    },
+    "cold_hidden": {
+      "v": 1,
+      "id": "87c013305bc9424d8f58e55b57199a91",
+      "ok": true,
+      "code": "CONNECTED",
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc5",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "application": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\HorizonteDownloader-1.0.0.5.exe",
+      "pid": 39064,
+      "main_application": true,
+      "visible": false
+    },
+    "download": {
+      "v": 1,
+      "id": "2224faf7c8b74202a37b68b0e1cb3933",
+      "ok": true,
+      "code": "TASK_STATUS",
+      "task": {
+        "id": "1eb60bebdbf74caab3aaef7afcec099e",
+        "title": "RC5-f93aec456e864f159e80bfad4882b16c",
+        "state": "completed",
+        "percent": 100,
+        "format": "MP4",
+        "resolution": 180,
+        "size_bytes": 544016,
+        "available": true,
+        "missing": false,
+        "actions": [
+          "reveal",
+          "play",
+          "retry",
+          "task_open"
+        ]
+      },
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc5",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "pid": 39064
+    },
+    "open_connection": {
+      "v": 1,
+      "id": "7372d754513d4511a634f6f3086bc198",
+      "ok": true,
+      "code": "CONNECTED",
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc5",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "application": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\HorizonteDownloader-1.0.0.5.exe",
+      "pid": 39064,
+      "main_application": true,
+      "visible": true
+    },
+    "transcription": {
+      "v": 1,
+      "id": "fc59f52a34e34517ba814ff742d4ce45",
+      "ok": true,
+      "code": "TASK_STATUS",
+      "task": {
+        "id": "aaa9879459fd459989558b453252d8f7",
+        "kind": "transcription",
+        "title": "RC5-f93aec456e864f159e80bfad4882b16c",
+        "state": "completed",
+        "stage": "completed",
+        "percent": 100,
+        "error": null,
+        "available": true,
+        "format": "TXT · SRT",
+        "speakers": false,
+        "timecodes": false,
+        "actions": [
+          "transcript_text",
+          "transcript_open",
+          "transcript_reveal"
+        ]
+      },
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc5",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "pid": 39064
+    },
+    "reconnection_same_instance": true
+  },
+  "corrupt-repair": {
+    "passed": true,
+    "backup": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\native-messaging-backups\\20261024T174029Z-e20cb6762aa442919855f52dd79d12e0.json",
+    "application_preserved": true
+  },
+  "clean-production-before-reinstall": {
+    "passed": true,
+    "backup": "C:\\Users\\phcbr\\AppData\\Local\\Horizonte Downloader 1.0\\native-messaging-backups\\20261024T174033Z-b1185268b24f48f39ae302c3a7e0a8e5.json",
+    "production_values_absent": true,
+    "other_QA_values_preserved": true
+  },
+  "reinstall": {
+    "passed": true,
+    "returncode": 0,
+    "tasks": "repaircompanion",
+    "production_registrations_before": "absent",
+    "windows_clean_vm": false
+  },
+  "registration": {
+    "manifest": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+    "host": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\HorizonteCompanionHost.exe",
+    "application": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\HorizonteDownloader-1.0.0.5.exe",
+    "id": "chrome-extension://mngcnjnknimoicjclmkmmkphgekjpepb/",
+    "other_registrations_preserved": true,
+    "views": {
+      "host": "com.horizonte.downloader",
+      "manifest": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+      "registrations": [
+        {
+          "hive": "HKCU",
+          "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 512,
+          "previous": {
+            "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+            "kind": 1
+          },
+          "validity": "valid"
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 256,
+          "previous": {
+            "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+            "kind": 1
+          },
+          "validity": "valid"
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 512,
+          "previous": {
+            "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+            "kind": 1
+          },
+          "validity": "valid"
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 256,
+          "previous": {
+            "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+            "kind": 1
+          },
+          "validity": "valid"
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 512,
+          "previous": {
+            "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+            "kind": 1
+          },
+          "validity": "valid"
+        },
+        {
+          "hive": "HKCU",
+          "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 256,
+          "previous": {
+            "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+            "kind": 1
+          },
+          "validity": "valid"
+        },
+        {
+          "hive": "HKLM",
+          "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 512,
+          "previous": null,
+          "validity": "absent"
+        },
+        {
+          "hive": "HKLM",
+          "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 256,
+          "previous": null,
+          "validity": "absent"
+        },
+        {
+          "hive": "HKLM",
+          "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 512,
+          "previous": null,
+          "validity": "absent"
+        },
+        {
+          "hive": "HKLM",
+          "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 256,
+          "previous": null,
+          "validity": "absent"
+        },
+        {
+          "hive": "HKLM",
+          "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 512,
+          "previous": null,
+          "validity": "absent"
+        },
+        {
+          "hive": "HKLM",
+          "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+          "view": 256,
+          "previous": null,
+          "validity": "absent"
+        }
+      ]
+    }
+  },
+  "preservation": {
+    "passed": true,
+    "unchanged_engine_and_visual_files": [
+      "advanced-runtime/app/worker.pyc",
+      "advanced-runtime/app/transcription.pyc",
+      "advanced-runtime/app/advanced_engine.pyc",
+      "advanced-runtime/app/review_audio.pyc",
+      "advanced-runtime/app/review_player.pyc",
+      "advanced-runtime/experiments/diarization095/pipeline.pyc",
+      "companion/extension/popup.js",
+      "companion/extension/popup.css",
+      "companion/extension/popup.html",
+      "companion/extension/background.js",
+      "companion/extension/native-target.js"
+    ],
+    "rc4_executable_preserved": true,
+    "rc4_sha256": "0b38302a64bc75e98d540ec2c17bb36219d93f30489bd1474a095ef24da1304d"
+  },
+  "unit-tests": {
+    "passed": true,
+    "tests": 10,
+    "failures": 0,
+    "errors": 0
+  },
+  "version": "1.0.0 RC5",
+  "manual_brave_validation": "pending",
+  "windows_reboot": "not performed; user validation pending",
+  "clean_windows_vm": "not performed; real Setup with production registrations absent passed",
+  "rc4_autostart": "disabled with user authorization and backup; absence checked by reg.exe launched via desktop shell",
+  "normal_shell_registry_check": {
+    "host": "com.horizonte.downloader",
+    "manifest": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+    "registrations": [
+      {
+        "hive": "HKCU",
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "previous": {
+          "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+          "kind": 1
+        },
+        "validity": "valid"
+      },
+      {
+        "hive": "HKCU",
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "previous": {
+          "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+          "kind": 1
+        },
+        "validity": "valid"
+      },
+      {
+        "hive": "HKCU",
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "previous": {
+          "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+          "kind": 1
+        },
+        "validity": "valid"
+      },
+      {
+        "hive": "HKCU",
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "previous": {
+          "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+          "kind": 1
+        },
+        "validity": "valid"
+      },
+      {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "previous": {
+          "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+          "kind": 1
+        },
+        "validity": "valid"
+      },
+      {
+        "hive": "HKCU",
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "previous": {
+          "value": "C:\\Users\\phcbr\\AppData\\Local\\Programs\\Horizonte Downloader 1.0 RC5\\companion\\com.horizonte.downloader.json",
+          "kind": 1
+        },
+        "validity": "valid"
+      },
+      {
+        "hive": "HKLM",
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "previous": null,
+        "validity": "absent"
+      },
+      {
+        "hive": "HKLM",
+        "key": "Software\\Google\\Chrome\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "previous": null,
+        "validity": "absent"
+      },
+      {
+        "hive": "HKLM",
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "previous": null,
+        "validity": "absent"
+      },
+      {
+        "hive": "HKLM",
+        "key": "Software\\BraveSoftware\\Brave-Browser\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "previous": null,
+        "validity": "absent"
+      },
+      {
+        "hive": "HKLM",
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 512,
+        "previous": null,
+        "validity": "absent"
+      },
+      {
+        "hive": "HKLM",
+        "key": "Software\\Microsoft\\Edge\\NativeMessagingHosts\\com.horizonte.downloader",
+        "view": 256,
+        "previous": null,
+        "validity": "absent"
+      }
+    ]
+  }
+}

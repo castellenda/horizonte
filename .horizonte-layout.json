@@ -16,6 +16,8 @@
     "data/diarization-095/models": "../Recursos-e-Modelos/Atual/data/diarization-095/models",
     "data/diarization-095/cache": "../Recursos-e-Modelos/Atual/data/diarization-095/cache",
     "distribuicao-1.0.0-rc4": "../Builds-e-Instaladores/V1.0-Distribuicao/RC4",
-    "p4": "../Builds-e-Instaladores/Atual/dist/HorizonteDownloader-1.0.0-rc4"
+    "p4": "../Builds-e-Instaladores/Atual/dist/HorizonteDownloader-1.0.0-rc4",
+    "p5": "../Builds-e-Instaladores/Atual/dist/HorizonteDownloader-1.0.0-rc5",
+    "distribuicao-1.0.0-rc5": "../Builds-e-Instaladores/V1.0-Distribuicao/RC5"
   }
 }

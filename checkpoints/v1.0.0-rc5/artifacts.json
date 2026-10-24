@@ -1,0 +1,50 @@
+{
+  "version": "1.0.0-rc5",
+  "parts": [
+    {
+      "file": "HorizonteDownloader-1.0.0-RC5-Setup-1.bin",
+      "bytes": 1795458560,
+      "sha256": "7e664088b07b508d11a111d88dfab397006dbaa477e5c2f390de5b8b27b78578"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC5-Setup-2.bin",
+      "bytes": 1800000000,
+      "sha256": "7a999ad6765f1d25e3745aef0ed4b38920afc8db9120e2cbca0ea7778803f080"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC5-Setup-3.bin",
+      "bytes": 1800000000,
+      "sha256": "5a90167cf8164f53bc4093609b82b843ca659766b602c84d96b515d9a023e276"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC5-Setup-4.bin",
+      "bytes": 1800000000,
+      "sha256": "ced1f0a91e1c8dd6433f218b3ae796dd99e838c35beb6ffe475b52671c609e0a"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC5-Setup-5.bin",
+      "bytes": 197004075,
+      "sha256": "db821e13faba793ca376afae3a4fbfeba08ec1255ac0af0308f8093258fd972f"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC5-Setup.exe",
+      "bytes": 4541003,
+      "sha256": "f04a55599ee1c600f09028d12b28d617585ee81b41f7c9380b80ef9540153341"
+    },
+    {
+      "file": "GUIA-COMPANION-RC5.txt",
+      "bytes": 3266,
+      "sha256": "1e4b45de6cf0aee366cbcce769108aa48802b263a879d1e62ff5fa0fc90e5735"
+    },
+    {
+      "file": "RELATORIO-RC5.md",
+      "bytes": 7328,
+      "sha256": "e4046bd372b4a8a3d37b5fa27305135107f503a12e35500de479c031ccd2505e"
+    },
+    {
+      "file": "Verificar-Arquivos.cmd",
+      "bytes": 655,
+      "sha256": "7f51f20fec9ddb3fb1fbfe5b3cff5fd09d3b693e290462be020770005384a5ea"
+    }
+  ]
+}
