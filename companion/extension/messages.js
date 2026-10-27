@@ -54,3 +54,5 @@ for(const [lang,itemCount] of [["pt_BR","{count} itens"],["en","{count} items"],
 
 for(const [lang,mixLimitShort,LANGUAGE_UNCERTAIN] of [["pt_BR","Limite máximo","Não foi possível identificar o idioma da fala. Selecione o idioma no Horizonte e tente novamente."],["en","Maximum limit","The speech language could not be identified. Select the language in Horizonte and retry."],["es","Límite máximo","No se pudo identificar el idioma del habla. Selecciona el idioma en Horizonte y reintenta."],["de","Höchstzahl","Die Sprache konnte nicht erkannt werden. Sprache in Horizonte wählen und erneut versuchen."]])Object.assign(strings[lang],{mixLimitShort,LANGUAGE_UNCERTAIN});
 for(const [lang,mixCountShort] of [['pt_BR','Qtd.'],['en','Qty.'],['es','Cant.'],['de','Anzahl']])Object.assign(strings[lang],{mixCountShort});
+
+for(const [lang,resolution,bestResolution] of [['pt_BR','Resolução','Melhor'],['en','Resolution','Best'],['es','Resolución','Mejor'],['de','Auflösung','Beste']])Object.assign(strings[lang],{resolution,bestResolution});

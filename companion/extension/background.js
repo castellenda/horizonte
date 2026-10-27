@@ -20,7 +20,9 @@ async function execute(command,url,task_id,options={}){
   const isUrl=['enqueue','open','transcribe'].includes(command),isTask=!isUrl&&command!=='ping';
   if(isUrl&&!validUrl(url))return {ok:false,code:'INVALID_URL'};
   if(isTask&&!/^[a-f0-9]{32}$/.test(task_id||''))return {ok:false,code:'INVALID_ID'};
+  if(command!=='enqueue'&&options.height!==undefined)return {ok:false,code:'INVALID_MESSAGE'};
   if(command==='enqueue'){
+    if(options.height!==undefined&&options.height!==null&&(!Number.isInteger(options.height)||![2160,1440,1080,720,480,360].includes(options.height)))return {ok:false,code:'INVALID_MESSAGE'};
     const type=options.download_type||'video';
     if(!['video','playlist','mix'].includes(type)||options.format!==undefined&&!['mp4','mkv','mp3','m4a'].includes(options.format)||type==='mix'&&![10,20,50,100].includes(options.mix_limit)||type!=='mix'&&options.mix_limit!==undefined)return {ok:false,code:'INVALID_MESSAGE'};
     const selected=downloadURL(url,type);if(!selected)return {ok:false,code:'MIX_UNSUPPORTED'};url=selected;
@@ -33,7 +35,7 @@ async function execute(command,url,task_id,options={}){
   const transcription=command==='transcribe'||command.startsWith('transcript_');
   const pendingKey=transcription?'pendingTranscription':'pendingDownload';
   const stored=await chrome.storage.local.get([pendingKey,'pending','lastTask']);
-  const extras=command==='enqueue'?{...(options.format?{format:options.format}:{}),...(options.download_type?{download_type:options.download_type}:{}),...(options.mix_limit?{mix_limit:options.mix_limit}:{})}:command==='transcribe'?{speakers:options.speakers,timecodes:options.timecodes}:command==='transcript_text'?{cursor:options.cursor??0,...(options.copy_token?{copy_token:options.copy_token}:{})}:{};
+  const extras=command==='enqueue'?{...(options.format?{format:options.format}:{}),...(options.height!==undefined?{height:options.height}:{}),...(options.download_type?{download_type:options.download_type}:{}),...(options.mix_limit?{mix_limit:options.mix_limit}:{})}:command==='transcribe'?{speakers:options.speakers,timecodes:options.timecodes}:command==='transcript_text'?{cursor:options.cursor??0,...(options.copy_token?{copy_token:options.copy_token}:{})}:{};
   const payload={command,...(isUrl?{url}:{}),...(isTask?{task_id}:{}),...extras};
   const pending=stored[pendingKey]||(!transcription?stored.pending:null);
   const same=pending&&JSON.stringify(Object.fromEntries(Object.keys(payload).sort().map(k=>[k,payload[k]])))===JSON.stringify(Object.fromEntries(Object.keys(pending).filter(k=>!['id','v','created'].includes(k)).sort().map(k=>[k,pending[k]])))&&Date.now()/1000-pending.created<604800;

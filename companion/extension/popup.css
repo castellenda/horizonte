@@ -101,3 +101,21 @@ button{border-radius:9px}
 #task,#transcription-options{border-radius:12px}
 #format-menu,#source-details{border-radius:10px}
 #format-menu .format-option{border-radius:8px}
+
+/* RC6: preserve the existing row and right-hand format anchor. */
+.download-selectors{display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
+.select-row>span:first-child{min-width:0}
+#resolution-trigger{width:104px;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:29px;padding:5px 8px;font-size:12px}
+#resolution-trigger .format-value{flex:1;text-align:center;line-height:1}
+#resolution-trigger .format-chevron{width:12px;height:12px}
+#resolution-trigger .format-chevron[data-direction="up"]{transform:rotate(180deg)}
+#resolution-menu{position:absolute;right:0;top:calc(100% + 4px);z-index:20;width:152px;padding:4px;background:#142635;border:1px solid #334e64;border-radius:10px;box-shadow:0 6px 20px #0008}
+#resolution-menu.above{top:auto;bottom:calc(100% + 4px)}
+#resolution-menu .format-option{display:flex;align-items:center;gap:8px;min-height:25px;padding:4px 8px;border:0;border-radius:8px;background:transparent;color:#d2e3f4;text-align:left;font-size:12px;font-weight:400}
+#resolution-menu .format-option[aria-selected="true"]{color:#4be5b4;background:#173c36}
+#resolution-menu .format-option[aria-selected="true"]:after{content:'✓';margin-left:auto}
+body[data-compact="mix"] #download-options{grid-template-columns:112px minmax(0,1fr)}
+body[data-compact="mix"] .download-selectors{gap:6px}
+body[data-compact="mix"] #resolution-trigger{width:70px;gap:4px}
+body[data-compact="mix"] #resolution-trigger>svg:first-child{display:none}
+body[data-compact="mix"] .select-row>span:first-child{overflow-wrap:anywhere;line-height:13px}

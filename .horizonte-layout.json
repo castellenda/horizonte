@@ -18,6 +18,8 @@
     "distribuicao-1.0.0-rc4": "../Builds-e-Instaladores/V1.0-Distribuicao/RC4",
     "p4": "../Builds-e-Instaladores/Atual/dist/HorizonteDownloader-1.0.0-rc4",
     "p5": "../Builds-e-Instaladores/Atual/dist/HorizonteDownloader-1.0.0-rc5",
-    "distribuicao-1.0.0-rc5": "../Builds-e-Instaladores/V1.0-Distribuicao/RC5"
+    "distribuicao-1.0.0-rc5": "../Builds-e-Instaladores/V1.0-Distribuicao/RC5",
+    "p6": "../Builds-e-Instaladores/Atual/dist/HorizonteDownloader-1.0.0-rc6",
+    "distribuicao-1.0.0-rc6": "../Builds-e-Instaladores/V1.0-Distribuicao/RC6"
   }
 }

@@ -1,0 +1,559 @@
+{
+  "passed": true,
+  "fixture_only": true,
+  "layouts": [
+    {
+      "lang": "pt-BR",
+      "scope": "video",
+      "state": "empty",
+      "height": 302.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 11.890625,
+        "bottom": 196.890625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "pt-BR",
+      "scope": "video",
+      "state": "active",
+      "height": 482.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 233.890625,
+        "bottom": 418.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "pt-BR",
+      "scope": "video",
+      "state": "completed",
+      "height": 523.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 233.890625,
+        "bottom": 418.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "pt-BR",
+      "scope": "playlist",
+      "state": "empty",
+      "height": 358.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 67.890625,
+        "bottom": 252.890625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "pt-BR",
+      "scope": "playlist",
+      "state": "active",
+      "height": 538.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 289.890625,
+        "bottom": 474.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "pt-BR",
+      "scope": "playlist",
+      "state": "completed",
+      "height": 548.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 289.890625,
+        "bottom": 474.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "pt-BR",
+      "scope": "mix",
+      "state": "empty",
+      "height": 377.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 61.390625,
+        "bottom": 246.390625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "pt-BR",
+      "scope": "mix",
+      "state": "active",
+      "height": 547.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 283.390625,
+        "bottom": 468.390625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "pt-BR",
+      "scope": "mix",
+      "state": "completed",
+      "height": 561.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 283.390625,
+        "bottom": 468.390625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "video",
+      "state": "empty",
+      "height": 302.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 11.890625,
+        "bottom": 196.890625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "video",
+      "state": "active",
+      "height": 482.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 233.890625,
+        "bottom": 418.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "video",
+      "state": "completed",
+      "height": 523.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 233.890625,
+        "bottom": 418.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "playlist",
+      "state": "empty",
+      "height": 358.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 67.890625,
+        "bottom": 252.890625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "playlist",
+      "state": "active",
+      "height": 538.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 289.890625,
+        "bottom": 474.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "playlist",
+      "state": "completed",
+      "height": 548.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 289.890625,
+        "bottom": 474.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "mix",
+      "state": "empty",
+      "height": 377.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 61.390625,
+        "bottom": 246.390625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "mix",
+      "state": "active",
+      "height": 547.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 283.390625,
+        "bottom": 468.390625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "en",
+      "scope": "mix",
+      "state": "completed",
+      "height": 561.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 283.390625,
+        "bottom": 468.390625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "video",
+      "state": "empty",
+      "height": 302.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 11.890625,
+        "bottom": 196.890625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "video",
+      "state": "active",
+      "height": 482.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 233.890625,
+        "bottom": 418.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "video",
+      "state": "completed",
+      "height": 523.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 233.890625,
+        "bottom": 418.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "playlist",
+      "state": "empty",
+      "height": 358.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 67.890625,
+        "bottom": 252.890625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "playlist",
+      "state": "active",
+      "height": 538.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 289.890625,
+        "bottom": 474.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "playlist",
+      "state": "completed",
+      "height": 548.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 289.890625,
+        "bottom": 474.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "mix",
+      "state": "empty",
+      "height": 377.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 61.390625,
+        "bottom": 246.390625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "mix",
+      "state": "active",
+      "height": 547.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 283.390625,
+        "bottom": 468.390625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "es",
+      "scope": "mix",
+      "state": "completed",
+      "height": 561.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 283.390625,
+        "bottom": 468.390625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "video",
+      "state": "empty",
+      "height": 302.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 11.890625,
+        "bottom": 196.890625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "video",
+      "state": "active",
+      "height": 482.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 233.890625,
+        "bottom": 418.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "video",
+      "state": "completed",
+      "height": 523.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 233.890625,
+        "bottom": 418.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "playlist",
+      "state": "empty",
+      "height": 358.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 67.890625,
+        "bottom": 252.890625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "playlist",
+      "state": "active",
+      "height": 538.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 289.890625,
+        "bottom": 474.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "playlist",
+      "state": "completed",
+      "height": 548.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 106,
+        "right": 258,
+        "top": 289.890625,
+        "bottom": 474.890625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "mix",
+      "state": "empty",
+      "height": 377.28125,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 61.390625,
+        "bottom": 246.390625,
+        "overflow": false,
+        "arrow": "up"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "mix",
+      "state": "active",
+      "height": 547.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 283.390625,
+        "bottom": 468.390625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    },
+    {
+      "lang": "de",
+      "scope": "mix",
+      "state": "completed",
+      "height": 561.171875,
+      "format_unchanged": true,
+      "menu": {
+        "left": 108,
+        "right": 260,
+        "top": 283.390625,
+        "bottom": 468.390625,
+        "overflow": false,
+        "arrow": "down"
+      }
+    }
+  ],
+  "menuChecks": [
+    {
+      "height": 340,
+      "dir": "up"
+    },
+    {
+      "height": 700,
+      "dir": "down"
+    }
+  ],
+  "outside_click_repeated": 10,
+  "audio_disabled": true,
+  "format_selection_preserved": true
+}

@@ -1,0 +1,842 @@
+{
+  "version": "1.0.0-rc6",
+  "base": "v1.0.0-rc5",
+  "python_tests": {
+    "passed": true,
+    "methods": 15
+  },
+  "existing_js_cases": 23,
+  "resolution_transport_cases": 32,
+  "installation": {
+    "returncode": 0,
+    "installed": "E:\\Automações\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC6",
+    "existing_native_registry_preserved": true,
+    "companion_registration_skipped_to_preserve_developer": true
+  },
+  "integration": {
+    "passed": true,
+    "installed": "E:\\AutomaÃ§Ãµes\\Horizonte Downloader\\Builds-e-Instaladores\\Teste-RC6",
+    "private_namespace": true,
+    "registry_changed": false,
+    "queued_scopes": [
+      {
+        "scope": "video",
+        "height": null,
+        "task_id": "84b33260724146999fad271860c9fd54",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "video",
+        "height": 2160,
+        "task_id": "2eb16709bef343f18ac83da3f1292ff4",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "video",
+        "height": 1440,
+        "task_id": "0f42ca51185249bdb15cafc31358ca24",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "video",
+        "height": 1080,
+        "task_id": "640f164963634bfda7eacb6cedb2223c",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "video",
+        "height": 720,
+        "task_id": "797f4e8cc6cc45d7ac7a97f4479b5271",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "video",
+        "height": 480,
+        "task_id": "2556bf73ca7b4904981435b0fe80fcab",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "video",
+        "height": 360,
+        "task_id": "9f232c9edf7f438cb77dff4fc3e02f2e",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "playlist",
+        "height": null,
+        "task_id": "5d7c555accc04ff38c0e88290c1aad75",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "playlist",
+        "height": 2160,
+        "task_id": "0e0300b3a9f944baa2a7e0670794bae8",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "playlist",
+        "height": 1440,
+        "task_id": "04a93d8f39bd426288303ea078878567",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "playlist",
+        "height": 1080,
+        "task_id": "8a5439b073ab4ad38328456b5b6bec00",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "playlist",
+        "height": 720,
+        "task_id": "7e01be77143446f6b838a2cf79222a75",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "playlist",
+        "height": 480,
+        "task_id": "1a2f5b188a134eb2ac1fad128db749cd",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "playlist",
+        "height": 360,
+        "task_id": "80a80d90ddb9404ea7d4f1b0308c5d9c",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "mix",
+        "height": null,
+        "task_id": "59950af7888646e4aa670e1d38fc63c3",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "mix",
+        "height": 2160,
+        "task_id": "00662c81eb934de9b426471e0812ddb2",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "mix",
+        "height": 1440,
+        "task_id": "6e34cb507601467b913a846d9d1b51e1",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "mix",
+        "height": 1080,
+        "task_id": "877df9fc032a4cb3a0b09b68f96ae5a6",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "mix",
+        "height": 720,
+        "task_id": "6bcf29c3b72e47c0b79bd32217423ecb",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "mix",
+        "height": 480,
+        "task_id": "38c9e167d0464f37bd027077c0ac334b",
+        "persisted": true,
+        "cancelled_without_network": true
+      },
+      {
+        "scope": "mix",
+        "height": 360,
+        "task_id": "e736c2411a584919873bee4587ebee99",
+        "persisted": true,
+        "cancelled_without_network": true
+      }
+    ],
+    "downloads": [
+      {
+        "requested": null,
+        "actual": 1080,
+        "task_id": "003f6c3c17b249109487f8086bc73788",
+        "passed": true
+      },
+      {
+        "requested": 2160,
+        "actual": 1080,
+        "task_id": "e28ad13529174796be097f1d7ce2f197",
+        "passed": true
+      },
+      {
+        "requested": 1440,
+        "actual": 1080,
+        "task_id": "d0590ca9daf14ab0bbe2bf4d9513c5a1",
+        "passed": true
+      },
+      {
+        "requested": 1080,
+        "actual": 1080,
+        "task_id": "83722b6a92334e89be3d28073cfcd6d9",
+        "passed": true
+      },
+      {
+        "requested": 720,
+        "actual": 720,
+        "task_id": "941879c497e54b2ba959d1006951fbfb",
+        "passed": true
+      },
+      {
+        "requested": 480,
+        "actual": 360,
+        "task_id": "5ca7886933ca4d6aa218bd49e3504711",
+        "passed": true
+      },
+      {
+        "requested": 360,
+        "actual": 360,
+        "task_id": "bf6d2638ebad41e9956761806c6a6ca0",
+        "passed": true
+      },
+      {
+        "format": "mp3",
+        "task_id": "20b77211c4734d6790adc97b0eeb2f4e",
+        "passed": true
+      },
+      {
+        "format": "m4a",
+        "task_id": "0771f627fcae4ee294e41c27acc903c3",
+        "passed": true
+      }
+    ],
+    "collections": [
+      {
+        "passed": true,
+        "items": 2,
+        "actual_heights": [
+          720,
+          720
+        ],
+        "engine": "existing playlist_queue/select_playlist_format"
+      }
+    ],
+    "cold": {
+      "v": 1,
+      "id": "6a5b7d0fc2314ac29b9ce8f46075ac2e",
+      "ok": true,
+      "code": "APP_CLOSED",
+      "connected": false,
+      "host_version": "1.0.0-rc6"
+    },
+    "transcription_preserved": true,
+    "ping": {
+      "v": 1,
+      "id": "0784fefa4a0044d3adb4b02f34ebfe0b",
+      "ok": true,
+      "code": "CONNECTED",
+      "connected": true,
+      "pending": 0,
+      "app_version": "1.0.0-rc6",
+      "protocol": 1,
+      "capabilities": [
+        "task_status",
+        "task_actions",
+        "auto_start",
+        "background",
+        "transcription",
+        "parallel_activities",
+        "transcript_chunks"
+      ],
+      "pid": 49240
+    }
+  },
+  "visual": {
+    "passed": true,
+    "fixture_only": true,
+    "layouts": [
+      {
+        "lang": "pt-BR",
+        "scope": "video",
+        "state": "empty",
+        "height": 302.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 11.890625,
+          "bottom": 196.890625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "pt-BR",
+        "scope": "video",
+        "state": "active",
+        "height": 482.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 233.890625,
+          "bottom": 418.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "pt-BR",
+        "scope": "video",
+        "state": "completed",
+        "height": 523.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 233.890625,
+          "bottom": 418.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "pt-BR",
+        "scope": "playlist",
+        "state": "empty",
+        "height": 358.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 67.890625,
+          "bottom": 252.890625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "pt-BR",
+        "scope": "playlist",
+        "state": "active",
+        "height": 538.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 289.890625,
+          "bottom": 474.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "pt-BR",
+        "scope": "playlist",
+        "state": "completed",
+        "height": 548.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 289.890625,
+          "bottom": 474.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "pt-BR",
+        "scope": "mix",
+        "state": "empty",
+        "height": 377.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 61.390625,
+          "bottom": 246.390625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "pt-BR",
+        "scope": "mix",
+        "state": "active",
+        "height": 547.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 283.390625,
+          "bottom": 468.390625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "pt-BR",
+        "scope": "mix",
+        "state": "completed",
+        "height": 561.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 283.390625,
+          "bottom": 468.390625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "video",
+        "state": "empty",
+        "height": 302.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 11.890625,
+          "bottom": 196.890625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "video",
+        "state": "active",
+        "height": 482.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 233.890625,
+          "bottom": 418.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "video",
+        "state": "completed",
+        "height": 523.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 233.890625,
+          "bottom": 418.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "playlist",
+        "state": "empty",
+        "height": 358.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 67.890625,
+          "bottom": 252.890625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "playlist",
+        "state": "active",
+        "height": 538.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 289.890625,
+          "bottom": 474.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "playlist",
+        "state": "completed",
+        "height": 548.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 289.890625,
+          "bottom": 474.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "mix",
+        "state": "empty",
+        "height": 377.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 61.390625,
+          "bottom": 246.390625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "mix",
+        "state": "active",
+        "height": 547.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 283.390625,
+          "bottom": 468.390625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "en",
+        "scope": "mix",
+        "state": "completed",
+        "height": 561.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 283.390625,
+          "bottom": 468.390625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "video",
+        "state": "empty",
+        "height": 302.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 11.890625,
+          "bottom": 196.890625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "video",
+        "state": "active",
+        "height": 482.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 233.890625,
+          "bottom": 418.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "video",
+        "state": "completed",
+        "height": 523.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 233.890625,
+          "bottom": 418.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "playlist",
+        "state": "empty",
+        "height": 358.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 67.890625,
+          "bottom": 252.890625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "playlist",
+        "state": "active",
+        "height": 538.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 289.890625,
+          "bottom": 474.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "playlist",
+        "state": "completed",
+        "height": 548.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 289.890625,
+          "bottom": 474.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "mix",
+        "state": "empty",
+        "height": 377.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 61.390625,
+          "bottom": 246.390625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "mix",
+        "state": "active",
+        "height": 547.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 283.390625,
+          "bottom": 468.390625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "es",
+        "scope": "mix",
+        "state": "completed",
+        "height": 561.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 283.390625,
+          "bottom": 468.390625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "video",
+        "state": "empty",
+        "height": 302.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 11.890625,
+          "bottom": 196.890625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "video",
+        "state": "active",
+        "height": 482.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 233.890625,
+          "bottom": 418.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "video",
+        "state": "completed",
+        "height": 523.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 233.890625,
+          "bottom": 418.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "playlist",
+        "state": "empty",
+        "height": 358.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 67.890625,
+          "bottom": 252.890625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "playlist",
+        "state": "active",
+        "height": 538.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 289.890625,
+          "bottom": 474.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "playlist",
+        "state": "completed",
+        "height": 548.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 106,
+          "right": 258,
+          "top": 289.890625,
+          "bottom": 474.890625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "mix",
+        "state": "empty",
+        "height": 377.28125,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 61.390625,
+          "bottom": 246.390625,
+          "overflow": false,
+          "arrow": "up"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "mix",
+        "state": "active",
+        "height": 547.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 283.390625,
+          "bottom": 468.390625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      },
+      {
+        "lang": "de",
+        "scope": "mix",
+        "state": "completed",
+        "height": 561.171875,
+        "format_unchanged": true,
+        "menu": {
+          "left": 108,
+          "right": 260,
+          "top": 283.390625,
+          "bottom": 468.390625,
+          "overflow": false,
+          "arrow": "down"
+        }
+      }
+    ],
+    "menuChecks": [
+      {
+        "height": 340,
+        "dir": "up"
+      },
+      {
+        "height": 700,
+        "dir": "down"
+      }
+    ],
+    "outside_click_repeated": 10,
+    "audio_disabled": true,
+    "format_selection_preserved": true
+  },
+  "preservation": {
+    "app/advanced_engine.py": true,
+    "app/playlist_queue.py": true,
+    "companion/install.py": true,
+    "entry/production.py": true,
+    "RC5 executable preserved": true
+  },
+  "installed_binary_and_extension_match_payload": true,
+  "registry_unchanged_after_tests": true,
+  "private_test_process_stopped": true,
+  "production_activation": "pending_user_authorization",
+  "pending": [
+    "Real toolbar popup in habitual Brave profile",
+    "Production RC5 to RC6 host handoff",
+    "Windows reboot",
+    "Fresh public playlist/Mix enumeration"
+  ],
+  "test_server_note": "One client closed a probe connection (WinError 10054); all downloads and transcription completed successfully. No product operation failed."
+}

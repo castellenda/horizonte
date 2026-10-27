@@ -1,0 +1,28 @@
+{
+  "baseline": "v1.0.0-rc5",
+  "tracked_changes": [
+    ".gitignore",
+    ".horizonte-layout.json",
+    "AGENTS.md",
+    "BUILD.md",
+    "PROJECT_STATE.md",
+    "TESTS.md",
+    "app/background.py",
+    "app/companion_bridge.py",
+    "app/interface.py",
+    "app/ui.py",
+    "build-source-manifest.json",
+    "companion/extension/background.js",
+    "companion/extension/format-picker.js",
+    "companion/extension/manifest.json",
+    "companion/extension/messages.js",
+    "companion/extension/popup.css",
+    "companion/extension/popup.html",
+    "companion/extension/popup.js",
+    "companion/native_host.py",
+    "companion/protocol.py",
+    "tools/build_companion.py",
+    "tools/build_release_candidate.py",
+    "tools/prepare_production_rc1.py"
+  ]
+}

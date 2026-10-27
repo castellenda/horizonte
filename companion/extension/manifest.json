@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Horizonte Downloader Companion",
-  "version": "1.0.0.5",
-  "version_name": "1.0.0 RC5",
+  "version": "1.0.0.6",
+  "version_name": "1.0.0 RC6",
   "description": "Envia links ao Horizonte Downloader instalado, por comunicaÃ§Ã£o local.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmqqZ0ot9i1rNE4xFiwVM/GFFrC68X2FOmfiVJjsvKO3fxiLd3/6pDDLcsv23JlEeLM2w8lSZ6sl6rAeirmZunwHymCNndZeJO9LWprFQA5xz4ZZ6uZsVqWT8m6v9PmueYQnCeu/hXBba3Xewv8DxpRj+/p8aM6kpbX0d/RG9WuoqM1CZUe8buAShtl/GOdvebXEDqJKbceRq40HtQpzik1mJvjPuWMxLjCXUsTY1jU/oHgFKnPMupPouNilbM/j+j+rXc+EUcQjHGDYfoxyJWXDqgXgzXJCaK8TaI3WPGZUa8J914gq+VUL3YUjHPua1OcPiLtTeSIyc4K7p4G9vXQIDAQAB",
   "permissions": [

@@ -1,6 +1,6 @@
 import {t,validUrl} from './messages.js';
 import {describeSource,downloadURL} from './source.js';
-import {initFormatPicker} from './format-picker.js';
+import {initFormatPicker,initResolutionPicker} from './format-picker.js';
 document.documentElement.lang=chrome.i18n.getUILanguage();
 for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n);
 for(const node of document.querySelectorAll('[data-label]'))node.setAttribute('aria-label',t(node.dataset.label));
@@ -20,7 +20,7 @@ function buttons(){
   for(const id of taskButtons)$(id).disabled=busy.has('result');
 }
 function saveDraft(){
-  return chrome.storage.local.set({sourceDraft:{url:current,title:$('title').textContent,manual,scope,limit:Number($('mix-count').value)},downloadFormat:$('file-format').value});
+  return chrome.storage.local.set({sourceDraft:{url:current,title:$('title').textContent,manual,scope,limit:Number($('mix-count').value)},downloadFormat:$('file-format').value,downloadResolution:$('download-resolution').value});
 }
 function sourceChanged(){
   const source=describeSource(current),download=selected==='download';
@@ -171,8 +171,9 @@ $('url').addEventListener('input',()=>{
 $('use-page').onclick=async()=>{manual=false;$('url').blur();await syncTab(true);};
 $('scope-video').onclick=()=>{scope='video';sourceChanged();void saveDraft();};
 $('scope-playlist').onclick=()=>{scope=describeSource(current).mixURL?'mix':'playlist';sourceChanged();void saveDraft();};
-$('enqueue').onclick=()=>{const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url,undefined,{format:$('file-format').value,download_type:scope,...(scope==='mix'?{mix_limit:Number($('mix-count').value)}:{})});};
-$('file-format').onchange=()=>void saveDraft();
+$('enqueue').onclick=()=>{const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url,undefined,{format:$('file-format').value,height:['mp3','m4a'].includes($('file-format').value)?null:Number($('download-resolution').value)||null,download_type:scope,...(scope==='mix'?{mix_limit:Number($('mix-count').value)}:{})});};
+$('file-format').onchange=()=>{resolutionPicker.setDisabled(['mp3','m4a'].includes($('file-format').value));void saveDraft();};
+$('download-resolution').onchange=()=>void saveDraft();
 $('mix-count').onchange=()=>{sourceChanged();void saveDraft();};
 async function selectScreen(kind){selected=kind;showActivity();await chrome.storage.local.set({selectedActivity:kind});}
 $('tab-download').onclick=()=>selectScreen('download');
@@ -185,12 +186,15 @@ chrome.tabs.onActivated.addListener(()=>void syncTab());
 chrome.tabs.onUpdated.addListener((id,change)=>{if(id===activeTab&&(change.url||change.title||change.status==='complete'))void syncTab();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
 window.addEventListener('pagehide',()=>{clearTimeout(timer);life.disconnect();});
-const saved=await chrome.storage.local.get(['sourceDraft','downloadFormat']);
+const saved=await chrome.storage.local.get(['sourceDraft','downloadFormat','downloadResolution']);
 if(['mp4','mkv','mp3','m4a'].includes(saved.downloadFormat))$('file-format').value=saved.downloadFormat;
+if(['','2160','1440','1080','720','480','360'].includes(saved.downloadResolution))$('download-resolution').value=saved.downloadResolution;
 const draft=saved.sourceDraft;if(draft&&typeof draft.url==='string'&&draft.url.length<=8192){current=draft.url;manual=draft.manual===true;scope=['video','playlist','mix'].includes(draft.scope)?draft.scope:'video';$('url').value=current;$('title').textContent=draft.title||t('manualURL');if([10,20,50,100].includes(draft.limit))$('mix-count').value=String(draft.limit);}
 for(const option of $('file-format').options)option.textContent=option.value.toUpperCase()+' — '+t(['mp3','m4a'].includes(option.value)?'audioKind':'videoKind');
 for(const option of $('mix-count').options)option.textContent=t('itemCount').replace('{count}',option.value);
+for(const option of $('download-resolution').options)option.textContent=option.value?option.value+'p':t('bestResolution');
 initFormatPicker();
+const resolutionPicker=initResolutionPicker();resolutionPicker.setDisabled(['mp3','m4a'].includes($('file-format').value));
 $('source-hint').onclick=()=>{$('source-details').hidden=!$('source-details').hidden;};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('source-details').hidden=true;});
 showActivity();await syncTab();await refresh();

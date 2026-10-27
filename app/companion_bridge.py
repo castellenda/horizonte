@@ -70,7 +70,7 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version='1.0.0-rc5',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
+        common=dict(connected=True,pending=pending,app_version='1.0.0-rc6',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
         if command=='ping':
@@ -97,6 +97,7 @@ class CompanionServer(QObject):
             job=q.policy()
             if request.get('format'):
                 job.update(kind='audio' if request['format'] in ('mp3','m4a') else 'video',container=request['format'])
+            if 'height' in request:job['height']=request['height'] if job['kind']=='video' else None
             if request.get('download_type')=='mix':
                 from urllib.parse import urlsplit,parse_qs
                 parsed=urlsplit(request['url']);query=parse_qs(parsed.query);mix_id=query.get('list',[''])[0]

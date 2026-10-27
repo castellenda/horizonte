@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0-rc6",
+  "parts": [
+    {
+      "file": "HorizonteDownloader-1.0.0-RC6-Setup-1.bin",
+      "bytes": 1795458560,
+      "sha256": "7e664088b07b508d11a111d88dfab397006dbaa477e5c2f390de5b8b27b78578"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC6-Setup-2.bin",
+      "bytes": 1800000000,
+      "sha256": "7a999ad6765f1d25e3745aef0ed4b38920afc8db9120e2cbca0ea7778803f080"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC6-Setup-3.bin",
+      "bytes": 1800000000,
+      "sha256": "5a90167cf8164f53bc4093609b82b843ca659766b602c84d96b515d9a023e276"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC6-Setup-4.bin",
+      "bytes": 1800000000,
+      "sha256": "e38b6a3fbdd061aa6b9a794ed8ec7c5176c0dc5686351a05764c47d63e0a3632"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC6-Setup-5.bin",
+      "bytes": 197007750,
+      "sha256": "6b878058fc9b9d6b55e28dc7dd31be420c267b3db2380a8806fd4ed1db5e2eef"
+    },
+    {
+      "file": "HorizonteDownloader-1.0.0-RC6-Setup.exe",
+      "bytes": 4541003,
+      "sha256": "037611ff4406b3546e3a835090a3f9aa1db99c2fd72abe6f5242f8515e14719e"
+    }
+  ],
+  "total_bytes": 7397007313
+}

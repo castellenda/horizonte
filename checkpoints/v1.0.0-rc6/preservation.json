@@ -1,0 +1,7 @@
+{
+  "app/advanced_engine.py": true,
+  "app/playlist_queue.py": true,
+  "companion/install.py": true,
+  "entry/production.py": true,
+  "RC5 executable preserved": true
+}
