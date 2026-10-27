@@ -292,3 +292,8 @@ Base v1.0.0-rc4 preservada. Nova 1.0.0 RC5 / numerica 1.0.0.5 em V1.0-Distribuic
 ## RC6 — resolução do Companion, 27/10/2026
 
 Candidata 1.0.0.6 sobre v1.0.0-rc5. Resolução Melhor/2160/1440/1080/720/480/360 na mesma linha do formato; altura máxima segue o seletor existente do motor, nula para áudio. RC5 e host ativo preservados. Ver RELEASE-1.0.0-RC6.md e checkpoints/v1.0.0-rc6/validation.json para cobertura real, caminhos e pendências. Não substituir somente a extensão RC5: aplicativo, host e Companion RC6 devem trabalhar juntos. Não oficializar ou publicar.
+
+
+## macOS RC6 — 27/10/2026
+
+Fonte exclusiva RC6 c055597; branch macos/rc6-port; checkpoint original macos-rc6-original-20261027. Primeira execucao fonte ARM64 e quatro formatos locais passaram. Sem build/.app/.dmg, IA ou Companion externo validados. Ver docs/MACOS_PORTING_PROGRESS.md para ambiente, alteracoes, resultados e falhas historicas reproduzidas na base. Nenhuma mudanca de numeracao oficial.

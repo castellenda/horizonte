@@ -12,6 +12,8 @@ def root():
 def data_dir():
     default = (known_folder('localappdata') / 'Horizonte Downloader 0.9'
                if getattr(sys, 'frozen', False) else root() / 'data')
+    if sys.platform == 'darwin':
+        default = known_folder('localappdata') / 'Horizonte Downloader'
     path = Path(os.environ.get('DOWNLOADER_DATA', default))
     path.mkdir(parents=True, exist_ok=True)
     return path
@@ -35,12 +37,14 @@ def known_folder(name):
             try: return Path(ctypes.wstring_at(value))
             finally: ole.CoTaskMemFree(value)
         raise OSError(f'Não foi possível localizar a pasta Windows {name}: {result:#x}')
+    if sys.platform == 'darwin':
+        return Path.home() / ('Downloads' if name == 'downloads' else 'Library/Application Support')
     return (Path.home() / 'Downloads' if name == 'downloads'
             else Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share')))
 
 
 def default_download_dir():
-    if getattr(sys, 'frozen', False):
+    if getattr(sys, 'frozen', False) or sys.platform == 'darwin':
         return known_folder('downloads') / 'Horizonte Downloader'
     return root() / 'downloads'
 
@@ -53,11 +57,17 @@ def media_tools():
     import shutil
     bundle = Path(getattr(sys, '_MEIPASS', root()))
     candidates = [root() / 'bin', bundle / 'bin']
+    names = ('ffmpeg.exe', 'ffprobe.exe') if os.name == 'nt' else ('ffmpeg', 'ffprobe')
     for directory in candidates:
-        if all((directory / name).is_file() for name in ('ffmpeg.exe', 'ffprobe.exe')):
-            return str(directory / 'ffmpeg.exe'), str(directory / 'ffprobe.exe')
+        if all((directory / name).is_file() for name in names):
+            return tuple(str(directory / name) for name in names)
     ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
     if ffmpeg and ffprobe:
         return ffmpeg, ffprobe
+    if sys.platform == 'darwin':
+        directory = Path('/opt/homebrew/bin')
+        if all((directory / name).is_file() for name in names):
+            return tuple(str(directory / name) for name in names)
+        raise RuntimeError('FFmpeg/ffprobe não encontrados no ambiente macOS.')
     raise RuntimeError('FFmpeg/ffprobe não encontrados. Execute Preparar e abrir.cmd.')
 

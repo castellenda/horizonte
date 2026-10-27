@@ -2,6 +2,7 @@
 import importlib.metadata
 import hashlib
 import subprocess
+import shutil
 import sys
 from pathlib import Path
 from .paths import media_tools, root
@@ -27,6 +28,12 @@ def extraction_options():
     options = {'ffmpeg_location': str(Path(ffmpeg).parent), 'cachedir': False,
                'ignoreconfig': True, 'usenetrc': False}
     node = Path(getattr(sys, '_MEIPASS', root())) / 'bin' / 'node.exe'
+    if sys.platform == 'darwin':
+        candidates = [Path(getattr(sys, '_MEIPASS', root())) / 'bin' / 'node',
+                      Path('/opt/homebrew/opt/node@24/bin/node')]
+        available = shutil.which('node')
+        if available: candidates.append(Path(available))
+        node = next((path for path in candidates if path.is_file()), node)
     if node.is_file(): options['js_runtimes'] = {'node': {'path': str(node)}}
     return options
 

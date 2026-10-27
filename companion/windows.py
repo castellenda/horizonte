@@ -1,6 +1,7 @@
 """User-scoped Windows named-pipe transport; no listening network sockets."""
 import ctypes
 import hashlib
+import sys
 import os
 import struct
 from ctypes import wintypes as w
@@ -8,6 +9,8 @@ from .protocol import MAX_BYTES,encode
 import json
 
 def user_sid():
+    if sys.platform == 'darwin':
+        return 'uid:' + str(os.getuid())
     if os.name!='nt':raise OSError('Windows required')
     adv=ctypes.WinDLL('advapi32',use_last_error=True);kernel=ctypes.WinDLL('kernel32',use_last_error=True)
     kernel.GetCurrentProcess.restype=w.HANDLE
