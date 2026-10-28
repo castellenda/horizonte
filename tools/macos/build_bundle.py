@@ -18,7 +18,7 @@ def is_macho(p):
  except (OSError,ValueError):return False
 def copy(source,target):
  source=Path(source);target=Path(target);target.parent.mkdir(parents=True,exist_ok=True)
- 
+
  if target.exists():target.chmod(target.stat().st_mode|0o200)
  shutil.copy2(source,target);target.chmod(target.stat().st_mode|0o200);MAP.setdefault(str(source.resolve()),target)
  if is_macho(target):MACHOS[target]=source.resolve()
