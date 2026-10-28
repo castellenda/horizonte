@@ -1,10 +1,12 @@
 import {t,validUrl} from './messages.js';
 import {describeSource,downloadURL} from './source.js';
+import {readActivePage,restoreDraft} from './tab-source.js';
 import {initFormatPicker,initResolutionPicker} from './format-picker.js';
 document.documentElement.lang=chrome.i18n.getUILanguage();
 for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n);
 for(const node of document.querySelectorAll('[data-label]'))node.setAttribute('aria-label',t(node.dataset.label));
 const $=id=>document.getElementById(id);$('url').placeholder=t('urlLabel');const life=chrome.runtime.connect({name:'companion-popup'});
+let tabRead=0,sourceEdit=0,restoredPage='';
 let current='',pageURL='',scope='video',manual=false,activeTab=null,tracked=null,polling=false,timer=null,terminal=false,feedbackUntil=0,actionError=false;
 const taskButtons=['play','reveal','task-open','copy-transcript','transcript-open','transcript-reveal','cancel'];
 const busy=new Set(),references={},snapshots={},feedback={download:{},transcription:{}};let selected='download';
@@ -68,18 +70,19 @@ function render(task){
   if(task.state==='completed'&&!actionError&&Date.now()>feedbackUntil)setFeedback(selected,'');
 }
 async function syncTab(force=false){
-  try{
-    const [tab]=await chrome.tabs.query({active:true,lastFocusedWindow:true});
-    activeTab=tab?.id??null;pageURL=validUrl(tab?.url||'')?tab.url:'';
-    if(manual&&!force)return;
-    // Focus outside the browser may hide activeTab metadata. Retain the chosen
-    // source until a real page is available or the user explicitly replaces it.
-    if(!pageURL&&!force)return;
-    if(document.activeElement===$('url'))return;
-    if(current!==pageURL){current=pageURL;scope='video';$('url').value=current;setFeedback(selected,'');}
-    $('title').textContent=pageURL?(tab.title||new URL(pageURL).hostname):t('currentPage');
-    $('title').title=$('title').textContent;sourceChanged();await saveDraft();
-  }catch{/* Retain the selected source while a browser tab is unavailable. */}
+  const read=++tabRead,edit=sourceEdit;
+  const tab=await readActivePage(chrome);
+  if(read!==tabRead||edit!==sourceEdit)return false;
+  activeTab=tab?.id??null;pageURL=validUrl(tab?.url||'')?tab.url:'';
+  // The heading describes the browser, never a saved manual draft or last task.
+  $('title').textContent=pageURL?(tab.title||new URL(pageURL).hostname):t('currentPage');
+  $('title').title=$('title').textContent;
+  if(manual&&!force)return true;
+  if(!force&&document.activeElement===$('url'))return true;
+  // Missing/restricted metadata must not leave an old automatic URL sendable.
+  if(current!==pageURL){current=pageURL;scope=pageURL&&pageURL===restoredPage?scope:'video';$('url').value=current;setFeedback(selected,'');}
+  restoredPage='';
+  sourceChanged();await saveDraft();return true;
 }
 function showActivity(){
   tracked=references[selected]||null;
@@ -165,31 +168,32 @@ async function copyTranscript(){
   finally{feedbackUntil=Date.now()+3500;busy.delete('result');buttons();}
 }
 $('url').addEventListener('input',()=>{
-  manual=true;current=$('url').value.trim();scope='video';actionError=false;$('result').textContent='';$('result').className='';
-  $('title').textContent=validUrl(current)?new URL(current).hostname:t('manualURL');sourceChanged();void saveDraft();
+  sourceEdit++;manual=true;current=$('url').value.trim();scope='video';actionError=false;$('result').textContent='';$('result').className='';
+  sourceChanged();void saveDraft();
 });
-$('use-page').onclick=async()=>{manual=false;$('url').blur();await syncTab(true);};
+$('use-page').onclick=async()=>{sourceEdit++;manual=false;$('url').blur();await syncTab(true);};
 $('scope-video').onclick=()=>{scope='video';sourceChanged();void saveDraft();};
 $('scope-playlist').onclick=()=>{scope=describeSource(current).mixURL?'mix':'playlist';sourceChanged();void saveDraft();};
-$('enqueue').onclick=()=>{const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url,undefined,{format:$('file-format').value,height:['mp3','m4a'].includes($('file-format').value)?null:Number($('download-resolution').value)||null,download_type:scope,...(scope==='mix'?{mix_limit:Number($('mix-count').value)}:{})});};
+$('enqueue').onclick=async()=>{if(!await syncTab())return;const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url,undefined,{format:$('file-format').value,height:['mp3','m4a'].includes($('file-format').value)?null:Number($('download-resolution').value)||null,download_type:scope,...(scope==='mix'?{mix_limit:Number($('mix-count').value)}:{})});};
 $('file-format').onchange=()=>{resolutionPicker.setDisabled(['mp3','m4a'].includes($('file-format').value));void saveDraft();};
 $('download-resolution').onchange=()=>void saveDraft();
 $('mix-count').onchange=()=>{sourceChanged();void saveDraft();};
 async function selectScreen(kind){selected=kind;showActivity();await chrome.storage.local.set({selectedActivity:kind});}
 $('tab-download').onclick=()=>selectScreen('download');
 $('transcribe').onclick=()=>selectScreen('transcription');
-$('start-transcription').onclick=()=>{const url=describeSource(current).video;if(url&&validUrl(current))return action('transcribe',url,undefined,{speakers:$('speakers').checked,timecodes:$('timecodes').checked});};
+$('start-transcription').onclick=async()=>{if(!await syncTab())return;const url=describeSource(current).video;if(url&&validUrl(current))return action('transcribe',url,undefined,{speakers:$('speakers').checked,timecodes:$('timecodes').checked});};
 for(const [id,command] of [['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']])$(id).onclick=()=>tracked&&action(command,undefined,tracked.id);
 $('copy-transcript').onclick=copyTranscript;
 
 chrome.tabs.onActivated.addListener(()=>void syncTab());
+chrome.windows.onFocusChanged.addListener(()=>void syncTab());
 chrome.tabs.onUpdated.addListener((id,change)=>{if(id===activeTab&&(change.url||change.title||change.status==='complete'))void syncTab();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});
 window.addEventListener('pagehide',()=>{clearTimeout(timer);life.disconnect();});
 const saved=await chrome.storage.local.get(['sourceDraft','downloadFormat','downloadResolution']);
 if(['mp4','mkv','mp3','m4a'].includes(saved.downloadFormat))$('file-format').value=saved.downloadFormat;
 if(['','2160','1440','1080','720','480','360'].includes(saved.downloadResolution))$('download-resolution').value=saved.downloadResolution;
-const draft=saved.sourceDraft;if(draft&&typeof draft.url==='string'&&draft.url.length<=8192){current=draft.url;manual=draft.manual===true;scope=['video','playlist','mix'].includes(draft.scope)?draft.scope:'video';$('url').value=current;$('title').textContent=draft.title||t('manualURL');if([10,20,50,100].includes(draft.limit))$('mix-count').value=String(draft.limit);}
+const draft=restoreDraft(saved.sourceDraft);restoredPage=!draft.manual&&typeof saved.sourceDraft?.url==='string'?saved.sourceDraft.url:'';current=draft.url;manual=draft.manual;scope=draft.scope;$('url').value=current;$('title').textContent=t('currentPage');if(draft.limit)$('mix-count').value=String(draft.limit);
 for(const option of $('file-format').options)option.textContent=option.value.toUpperCase()+' — '+t(['mp3','m4a'].includes(option.value)?'audioKind':'videoKind');
 for(const option of $('mix-count').options)option.textContent=t('itemCount').replace('{count}',option.value);
 for(const option of $('download-resolution').options)option.textContent=option.value?option.value+'p':t('bestResolution');

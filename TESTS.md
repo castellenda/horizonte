@@ -240,3 +240,8 @@ Companion real Brave/host Qt, ASR simples e avançado CPU com modelos por hash e
 ## macOS RC6 r3 — 27/10/2026
 
 MLX Turbo FP16 integrado ao ASR simples em runtime separado; CPU/Windows CUDA e avançado CPU preservados. Modos e campos macOS/traduções corrigidos. Benchmarks reais e limitações em docs/APPLE_SILICON_BENCHMARK.md; regressão e backup em docs/MACOS_PORTING_PROGRESS.md. Sem .app/.dmg e sem mudança da versão oficial RC6.
+
+
+## macOS RC6 r4 — 28/10/2026
+
+Captura real Brave corrigida; página, rascunho manual e histórico separados. Companion macOS solicita Automático. Popup/host/download/transcrição MLX reais, reinício Brave, avançado CPU e 31 testes passaram. Falha preexistente de comparação de caminhos temporários reproduzida na r3 e reteste canônico aprovado. Ver docs/COMPANION_TABS_MACOS_R4.md e logs/RC6_R4_FINAL_VALIDATION.json. Sem mudanças em motores, pesos, permissões, identidade ou protocolo.

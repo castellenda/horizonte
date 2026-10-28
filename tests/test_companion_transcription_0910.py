@@ -1,4 +1,4 @@
-import hashlib,json,time,uuid,unittest
+import hashlib,json,time,uuid,unittest,sys
 from pathlib import Path
 from unittest.mock import patch
 import test_companion_queue as base
@@ -15,6 +15,17 @@ class TranscriptionCompanion(unittest.TestCase):
     setUpClass=classmethod(base.CompanionQueue.setUpClass.__func__)
     setUp=base.CompanionQueue.setUp
     tearDown=base.CompanionQueue.tearDown
+    @unittest.skipUnless(sys.platform=='darwin','macOS Companion processing default')
+    def test_macos_companion_defaults_auto_without_changing_ui_selection(self):
+        page=self.w.transcription_page
+        page.device.setCurrentIndex(page.device.findData('cpu'))
+        for speakers,timecodes in ((False,False),(False,True),(True,False),(True,True)):
+            result,start=self.start(speakers,timecodes)
+            self.assertTrue(result['ok'])
+            self.assertEqual(start.call_args.kwargs['job']['device'],'auto')
+            self.assertEqual(page.device.currentData(),'cpu')
+            self.assertEqual(bool(start.call_args.kwargs['job'].get('advanced')),speakers or timecodes)
+
     def start(self,speakers=False,timecodes=False):
         page=self.w.transcription_page
         def launch(**kwargs):page.process=object()

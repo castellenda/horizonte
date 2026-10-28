@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+const {readActivePage,restoreDraft}=await import(new URL('../companion/extension/tab-source.js',import.meta.url));
+test('normal current browser wins over last focused auxiliary',async()=>{let query;const api={windows:{getCurrent:async()=>({id:10,type:'normal'}),getLastFocused:async()=>{throw Error('must not query')}},tabs:{query:async q=>(query=q,[{id:1,url:'https://www.youtube.com/watch?v=jNQXAC9IVRw'}])}};assert.equal((await readActivePage(api)).id,1);assert.deepEqual(query,{active:true,windowId:10});});
+test('auxiliary windows resolve last normal only',async()=>{let opts;const api={windows:{getCurrent:async()=>({id:20,type:'popup'}),getLastFocused:async o=>(opts=o,{id:30,type:'normal'})},tabs:{query:async q=>{assert.equal(q.windowId,30);return [{id:2}];}}};assert.equal((await readActivePage(api)).id,2);assert.deepEqual(opts,{windowTypes:['normal']});});
+test('empty query cannot reuse prior tab',async()=>{assert.equal(await readActivePage({windows:{getCurrent:async()=>({id:1,type:'normal'})},tabs:{query:async()=>[]}}),null);});
+test('browser error clears automatic source',async()=>assert.equal(await readActivePage({windows:{getCurrent:async()=>{throw Error('closed')}}}),null));
+test('automatic drafts never restore snapshots',()=>assert.equal(restoreDraft({manual:false,url:'https://example.org/old'}).url,''));
+test('manual drafts survive reopening',()=>assert.deepEqual(restoreDraft({manual:true,url:'https://example.org/manual',scope:'video',limit:20}),{manual:true,url:'https://example.org/manual',scope:'video',limit:20}));
+test('bad drafts safe',()=>{for(const d of [null,{}, {manual:true,url:'x'.repeat(8193)}])assert.equal(restoreDraft(d).url,'');});
+test('unknown scope and limit not restored',()=>{const d=restoreDraft({manual:true,url:'https://example.org',scope:'x',limit:500});assert.equal(d.scope,'video');assert.equal(d.limit,null);});

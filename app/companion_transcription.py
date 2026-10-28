@@ -6,6 +6,7 @@ Browser requests contain IDs/options, never filesystem paths.
 import hashlib
 import json
 import math
+import sys
 import time
 import uuid
 from pathlib import Path
@@ -77,7 +78,7 @@ class CompanionTranscriptions(QObject):
         identifier=uuid.uuid4().hex;destination=self.page.destination.text().strip()
         if not destination:return response(request,False,'TRANSCRIPTION_DESTINATION',**common)
         job=dict(id=identifier,action='transcribe',source='url',url=url,destination=str(Path(destination).expanduser().resolve()),
-            language=language,device=self.page.device.currentData(),output=self.page.output.currentData())
+            language=language,device=('auto' if sys.platform=='darwin' else self.page.device.currentData()),output=self.page.output.currentData())
         if self.window.store.get('audio_language'):job['audio_language']=self.window.store.get('audio_language')
         if advanced:
             try:
