@@ -9,6 +9,7 @@ from .segmented import SourceSwitch
 from .paths import default_download_dir
 from .i18n import tr,message
 from .status_palette import COLORS
+import sys
 
 
 class ContentCombo(ComboBox):
@@ -108,8 +109,13 @@ def build(page,window):
     form.setContentsMargins(12,10,12,10);form.setSpacing(8)
     form.addWidget(label(tr('2. Configurações da transcrição'),'title'))
     p.language=ContentCombo({None:'Automático','pt':'Português (Brasil)'});p.language.addItem(tr('Detectar idioma automaticamente'),None);p.language.addItem(tr('Português brasileiro'),'pt')
-    p.device=ContentCombo({'auto':'Auto (GPU/CPU)','cuda':'GPU NVIDIA','cpu':'CPU'})
-    for title,value in ((tr('Automático (GPU/CPU)'),'auto'),(tr('GPU NVIDIA (CPU alternativa)'),'cuda'),(tr('CPU'),'cpu')):p.device.addItem(title,value)
+    if sys.platform=='darwin':
+        labels={'auto':'Automático (Apple Silicon)','mlx':'GPU Apple (MLX)','cpu':'CPU (compatibilidade)'}
+        p.device=ContentCombo(labels)
+        for value,title in labels.items():p.device.addItem(tr(title),value)
+    else:
+        p.device=ContentCombo({'auto':'Auto (GPU/CPU)','cuda':'GPU NVIDIA','cpu':'CPU'})
+        for title,value in ((tr('Automático (GPU/CPU)'),'auto'),(tr('GPU NVIDIA (CPU alternativa)'),'cuda'),(tr('CPU'),'cpu')):p.device.addItem(title,value)
     p.output=ComboBox()
     for title,value in ((tr('TXT e SRT'),'both'),(tr('Somente TXT'),'txt'),(tr('Somente SRT'),'srt')):p.output.addItem(title,value)
     p.controls_grid=QGridLayout();p.controls_grid.setHorizontalSpacing(8);p.controls_grid.setVerticalSpacing(8)
@@ -130,6 +136,15 @@ def build(page,window):
     p.destination_row=QBoxLayout(QBoxLayout.Direction.LeftToRight);p.destination_row.setSpacing(6);p.destination_row.addWidget(p.destination,1);p.destination_row.addWidget(p.choose_button);dest.addLayout(p.destination_row)
     p.destination.textChanged.connect(p.destination.setToolTip)
     p.destination.setToolTip(p.destination.text());p.fields.append(destination_block)
+    if sys.platform=='darwin':
+        p.destination_path=label(p.destination.text(),'muted')
+        p.destination_path.setProperty('i18n_verbatim',True)
+        p.destination_path.setTextFormat(Qt.TextFormat.PlainText)
+        p.destination_path.setWordWrap(True);p.destination_path.setMinimumWidth(0)
+        p.destination_path.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        dest.addWidget(p.destination_path)
+        p.destination.textChanged.connect(p.destination_path.setText)
+        p.destination.textChanged.connect(lambda text:p.destination.setCursorPosition(len(text)))
     for i,widget in enumerate(p.fields):p.controls_grid.addWidget(widget,i//2,i%2)
     form.addLayout(p.controls_grid)
     from .advanced_controls import build_options
@@ -255,7 +270,13 @@ def resize(page):
     if getattr(p,'single_fields',None)!=single:
         p.single_fields=single
         for widget in p.fields:p.controls_grid.removeWidget(widget)
-        for i,widget in enumerate(p.fields):p.controls_grid.addWidget(widget,i if single else i//2,0 if single else i%2)
+        if sys.platform=='darwin' and not single:
+            p.controls_grid.addWidget(p.fields[0],0,0)
+            p.controls_grid.addWidget(p.fields[2],0,1)
+            p.controls_grid.addWidget(p.fields[1],1,0,1,2)
+            p.controls_grid.addWidget(p.fields[3],2,0,1,2)
+        else:
+            for i,widget in enumerate(p.fields):p.controls_grid.addWidget(widget,i if single else i//2,0 if single else i%2)
     p.source.update_size(compact=True,max_width=max(120,width-28))
     p.url_row.setDirection(QBoxLayout.Direction.TopToBottom if width<285 else QBoxLayout.Direction.LeftToRight)
     p.analyze_button.setText(tr('Analisar') if width<350 else tr('Analisar link'))

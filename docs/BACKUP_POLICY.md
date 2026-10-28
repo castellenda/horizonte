@@ -11,3 +11,8 @@ Se houver falha, não finalizar/prunar; preservar o backup e a versão funcional
 Backup desta atualização: `backups-rotativos/20261027T220001Z-aba42aa0/`, revisão anterior `aba42aa05605e904d7b9b10d09f315a333aeb99e`. Restauração testada em diretório temporário, 6154 entradas, ambiente virtual incluído; hashes constam em BACKUP.json. Nenhum rotativo anti-anterior existe nesta primeira rotação.
 
 Recuperação: testar primeiro em diretório temporário; restaurar snapshot.zip respeitando symlinks/modos (sem extração sobre a versão ativa); verificar files.json; clonar history.bundle localmente; conferir o commit em BACKUP.json. Não sobrescrever dados atuais: SQLite/estado do snapshot são cópias pontuais e exigem conciliação explícita antes de restaurar sobre dados mais novos. O teste automático de create implementa esses passos de extração/verificação. Preservar o original RC6 independentemente da rotação.
+
+
+## Atualização r3
+
+Backup anterior a manter: backups-rotativos/20261028T023201Z-14f9d770 (r2, 39187 entradas restauradas/verificadas). O rotativo aba42aa é anti-anterior e só poderá ser removido por finalize após aprovação dos testes e do novo commit. O resultado e cada exclusão ficam em logs/BACKUP_ROTATION-20261028T023201Z-14f9d770.json. Backup original RC6 continua fora da rotação.

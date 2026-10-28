@@ -1,0 +1,6 @@
+# Separate venv: data/mlx-whisper/env; do not merge with CPU/advanced locks.
+mlx-whisper==0.4.3
+mlx==0.32.4
+mlx-metal==0.32.4
+torch==2.8.0
+numpy==2.5.4

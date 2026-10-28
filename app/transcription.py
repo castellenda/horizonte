@@ -238,6 +238,7 @@ def execute(job,emit):
             raise ValueError('O arquivo original foi alterado. Inicie uma nova tarefa.')
     media=task/'media'; media.mkdir(exist_ok=True)
     started=time.monotonic()
+    model=None
     try:
         audio,metadata=extract_audio(job,media,emit,check)
         if job.get('action')=='analyze': emit('analyzed',**metadata); return
@@ -257,22 +258,34 @@ def execute(job,emit):
         if not (model_path/'model.bin').is_file(): raise RuntimeError('Modelo Whisper Turbo ausente. Reinstale a distribuição completa da versão 0.7.')
         import ctranslate2
         from faster_whisper import WhisperModel
-        devices=iter(candidate_devices(job.get('device','auto'),ctranslate2))
+        requested=job.get('device','auto')
+        if sys.platform=='darwin':
+            from .asr_backends import candidates
+            devices=iter(candidates(requested))
+        else:
+            devices=iter(candidate_devices(requested,ctranslate2))
         model=None; device=None; compute=None
         def load_next(reason=None):
             nonlocal model,device,compute
+            if model is not None and hasattr(model,'close'):model.close()
             model=None; gc.collect()
             if reason: emit('log',message='Tentando alternativa de processamento: '+str(reason)[:800])
             while True:
                 try: device,compute=next(devices)
-                except StopIteration: raise RuntimeError('Não foi possível executar o Whisper Turbo na GPU nem na CPU.')
-                emit('stage',message=('CPU: o processamento poderá ser mais demorado.' if device=='cpu' else 'Carregando Whisper Turbo na GPU…'))
+                except StopIteration:
+                    if requested=='mlx':raise RuntimeError('GPU Apple (MLX) indisponível. Selecione CPU (compatibilidade) ou instale o runtime MLX.')
+                    raise RuntimeError('Não foi possível executar o Whisper Turbo na GPU nem na CPU.')
+                emit('stage',message=('Carregando Whisper Turbo na GPU Apple (MLX)…' if device=='mlx' else 'CPU: o processamento poderá ser mais demorado.' if device=='cpu' else 'Carregando Whisper Turbo na GPU…'))
                 emit('device',device=device,compute_type=compute)
                 try:
-                    model=WhisperModel(str(model_path),device=device,compute_type=compute,
-                                       cpu_threads=max(1,min(8,(os.cpu_count() or 2)//2)),num_workers=1,local_files_only=True)
+                    if device=='mlx':
+                        from .asr_backends import MLXBackend
+                        model=MLXBackend(check,media)
+                    else:
+                        model=WhisperModel(str(model_path),device=device,compute_type=compute,
+                                           cpu_threads=max(1,min(8,(os.cpu_count() or 2)//2)),num_workers=1,local_files_only=True)
                     return
-                except (RuntimeError,ValueError) as exc:
+                except (RuntimeError,ValueError,OSError) as exc:
                     if device=='cpu': raise
                     emit('log',message=str(exc))
         check(); load_next()
@@ -341,6 +354,7 @@ def execute(job,emit):
              preview='\n'.join(s['text'] for s in state['segments'])[:250000],**review_result)
         (task/'done').write_text('verified',encoding='ascii')
     finally:
+        if model is not None and hasattr(model,'close'):model.close()
         cleanup_media(identifier)
 
 

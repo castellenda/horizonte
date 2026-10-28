@@ -1,5 +1,7 @@
 # Horizonte Downloader RC6 — primeira execução macOS
 
+**Revisão vigente: macOS r3 — ASR simples com MLX/Metal, fallback CPU e controles de processamento corrigidos. Relatório e limites na seção r3 ao final.**
+
 **Atualização vigente: macOS r2 — Companion Brave, IA simples/avançada CPU e áudio CoreAudio testados. Veja a seção “Atualização macOS r2” ao final; ela substitui as pendências já resolvidas do registro inicial.**
 
 Data: 27/10/2026, America/Sao_Paulo.
@@ -157,3 +159,46 @@ Testes reais: pausa manteve posição em 748 ms; seek com término em 1800 ms; c
 Após as correções, repetidos os quatro formatos MP4/MKV/MP3/M4A por workers/QProcess verdadeiros e fontes HTTP/HLS próprias, decodificação FFmpeg, histórico/configurações na reabertura, pausa pendente, cancelamento de transferência, URL inválida e erro HTTP 404: logs/rc6-r2-regression/results.json (ok=true). Testes originais test_planning.py: 10/10; test_companion_protocol.py: 6/6. pip check dos dois ambientes passou. As falhas históricas do test_download_0911 documentadas anteriormente não foram apagadas nem declaradas aprovadas.
 
 Ainda pendentes: testes prolongados/arquivos longos, sleep/wake/troca de dispositivo de áudio, cancelamento durante todos os kernels/conversões, Chrome/Edge reais e aplicação empacotada. Não foi criado .app/.dmg, assinatura ou distribuição. Não se promete aceleração GPU Apple ou acesso universal aos provedores.
+
+
+# Atualização macOS r3 — MLX e controles de processamento
+
+**Estado vigente: transcrição simples em GPU Apple MLX realmente executada, CPU preservada como alternativa, interface macOS conferida e recursos avançados revalidados em CPU.** Checkpoint local desta atualização: macos-rc6-r3-20261027. Não houve empacotamento .app/.dmg nem mudança da tag/identidade oficial RC6.
+
+## Proteção antes de alterar
+
+Revisão anterior funcional 14f9d77022ef68356ce6cfba7fd9ad5661529469, checkpoint macos-rc6-r3-prechange-20261027. Backup completo e restauração validados antes de modificar: `/Users/castellen/Developer/Horizonte-Downloader/backups-rotativos/20261028T023201Z-14f9d770`, 39187 entradas, aproximadamente 3,1 GiB compactados. Nome usa UTC; a data local da preparação é 27/10/2026. Inclui venvs CPU/avançada, modelos anteriores, código, documentação, bundle Git e snapshot de estado. SHA-256 de snapshot/manifesto/bundle e teste PASS em BACKUP.json. O backup RC6 Windows em backup/ nunca participa da rotação.
+
+Após o novo checkpoint validado, tools/backup_macos.py finalize mantém esse backup da r2 e elimina somente o rotativo anti-anterior identificado 20261027T220001Z-aba42aa0, mediante reconferência de hashes/ancestralidade/propriedade. Resultado exato e todos os caminhos removidos ficam no journal BACKUP_ROTATION-20261028T023201Z-14f9d770.json em logs/. Nenhum arquivo pessoal, modelo original, Downloads ou dado vivo é alvo da rotação.
+
+## Implementação
+
+- app/asr_backends.py: interface compatível com o restante do ASR RC6 e adaptador MLX isolado. app/mlx_worker.py: modelo FP16 em Metal, uma carga por tarefa e reaproveitamento entre blocos/detecção de idioma. Processamento assíncrono fora do processo Qt e fechamento/terminação limitada do helper ao terminar ou cancelar. Nenhum daemon GPU permanece para reter memória entre tarefas.
+- app/transcription.py: seleciona candidatos MLX→CPU no automático macOS, somente MLX na escolha explícita, somente CPU na compatibilidade. Reutiliza extração, identificação de arquivo, língua multi-região, VAD, checkpoints por bloco, TXT/SRT, exportação e retenção de áudio. Falhas recuperáveis repetem apenas o bloco ainda não commitado; não reprocessam blocos completos ou duplicam arquivos. Windows continua usando a seleção CUDA/CPU original.
+- Detecção de idioma MLX retorna probabilidades reais do modelo. A confirmação de fala e consenso multi-região originais são mantidos. VAD e restauração dos timestamps usam os componentes já instalados na .venv CPU. Não se inventam progresso, temperatura ou confiança.
+- app/transcription_layout.py: opções Automático (Apple Silicon), GPU Apple (MLX), CPU (compatibilidade) somente no Mac. Processamento e destino usam a largura integral da grade; caminho completo aparece em texto simples com quebra de linha, não apenas tooltip. Cores, tipografia, bordas, botões e tema preservados.
+- app/transcription_view.py: mostra o backend efetivamente usado. Escolha explícita MLX com opções avançadas incompatíveis gera orientação clara; não faz CPU silenciosa. Automático e CPU mantêm o pipeline avançado original.
+- Traduções atualizadas em advanced.tsv e catálogos TS/QM en/es/de; português é a fonte. Novos requisitos/lock MLX são separados dos ambientes anteriores. Modelo e procedência em docs/MLX_MODEL_MANIFEST.json.
+
+Runtime novo: data/mlx-whisper/env, Python 3.12, mlx-whisper 0.4.3, mlx 0.32.4, mlx-metal 0.32.4, torch 2.8.0, numpy 2.5.4 e dependências declaradas no lock. A .venv CPU e o ambiente de diarização não foram atualizados por essa instalação. Os pesos MLX Turbo são distintos do formato CTranslate2; foram instalados em models/whisper-turbo-mlx, sem substituir o Turbo RC6. Para configuração isolada, HORIZONTE_MLX_PYTHON e HORIZONTE_MLX_MODEL podem apontar caminhos explícitos no processo; não há download implícito de modelos durante a transcrição.
+
+## Diagnóstico, desempenho e eficiência
+
+O motor anterior era faster-whisper/CTranslate2, CPU INT8, 7 threads e Turbo RC6. Comparação obrigatória e dados completos em APPLE_SILICON_BENCHMARK.md. Na amostra sintética de 51,2 s: média quente CPU 6,865 s contra MLX 0,670 s, redução de 90,24%; WER sintético 0% em ambos. CPU usa beam search 5/INT8, MLX usa greedy/FP16 porque beam search não é implementado na versão MLX; os parâmetros não são idênticos. Houve queda medida de tempo e uso de CPU, mas não foram medidos energia, temperatura, ventoinhas ou porcentagem de utilização GPU. Não se promete Mac frio ou fanless.
+
+Modelo carregado uma vez por tarefa, inclusive entre os dois blocos do áudio de seis minutos. Não reduzimos arbitrariamente threads/desempenho nem alteramos gerenciamento térmico/energético global. O worker GPU termina após uso/cancelamento, liberando seus recursos; preferimos essa liberação à retenção indefinida de ~GB de memória por um serviço ocioso. FFmpeg e motores de download não foram alterados.
+
+## Testes realizados
+
+- logs/rc6-r3-functional/results.json: CPU local, MLX local, automático por URL e língua detectada pt, TXT/SRT, timestamps, GUI responsiva; automático com modelo MLX ausente caiu em CPU e exportou uma vez; explícito ausente retornou erro sem CPU. Arquivo de seis minutos: dois blocos, 70 segmentos, um evento de carga MLX; cancelamento e guard avançado explícito passaram.
+- logs/rc6-r3-faults/results.json: falha recuperável injetada no segundo bloco após primeiro bloco MLX real; fallback CPU, checkpoint [0,1], uma conclusão e dois arquivos de exportação. Cancelamento com arquivo NPY de chamada GPU em andamento levou ~0,35 s e encerrou o helper, sem processo órfão ou marcador done. Não é um resultado falso de inferência: somente a falha foi injetada.
+- logs/rc6-r3-ui/results.json: 12 combinações reais (pt/en/es/de × 850×600, 1100×750, 1448×900). Largura requerida dos rótulos medida contra a área útil; campo destino >200 px e caminho completo em label visível; menus capturados. Ramo de construção Windows conferido com os dados auto/cuda/cpu preservados. Não é teste em um Windows físico. Capturas pt_BR-1448.png e pt_BR-popup.png inspecionadas visualmente.
+- logs/rc6-r3-regression/results.json: quatro formatos reais MP4/MKV/MP3/M4A, fila, pausa, cancelamento, erro HTTP, persistência de histórico/preferências, reabertura e navegação passaram com mídia própria/HTTP local.
+- logs/rc6-r3-advanced/results.json: fluxo avançado original CPU, 9 segmentos, 77 palavras alinhadas, 2 clusters de locutor, TXT/SRT/JSON, 36,06 s e 1437 heartbeats de interface. Nenhum MLX foi forçado na diarização/alinhamento.
+- 26 testes originais passaram: planejamento 10, playlists 10 e protocolo Companion 6; pip check dos três ambientes passou. Código de download, playlists, storage e Companion foi comparado byte a byte com a r2 e permaneceu intacto. As falhas históricas antigas continuam documentadas; não foram reclassificadas como aprovadas.
+
+## Limites e próximos passos
+
+Resultados de desempenho/precisão são dessa fixture sintética, não garantem fala natural ruidosa ou arquivos de horas. Inferência longa foi testada com seis minutos repetidos; falta corpus natural mais amplo, tolerância de offsets/timestamps por anotação humana e avaliação de energia com instrumentação confiável. Recursos avançados continuam CPU nesta revisão; acelerá-los exige estudo próprio. Windows físico e .app/.dmg não foram executados/construídos. Nenhuma mudança foi feita no Companion.
+
+Abrir pelo atalho existente Abrir Horizonte RC6.command; usar Automático (Apple Silicon) para preferir MLX com fallback ou GPU Apple (MLX) para exigir o backend. Para locutores/timecodes avançados, usar Automático ou CPU (compatibilidade).

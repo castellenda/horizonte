@@ -146,6 +146,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
     def start(self,action='transcribe',job=None,external=False):
         if self.busy():return
         try:
+            if sys.platform=='darwin' and ((job and job.get('advanced') and job.get('device')=='mlx') or (job is None and self.device.currentData()=='mlx' and (self.identify_speakers.isChecked() or self.include_timecodes.isChecked()))):
+                raise ValueError(tr('Os recursos avançados usam o backend CPU nesta versão. Selecione Automático ou CPU (compatibilidade).'))
             if job is None:
                 source=self.source.currentData()
                 if source=='local':
@@ -244,7 +246,11 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             if bar is self.transcription:self.stage_labels[1].setText(tr(titles.get(stage,'Processando…')))
         elif name=='device':
             self.processor_label.show()
-            self.processor_label.setText(message(('CPU — o processamento poderá ser mais demorado' if event['device']=='cpu' else 'GPU NVIDIA')+' · '+event['compute_type']))
+            if sys.platform=='darwin':
+                name=tr('GPU Apple (MLX)') if event['device']=='mlx' else tr('CPU (compatibilidade)')
+                self.processor_label.setText(name+' · '+event['compute_type'])
+            else:
+                self.processor_label.setText(message(('CPU — o processamento poderá ser mais demorado' if event['device']=='cpu' else 'GPU NVIDIA')+' · '+event['compute_type']))
             self.log.appendPlainText(message(f"Processamento: {event['device']} / {event['compute_type']}"))
         elif name=='audio_progress':
             self.progress_stage=self.audio;colorize(self.audio,'processing')

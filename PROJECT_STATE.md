@@ -302,3 +302,8 @@ Fonte exclusiva RC6 c055597; branch macos/rc6-port; checkpoint original macos-rc
 ## macOS RC6 r2 — 27/10/2026
 
 Companion real Brave/host Qt, ASR simples e avançado CPU com modelos por hash e áudio CoreAudio testados. Regressão local de quatro formatos passou. Sem .app/.dmg ou mudança de identificação RC6. Política de snapshot/restauração/rotação em docs/BACKUP_POLICY.md; evidências e limitações em docs/MACOS_PORTING_PROGRESS.md.
+
+
+## macOS RC6 r3 — 27/10/2026
+
+MLX Turbo FP16 integrado ao ASR simples em runtime separado; CPU/Windows CUDA e avançado CPU preservados. Modos e campos macOS/traduções corrigidos. Benchmarks reais e limitações em docs/APPLE_SILICON_BENCHMARK.md; regressão e backup em docs/MACOS_PORTING_PROGRESS.md. Sem .app/.dmg e sem mudança da versão oficial RC6.
