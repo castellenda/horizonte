@@ -19,6 +19,9 @@ STRINGS={
 def extension_directory():return root()/'companion/extension'
 
 def browsers():
+    if sys.platform == 'darwin':
+        names = {'Brave': 'Brave Browser', 'Chrome': 'Google Chrome', 'Edge': 'Microsoft Edge'}
+        return {name: next((base/(app+'.app')/'Contents/MacOS'/app for base in (Path('/Applications'), Path.home()/'Applications') if (base/(app+'.app')/'Contents/MacOS'/app).is_file()), None) for name, app in names.items()}
     local=known_folder('localappdata')
     relative={'Brave':'BraveSoftware/Brave-Browser/Application/brave.exe','Chrome':'Google/Chrome/Application/chrome.exe','Edge':'Microsoft/Edge/Application/msedge.exe'}
     bases=(Path(os.environ.get('ProgramFiles','C:/Program Files')),Path(os.environ.get('ProgramFiles(x86)','C:/Program Files (x86)')),local)
@@ -40,6 +43,14 @@ class CompanionAssistant(QDialog):
         self.status=QLabel(self.words[6]);self.status.setWordWrap(True);box.addWidget(self.status)
         self.prepare_host()
     def prepare_host(self):
+        if sys.platform == 'darwin':
+            try:
+                from companion.macos import install
+                result = install()
+                self.status.setText(self.words[10 if result['ok'] else 9])
+            except (OSError, ValueError):
+                self.status.setText(self.words[9])
+            return
         executable=root()/'companion/HorizonteCompanionHost.exe'
         if executable.is_file():
             try:

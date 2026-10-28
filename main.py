@@ -12,6 +12,10 @@ if getattr(sys,'frozen',False):
 
 
 if __name__ == '__main__':
+    if len(sys.argv) > 1 and sys.argv[1] == '--native-host':
+        sys.argv.pop(1)
+        from companion.native_host import main as native_main
+        raise SystemExit(native_main())
     if len(sys.argv)==3 and sys.argv[1]=="--review-audio-check":
         from app.review_audio_check import run
         raise SystemExit(run(sys.argv[2]))

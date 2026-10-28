@@ -297,3 +297,8 @@ Candidata 1.0.0.6 sobre v1.0.0-rc5. Resolução Melhor/2160/1440/1080/720/480/36
 ## macOS RC6 — 27/10/2026
 
 Fonte exclusiva RC6 c055597; branch macos/rc6-port; checkpoint original macos-rc6-original-20261027. Primeira execucao fonte ARM64 e quatro formatos locais passaram. Sem build/.app/.dmg, IA ou Companion externo validados. Ver docs/MACOS_PORTING_PROGRESS.md para ambiente, alteracoes, resultados e falhas historicas reproduzidas na base. Nenhuma mudanca de numeracao oficial.
+
+
+## macOS RC6 r2 — 27/10/2026
+
+Companion real Brave/host Qt, ASR simples e avançado CPU com modelos por hash e áudio CoreAudio testados. Regressão local de quatro formatos passou. Sem .app/.dmg ou mudança de identificação RC6. Política de snapshot/restauração/rotação em docs/BACKUP_POLICY.md; evidências e limitações em docs/MACOS_PORTING_PROGRESS.md.

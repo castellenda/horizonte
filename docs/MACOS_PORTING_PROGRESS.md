@@ -1,5 +1,7 @@
 # Horizonte Downloader RC6 — primeira execução macOS
 
+**Atualização vigente: macOS r2 — Companion Brave, IA simples/avançada CPU e áudio CoreAudio testados. Veja a seção “Atualização macOS r2” ao final; ela substitui as pendências já resolvidas do registro inicial.**
+
 Data: 27/10/2026, America/Sao_Paulo.
 
 **Resultado: a interface original RC6 abriu no macOS ARM64 e o percurso local de downloads foi exercitado com sucesso.** É execução pelo fonte, não `.app` empacotado nem distribuição aprovada. A RC6 é uma candidata integrada; não foi encontrada edição Core separada. “Core” nesta etapa descreve o subconjunto de interface/downloads testado, sem remover a tela ou os recursos de IA existentes.
@@ -106,3 +108,52 @@ Estado atual: **primeira execução fonte e downloads locais funcionais; portabi
 ## Checkpoint técnico desta execução
 
 Tag local planejada ao concluir a revisão: `macos-rc6-source-run-20261027`, na branch `macos/rc6-port`. É checkpoint de execução fonte, não nova versão ou aprovação de distribuição. O commit efetivo e a verificação do bundle incremental constam em `logs/RC6_MACOS_CHECKPOINT.json`.
+
+
+# Atualização macOS r2 — Companion, IA e áudio — 27/10/2026
+
+**Estado atual: Companion real no Brave, transcrição simples/avançada em CPU e reprodução de revisão nativa validados nos testes descritos abaixo.** Esta seção substitui as pendências resolvidas do relatório anterior; não é uma aprovação de distribuição. Identificação visual RC6 preservada, sem nova edição Core/AI ou alteração do layout. Checkpoint de desenvolvimento: macos-rc6-r2-20261027.
+
+## Proteção e backup
+
+Antes das alterações, revisão aba42aa, checkpoint macos-rc6-r2-prechange-20261027 e backup completo restaurável em `/Users/castellen/Developer/Horizonte-Downloader/backups-rotativos/20261027T220001Z-aba42aa0`. Foram verificadas 6154 entradas, snapshot ZIP, manifesto, bundle Git, restauração em pasta temporária e imports da venv restaurada. O original RC6 em backup/ não foi alterado. Política e ferramenta automática para as próximas atualizações: docs/BACKUP_POLICY.md e tools/backup_macos.py. Não há rotativo anti-anterior; portanto nenhum backup antigo será removido nesta primeira rotação.
+
+## Companion
+
+Causa: só havia adaptação UID/servidor Qt. Faltavam manifestos macOS, executável do host, configuração de desenvolvimento, transporte cliente QLocalSocket e verificação de identidade fonte. O host original exigia .exe, SID/pipes Win32 e winreg.
+
+Implementados companion/macos.py e macos_transport.py; dispatch macOS no host original; UID/namespace baseado no caminho canônico real de dados; identidade verificada por entrypoint e interpretador fonte (ou executável real em modo bundle); framing/protocolo/ID mngcnjnknimoicjclmkmmkphgekjpepb e host com.horizonte.downloader preservados. stdio do navegador não é herdado pela GUI. O host é um launcher restrito para a venv ARM64, com origem autorizada validada pelo host original; nenhum serviço de rede foi aberto.
+
+Manifestos por usuário em BraveSoftware/Brave-Browser/NativeMessagingHosts e Google/Chrome/NativeMessagingHosts, sob ~/Library/Application Support. Executável/configuração em ~/Library/Application Support/Horizonte Downloader/companion. O instalador preserva registros anteriores, rejeita outros proprietários/symlinks e oferece preparação pelo assistente existente. Edge não está instalado e sua pasta estava indisponível; a seleção foi limitada a navegadores existentes. Compatibilidade de esquema preparada para Chrome/Edge, mas apenas Brave foi exercitado. Modo .app/--native-host foi encaminhado nos entrypoints, porém empacotamento .app continua não testado.
+
+Testes: frames reais ping→APP_CLOSED; open→OPENED/connected; ping→CONNECTED. Popup verdadeiro do Brave exibiu Conectado. Link de mídia sintética servido em 127.0.0.1 foi enviado no popup, baixado e mostrou Concluído no card real. Depois de encerrar a instância ociosa pelo menu macOS, o host voltou a observar APP_CLOSED, abriu a revisão nova e reconectou (logs/RC6_R2_RECONNECTION.json). Não é uma indicação baseada apenas em existência de processo. Registro e conexão no Chrome/Edge e cold start de .app futuro permanecem não testados.
+
+## Transcrição simples
+
+Mesmos faster-whisper 1.2.1/CTranslate2 4.8.3, PyAV 17.1.0 e Whisper Turbo da RC6. Instalados wheels ARM64 na .venv. Peso Turbo restaurado pela revisão 0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf; model.bin SHA-256 e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da conferido. Metadados/tokenizer existentes reutilizados. Não foi trocado para MLX/Metal.
+
+Teste real na interface com fala sintética própria em português: arquivo local de 12,64 s em 4,27 s; link HLS local de 13,98 s em 4,66 s, ambos com 3 segmentos e texto correspondente à referência sintética, TXT/SRT, timestamps válidos, cancelamento real e 209/233 heartbeats de interface. Resultado: logs/rc6-r2-asr-02/results.json. Não equivale a benchmark de áudio natural, arquivos longos ou todos os sites. O primeiro harness esperava a lista UI de caminhos de exportação, mas a RC6 a troca pelo projeto de revisão; corrigiu-se o harness para examinar os eventos reais do worker, sem alterar o motor para aprovar o teste.
+
+## Transcrição avançada
+
+Ambiente separado data/diarization-095/env/bin/python: mesmas versões RC6 WhisperX 3.8.6, pyannote.audio 4.0.7, torch/torchaudio 2.8.0, torchvision 0.23.0, torchcodec 0.7.0, transformers 4.57.6. Constraints Windows preservados em arquivo separado, removendo somente o sufixo CUDA dos wheels torch. Snapshots de dependências em requirements-macos*.lock.txt. Não foram instalados pacotes globalmente.
+
+TorchCodec 0.7 não carrega as bibliotecas FFmpeg 9; foi demonstrada a ausência de libavutil.59. FFmpeg 7.1.5_3 instalado como biblioteca separada, sem linkar/substituir FFmpeg 9 dos downloads. DYLD_FALLBACK_LIBRARY_PATH é definido apenas no processo avançado, que o transmite aos subprocessos. Avisos de classes AVFoundation duplicadas de versões FFmpeg apareceram nos imports; a execução avançada completa passou, mas esse aviso permanece uma limitação do conjunto de dependências original e exige acompanhamento em testes prolongados.
+
+Corrigidos caminhos Scripts/python.exe→bin/python e preservação lexical do executável de venv: resolver o symlink até o Python Homebrew faria perder o ambiente virtual. Runtime exige pesos de diarização apenas quando locutores estão selecionados; timecodes isolados continuam disponíveis sem remover nenhuma função.
+
+O primeiro ZIP diarization-095 continha models/ vazio e arquivos de autenticação; estes não foram extraídos/usados. O models.zip seguinte trouxe os 15 arquivos esperados de alinhamento e Community-1 com SHA-256 iguais ao inventário original. Apenas a lista verificada foi restaurada; caches/credenciais foram ignorados. Nenhuma autenticação/tokens antigos foram lidos. O download público do alinhador interrompido foi rejeitado e seu parcial removido somente após instalar o arquivo completo conferido do ZIP. O ZIP do usuário não foi alterado.
+
+Teste integrado pela interface, com a fixture sintética RC6 two.wav e CPU: 39,71 s, 9 segmentos, 77 palavras alinhadas, 2 clusters de locutor, 1580 heartbeats, TXT/SRT/JSON e projeto persistente. Logs/rc6-r2-advanced/results.json e captura RC6-avancado-macOS.png. Clusters são rótulos locais, não identidades humanas verificadas. Não se declarou qualidade universal de diarização ou equivalência em podcasts longos. Metal/MLX não foram adotados nem benchmarkados; prioridade foi restaurar os motores RC6.
+
+## Revisão de áudio
+
+Backend app/review_audio_macos.py usa QAudioSink/CoreAudio com leitura PCM limitada a 64 KiB por chamada e buffer aproximado de 100 ms. Relógio é QAudioSink.processedUSecs, não um timer fictício. Implementação waveOut continua disponível no Windows. QtMultimedia da mesma versão 6.12 foi adicionado; corrigida a diferença entre enums QAudio e QtAudio observada na versão instalada.
+
+Testes reais: pausa manteve posição em 748 ms; seek com término em 1800 ms; caminho Unicode; contexto +2 s; player/atempo original em 1× (4,09 s para 4 s), 1,5× (2,717 s para 2,667 s) e 2× (2,007 s para 2 s). Posições após 300 ms acompanharam 309/448/601 ms do tempo original. Relatório logs/rc6-r2-audio/results.json. Sem alteração de layout, waveform, semântica de offsets ou controle de velocidade.
+
+## Regressão e limites
+
+Após as correções, repetidos os quatro formatos MP4/MKV/MP3/M4A por workers/QProcess verdadeiros e fontes HTTP/HLS próprias, decodificação FFmpeg, histórico/configurações na reabertura, pausa pendente, cancelamento de transferência, URL inválida e erro HTTP 404: logs/rc6-r2-regression/results.json (ok=true). Testes originais test_planning.py: 10/10; test_companion_protocol.py: 6/6. pip check dos dois ambientes passou. As falhas históricas do test_download_0911 documentadas anteriormente não foram apagadas nem declaradas aprovadas.
+
+Ainda pendentes: testes prolongados/arquivos longos, sleep/wake/troca de dispositivo de áudio, cancelamento durante todos os kernels/conversões, Chrome/Edge reais e aplicação empacotada. Não foi criado .app/.dmg, assinatura ou distribuição. Não se promete aceleração GPU Apple ou acesso universal aos provedores.

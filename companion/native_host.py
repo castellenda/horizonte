@@ -29,6 +29,9 @@ def verified_exchange(request,application,probe_timeout=1500):
     return {key:value for key,value in result.items() if key not in ('application','main_application','visible')}
 
 def dispatch(request):
+    if sys.platform == 'darwin':
+        from .macos import dispatch as macos_dispatch
+        return macos_dispatch(request)
     base=Path(sys.executable).parent if getattr(sys,'frozen',False) else Path(__file__).resolve().parent
     config=json.loads((base/'host_config.json').read_text(encoding='utf-8'))
     if set(config)-{'application','qa','qa_host'} or 'application' not in config or ('qa' in config and type(config['qa']) is not bool):raise ValueError('HOST_CONFIG')
@@ -57,6 +60,12 @@ def dispatch(request):
 def main():
     if len(sys.argv)==2 and sys.argv[1] in ('--register','--repair','--unregister','--check-registration'):
         try:
+            if sys.platform == 'darwin':
+                from .macos import install
+                if sys.argv[1] not in ('--register', '--repair'):
+                    raise ValueError('Use the macOS registration plan for inspection/removal')
+                print(json.dumps(install(), ensure_ascii=True))
+                return 0
             from .install import register,inspect
             result=inspect() if sys.argv[1]=='--check-registration' else register(remove=sys.argv[1]=='--unregister',repair_stale=sys.argv[1]=='--repair')
             print(json.dumps(result,ensure_ascii=True));return 0

@@ -6,7 +6,7 @@ import sys
 import time
 import uuid
 from pathlib import Path
-from PySide6.QtCore import QProcess,QTimer,QUrl,Qt,Signal
+from PySide6.QtCore import QProcess,QTimer,QUrl,Qt,Signal,QProcessEnvironment
 from PySide6.QtGui import QDesktopServices,QCursor
 from PySide6.QtWidgets import (QApplication,QComboBox,QFileDialog,QFrame,QHBoxLayout,QLabel,
     QLineEdit,QPlainTextEdit,QProgressBar,QPushButton,QScrollArea,QVBoxLayout,QWidget,QBoxLayout)
@@ -160,10 +160,10 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 if source=='local':job['file']=self.local_path
                 if action=='transcribe' and (self.identify_speakers.isChecked() or self.include_timecodes.isChecked()):
                     from .advanced_runtime import configuration
-                    job.update(advanced=True,advanced_options=self.advanced_settings(),advanced_runtime=configuration(),data_directory=str(data_dir()))
+                    job.update(advanced=True,advanced_options=self.advanced_settings(),advanced_runtime=configuration(require_diarization=self.identify_speakers.isChecked()),data_directory=str(data_dir()))
             elif job.get('advanced') and not external:
                 from .advanced_runtime import configuration
-                job['advanced_runtime']=configuration();job['data_directory']=str(data_dir())
+                job['advanced_runtime']=configuration(require_diarization=job['advanced_options']['speakers']);job['data_directory']=str(data_dir())
                 self.identify_speakers.setChecked(job['advanced_options']['speakers']);self.include_timecodes.setChecked(job['advanced_options']['timecodes'])
                 options=job['advanced_options'];self.expected_speakers.setValue(options.get('speakers_expected',0))
                 self.range_enabled.setChecked(bool(options.get('start') or options.get('end') is not None))
@@ -187,6 +187,10 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         if job.get('advanced'):
             runtime=job['advanced_runtime']
             self.process.setWorkingDirectory(runtime['workspace'])
+            if sys.platform == 'darwin':
+                environment = QProcessEnvironment.systemEnvironment()
+                environment.insert('DYLD_FALLBACK_LIBRARY_PATH', runtime['ffmpeg_lib'])
+                self.process.setProcessEnvironment(environment)
             self.process.start(runtime['python'],['-m','app.advanced_engine',str(self.job_path)])
         else:
             args=['--transcribe-worker',str(self.job_path)]

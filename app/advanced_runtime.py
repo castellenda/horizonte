@@ -5,7 +5,7 @@ from pathlib import Path
 from .paths import root
 
 
-def configuration():
+def configuration(require_diarization=True):
     install=root().resolve()
     configured={}
     if getattr(sys,'frozen',False):
@@ -17,16 +17,25 @@ def configuration():
         workspace=(install/location).resolve()
     else:workspace=install
     base=workspace/'data/diarization-095'
-    def path(key,default):return str((workspace/configured.get(key,default)).resolve())
+    def path(key,default):
+        candidate = workspace/configured.get(key,default)
+        # Resolving a venv's Python symlink would silently bypass that venv.
+        return str(candidate.absolute() if key in ('python','asr_python') else candidate.resolve())
     standalone='runtime_root' in configured
     settings=dict(workspace=str(workspace),
         python=path('python','advanced-python/python.exe' if standalone else 'data/diarization-095/env/Scripts/python.exe'),
         asr_python=path('asr_python','asr-python/python.exe' if standalone else '.venv/Scripts/python.exe'),
         alignment_model=path('alignment_model','data/diarization-095/models/alignment'),
         diarization_model=path('diarization_model','data/diarization-095/models/community-1'))
+    if sys.platform == 'darwin':
+        settings['python'] = path('python', 'data/diarization-095/env/bin/python')
+        settings['asr_python'] = path('asr_python', '.venv/bin/python')
+        settings['ffmpeg_lib'] = '/opt/homebrew/opt/ffmpeg@7/lib'
     required=[Path(settings['python']),Path(settings['asr_python']),(workspace/'app/advanced_engine.py' if (workspace/'app/advanced_engine.py').is_file() else workspace/'app/advanced_engine.pyc'),
         workspace/'models/whisper-turbo/model.bin',Path(settings['alignment_model'])/'pytorch_model.bin',
-        Path(settings['alignment_model'])/'config.json',Path(settings['diarization_model'])/'config.yaml',
+        Path(settings['alignment_model'])/'config.json']
+    if require_diarization:
+        required += [Path(settings['diarization_model'])/'config.yaml',
         Path(settings['diarization_model'])/'segmentation/pytorch_model.bin',
         Path(settings['diarization_model'])/'embedding/pytorch_model.bin',Path(settings['diarization_model'])/'plda/plda.npz']
     missing=[str(p) for p in required if not p.is_file()]

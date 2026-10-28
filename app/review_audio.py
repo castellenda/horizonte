@@ -76,3 +76,8 @@ class WaveDevice:
     def close(self):
         try:self._reset()
         finally:self.opened=False
+
+
+import sys
+if sys.platform == "darwin":
+    from .review_audio_macos import WaveDevice

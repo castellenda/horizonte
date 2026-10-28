@@ -33,10 +33,17 @@ def user_sid():
 
 def pipe_name():
     # An optional test namespace follows the application's isolated data folder.
-    scope=user_sid()+'|'+os.environ.get('DOWNLOADER_DATA','Horizonte Downloader 0.9')
+    if sys.platform == 'darwin':
+        from app.paths import data_dir
+        scope = user_sid() + '|' + str(data_dir().resolve())
+    else:
+        scope=user_sid()+'|'+os.environ.get('DOWNLOADER_DATA','Horizonte Downloader 0.9')
     return 'HorizonteCompanion-v1-'+hashlib.sha256(scope.encode()).hexdigest()[:32]
 
 def exchange(message,timeout=5000):
+    if sys.platform == 'darwin':
+        from .macos_transport import exchange as local_exchange
+        return local_exchange(message, timeout)
     kernel=ctypes.WinDLL('kernel32',use_last_error=True)
     kernel.CreateFileW.argtypes=[w.LPCWSTR,w.DWORD,w.DWORD,ctypes.c_void_p,w.DWORD,w.DWORD,w.HANDLE]
     kernel.CreateFileW.restype=w.HANDLE

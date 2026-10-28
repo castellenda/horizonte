@@ -190,3 +190,8 @@ Base v1.0.0-rc4 preservada. Nova 1.0.0 RC5 / numerica 1.0.0.5 em V1.0-Distribuic
 ## RC6 — resolução do Companion, 27/10/2026
 
 Candidata 1.0.0.6 sobre v1.0.0-rc5. Resolução Melhor/2160/1440/1080/720/480/360 na mesma linha do formato; altura máxima segue o seletor existente do motor, nula para áudio. RC5 e host ativo preservados. Ver RELEASE-1.0.0-RC6.md e checkpoints/v1.0.0-rc6/validation.json para cobertura real, caminhos e pendências. Não substituir somente a extensão RC5: aplicativo, host e Companion RC6 devem trabalhar juntos. Não oficializar ou publicar.
+
+
+# macOS RC6 — política vigente autorizada em 27/10/2026
+
+Esta cópia é a portabilidade macOS da RC6, branch macos/rc6-port; as referências Windows acima são históricas. Antes de cada próxima alteração de código, inspecionar alterações locais e executar tools/backup_macos.py create; não editar antes de PASS da restauração. Depois de regressão e novo checkpoint local, aplicar finalize somente com relatório de validação do commit atual. Manter uma versão ativa e um rotativo anterior conforme docs/BACKUP_POLICY.md. Backup original RC6/Downloads/dados pessoais nunca são alvo de rotação. Não remover artefatos desconhecidos. O usuário autorizou correções seguras, dependências necessárias e essa rotação; não pedir confirmação repetida para esses passos. Não publicar remotos nem alterar IDs/protocolo/visual por preferência.

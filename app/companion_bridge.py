@@ -73,6 +73,10 @@ class CompanionServer(QObject):
         common=dict(connected=True,pending=pending,app_version='1.0.0-rc6',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
+        if sys.platform == 'darwin' and not getattr(sys, 'frozen', False):
+            entry = Path(sys.argv[0]).resolve()
+            if entry == (root()/'main.py').resolve():
+                common['source_entry'] = str(entry)
         if command=='ping':
             self.connections+=1
             if hasattr(window,'companion_assistant'):window.companion_assistant.confirm_connection()
