@@ -1,0 +1,26 @@
+Horizon Downloader macOS v1.0
+
+Requisitos: Mac Apple Silicon (ARM64), macOS 27.0.1 ou posterior.
+Validado fisicamente em MacBook Pro M5 Pro com 24 GB e macOS 27.2. Macs M1–M4 e máquinas com 8 GB ainda não foram testados. A transcrição avançada exige memória adicional; não há redução automática do modelo.
+
+Instalação
+1. Abra o DMG e arraste Horizon Downloader para Applications (Aplicativos).
+2. Abra o aplicativo pela pasta Aplicativos. Não execute de dentro do DMG.
+3. Escolha a pasta de destino. Python, Homebrew, FFmpeg e modelos já estão incluídos.
+4. Para o navegador, siga COMPANION.txt.
+
+O ZIP é uma alternativa: extraia pelo Utilitário de Arquivo do macOS e mova Horizon Downloader.app para Aplicativos.
+
+Este aplicativo tem assinatura ad hoc, sem Developer ID e sem notarização. Ao baixar pelo Google Drive, o Gatekeeper pode bloquear a abertura. Se você confia na origem, tente abrir e consulte Ajustes do Sistema > Privacidade e Segurança > Abrir Mesmo Assim, quando oferecido pelo macOS. Não desative proteções do sistema. Instruções oficiais: https://support.apple.com/pt-br/102445
+
+Os testes locais não reproduzem um Mac limpo nem uma transferência com quarentena pelo Google Drive. Restrições adicionais de segurança ou da organização do destinatário podem impedir a autorização manual.
+
+Downloads e transcrição por URL precisam de internet e dependem das regras e disponibilidade da plataforma. Transcrição de arquivos locais com MLX, CPU, diarização e alinhamento foi testada sem internet. Modelos e licenças incluídos.
+
+Dados e preferências: ~/Library/Application Support/Horizonte Downloader/
+Diagnóstico de inicialização: ~/Library/Logs/Horizonte Downloader/application.log
+Os arquivos pessoais ficam nas pastas escolhidas no aplicativo, fora do bundle.
+
+Fechar a janela mantém o aplicativo em segundo plano. Use Sair completamente no ícone da barra de menus para encerrá-lo. Para abrir novamente, use o ícone do aplicativo ou o Companion.
+
+Conserve SHA256SUMS.txt para conferir os pacotes. Consulte TEST_REPORT.md e DEPENDENCIES.md para cobertura e limitações.

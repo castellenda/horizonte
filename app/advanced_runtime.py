@@ -30,7 +30,7 @@ def configuration(require_diarization=True):
     if sys.platform == 'darwin':
         settings['python'] = path('python', 'data/diarization-095/env/bin/python')
         settings['asr_python'] = path('asr_python', '.venv/bin/python')
-        settings['ffmpeg_lib'] = '/opt/homebrew/opt/ffmpeg@7/lib'
+        settings['ffmpeg_lib'] = str(install/'lib/ffmpeg7') if getattr(sys,'frozen',False) else '/opt/homebrew/opt/ffmpeg@7/lib'
     required=[Path(settings['python']),Path(settings['asr_python']),(workspace/'app/advanced_engine.py' if (workspace/'app/advanced_engine.py').is_file() else workspace/'app/advanced_engine.pyc'),
         workspace/'models/whisper-turbo/model.bin',Path(settings['alignment_model'])/'pytorch_model.bin',
         Path(settings['alignment_model'])/'config.json']

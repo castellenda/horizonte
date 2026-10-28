@@ -7,7 +7,7 @@ import sys
 from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QApplication,QDialog,QVBoxLayout,QLabel,QComboBox,QPushButton,QHBoxLayout
-from .paths import root,known_folder
+from .paths import root,known_folder,data_dir
 from .i18n import locale
 
 STRINGS={
@@ -16,7 +16,7 @@ STRINGS={
 'es':['Preparar extensión del navegador','1. Abre la página de extensiones.\n2. Activa el Modo de desarrollador.\n3. Elige Cargar descomprimida y selecciona la carpeta.\n4. Fija Horizonte desde el menú de extensiones.','Abrir página de extensiones','Abrir carpeta','Copiar ruta','Comprobar conexión','Esperando la extensión. Abre su popup en el navegador.','Comunicación recibida de la extensión en esta sesión.','Carpeta copiada.','No se pudo preparar el host.','Host preparado. Aún debes activar la extensión en el navegador.'],
 'de':['Browser-Erweiterung vorbereiten','1. Öffne die Erweiterungsseite.\n2. Aktiviere den Entwicklermodus.\n3. Wähle Entpackte Erweiterung laden und den Ordner unten.\n4. Hefte Horizonte im Erweiterungsmenü an.','Erweiterungsseite öffnen','Ordner öffnen','Pfad kopieren','Verbindung prüfen','Warte auf die Erweiterung. Öffne ihr Popup im Browser.','Kommunikation von der Erweiterung in dieser Sitzung empfangen.','Ordner kopiert.','Host-Einrichtung fehlgeschlagen.','Host vorbereitet. Die Erweiterung muss noch im Browser aktiviert werden.']}
 
-def extension_directory():return root()/'companion/extension'
+def extension_directory():return data_dir()/'companion/extension' if sys.platform=='darwin' and getattr(sys,'frozen',False) else root()/'companion/extension'
 
 def browsers():
     if sys.platform == 'darwin':

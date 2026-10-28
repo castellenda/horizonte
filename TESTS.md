@@ -245,3 +245,8 @@ MLX Turbo FP16 integrado ao ASR simples em runtime separado; CPU/Windows CUDA e 
 ## macOS RC6 r4 — 28/10/2026
 
 Captura real Brave corrigida; página, rascunho manual e histórico separados. Companion macOS solicita Automático. Popup/host/download/transcrição MLX reais, reinício Brave, avançado CPU e 31 testes passaram. Falha preexistente de comparação de caminhos temporários reproduzida na r3 e reteste canônico aprovado. Ver docs/COMPANION_TABS_MACOS_R4.md e logs/RC6_R4_FINAL_VALIDATION.json. Sem mudanças em motores, pesos, permissões, identidade ou protocolo.
+
+
+## Horizon Downloader macOS v1.0 — 28/10/2026
+
+Bundle independente ARM64, runtime CPython e motores separados incluídos, FFmpeg avançado LGPL conforme escolha explícita do proprietário. Correções de SDL3, OpenSSL, spawn e reabertura Finder/Dock. Instalação /Applications e Companion real Brave validados; mínimo macOS27.0.1, M5 Pro/24GB testado. Guias, receita, evidências e limites em docs/MACOS_V1_BUILD.md e docs/distribution-v1.0. Entrega em releases/Horizon-Downloader-macOS-v1.0; tag somente após verificação dos pacotes. Original RC6 e rotativo r4 preservados.

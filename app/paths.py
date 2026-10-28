@@ -6,6 +6,7 @@ from pathlib import Path
 
 
 def root():
+    if sys.platform=='darwin' and getattr(sys,'frozen',False):return Path(sys._MEIPASS)
     return Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent
 
 

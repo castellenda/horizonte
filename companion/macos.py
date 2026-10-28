@@ -1,5 +1,5 @@
 """macOS source/bundle Native Messaging setup; no registry or network service."""
-import datetime, json, os, shlex, subprocess, sys, time, uuid
+import datetime, json, os, shlex, subprocess, sys, time, uuid, shutil
 from pathlib import Path
 from .identity import EXTENSION_ID
 from .protocol import HOST_NAME, response
@@ -75,9 +75,19 @@ def install(source_root=None, state=None, browser_root=None):
                     python=str(source/'.venv/bin/python') if not frozen else str(Path(sys.executable)))
     if not Path(settings['application']).is_file() or not Path(settings['python']).is_file():
         raise ValueError('APP_NOT_INSTALLED')
+    if frozen:
+        # A stable, user-owned extension location survives moving the .app.
+        extension=base/'extension';bundled=source/'companion/extension'
+        if extension.exists():
+            old=json.loads((extension/'manifest.json').read_text())
+            expected=json.loads((bundled/'manifest.json').read_text())
+            if old.get('key')!=expected.get('key'):raise ValueError('EXTENSION_DIRECTORY_IN_USE')
+            saved=base/'registration-backups';saved.mkdir(exist_ok=True)
+            shutil.copytree(extension,saved/('extension-'+uuid.uuid4().hex))
+        shutil.copytree(bundled,extension,dirs_exist_ok=True)
     q = shlex.quote
     if frozen:
-        command = 'exec '+q(sys.executable)+' --native-host "$@"'
+        command = 'exec '+q(str(Path(sys.executable).parent/'Horizon-NativeHost'))+' "$@"'
     else:
         command = 'cd '+q(str(source))+'\nexec '+q(settings['python'])+' -m companion.native_host "$@"'
     launcher = '#!/bin/sh\nunset PYTHONHOME PYTHONPATH\nexport HORIZONTE_HOST_CONFIG='+q(str(config))+'\n'+command+'\n'

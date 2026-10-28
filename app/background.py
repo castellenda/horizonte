@@ -1,6 +1,7 @@
 """One tray/lifecycle controller around the existing window and queue workers."""
 import time
-from PySide6.QtCore import QObject,QTimer,QProcess
+import sys
+from PySide6.QtCore import QObject,QTimer,QProcess,Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication,QSystemTrayIcon,QMenu,QMessageBox
 from .paths import app_icon
@@ -17,6 +18,14 @@ class BackgroundController(QObject):
         self.timer=QTimer(self);self.timer.setInterval(80);self.timer.timeout.connect(self.await_workers)
         self.app.aboutToQuit.connect(self.dispose)
         self.populate_menu();self.tray.show()
+        if sys.platform=='darwin':
+            # Cocoa delivers Finder/Dock reopen through this signal, including
+            # repeated activation while the last window is hidden.
+            self.app.applicationStateChanged.connect(self.application_state_changed)
+
+    def application_state_changed(self,state):
+        if state==Qt.ApplicationState.ApplicationActive and not self.exiting and not self.window.isVisible():
+            self.restore()
 
     def populate_menu(self):
         self.menu.clear();self.menu.addAction(tr('Abrir Horizonte'),self.restore)

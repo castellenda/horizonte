@@ -31,7 +31,8 @@ def extraction_options():
     if sys.platform == 'darwin':
         candidates = [Path(getattr(sys, '_MEIPASS', root())) / 'bin' / 'node',
                       Path('/opt/homebrew/opt/node@24/bin/node')]
-        available = shutil.which('node')
+        if getattr(sys,'frozen',False): candidates=candidates[:1]
+        available = None if getattr(sys,'frozen',False) else shutil.which('node')
         if available: candidates.append(Path(available))
         node = next((path for path in candidates if path.is_file()), node)
     if node.is_file(): options['js_runtimes'] = {'node': {'path': str(node)}}

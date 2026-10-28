@@ -3,6 +3,11 @@ import json,os,re,sys
 from pathlib import Path
 
 def configure_environment(directory=None):
+    if sys.platform=='darwin' and getattr(sys,'frozen',False):
+        from .paths import root,data_dir
+        base=root();data_dir()
+        os.environ.update(PATH=str(base/'bin')+':/usr/bin:/bin:/usr/sbin:/sbin',PYTHONNOUSERSITE='1',PYTHONDONTWRITEBYTECODE='1')
+        return
     if directory is None:
         if not getattr(sys,'frozen',False):return
         directory=Path(sys.executable).parent

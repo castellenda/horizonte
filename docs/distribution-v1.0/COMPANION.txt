@@ -1,0 +1,18 @@
+Companion — Brave (preferencial)
+
+1. Mova Horizon Downloader.app para Aplicativos e abra-o.
+2. No Horizon, vá a Configurações > Instalar Companion.
+3. O assistente prepara o host e copia a extensão para uma pasta permanente do usuário.
+4. Abra brave://extensions, habilite Modo do desenvolvedor e clique Carregar sem compactação.
+5. Escolha a pasta mostrada no assistente: ~/Library/Application Support/Horizonte Downloader/companion/extension
+6. Fixe o Companion na barra, abra uma página de vídeo e confira a página atual e o status Conectado.
+
+A extensão mantém o ID mngcnjnknimoicjclmkmmkphgekjpepb. Não use cópias antigas localizadas no código-fonte. Se a extensão com esse ID já existir, recarregue/substitua a origem pela pasta preparada, sem instalar uma segunda identidade.
+
+Nenhuma senha, token ou edição de JSON é necessária. A ativação da extensão depende de uma ação explícita do usuário no navegador; o aplicativo não a instala silenciosamente.
+
+Se mover o aplicativo, abra-o no novo local e repita Configurações > Instalar Companion para reparar o vínculo. Esse procedimento preserva os registros próprios anteriores e não sobrescreve hosts de terceiros.
+
+No modo automático, transcrição simples prioriza GPU Apple (MLX), com CPU como alternativa. Diarização/alinhamento avançados continuam em CPU. O status Conectado confirma comunicação; a conclusão e os arquivos de saída confirmam que a tarefa terminou.
+
+Brave foi validado de ponta a ponta. Caminhos por usuário para Chrome e Edge são preparados pelo mesmo assistente, mas esses navegadores não foram testados fisicamente nesta entrega.
