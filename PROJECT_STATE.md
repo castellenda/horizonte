@@ -317,3 +317,12 @@ Captura real Brave corrigida; página, rascunho manual e histórico separados. C
 ## Horizon Downloader macOS v1.0 — 28/10/2026
 
 Bundle independente ARM64, runtime CPython e motores separados incluídos, FFmpeg avançado LGPL conforme escolha explícita do proprietário. Correções de SDL3, OpenSSL, spawn e reabertura Finder/Dock. Instalação /Applications e Companion real Brave validados; mínimo macOS27.0.1, M5 Pro/24GB testado. Guias, receita, evidências e limites em docs/MACOS_V1_BUILD.md e docs/distribution-v1.0. Entrega em releases/Horizon-Downloader-macOS-v1.0; tag somente após verificação dos pacotes. Original RC6 e rotativo r4 preservados.
+
+
+## Organização do ambiente macOS — 31/10/2026
+
+Produto instalado continua v1.0.0/macOS-v1.0.0, sem mudanças no downloader, interface, motores, pesos ou identidade. Quatro cópias idênticas removidas após aprovação explícita: 29,57 GB somados nas pastas, 7,44 GB de aumento de espaço disponível medido imediatamente (APFS compartilhado). DMG/ZIP, instalação, recursos e backups preservados. Checkpoint leve de fonte/Git restaurado antes das mudanças, sem duplicar dependências.
+
+Gerenciador em tools/macos/manage_environment.py com diagnosticar, preparar-atualizacao e aprovar-atualizacao; promoção por padrão é apenas plano, execução depende de autorização explícita/token e testes vinculados ao bundle/commit. Uma candidata, recursos compatíveis compartilhados, clone APFS independente e rollback preservado; sem exclusão permanente automática. Receitas eliminam cópias expandidas persistentes de distribuição/staging/validação. Legacy backup create/finalize desativados conforme nova política.
+
+Validação real da instalação: inicialização, download próprio MP4, CPU, MLX, host Companion e dados preservados; logs/ENVIRONMENT_RUNTIME_VALIDATION_20261031.json. Recuperação: DMG montado, ZIP lido em fluxo, arquivos/modos/links e diagnóstico da recuperação aprovados; logs/ENVIRONMENT_RECOVERY_VALIDATION_20261031.json. Fluxo de promoção/rollback ensaiado em aplicações fictícias, não promovido na instalação real. Código próprio compilado em diretório temporário e comparado ao bundle; não foi gerado um novo aplicativo completo nem repetida uma compilação nativa integral. Detalhes em docs/MACOS_ENVIRONMENT_POLICY.md, paridade em docs/MACOS_WINDOWS_PARITY.md.

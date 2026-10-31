@@ -3,9 +3,12 @@ from pathlib import Path
 import os,sys,shutil,subprocess,json,plistlib,py_compile,hashlib,stat,re,time
 from functools import lru_cache
 SOURCE=Path(__file__).resolve().parents[2]
-ROOT=SOURCE.parents[1]
+ROOT=Path(os.environ.get('HORIZONTE_PROJECT_ROOT',str(SOURCE.parents[1]))).resolve()
 HERE=Path(__file__).resolve().parent
-APP=ROOT/'builds'/os.environ.get('HORIZONTE_BUILD_CANDIDATE','Horizon-v1.0-candidate-003')/'Horizon Downloader.app'
+APP=Path(os.environ.get('HORIZONTE_APP_BUNDLE',str(ROOT/'builds'/os.environ.get('HORIZONTE_BUILD_CANDIDATE','Horizon-managed-build')/'Horizon Downloader.app')))
+if not any(APP.resolve().is_relative_to((ROOT/p).resolve()) for p in ['builds','candidates']):raise ValueError('Build output must remain inside project builds/candidates')
+sys.path.insert(0,str(HERE))
+from manage_environment import clone_file
 C=APP/'Contents';RES=C/'Resources';PAYLOAD=RES/'app';RUNTIME=RES/'runtime';FW=C/'Frameworks'
 LGPL7=ROOT/'builds/ffmpeg7-lgpl/install/lib'
 ORIGINAL=Path('/opt/homebrew/opt/python@3.12/Frameworks/Python.framework').resolve()
@@ -19,8 +22,8 @@ def is_macho(p):
 def copy(source,target):
  source=Path(source);target=Path(target);target.parent.mkdir(parents=True,exist_ok=True)
 
- if target.exists():target.chmod(target.stat().st_mode|0o200)
- shutil.copy2(source,target);target.chmod(target.stat().st_mode|0o200);MAP.setdefault(str(source.resolve()),target)
+ if target.exists() or target.is_symlink():target.unlink()  # generated candidate output only
+ clone_file(source,target);target.chmod(target.stat().st_mode|0o200);MAP.setdefault(str(source.resolve()),target)
  if is_macho(target):MACHOS[target]=source.resolve()
  return target
 def tree(src,dest,ignore=None):

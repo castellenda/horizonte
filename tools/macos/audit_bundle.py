@@ -1,6 +1,6 @@
 from pathlib import Path
 import subprocess,json,re,hashlib,plistlib,time
-R=Path(__file__).resolve().parents[4];A=R/'builds/Horizon-v1.0-candidate-004/Horizon Downloader.app';report={'ok':False,'app':str(A),'native':[],'errors':[],'symlinks':0};deps={};magic={b'\xcf\xfa\xed\xfe',b'\xfe\xed\xfa\xcf',b'\xca\xfe\xba\xbe',b'\xbe\xba\xfe\xca',b'\xca\xfe\xba\xbf'}
+R=Path(__file__).resolve().parents[4];A=Path(__import__('os').environ.get('HORIZONTE_APP_BUNDLE','/Applications/Horizon Downloader.app'));report={'ok':False,'app':str(A),'native':[],'errors':[],'symlinks':0};deps={};magic={b'\xcf\xfa\xed\xfe',b'\xfe\xed\xfa\xcf',b'\xca\xfe\xba\xbe',b'\xbe\xba\xfe\xca',b'\xca\xfe\xba\xbf'}
 for p in A.rglob('*'):
  if p.is_symlink():
   report['symlinks']+=1
@@ -36,4 +36,4 @@ while todo:
 gpl9='Contents/Frameworks/vendor/9aa1aa8f3f/libavutil.61.1.102.dylib';report['gpl_cli_avutil_loaded_in_python_or_qt']=gpl9 in visited
 if gpl9 in visited:report['errors'].append('GPL FFmpeg linked into Python/Qt')
 report['max_min_os']=max((v for n in report['native'] for v in n['min_os']),key=lambda s:tuple(map(int,s.split('.'))));report['min_info']=plistlib.loads((A/'Contents/Info.plist').read_bytes())['LSMinimumSystemVersion'];report['native_count']=len(report['native']);report['signature']=subprocess.run(['/usr/bin/codesign','--verify','--deep','--strict',str(A)],capture_output=True,text=True).returncode;report['ok']=not report['errors'] and report['signature']==0
-(R/'logs/MACOS_V1_FINAL_NATIVE_AUDIT.json').write_text(json.dumps(report,indent=2));print(json.dumps({k:v for k,v in report.items() if k!='native'},indent=2))
+(R/'logs/ENVIRONMENT_NATIVE_AUDIT.json').write_text(json.dumps(report,indent=2));print(json.dumps({k:v for k,v in report.items() if k!='native'},indent=2))

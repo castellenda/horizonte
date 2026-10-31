@@ -1,3 +1,9 @@
+# Política vigente — 31/10/2026
+
+O fluxo atual está em [MACOS_ENVIRONMENT_POLICY.md](MACOS_ENVIRONMENT_POLICY.md). A regra anterior de snapshot integral de venv e poda automática foi substituída por pedido explícito do proprietário. As entradas create/finalize do script legado estão desativadas. Os backups r4 e original RC6 continuam protegidos. Os textos abaixo são históricos e servem como referência de restauração; não executar suas rotinas antigas de exclusão.
+
+---
+
 # Política de backup macOS — RC6
 
 Aplicável a cada atualização desta cópia. Uma versão ativa em source/RC6-macos e um backup rotativo da revisão imediatamente anterior em backups-rotativos/. O backup original RC6 em backup/ e arquivos em Downloads nunca participam da rotação.

@@ -10,6 +10,7 @@ def git(*args):
     env=dict(os.environ,GIT_CONFIG_NOSYSTEM='1',GIT_CONFIG_GLOBAL='/dev/null')
     return subprocess.check_output(['/usr/bin/git','-c','core.hooksPath=/dev/null',*args],env=env,stderr=subprocess.STDOUT,text=True)
 def create():
+    raise RuntimeError('Legacy full-environment snapshots disabled by policy 2026-10-31; use tools/macos/manage_environment.py preparar-atualizacao')
     if ROOT.is_symlink() or SOURCE.is_symlink() or ROTATION.is_symlink():raise ValueError('Unexpected symlink')
     ROTATION.mkdir(mode=0o700,exist_ok=True)
     head=git('-C',str(SOURCE),'rev-parse','HEAD').strip()
@@ -78,6 +79,7 @@ def create():
         (folder/'FAILED.txt').write_text('Snapshot/restoration validation failed; no rotation performed.\n')
         raise
 def finalize(folder,validation):
+    raise RuntimeError('Automatic irreversible backup pruning disabled by policy 2026-10-31; originals and existing recovery backups are protected')
     folder=Path(folder).resolve();validation=Path(validation).resolve()
     if folder.parent!=ROTATION or folder.is_symlink():raise ValueError('Not an owned rotation directory')
     info=json.loads((folder/'BACKUP.json').read_text())
