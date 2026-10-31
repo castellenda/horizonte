@@ -61,7 +61,7 @@ class HistoryPage(QWidget):
     def make_row(self, record):
         row=QFrame(); row.setObjectName('historyRow')
         box=QHBoxLayout(row); box.setContentsMargins(16,14,16,14); box.setSpacing(16)
-        image=ThumbnailBox(96,64); image.set_image(self.window.thumbnails.cached(record.get('thumbnail_url')))
+        image=ThumbnailBox(96,64); image.set_image(self.window.thumbnails.cached(record.get('thumbnail_url')));self.window.thumbnails.load(record.get('thumbnail_url'),image.set_image)
         box.addWidget(image)
         text=QVBoxLayout(); text.setSpacing(5)
         title=ElideLabel(record['title']); title.setProperty('i18n_verbatim',True); title.setObjectName('title'); title.setToolTip(record['title']); title.setMinimumHeight(26)

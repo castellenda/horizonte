@@ -27,6 +27,14 @@ class ManagementSafety(unittest.TestCase):
                         recovery=dict(owner='legacy-protected-r4',path=str(self.root/'backups-rotativos/protected')))
         m.atomic(self.root/'management/state.json',self.state)
 
+    def test_source_only_successor_preserves_validated_parent(self):
+        parent,app=self.ready();before=m.identity(app)
+        result=self.manager.prepare_revision('revision-r2','test-update','1.0.1')
+        new=self.manager.candidate('revision-r2')
+        self.assertFalse((new/'build').exists());self.assertFalse(result['app_copied'])
+        self.assertEqual(m.identity(app),before);self.assertEqual(m.load(parent/'candidate.json')['status'],'retained-checkpoint')
+        self.assertTrue((new/'source/.venv').is_symlink());self.assertEqual(m.load(new/'candidate.json')['base'],m.load(parent/'candidate.json')['head'])
+
     def tearDown(self):self.temp.cleanup()
 
     def ready(self):

@@ -29,8 +29,8 @@ class PartialControls(QWidget):
 
     def selection(self):
         if self.mode.currentIndex()==0:return None
-        w=self.window;c=w.catalog or {};url=w.url.text().strip()
-        if not c or w.catalog_url!=url or w.playlist:raise ValueError('Analise um vídeo individual antes de selecionar o trecho.')
+        w=self.window;c=w.catalog or {};url=w.catalog_url or ''
+        if not c or not url or w.playlist:raise ValueError('Analise um vídeo individual antes de selecionar o trecho.')
         if urlparse(url).hostname not in ('youtube.com','www.youtube.com','m.youtube.com','youtu.be'):
             raise ValueError('Esta primeira candidata aceita trechos somente do YouTube.')
         return create(url,c.get('id'),c.get('duration'),self.start.text(),self.end.text())

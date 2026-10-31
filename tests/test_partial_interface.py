@@ -24,8 +24,8 @@ class PartialInterface(unittest.TestCase):
   w=self.window;c=w.partial_controls;w.catalog_url=w.url.text();w.catalog=dict(id='owned',duration=100);c.mode.setCurrentIndex(1)
   c.start.setText('00:05');c.end.setText('00:10');a=c.selection();b=c.selection()
   self.assertEqual(a['start'],5);self.assertNotEqual(a['task_id'],b['task_id']);self.assertIn('00:00:05',c.duration.text())
-  w.catalog_url='https://www.youtube.com/watch?v=other'
-  with self.assertRaises(ValueError):c.selection()
+  w.url.setText('https://www.youtube.com/watch?v=other');w.auto_timer.stop()
+  self.assertEqual(c.selection()['source_url'],w.catalog_url)
  def test_history_repeat_restores_range_and_legacy_complete(self):
   w=self.window;c=w.partial_controls;clip=create(w.url.text(),'owned',100,'00:05','00:10')
   c.restore(dict(partial_json=json.dumps(dict(clip=clip,kind='audio',container='mp3',height=None))))
@@ -36,4 +36,4 @@ class PartialInterface(unittest.TestCase):
   with patch.dict(os.environ):
    os.environ.pop('DOWNLOADER_DATA',None)
    with patch('pathlib.Path.mkdir'):
-    self.assertIn('Horizonte Downloader Candidates/v1.0.1-r1',str(data_dir()))
+    self.assertIn('Horizonte Downloader Candidates/v1.0.1-r2',str(data_dir()))

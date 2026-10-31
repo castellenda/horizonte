@@ -24,3 +24,14 @@ Nesta atualização de organização não houve alteração no comportamento com
 | Temporários e publicação exclusivos por tarefa | Implementado; cancelamento de grupo worker/FFmpeg próprio | Grupo de processos Windows exige validação própria | Teste real de dois workers concorrentes e retomada do cancelado |
 
 A versão aprovada e instalada permanece 1.0.0. A candidata não foi promovida e não representa aprovação de paridade Windows. MLX, diarização, alinhamento e Companion não foram alterados.
+
+## macOS v1.0.1-r2 — experimental
+
+| Alteração | macOS | Windows | Validação / pendência |
+|---|---|---|---|
+| Thumbnail HTTPS, cache e consumidores | Implementado com TLS Python e cache compartilhado | Implementação Windows pendente | HTTPS real na análise/fila/histórico; testar certificados, imagem e caminhos Windows antes de portar |
+| Ficha independente da entrada e botão confirmado | Implementado no fonte r2 | Pendente | Dois cortes sem reanálise, estados por fingerprint, erros/sucesso de nova análise |
+| Linha de quatro controles, pasta e ação sob thumbnail | Implementado sem redesign geral | Pendente | Qt real com tema em três larguras; revisar métricas/telas Windows |
+| Playlists/lotes/temporários e motores | Fluxos preservados | Não modificado | Regressões, cancelamento/retomada reais; sem novo teste Windows/Whisper |
+
+Módulos compartilháveis: analyzed_card.py, thumbnails.py, controles Qt e armazenamento existente. Dependências específicas: certificados/runtime Python de cada plataforma, métricas Qt, caminhos de estado e seletor nativo. Não copiar caminhos macOS para Windows. Nenhum arquivo da instalação ou backup Windows foi modificado.

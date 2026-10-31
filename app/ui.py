@@ -88,7 +88,7 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizon Downloader macOS v1.0.1-r1 — Experimental' if sys.platform=='darwin' else 'Horizonte Downloader 1.0.0 RC6 — candidata de teste')
+        self.setWindowTitle('Horizon Downloader macOS v1.0.1-r2 — Experimental' if sys.platform=='darwin' else 'Horizonte Downloader 1.0.0 RC6 — candidata de teste')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -103,6 +103,8 @@ class Window(QMainWindow):
         self.auto_timer = QTimer(self); self.auto_timer.setSingleShot(True); self.auto_timer.setInterval(1100)
         self.auto_timer.timeout.connect(self.auto_analyze)
         self.change_kind()
+        from .analyzed_card import CardController
+        self.card_controller=CardController(self)
         self.refresh_resume()
         self.sync_operation_view()
         self.update_preview()
@@ -155,6 +157,7 @@ class Window(QMainWindow):
 
     def redownload_history(self, record):
         if self.busy():return
+        if hasattr(self,'card_controller'):self.card_controller.allow_repeat()
         self.partial_controls.restore(record)
         self._partial_repeat_record=record if record.get('partial_json') else None
         self.prepare_redownload(record['source_url'])
@@ -297,14 +300,15 @@ class Window(QMainWindow):
         self.remove_current_button.setEnabled(bool(self.current_history_id))
         self.cancel_button.setVisible(self.busy())
         self.audio_option.setEnabled(not self.busy())
+        if hasattr(self,'card_controller'):self.card_controller.refresh()
         self.settings_destination.setEnabled(not self.busy()); self.settings_folder_button.setEnabled(not self.busy())
-        self.advanced.toggle.setVisible(not bool(self.playlist))
+        self.advanced.toggle.hide()
         self.advanced.setVisible(self.advanced.toggle.isChecked() and not bool(self.playlist))
         self.operation_details.setVisible(self.operation_details.toggle.isChecked())
         self.folder_button.setVisible(bool(self.last_path or self.queue_directory))
         self.open_button.setVisible(bool(self.last_path))
         self.progress_card.hide()
-        self.enqueue_button.hide()
+        if hasattr(self,'card_controller'):self.card_controller.refresh()
         self.analysis_options.setVisible(bool(self.playlist) or self.advanced.toggle.isChecked())
         self.apply_layout_size()
         self.update_preview_size()
@@ -312,25 +316,40 @@ class Window(QMainWindow):
     def apply_layout_size(self):
         if not hasattr(self, 'other_cards_layout'): return
         compact = self.width() < 1180
-        if self.quality.count():
-            self.quality.setItemText(0, tr('Melhor disponível'))
-        mode = (self.width()<950, self.width()<1000, self.width()<1050, compact,
+        if self.quality.count():self.quality.setItemText(0, tr('Melhor' if compact else 'Melhor disponível'))
+        self.kind.setItemText(1,tr('Áudio' if compact else 'Somente áudio'))
+        if self.kind.currentData()=='audio' and self.container.count() and self.container.itemData(0)=='original':
+            self.container.setItemText(0,tr('Original' if compact else 'Original (sem recodificar)'))
+        mode = (self.width(),self.kind.currentData(),self.container.currentData(),self.quality.currentText(),self.partial_controls.mode.currentText(),self.width()<950, self.width()<1000, self.width()<1050, compact,
                 self.height()>=820, self.height()>=700,self.width()>=1550)
         if getattr(self, '_layout_mode', None) == mode: return
         self._layout_mode = mode
         self.sidebar.setFixedWidth(190 if self.width() < 1000 else 224 if compact else 258)
         self.main_layout.setContentsMargins(24 if compact else 30, 22, 24 if compact else 30, 20)
-        self.thumbnail.setFixedSize(300 if self.width()>=1550 else 230 if self.width()>=1180 else 144,
-                                    170 if self.width()>=1550 else 138 if self.width()>=1180 else 88)
+        self.thumbnail.setFixedSize(300 if self.width()>=1550 else 230 if self.width()>=1180 else 208,
+                                    170 if self.width()>=1550 else 138 if self.width()>=1180 else 118)
         self.open_button.setText(message(tr('Abrir arquivo') if compact else tr('Reproduzir arquivo')))
         self.remove_current_button.setFixedWidth(36)
         from PySide6.QtWidgets import QBoxLayout
         self.settings_destination_row.setDirection(QBoxLayout.Direction.TopToBottom if self.settings_scroll.viewport().width()<640 else QBoxLayout.Direction.LeftToRight)
         for widget in self.preference_fields:self.controls_layout.removeWidget(widget)
-        columns=2 if self.width()<1180 else 4
+        columns=5
         for index,widget in enumerate(self.preference_fields):self.controls_layout.addWidget(widget,index//columns,index%columns)
-        for index in range(4):self.controls_layout.setColumnStretch(index, (140,160,105,245)[index] if columns==4 else 1 if index<2 else 0)
-        if self.width()<1180:self.preview_layout.addWidget(self.quick_preferences)
+        for index,stretch in enumerate((113,104,82,137,0)):self.controls_layout.setColumnStretch(index,stretch)
+        thumb_width=300 if self.width()>=1550 else 230 if self.width()>=1180 else 208
+        self.thumbnail_actions.setFixedWidth(thumb_width);self.enqueue_button.setFixedWidth(thumb_width)
+        from PySide6.QtWidgets import QStyleOptionComboBox,QStyle
+        from PySide6.QtCore import QRect
+        for widget in (self.kind,self.quality,self.container,self.partial_controls.mode):
+            widget.ensurePolished();option=QStyleOptionComboBox();widget.initStyleOption(option);option.rect=QRect(0,0,1000,36)
+            edit=widget.style().subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,widget)
+            text=widget.currentText()
+            if widget is self.partial_controls.mode:text=max(('Selecionar trecho','Vídeo completo'),key=widget.fontMetrics().horizontalAdvance)
+            icon_width=option.iconSize.width()+4 if not option.currentIcon.isNull() else 0
+            widget.setMinimumWidth(widget.fontMetrics().horizontalAdvance(text)+1000-edit.width()+icon_width+2)
+        required=sum(x.minimumWidth() for x in (self.kind,self.quality,self.container,self.partial_controls.mode))+38+48+28
+        side_space=self.width()-self.sidebar.width()-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-thumb_width-46
+        if required>side_space:self.preview_layout.addWidget(self.quick_preferences)
         else:self.preview_info_layout.addWidget(self.quick_preferences)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)
         self.actions_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.download_scroll.viewport().width() < 900 else QBoxLayout.Direction.LeftToRight)
@@ -375,7 +394,8 @@ class Window(QMainWindow):
     def url_changed(self):
         self.auto_timer.stop()
         self.url_revision += 1
-        self.reset_preview('pending' if self.url.text().strip() else 'idle')
+        if not self.catalog and not self.playlist:self.reset_preview('pending' if self.url.text().strip() else 'idle')
+        if hasattr(self,'card_controller'):self.card_controller.refresh()
         if not self.busy():
             self.operation_state = 'idle'
             self.sync_operation_view()
@@ -408,6 +428,7 @@ class Window(QMainWindow):
 
     def show_playlist(self, playlist, selected=None):
         self.playlist = playlist; self.catalog = None; self.catalog_url = None
+        self.partial_controls.mode.setCurrentIndex(0)
         self.title.setText(playlist['title'])
         self.details.setText(message(f"Playlist • {playlist['count']}{tr(' itens encontrados')}"))
         self.playlist_panel.show(); self.advanced.hide()
@@ -456,7 +477,6 @@ class Window(QMainWindow):
 
     def download_playlist(self):
         try:
-            clip=self.partial_controls.selection()
             media_tools()
             if not self.destination.text().strip(): raise ValueError(tr('Escolha uma pasta de destino.'))
             selected = self.selected_playlist_indices()
@@ -554,7 +574,7 @@ class Window(QMainWindow):
         self.update_download_state()
 
     def selected_download(self):
-        if not self.catalog or self.catalog_url != self.url.text().strip():
+        if not self.catalog:
             raise ValueError(tr('Analise o link para continuar.'))
         kind, container = self.kind.currentData(), self.container.currentData()
         if self.manual.isChecked():
@@ -597,7 +617,7 @@ class Window(QMainWindow):
             self.selection_summary.setText(message(str(exc) if self.catalog else ''))
             self.technical_selection.setText(message(''))
         self.download_button.setEnabled(ready and not self.busy())
-        self.enqueue_button.setEnabled(ready and not self.busy() and self.download_queue.model is not None)
+        if hasattr(self,'card_controller'):self.card_controller.refresh()
         if hasattr(self, 'validation'):
             self.validation.setText(message(self.selection_summary.text()))
             self.validation.setVisible(bool(self.catalog) and not ready)
@@ -622,9 +642,9 @@ class Window(QMainWindow):
             elif choice.clickedButton() == playlist_button: scope = 'playlist'
             else: return
         self.analysis_options.show();self.analysis_options.set_open(True)
-        self.playlist = None; self.playlist_panel.hide(); self.advanced.show()
+        if not self.catalog and not self.playlist:self.playlist_panel.hide()
         self.queue_label.hide(); self.queue_progress.hide()
-        self.reset_preview('loading'); self.rebuild_qualities()
+        if not self.catalog and not self.playlist:self.reset_preview('loading');self.rebuild_qualities()
         self.stage.setText(tr('Analisando o link…')); self.progress.setRange(0, 0)
         self.pending_url = url
         job={'action': 'analyze', 'url': url, 'scope': scope}
@@ -754,7 +774,7 @@ class Window(QMainWindow):
             self.received_result = True
             self.stage.setText(tr('Playlist cancelada. Use Retomar playlist para continuar.'))
         elif event == 'catalog':
-            self.received_result = True; self.catalog = item['catalog']; self.catalog_url = self.pending_url
+            self.received_result = True; self.playlist=None;self.playlist_panel.hide();self.catalog = item['catalog']; self.catalog_url = self.pending_url
             self.title.setText(self.catalog['title'])
             self.details.setText(message(tr('Duração: ') + duration_label(self.catalog.get('duration'))))
             self.rebuild_qualities(); self.stage.setText(tr('Selecione uma qualidade e baixe o arquivo.'))
@@ -793,7 +813,7 @@ class Window(QMainWindow):
             self.open_button.setEnabled(True); self.folder_button.setEnabled(True)
         elif event == 'error':
             self.received_result = True; self.stage.setText(tr('Não foi possível concluir. Consulte os detalhes da operação.'))
-            if self.active_job.get('action') == 'analyze' and not self.download_queue.active_id:
+            if self.active_job.get('action') == 'analyze' and not self.download_queue.active_id and not self.catalog and not self.playlist:
                 self.reset_preview('error')
             self.log.appendPlainText(message(item['message'])); self.log.appendPlainText(message(item.get('detail', '')))
         elif event == 'log': self.log.appendPlainText(message(item['message']))
@@ -820,7 +840,7 @@ class Window(QMainWindow):
         self.queue_active = False
         if (self.active_job.get('action') == 'analyze' and not self.download_queue.active_id
                 and self.current_analysis() and (self.cancelled or not self.received_result or code != 0)):
-            self.reset_preview('pending' if self.cancelled else 'error')
+            if not self.catalog and not self.playlist:self.reset_preview('pending' if self.cancelled else 'error')
             self.operation_state = 'cancelled' if self.cancelled else 'error'
         self.refresh_resume()
         if self.cancelled: self.operation_state = 'cancelled'

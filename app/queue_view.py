@@ -138,10 +138,9 @@ class DownloadQueueView(QFrame):
         window=self.window
         try:
             url=validate_url(window.url.text())
-            if not window.busy() and window.catalog and window.catalog_url==url:
-                self.add_analyzed();return
+            if window.catalog and window.catalog_url==url:
+                window.analyze();return
             job=self.policy()
-            if window.partial_controls.mode.currentIndex():raise ValueError('Analise o vídeo individual antes de adicionar o trecho.')
             if not window.busy() and window.playlist and window.playlist['url']==url:
                 selected=window.selected_playlist_indices()
                 if not selected:raise ValueError(tr('Selecione pelo menos um vídeo.'))
@@ -154,7 +153,7 @@ class DownloadQueueView(QFrame):
                 job['scope']=scope;title=None
             if not self.confirm(job):return
             self.add([url],job,title,metadata=window.playlist if job['action']=='playlist_download' else None)
-            window.url.clear();window.auto_timer.stop()
+            window.auto_timer.stop()
         except (OSError,ValueError,KeyError) as exc:self.error(str(exc))
 
     def confirm(self, job):
@@ -170,7 +169,6 @@ class DownloadQueueView(QFrame):
     def add_links(self):
         if self.model is None: return
         try:
-            if self.window.partial_controls.mode.currentIndex():raise ValueError('Adicione cada trecho pela análise de um vídeo individual.')
             urls = DownloadQueue.links(self.input.toPlainText())
             job = self.policy()
             if not self.confirm(job): return
@@ -188,19 +186,7 @@ class DownloadQueueView(QFrame):
             self.error(str(exc))
 
     def add_analyzed(self):
-        window = self.window
-        if window.busy() or window.playlist or self.model is None: return
-        try:
-            selected, plan = window.selected_download()
-            job = self.policy()
-            clip=window.partial_controls.selection()
-            if clip:job['clip']=clip
-            job.update(action='download', plan=copy.deepcopy(plan), selected_has_video=selected['has_video'],selected_height=selected.get('height'))
-            if not self.confirm(job): return
-            self.add([window.catalog_url], job, window.catalog['title'], metadata=window.catalog)
-            window.url.clear();window.auto_timer.stop()
-        except (OSError, ValueError, KeyError) as exc:
-            self.error(str(exc))
+        if hasattr(self.window,'card_controller'):self.window.card_controller.submit()
 
     def add(self, urls, job, title=None, scopes=None, metadata=None, external_request=None, start=True, hold=False):
         identities=self.model.add(urls, job, title, scopes=scopes,external_request=external_request,hold=hold)
@@ -226,7 +212,7 @@ class DownloadQueueView(QFrame):
         if job.get('selected_height'):values['resolution']=job['selected_height']
         if parts and all(p.get('size') for p in parts):values['size_bytes']=sum(p['size'] for p in parts)
         self.model.update(identity,**values)
-        if not self.window.url.text().strip():self.window.display_preview(metadata,self.model.get(identity)['url'])
+        if not self.window.catalog and not self.window.playlist and not self.window.url.text().strip():self.window.display_preview(metadata,self.model.get(identity)['url'])
 
     def adopt(self,job):
         """Present existing direct-download and playlist-resume paths in this list."""
@@ -545,7 +531,7 @@ class DownloadQueueView(QFrame):
             check.toggled.connect(lambda checked,identity=identity:self.select_record(identity,checked))
             self.row_checks[identity]=check;line.addWidget(check)
             image=ThumbnailBox(72 if narrow else 96,46 if narrow else 54)
-            image.set_image(self.window.thumbnails.cached(item.get('thumbnail')));line.addWidget(image)
+            image.set_image(self.window.thumbnails.cached(item.get('thumbnail')));self.window.thumbnails.load(item.get('thumbnail'),image.set_image);line.addWidget(image)
             text=QVBoxLayout();text.setSpacing(3)
             heading=ElideLabel(item['title']);heading.setObjectName('queueTitle');heading.setProperty('i18n_verbatim',True);heading.setToolTip(item['title'])
             text.addWidget(heading)
@@ -589,6 +575,7 @@ class DownloadQueueView(QFrame):
         if self.model:self.update_progress()
         if any(item['id']==self.active_id for item in items):self.table.scrollToTop()
         self.update_layout()
+        if hasattr(self.window,'card_controller'):self.window.card_controller.refresh()
 
     def resizeEvent(self,event):
         super().resizeEvent(event);self.update_layout()
