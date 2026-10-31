@@ -230,6 +230,7 @@ class Manager:
         self.check_resources(p, record)
         if self.git('status', '--porcelain', source=p/'source').strip():
             raise ValueError('Commit candidate changes before building')
+        build_head=self.git('rev-parse','HEAD',source=p/'source').strip()
         if identity(self.installation) != record['active_identity']:
             raise ValueError('Active application changed')
         app = p/'build/Horizon Downloader.app'
@@ -243,18 +244,24 @@ class Manager:
                    'm.tree(m.SOURCE/"translations",m.PAYLOAD/"translations",lambda r:r.suffix!=".qm");'
                    'm.tree(m.SOURCE/"companion/extension",m.PAYLOAD/"companion/extension")')
         run([self.source/'.venv/bin/python', '-B', '-c', command], env=env)
+        if self.git('status','--porcelain',source=p/'source').strip() or self.git('rev-parse','HEAD',source=p/'source').strip()!=build_head:
+            record.update(status='failed',error='Source changed during build; generated app retained for review')
+            atomic(p/'candidate.json',record)
+            raise ValueError('Source changed during build; rebuild after review')
         info=app/'Contents/Info.plist';value=plistlib.loads(info.read_bytes())
         value['CFBundleVersion']=value['CFBundleShortVersionString']=record['version']
         info.write_bytes(plistlib.dumps(value))
         run(['/usr/bin/codesign', '--force', '--sign', '-', '--timestamp=none', app])
         run(['/usr/bin/codesign', '--verify', '--deep', '--strict', app])
-        record.update(status='built', head=self.git('rev-parse', 'HEAD', source=p/'source').strip(), copy_methods=method)
+        record.update(status='built', head=build_head, copy_methods=method)
         atomic(p/'candidate.json', record)
         return dict(candidate=str(app), status='built', methods=method, active_untouched=True)
 
     def validate(self, name):
         p = self.candidate(name);record = load(p/'candidate.json')
         self.check_resources(p, record)
+        if record.get('status') not in ('built','validated') or self.git('status','--porcelain',source=p/'source').strip() or self.git('rev-parse','HEAD',source=p/'source').strip()!=record.get('head'):
+            raise ValueError('Candidate source differs from built source; rebuild before validation')
         app = p/'build/Horizon Downloader.app'
         report_path = p/'validation.json'
         run([self.source/'.venv/bin/python', '-B', self.source/'tools/macos/validate_environment.py',
@@ -262,7 +269,9 @@ class Manager:
         report = load(report_path)
         if not report.get('ok') or not all(report.get('checks', {}).get(x) for x in REQUIRED):
             raise ValueError('Mandatory tests did not pass')
-        record.update(status='validated', validated_identity=identity(app), head=self.git('rev-parse', 'HEAD', source=p/'source').strip())
+        if self.git('status','--porcelain',source=p/'source').strip() or self.git('rev-parse','HEAD',source=p/'source').strip()!=record['head']:
+            raise ValueError('Candidate source changed while tests ran; rebuild and revalidate')
+        record.update(status='validated', validated_identity=identity(app))
         atomic(p/'candidate.json', record)
         return report
 

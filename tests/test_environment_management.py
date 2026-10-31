@@ -136,6 +136,12 @@ class ManagementSafety(unittest.TestCase):
         p,app=self.ready();d=Path(m.load(p/'candidate.json')['distribution']);(d/'test.dmg').write_text('changed')
         with self.assertRaises(ValueError):self.manager.approve('test-update')
 
+    def test_source_changed_after_build_requires_rebuild(self):
+        p,app=self.ready();(p/'source/code.py').write_text('print("new unbuilt code")\n')
+        self.manager.git('add','code.py',source=p/'source')
+        self.manager.git('commit','-qm','new code after build',source=p/'source')
+        with self.assertRaisesRegex(ValueError,'rebuild'):self.manager.validate('test-update')
+
     def test_unverified_distribution_refused(self):
         p,app=self.ready();r=m.load(p/'package-validation.json');r['ok']=False;m.atomic(p/'package-validation.json',r)
         with self.assertRaises(ValueError):self.manager.approve('test-update')
