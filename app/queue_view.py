@@ -141,6 +141,7 @@ class DownloadQueueView(QFrame):
             if not window.busy() and window.catalog and window.catalog_url==url:
                 self.add_analyzed();return
             job=self.policy()
+            if window.partial_controls.mode.currentIndex():raise ValueError('Analise o vídeo individual antes de adicionar o trecho.')
             if not window.busy() and window.playlist and window.playlist['url']==url:
                 selected=window.selected_playlist_indices()
                 if not selected:raise ValueError(tr('Selecione pelo menos um vídeo.'))
@@ -169,6 +170,7 @@ class DownloadQueueView(QFrame):
     def add_links(self):
         if self.model is None: return
         try:
+            if self.window.partial_controls.mode.currentIndex():raise ValueError('Adicione cada trecho pela análise de um vídeo individual.')
             urls = DownloadQueue.links(self.input.toPlainText())
             job = self.policy()
             if not self.confirm(job): return
@@ -191,6 +193,8 @@ class DownloadQueueView(QFrame):
         try:
             selected, plan = window.selected_download()
             job = self.policy()
+            clip=window.partial_controls.selection()
+            if clip:job['clip']=clip
             job.update(action='download', plan=copy.deepcopy(plan), selected_has_video=selected['has_video'],selected_height=selected.get('height'))
             if not self.confirm(job): return
             self.add([window.catalog_url], job, window.catalog['title'], metadata=window.catalog)
@@ -484,6 +488,10 @@ class DownloadQueueView(QFrame):
         menu=QMenu(self)
         if item.get('path'):menu.addAction(tr('Abrir pasta'),lambda:self.open_row_folder(identity))
         if item.get('error'):menu.addAction(tr('Detalhes da operação'),lambda:self.error(item['error']))
+        if item['status'] in ('failed','cancelled') and item['job'].get('clip'):
+            def retry():
+                self.model.retry(identity);self.auto_run=True;self.user_paused=False;self.refresh();self.schedule()
+            menu.addAction('Retomar trecho',retry)
         if item['status']!='running':
             def remove():
                 try:self.model.remove_records([identity])
@@ -526,7 +534,9 @@ class DownloadQueueView(QFrame):
         pending=[item['id'] for item in all_items if item['status'] in ('running','pending')]
         for row,item in enumerate(items):
             identity=item['id'];job=item['job']
-            title=QTableWidgetItem(item['title']);title.setData(Qt.ItemDataRole.UserRole,identity)
+            from .partial_download import label as interval_label
+            clip=item['job'].get('clip')
+            title=QTableWidgetItem(item['title']+(' · '+interval_label(clip) if clip else ''));title.setData(Qt.ItemDataRole.UserRole,identity)
             self.table.setItem(row,0,title);self.table.setItem(row,1,QTableWidgetItem(self.status_text(item)))
             cell=QWidget();cell.setObjectName('queueCell');cell.setProperty('active',identity==self.active_id)
             line=QHBoxLayout(cell);line.setContentsMargins(5,7,8,7);line.setSpacing(10)

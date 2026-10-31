@@ -183,3 +183,15 @@ class ManagementSafety(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+class SharedTrackedManifest(unittest.TestCase):
+    def test_manifest_preserved_models_linked_and_mismatch_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);source=p/'original';target=p/'candidate';source.mkdir();target.mkdir()
+            (source/'manifest.json').write_text('same');(target/'manifest.json').write_text('same')
+            (source/'weights').mkdir();(source/'weights/model').write_bytes(b'owned')
+            m.share_resource(source,target)
+            self.assertFalse((target/'manifest.json').is_symlink());self.assertTrue((target/'weights').is_symlink())
+            self.assertEqual((target/'weights/model').read_bytes(),b'owned')
+            (target/'manifest.json').write_text('changed')
+            with self.assertRaises(ValueError):m.share_resource(source,target)

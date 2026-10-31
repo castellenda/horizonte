@@ -33,6 +33,14 @@ class Logger:
 
 
 def execute(job):
+    if job.get('clip') and job.get('action') in ('download','queued_download'):
+        from .partial_download import Workspace
+        with Workspace(job,data_dir()) as workspace:
+            return _execute(dict(job,_partial_workspace=workspace))
+    return _execute(job)
+
+
+def _execute(job):
     from yt_dlp import YoutubeDL
     def check_cancelled():
         if job.get('_cancel_path') and Path(job['_cancel_path']).exists():
@@ -140,9 +148,11 @@ def execute(job):
     selection['destination']=str(destination)
     identifier=hashlib.sha256(json.dumps(selection,sort_keys=True).encode('utf-8')).hexdigest()[:24]
     staging=staging_parent/identifier
-    if staging.is_symlink() or staging.resolve().parent!=staging_parent:
+    if not job.get('_partial_workspace') and (staging.is_symlink() or staging.resolve().parent!=staging_parent):
         raise ValueError('Pasta temporaria insegura.')
-    staging.mkdir(exist_ok=True)
+    workspace=job.get('_partial_workspace')
+    if workspace:staging=workspace.path
+    else:staging.mkdir(exist_ok=True)
     options.update({'ffmpeg_location': str(Path(ffmpeg).parent), 'format': job['plan']['format'],
                     'paths': {'home': str(destination), 'temp': str(staging)},
                     'keepvideo': True,  # Reused completed inputs are read-only; staging is cleaned after verification.
@@ -157,7 +167,17 @@ def execute(job):
     elif job.get('selected_has_video'):
         postprocessors.append({'key': 'FFmpegExtractAudio', 'preferredcodec': 'best'})
     options['postprocessors'] = postprocessors
+    if workspace:
+        clip=job['clip']
+        from .partial_download import label
+        options['paths']={'home':str(staging),'temp':str(staging)}
+        options['outtmpl']='%(title).100B [%(id)s] ['+label(clip).replace(':','-')+'] ['+clip['task_id']+'].%(ext)s'
+        options['keepvideo']=False
+        emit('log',message='Partial task '+clip['task_id']+' '+label(clip)+'; FFmpeg partial transport; accurate recoding; no full fallback.')
     with YoutubeDL(options) as ydl:
+        if workspace:
+            from .partial_download import configure
+            configure(ydl,job)
         ydl.add_post_processor(CaptureFinal(ydl), when='after_move')
         if is_vimeo(url):
             # Resolve metadata before downloading. A failed transfer or FFmpeg
@@ -196,6 +216,11 @@ def execute(job):
                 'content_type': job['kind'], 'height': verification.get('height'),
                 'thumbnail_url': info.get('thumbnail'),
                 'author': info.get('uploader') or info.get('channel') or info.get('creator')}
+    if workspace:
+        from .partial_download import verify_interval,snapshot
+        verify_interval(verification,job['clip'])
+        path=workspace.publish(path)
+        metadata['partial']=snapshot(job)
     # Only successful transfers discard their own staging; failures retain resumable parts.
     if staging.resolve().parent==staging_parent and not staging.is_symlink():shutil.rmtree(staging,ignore_errors=True)
     result = {'path': path, 'title': info.get('title'), 'verification': verification, 'metadata': metadata}
@@ -206,6 +231,9 @@ def execute(job):
 def main(job_path):
     try:
         job = json.loads(Path(job_path).read_text(encoding='utf-8'))
+        if job.get('clip'):
+            import os
+            if os.name!='nt':os.setsid()  # One process group for this worker and its FFmpeg only.
         execute(job)
         return 0
     except Exception as exc:

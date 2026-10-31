@@ -71,6 +71,10 @@ class HistoryPage(QWidget):
         meta=QLabel(f"{message(record['platform'])} · {date}"); meta.setObjectName('muted'); meta.setWordWrap(True); text.addWidget(meta)
         resolution=f"{record['resolution']}p" if record.get('resolution') else tr('Áudio') if record['content_type']=='audio' else tr('Resolução não informada')
         info=QLabel(f"{record['format'].upper()} · {resolution} · {human_bytes(record['size_bytes'])}")
+        if record.get('partial_json'):
+            import json
+            from .partial_download import label
+            info.setText(info.text()+' · '+label(json.loads(record['partial_json'])['clip']))
         info.setObjectName('muted'); info.setToolTip(message(record['path'])); text.addWidget(info)
         box.addLayout(text,1)
         actions=QVBoxLayout(); buttons=QHBoxLayout(); buttons.setSpacing(7)

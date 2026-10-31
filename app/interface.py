@@ -43,7 +43,7 @@ def build_interface(self, Collapsible):
     self.brand_mark=BrandMark(52); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignTop)
     names=QVBoxLayout(); names.setSpacing(0)
     names.addWidget(label('Horizonte','brandName')); names.addWidget(label('Downloader','brandSub'))
-    names.addSpacing(10); names.addWidget(label(tr('VERSÃO 1.0.0 RC6'),'version')); brand.addLayout(names,1)
+    names.addSpacing(10); names.addWidget(label(tr('v1.0.1-r1 · EXPERIMENTAL'),'version')); brand.addLayout(names,1)
     sidebar.addLayout(brand); sidebar.addSpacing(38)
     navigation=QVBoxLayout(); navigation.setContentsMargins(16,0,16,0); navigation.setSpacing(10)
     self.nav_buttons={}; self.nav_group=QButtonGroup(self)
@@ -127,6 +127,8 @@ def build_interface(self, Collapsible):
         widget.setMinimumContentsLength(8); column.addWidget(widget)
         self.preference_fields.append(field);controls.addWidget(field,0,len(self.preference_fields)-1)
     preferences.addLayout(controls)
+    from .partial_download_ui import PartialControls
+    self.partial_controls=PartialControls(self);preferences.addWidget(self.partial_controls)
     field=QWidget();destination=QVBoxLayout(field);destination.setContentsMargins(0,0,0,0);destination.setSpacing(5);destination.addWidget(label(tr('Destino'),'fieldLabel'))
     dest_row=QHBoxLayout(); dest_row.setSpacing(14)
     self.destination=QLineEdit(self.store.get('destination',str(default_download_dir())))
@@ -288,7 +290,7 @@ def build_interface(self, Collapsible):
     self.about_page=QWidget(); self.about_page.setObjectName('mainPage')
     about=QVBoxLayout(self.about_page); about.setContentsMargins(30,26,30,24); about.setSpacing(20)
     about.addWidget(label(tr('Sobre'),'pageTitle')); about.addWidget(BrandMark(88))
-    about.addWidget(label('Horizonte Downloader 1.0.0 RC6','operationTitle'))
+    about.addWidget(label('Horizon Downloader macOS v1.0.1-r1 — Experimental','operationTitle'))
     description=label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs.\n'

@@ -105,3 +105,6 @@ Thumbs.db
 /p5/
 
 /p6/
+
+# Managed shared environment link in candidate worktrees.
+/.venv

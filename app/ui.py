@@ -88,7 +88,7 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizon Downloader macOS v1.0' if sys.platform=='darwin' and getattr(sys,'frozen',False) else 'Horizonte Downloader 1.0.0 RC6 — candidata de teste')
+        self.setWindowTitle('Horizon Downloader macOS v1.0.1-r1 — Experimental' if sys.platform=='darwin' else 'Horizonte Downloader 1.0.0 RC6 — candidata de teste')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -154,6 +154,9 @@ class Window(QMainWindow):
         self.prepare_redownload(self.active_job.get('url') or self.catalog_url or self.url.text())
 
     def redownload_history(self, record):
+        if self.busy():return
+        self.partial_controls.restore(record)
+        self._partial_repeat_record=record if record.get('partial_json') else None
         self.prepare_redownload(record['source_url'])
 
     def prepare_redownload(self, url):
@@ -196,7 +199,7 @@ class Window(QMainWindow):
         if self.catalog and self.catalog_url == metadata['source_url']:
             if not metadata.get('thumbnail_url'): metadata['thumbnail_url'] = self.catalog.get('thumbnail')
             if not metadata.get('author'): metadata['author'] = self.catalog.get('author')
-        key = self.operation_key + ':' + os.path.normcase(str(Path(item['path']).resolve()))
+        key = (metadata['partial']['clip']['task_id'] if metadata.get('partial') else self.operation_key) + ':' + os.path.normcase(str(Path(item['path']).resolve()))
         try:
             self.current_history_id = self.store.record_verified(key, item.get('title'), item['path'], item['verification'], metadata)
             self.completed_history_ids[os.path.normcase(str(Path(item['path']).resolve()))] = self.current_history_id
@@ -453,6 +456,7 @@ class Window(QMainWindow):
 
     def download_playlist(self):
         try:
+            clip=self.partial_controls.selection()
             media_tools()
             if not self.destination.text().strip(): raise ValueError(tr('Escolha uma pasta de destino.'))
             selected = self.selected_playlist_indices()
@@ -633,6 +637,7 @@ class Window(QMainWindow):
             self.download_playlist()
             return
         try:
+            clip=self.partial_controls.selection()
             media_tools()
             if not self.destination.text().strip(): raise ValueError(tr('Escolha uma pasta de destino.'))
             destination = str(Path(self.destination.text()).resolve())
@@ -648,13 +653,16 @@ class Window(QMainWindow):
             self.open_button.setEnabled(False); self.folder_button.setEnabled(False)
             self.queue_directory = None
             self.start_job({'action': 'download', 'url': self.catalog_url, 'destination': destination,
-                            'kind': kind, 'container': container, 'plan': plan, 'selected_has_video': selected['has_video']})
+                            'kind': kind, 'container': container, 'plan': plan, 'selected_has_video': selected['has_video'],
+                            **({'clip':clip} if clip else {})})
         except Exception as exc: QMessageBox.warning(self, tr('Não foi possível iniciar'), translate_dialog_message(str(exc)))
 
     def start_job(self, job):
         self.clear_operation_feedback()
         if job['action'] in ('download','playlist_download') and not self.download_queue.active_id:
             self.download_queue.adopt(job)
+            if job.get('clip') and self.download_queue.active_id:
+                job=dict(self.download_queue.model.get(self.download_queue.active_id)['job'])
         jobs = data_dir() / 'jobs'; jobs.mkdir(exist_ok=True)
         self.job_path = jobs / (uuid.uuid4().hex + '.json')
         self.job_path.write_text(json.dumps(job), encoding='utf-8')
@@ -750,6 +758,8 @@ class Window(QMainWindow):
             self.title.setText(self.catalog['title'])
             self.details.setText(message(tr('Duração: ') + duration_label(self.catalog.get('duration'))))
             self.rebuild_qualities(); self.stage.setText(tr('Selecione uma qualidade e baixe o arquivo.'))
+            if getattr(self,'_partial_repeat_record',None) and self._partial_repeat_record['source_url']==self.catalog_url:
+                self.partial_controls.restore(self._partial_repeat_record);self._partial_repeat_record=None
         elif event == 'progress':
             total = item.get('overall_total', item['total'])
             downloaded = item.get('overall_downloaded', item['downloaded'])
@@ -819,6 +829,10 @@ class Window(QMainWindow):
                 and not self.current_analysis()):
             self.operation_state = 'idle'
         self.sync_operation_view()
+        if self.cancelled and self.active_job.get('clip'):
+            from .partial_download import cleanup_cancelled
+            try:cleanup_cancelled(self.active_job,data_dir())
+            except (OSError,ValueError) as exc:self.log.appendPlainText(str(exc))
         self.download_queue.worker_finished(code,self.cancelled)
 
     def cancel(self):
@@ -839,6 +853,12 @@ class Window(QMainWindow):
             except (OSError, subprocess.TimeoutExpired) as exc:
                 self.log.appendPlainText(message(str(exc)))
                 self.process.kill()
+        elif self.active_job.get('clip') and pid:
+            import signal
+            try:
+                if os.getpgid(pid)==pid:os.killpg(pid,signal.SIGKILL)
+                else:self.process.kill()
+            except ProcessLookupError:pass
         else: self.process.kill()
 
     def open_file(self):

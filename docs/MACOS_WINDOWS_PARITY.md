@@ -14,3 +14,13 @@ Fonte de verdade do Windows: backup original RC6 preservado. Estado em 31/10/202
 | Revisão de áudio | Backend CoreAudio existente, inalterado | Backend Windows de referência preservado | CoreAudio versus waveOut | Validação de reprodução/pausa/seek/velocidades na entrega 28/10 | Revalidar cada backend quando houver alteração compartilhada |
 
 Nesta atualização de organização não houve alteração no comportamento compartilhado do downloader nem na interface. Atualizações futuras devem adicionar linhas com nome, versão macOS, estado Windows, diferenças, evidências e pendências; não assumir implementação automática em ambas as plataformas.
+
+## Candidata experimental macOS v1.0.1-r1 — 31/10/2026
+
+| Alteração | macOS | Windows | Evidência / pendência |
+|---|---|---|---|
+| Trecho de vídeo por Início/Fim | Implementado na candidata isolada; completo continua padrão | Pendente, não instalado nem testado | 720p/1080p no YouTube autorizado; 4K SDR local; registro em PARTIAL_DOWNLOAD_R1.md |
+| UUID persistente, fila, retomada e histórico com intervalo | Implementado com schema aditivo | Pendente | Testes automatizados de colisão, retomada e cancelamento individual |
+| Temporários e publicação exclusivos por tarefa | Implementado; cancelamento de grupo worker/FFmpeg próprio | Grupo de processos Windows exige validação própria | Teste real de dois workers concorrentes e retomada do cancelado |
+
+A versão aprovada e instalada permanece 1.0.0. A candidata não foi promovida e não representa aprovação de paridade Windows. MLX, diarização, alinhamento e Companion não foram alterados.

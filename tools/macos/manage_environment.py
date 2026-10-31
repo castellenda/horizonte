@@ -136,6 +136,20 @@ def environment_fingerprint(source):
     return result
 
 
+def share_resource(source,target):
+    """Reuse resources while retaining tracked manifest files in placeholder directories."""
+    source,target=Path(source),Path(target)
+    if target.is_symlink():
+        if target.resolve()!=source.resolve():raise ValueError('Unexpected shared resource target')
+        return
+    if not target.exists():
+        target.parent.mkdir(parents=True,exist_ok=True);target.symlink_to(source,target_is_directory=source.is_dir());return
+    if source.is_dir() and target.is_dir():
+        for child in source.iterdir():share_resource(child,target/child.name)
+    elif not source.is_file() or not target.is_file() or sha(source)!=sha(target):
+        raise ValueError('Existing tracked resource differs; preserve and review: '+str(target))
+
+
 class Manager:
     def __init__(self, root=ROOT, installation=INSTALLATION):
         self.root = Path(root)
@@ -209,10 +223,7 @@ class Manager:
             self.git('worktree', 'add', '--detach', p/'source', head)
             for resource in RESOURCE_NAMES:
                 target = p/'source'/resource
-                if target.exists() or target.is_symlink():
-                    raise ValueError('Unexpected tracked resource collision: ' + str(target))
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.symlink_to(self.source/resource, target_is_directory=True)
+                share_resource(self.source/resource,target)
             value['status']='prepared';atomic(p/'candidate.json',value)
         except BaseException:
             value['status']='failed';atomic(p/'candidate.json',value);raise
@@ -224,6 +235,15 @@ class Manager:
             raise ValueError('Shared dependency/model inventory changed; no unsafe reuse')
         if {x.name: sha(x) for x in sorted((p/'source').glob('requirements*')) if x.is_file()} != record['resources']['locks']:
             raise ValueError('Dependency changes need a separately versioned environment and full rebuild; reuse refused')
+
+    def resume_prepare(self,name):
+        p=self.candidate(name);record=load(p/'candidate.json')
+        if record.get('owner')!='Horizon-managed-candidate-v1' or record.get('status')!='failed':raise ValueError('Only an owned failed preparation can resume')
+        if (p/'build').exists() or self.git('rev-parse','HEAD',source=p/'source').strip()!=record['base']:raise ValueError('Candidate already built/advanced; preserve for review')
+        self.check_resources(p,record)
+        if identity(self.installation)!=record['active_identity']:raise ValueError('Active version changed')
+        for resource in RESOURCE_NAMES:share_resource(self.source/resource,p/'source'/resource)
+        record['status']='prepared';atomic(p/'candidate.json',record);return dict(candidate=str(p),status='prepared',dependencies_copied=False)
 
     def build(self, name):
         p = self.candidate(name); record = load(p/'candidate.json')
@@ -415,14 +435,14 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='operation', required=True)
     sub.add_parser('diagnosticar')
-    p=sub.add_parser('preparar-atualizacao');p.add_argument('id');p.add_argument('--versao');g=p.add_mutually_exclusive_group();g.add_argument('--compilar', action='store_true');g.add_argument('--validar', action='store_true');g.add_argument('--empacotar',action='store_true')
+    p=sub.add_parser('preparar-atualizacao');p.add_argument('id');p.add_argument('--versao');g=p.add_mutually_exclusive_group();g.add_argument('--compilar', action='store_true');g.add_argument('--validar', action='store_true');g.add_argument('--empacotar',action='store_true');g.add_argument('--retomar',action='store_true')
     p=sub.add_parser('aprovar-atualizacao');p.add_argument('id');p.add_argument('--confirmar');p.add_argument('--autorizacao')
     args=parser.parse_args();m=Manager()
     if args.operation=='diagnosticar':result=m.diagnose()
     elif args.operation=='aprovar-atualizacao' and not args.confirmar and not args.autorizacao:result=m.approve(args.id)
     else:
         with operation_lock(m.home):
-            if args.operation=='preparar-atualizacao':result=m.build(args.id) if args.compilar else m.validate(args.id) if args.validar else m.package(args.id) if args.empacotar else m.prepare(args.id,args.versao)
+            if args.operation=='preparar-atualizacao':result=m.build(args.id) if args.compilar else m.validate(args.id) if args.validar else m.package(args.id) if args.empacotar else m.resume_prepare(args.id) if args.retomar else m.prepare(args.id,args.versao)
             else:result=m.approve(args.id,args.confirmar,args.autorizacao)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
