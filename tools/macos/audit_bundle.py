@@ -1,6 +1,6 @@
 from pathlib import Path
 import subprocess,json,re,hashlib,plistlib,time
-R=Path(__file__).resolve().parents[4];A=Path(__import__('os').environ.get('HORIZONTE_APP_BUNDLE','/Applications/Horizon Downloader.app'));report={'ok':False,'app':str(A),'native':[],'errors':[],'symlinks':0};deps={};magic={b'\xcf\xfa\xed\xfe',b'\xfe\xed\xfa\xcf',b'\xca\xfe\xba\xbe',b'\xbe\xba\xfe\xca',b'\xca\xfe\xba\xbf'}
+R=Path(__import__('os').environ.get('HORIZONTE_PROJECT_ROOT',str(Path(__file__).resolve().parents[4]))).resolve();A=Path(__import__('os').environ.get('HORIZONTE_APP_BUNDLE','/Applications/Horizon Downloader.app'));report={'ok':False,'app':str(A),'native':[],'errors':[],'symlinks':0};deps={};magic={b'\xcf\xfa\xed\xfe',b'\xfe\xed\xfa\xcf',b'\xca\xfe\xba\xbe',b'\xbe\xba\xfe\xca',b'\xca\xfe\xba\xbf'}
 for p in A.rglob('*'):
  if p.is_symlink():
   report['symlinks']+=1

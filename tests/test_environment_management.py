@@ -140,6 +140,15 @@ class ManagementSafety(unittest.TestCase):
         p,app=self.ready();r=m.load(p/'package-validation.json');r['ok']=False;m.atomic(p/'package-validation.json',r)
         with self.assertRaises(ValueError):self.manager.approve('test-update')
 
+    def test_candidate_packaging_receives_canonical_project_root(self):
+        p,app=self.ready();calls=[]
+        def invoke(args,**kwargs):
+            self.assertEqual(kwargs['env']['HORIZONTE_PROJECT_ROOT'],str(self.root));calls.append(list(map(str,args)))
+            return ''
+        with patch.object(m,'run',side_effect=invoke):self.manager.package('test-update')
+        self.assertEqual(len(calls),2)
+        self.assertIn(str(p/'source/tools/macos/package_release.py'),calls[0])
+
     def test_live_application_is_not_killed_or_replaced(self):
         self.ready();plan=self.manager.approval_plan('test-update');self.real_run=m.run
         def wrapper(args,**kwargs):

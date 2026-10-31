@@ -5,7 +5,7 @@ No recursive deletion, no downloading dependencies, no global settings changes.
 from pathlib import Path
 import argparse, contextlib, copy, ctypes, datetime, fcntl, hashlib, json, os, plistlib, re, shutil, stat, subprocess, sys
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = Path(os.environ.get('HORIZONTE_PROJECT_ROOT',str(Path(__file__).resolve().parents[4]))).resolve()
 INSTALLATION = Path('/Applications/Horizon Downloader.app')
 ID = re.compile(r'[a-z0-9][a-z0-9-]{0,55}\Z')
 REQUIRED = ('startup', 'download', 'cpu', 'mlx', 'companion', 'user_data_preserved')
@@ -269,13 +269,15 @@ class Manager:
     def package(self,name):
         p=self.candidate(name);record=load(p/'candidate.json')
         if record.get('status')!='validated':raise ValueError('Validate the candidate before packaging')
+        self.check_resources(p,record)
         app=p/'build/Horizon Downloader.app'
         if identity(app)!=record['validated_identity']:raise ValueError('Candidate changed after testing')
         version=record['version'];short=version[:-2] if version.endswith('.0') else version
         destination=self.root/'releases'/('Horizon-Downloader-macOS-v'+short)
         tools=p/'source/tools/macos'
-        run([self.source/'.venv/bin/python','-B',tools/'package_release.py','--app',app,'--destination',destination])
-        run([self.source/'.venv/bin/python','-B',tools/'verify_release.py','--release',destination,'--app',app,'--output',p/'package-validation.json'])
+        env=dict(os.environ,HORIZONTE_PROJECT_ROOT=str(self.root),PYTHONDONTWRITEBYTECODE='1')
+        run([self.source/'.venv/bin/python','-B',tools/'package_release.py','--app',app,'--destination',destination],env=env)
+        run([self.source/'.venv/bin/python','-B',tools/'verify_release.py','--release',destination,'--app',app,'--output',p/'package-validation.json'],env=env)
         record['distribution']=str(destination);atomic(p/'candidate.json',record)
         return dict(distribution=str(destination),validation=load(p/'package-validation.json'))
 
@@ -366,7 +368,7 @@ class Manager:
             state.update(active=dict(path=str(self.installation), bundle_identity=report['bundle_identity'],
                                      version=record['version'], source_head=record['head'], candidate=name),
                          recovery=dict(owner='Horizon-managed-recovery-v1', path=str(backup),
-                                       bundle_identity=record['active_identity'], verified=True))
+                                       bundle_identity=record['active_identity'], previous_active=old_state['active'], verified=True))
             distribution=Path(record['distribution'])
             state['distribution']=dict(owner='Horizon-managed-distribution-v1',path=str(distribution),
                                        version=record['version'],files={x.name:sha(x) for x in distribution.iterdir() if x.is_file()})
@@ -382,7 +384,7 @@ class Manager:
                     if target.exists():raise FileExistsError('Trash destination collision; recovery retained')
                     old.rename(target);moved.append(str(target))
                 except OSError as error:warnings.append(str(error))
-            atomic(journal, dict(status='complete', authorization=authorization, moved_to_trash=moved, **proposed))
+            atomic(journal, dict(status='complete', old_state=old_state, authorization=authorization, moved_to_trash=moved, **proposed))
             return dict(ok=True, active=state['active'], recovery=state['recovery'], moved_to_trash=moved,
                         cleanup_warnings=warnings,
                         note='Trash is not emptied automatically. Candidate source and logs are retained, no second built application remains.')

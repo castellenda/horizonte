@@ -1,6 +1,6 @@
 from pathlib import Path
 import shutil,json,tarfile,hashlib,urllib.request,subprocess
-R=Path(__file__).resolve().parents[4];A=Path(__import__('os').environ['HORIZONTE_APP_BUNDLE']);assert A.resolve().is_relative_to((R/'candidates').resolve()) or A.resolve().is_relative_to((R/'builds').resolve()),'Do not modify an installed/released application';L=A/'Contents/Resources/Licenses';L.mkdir(exist_ok=True);S=R/'builds/third-party-sources'
+R=Path(__import__('os').environ.get('HORIZONTE_PROJECT_ROOT',str(Path(__file__).resolve().parents[4]))).resolve();A=Path(__import__('os').environ['HORIZONTE_APP_BUNDLE']);assert A.resolve().is_relative_to((R/'candidates').resolve()) or A.resolve().is_relative_to((R/'builds').resolve()),'Do not modify an installed/released application';L=A/'Contents/Resources/Licenses';L.mkdir(exist_ok=True);S=R/'builds/third-party-sources'
 shutil.copytree(S,L/'ThirdPartySources',dirs_exist_ok=True)
 N=L/'Notices'
 if N.exists():shutil.rmtree(N)
