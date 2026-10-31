@@ -2,7 +2,7 @@
 
 ## Preservação e localização
 
-Candidata: `~/Developer/Horizonte-Downloader/candidates/macos-v1-0-1-r1/`. Instalação aprovada `/Applications/Horizon Downloader.app` permanece 1.0.0. A candidata usa dados próprios em `~/Library/Application Support/Horizonte Downloader Candidates/v1.0.1-r1`, respeitando DOWNLOADER_DATA explícito. Não registrar o Companion experimental como host padrão. Sem promoção, alteração de dependências ou cópia dos modelos. Backup RC6 original e recuperação r4 preservados. Base Git e identidade da instalação constam de candidate.json.
+Candidata: `~/Developer/Horizonte-Downloader/candidates/macos-v1-0-1-r1/`. Instalação aprovada `/Applications/Horizon Downloader.app` permanece 1.0.0. Bootstrap e logs também usam namespace experimental próprio. A candidata usa dados próprios em `~/Library/Application Support/Horizonte Downloader Candidates/v1.0.1-r1`, respeitando DOWNLOADER_DATA explícito. Não registrar o Companion experimental como host padrão. Sem promoção, alteração de dependências ou cópia dos modelos. Backup RC6 original e recuperação r4 preservados. Base Git e identidade da instalação constam de candidate.json.
 
 ## Interface e validação
 
@@ -38,4 +38,4 @@ O teste histórico test_download_0911 tem 1 falha e 6 erros também na base est�
 
 Validação humana da interface e reprodução dos trechos; casos HDR/DRM/live não aprovados; protocolo sem FFmpeg falha de forma segura; validar legendas/formatos incomuns, longos trechos e fontes especiais; Windows pendente. Avaliar futura otimização de recodificação e perdas de áudio sem relaxar precisão. Nenhum controle novo no Companion, nenhuma transcrição por intervalo, preview player, edição local ou múltiplos intervalos na mesma tarefa. Dois intervalos são duas tarefas independentes.
 
-O .app experimental será construído pelo gerenciador somente após checkpoint Git limpo e validado isoladamente. Não gerar novo DMG/ZIP, instalar ou promover automaticamente. Evidência da build e relatório final ficam fora do código versionado para não alterar o HEAD usado na compilação.
+A reconstrução incremental reutiliza apenas o bundle experimental já validado, conferindo sua identidade, ancestralidade Git e preservação da instalação, sem nova cópia. O .app experimental será construído pelo gerenciador somente após checkpoint Git limpo e validado isoladamente. Não gerar novo DMG/ZIP, instalar ou promover automaticamente. Evidência da build e relatório final ficam fora do código versionado para não alterar o HEAD usado na compilação.

@@ -245,7 +245,7 @@ class Manager:
         for resource in RESOURCE_NAMES:share_resource(self.source/resource,p/'source'/resource)
         record['status']='prepared';atomic(p/'candidate.json',record);return dict(candidate=str(p),status='prepared',dependencies_copied=False)
 
-    def build(self, name):
+    def build(self, name, reuse=False):
         p = self.candidate(name); record = load(p/'candidate.json')
         self.check_resources(p, record)
         if self.git('status', '--porcelain', source=p/'source').strip():
@@ -254,7 +254,13 @@ class Manager:
         if identity(self.installation) != record['active_identity']:
             raise ValueError('Active application changed')
         app = p/'build/Horizon Downloader.app'
-        method = clone_bundle(self.installation, app)
+        if reuse:
+            if record.get('status')!='validated' or identity(app)!=record.get('validated_identity'):
+                raise ValueError('Only the previously validated owned candidate can be rebuilt in place')
+            if self.git('merge-base','--is-ancestor',record['head'],build_head,source=p/'source').strip():
+                raise ValueError('Rebuild must extend the validated checkpoint')
+            method={'existing-validated-candidate':1}
+        else:method = clone_bundle(self.installation, app)
         env = dict(os.environ, HORIZONTE_PROJECT_ROOT=str(self.root), HORIZONTE_APP_BUNDLE=str(app), PYTHONDONTWRITEBYTECODE='1')
         builder = p/'source/tools/macos/build_bundle.py'
         command = ('import importlib.util,os;spec=importlib.util.spec_from_file_location("builder",'+repr(str(builder))+');'
@@ -435,14 +441,14 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='operation', required=True)
     sub.add_parser('diagnosticar')
-    p=sub.add_parser('preparar-atualizacao');p.add_argument('id');p.add_argument('--versao');g=p.add_mutually_exclusive_group();g.add_argument('--compilar', action='store_true');g.add_argument('--validar', action='store_true');g.add_argument('--empacotar',action='store_true');g.add_argument('--retomar',action='store_true')
+    p=sub.add_parser('preparar-atualizacao');p.add_argument('id');p.add_argument('--versao');g=p.add_mutually_exclusive_group();g.add_argument('--compilar', action='store_true');g.add_argument('--validar', action='store_true');g.add_argument('--empacotar',action='store_true');g.add_argument('--retomar',action='store_true');g.add_argument('--recompilar',action='store_true')
     p=sub.add_parser('aprovar-atualizacao');p.add_argument('id');p.add_argument('--confirmar');p.add_argument('--autorizacao')
     args=parser.parse_args();m=Manager()
     if args.operation=='diagnosticar':result=m.diagnose()
     elif args.operation=='aprovar-atualizacao' and not args.confirmar and not args.autorizacao:result=m.approve(args.id)
     else:
         with operation_lock(m.home):
-            if args.operation=='preparar-atualizacao':result=m.build(args.id) if args.compilar else m.validate(args.id) if args.validar else m.package(args.id) if args.empacotar else m.resume_prepare(args.id) if args.retomar else m.prepare(args.id,args.versao)
+            if args.operation=='preparar-atualizacao':result=m.build(args.id,reuse=True) if args.recompilar else m.build(args.id) if args.compilar else m.validate(args.id) if args.validar else m.package(args.id) if args.empacotar else m.resume_prepare(args.id) if args.retomar else m.prepare(args.id,args.versao)
             else:result=m.approve(args.id,args.confirmar,args.autorizacao)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
