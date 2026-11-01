@@ -8,11 +8,30 @@ from .paths import app_icon
 from .i18n import tr
 
 
+def tray_icon():
+    """r6 (M5): on macOS a monochrome template mark that follows the menu bar's
+    light/dark appearance; elsewhere the colored application icon."""
+    if sys.platform!='darwin':return QIcon(str(app_icon()))
+    from PySide6.QtGui import QPixmap,QPainter,QPolygonF,QColor
+    from PySide6.QtCore import QPointF
+    icon=QIcon()
+    for size in (18,36):
+        pixmap=QPixmap(size,size);pixmap.fill(Qt.GlobalColor.transparent)
+        painter=QPainter(pixmap);painter.setRenderHint(QPainter.RenderHint.Antialiasing);painter.setPen(Qt.PenStyle.NoPen)
+        s=size/22.0;y0=(size-18*s)/2
+        def tri(points,alpha):
+            painter.setBrush(QColor(0,0,0,alpha));painter.drawPolygon(QPolygonF([QPointF(x*s,y0+y*s) for x,y in points]))
+        tri(((11,1),(16,9),(11,9)),255);tri(((11,1),(6,9),(11,9)),190);tri(((6,9),(1,17),(11,17)),190);tri(((16,9),(21,17),(11,17)),255)
+        painter.end();icon.addPixmap(pixmap)
+    icon.setIsMask(True)
+    return icon
+
+
 class BackgroundController(QObject):
     def __init__(self,window):
         super().__init__(window);self.window=window;self.exiting=False;self.disposed=False
         self.app=QApplication.instance();self.app.setQuitOnLastWindowClosed(False)
-        self.tray=QSystemTrayIcon(QIcon(str(app_icon())),self);from .version import VERSION;self.tray.setToolTip('Horizonte Downloader '+VERSION)
+        self.tray=QSystemTrayIcon(tray_icon(),self);from .version import VERSION;self.tray.setToolTip('Horizonte Downloader '+VERSION)
         self.menu=QMenu(window);self.menu.aboutToShow.connect(self.populate_menu);self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self.activated)
         self.timer=QTimer(self);self.timer.setInterval(80);self.timer.timeout.connect(self.await_workers)

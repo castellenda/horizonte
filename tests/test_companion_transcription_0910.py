@@ -28,6 +28,10 @@ class TranscriptionCompanion(unittest.TestCase):
 
     def start(self,speakers=False,timecodes=False):
         page=self.w.transcription_page
+        if speakers or timecodes:
+            try:
+                from app.advanced_runtime import configuration;configuration(require_diarization=speakers)
+            except (ValueError,OSError,KeyError) as exc:self.skipTest('r6: advanced runtime not installed here: '+str(exc)[:80])
         def launch(**kwargs):page.process=object()
         with patch.object(page,'start',side_effect=launch) as start:
             result=self.bridge.handle(request(url='https://example.invalid/media.mp4',speakers=speakers,timecodes=timecodes))

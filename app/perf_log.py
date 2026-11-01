@@ -65,6 +65,8 @@ class Meter:
         self.process = process
         self.timer = None
         self.done = False
+        self.sampler_error = None
+        self.rusage0 = _children_cpu()
 
     # -- lifecycle ---------------------------------------------------------
     def attach(self, process, parent=None):
@@ -79,6 +81,7 @@ class Meter:
         self.timer.setInterval(SAMPLE_MS)
         self.timer.timeout.connect(self.sample)
         self.timer.start()
+        QTimer.singleShot(1000, self.sample)  # r6: short tasks get at least one memory sample
         return self
 
     def pid(self):
@@ -94,20 +97,29 @@ class Meter:
         try:
             import psutil
             root = psutil.Process(pid)
-            tree = [root] + root.children(recursive=True)
-        except Exception:
+            tree = [root]
+            try:
+                tree += root.children(recursive=True)
+            except Exception as exc:  # children listing can be refused; keep the worker itself
+                self.sampler_error = self.sampler_error or type(exc).__name__
+        except Exception as exc:
+            self.sampler_error = self.sampler_error or type(exc).__name__
             return
-        rss = 0
+        rss = 0; measured = False
         for proc in tree:
             try:
-                with proc.oneshot():
-                    times = proc.cpu_times()
-                    self.cpu[proc.pid] = times.user + times.system
-                    rss += proc.memory_info().rss
-            except Exception:
-                continue
-        self.peak_rss = max(self.peak_rss, rss)
-        self.samples += 1
+                times = proc.cpu_times()
+                self.cpu[proc.pid] = times.user + times.system
+                measured = True
+            except Exception as exc:
+                self.sampler_error = self.sampler_error or type(exc).__name__
+            try:
+                rss += proc.memory_info().rss
+            except Exception as exc:
+                self.sampler_error = self.sampler_error or type(exc).__name__
+        if measured or rss:
+            self.peak_rss = max(self.peak_rss, rss)
+            self.samples += 1
 
     # -- phases and facts --------------------------------------------------
     def phase(self, name):
@@ -210,6 +222,14 @@ class Meter:
         self.phase(None)
         wall = time.monotonic() - self.started
         cpu = sum(self.cpu.values())
+        # r6: CPU of finished (reaped) children from the OS - exact for the worker and the
+        # FFmpeg it waited for; sampling only adds memory. Shared if two tasks overlapped.
+        children = _children_cpu()
+        if children is not None and self.rusage0 is not None and children > self.rusage0:
+            cpu = max(cpu, children - self.rusage0)
+            self.fields['cpu_source'] = 'rusage'
+        if self.sampler_error:
+            self.fields['sampler_error'] = self.sampler_error
         media = self.fields.get('media_s')
         try:
             media = float(media) if media else None
@@ -220,13 +240,14 @@ class Meter:
                      outcome=outcome, wall_s=round(wall, 2), phases=phases, **self.fields)
         from .version import VERSION
         entry.update(app=VERSION, yt_dlp=_ytdlp_version(), machine=platform.machine(),
-                     cpu_s=round(cpu, 2) if self.samples else None,
+                     cpu_s=round(cpu, 2) if cpu else None,
                      peak_rss_mb=round(self.peak_rss / 1048576, 1) if self.samples else None,
                      samples=self.samples)
         if media:
             entry['media_s'] = round(media, 2)
-            entry['realtime_x'] = round(media / wall, 3) if wall > 0 else None
-            if self.samples:
+            if self.kind != 'analysis':  # an analysis only reads metadata; a speed would be meaningless
+                entry['realtime_x'] = round(media / wall, 3) if wall > 0 else None
+            if cpu and self.kind != 'analysis':
                 entry['cpu_s_per_media_min'] = round(cpu / (media / 60), 2)
         transfer = phases.get('transfer')
         if transfer and self.fields.get('bytes'):
@@ -253,6 +274,15 @@ class Meter:
         except OSError:
             return None
         return entry
+
+
+def _children_cpu():
+    try:
+        import resource
+        usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+        return usage.ru_utime + usage.ru_stime
+    except Exception:
+        return None
 
 
 def write(entry, folder=None):

@@ -55,6 +55,7 @@ class Compatibility03(unittest.TestCase):
  def test_bundled_ffmpeg_used_in_every_extraction(self):
   options=extraction_options();self.assertTrue(options['ffmpeg_location']);self.assertFalse(options['usenetrc'])
   self.assertNotIn('cookiefile',options);self.assertNotIn('cookiesfrombrowser',options);self.assertNotIn('impersonate',options)
+ @unittest.skipUnless(__import__('importlib.util').util.find_spec('yt_dlp_ejs'),'r6: needs the packaged yt-dlp-ejs runtime')
  def test_native_impersonation_and_engine_targets(self):
   report=diagnostics();self.assertTrue(report['native_impersonation_configured']);self.assertGreater(len(report['impersonation_targets']),0)
 

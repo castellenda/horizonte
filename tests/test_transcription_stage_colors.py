@@ -1,4 +1,5 @@
 """Presentation-only transcription events; no worker, network or inference."""
+from app.theme import C as _C  # r6: compare with the themed palette, not the pre-r3 literals
 import unittest
 from pathlib import Path
 from unittest.mock import Mock,patch
@@ -23,7 +24,7 @@ class TranscriptionStageColors(unittest.TestCase):
         with patch.object(p,'start') as start:
             self.event('stage',message='Analisando o link…')
             self.assertEqual(self.states(),('analyzing','waiting'))
-            self.assertIn('#62C5E8',p.audio.styleSheet())
+            self.assertIn(_C('#62C5E8'),p.audio.styleSheet())
             self.event('analyzed');start.assert_not_called()
         self.assertEqual(self.states(),('waiting','waiting'))
         self.assertEqual(p.transcription.value(),initial)
@@ -33,7 +34,7 @@ class TranscriptionStageColors(unittest.TestCase):
         self.event('stage',message='Extraindo o áudio temporário…')
         self.event('audio_progress',percent=37,downloaded=370,total=1000)
         self.assertEqual(self.states(),('processing','waiting'))
-        self.assertEqual(p.audio.value(),37);self.assertIn('#E6B65E',p.audio.styleSheet())
+        self.assertEqual(p.audio.value(),37);self.assertIn(_C('#E6B65E'),p.audio.styleSheet())
         # Download bytes at 100% do not prove the prepared audio/export succeeded.
         self.event('audio_progress',percent=100)
         self.assertEqual(self.states(),('processing','waiting'))
@@ -41,13 +42,13 @@ class TranscriptionStageColors(unittest.TestCase):
         self.assertEqual(self.states(),('completed','processing'))
         self.event('transcription_progress',percent=63,eta=2)
         self.assertEqual((p.audio_percent.text(),p.transcription_percent.text()),('100%','63%'))
-        self.assertIn('#E6B65E',p.transcription.styleSheet())
+        self.assertIn(_C('#E6B65E'),p.transcription.styleSheet())
         self.event('transcription_progress',percent=100)
         self.event('stage',message='Exportando e verificando a transcrição…')
         self.assertEqual(self.states(),('completed','processing'))
         self.event('complete',paths=[],preview='Owned local text')
         self.assertEqual(self.states(),('completed','completed'))
-        self.assertTrue(all('#55E2AB' in bar.styleSheet() for bar in (p.audio,p.transcription)))
+        self.assertTrue(all(_C('#55E2AB') in bar.styleSheet() for bar in (p.audio,p.transcription)))
 
     def test_unknown_progress_stays_indeterminate_and_can_become_known(self):
         p=self.w.transcription_page
@@ -98,8 +99,8 @@ class TranscriptionStageColors(unittest.TestCase):
         p=self.w.transcription_page;self.w.show();self.w.navigate('transcribe');self.app.processEvents()
         self.event('audio_progress',percent=37)
         image=p.audio.grab().toImage()
-        self.assertEqual(image.pixelColor(image.width()//10,image.height()//2).name().upper(),'#E6B65E')
+        self.assertEqual(image.pixelColor(image.width()//10,image.height()//2).name().upper(),_C('#E6B65E'))
         self.event('transcription_progress',percent=63)
-        for bar,expected in [(p.audio,'#55E2AB'),(p.transcription,'#E6B65E')]:
+        for bar,expected in [(p.audio,_C('#55E2AB')),(p.transcription,_C('#E6B65E'))]:
             image=bar.grab().toImage()
             self.assertEqual(image.pixelColor(image.width()//10,image.height()//2).name().upper(),expected)

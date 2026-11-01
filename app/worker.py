@@ -68,7 +68,8 @@ def _execute(job):
             if is_vimeo(item_url): settings = metadata_options(settings)
             with YoutubeDL(settings) as ydl:
                 return summarize(select_entry(extract(ydl, validate_url(item_url)), entry_index, entry_id),job.get('policy',{}).get('audio_language'))
-        return run_queue(queue, metadata, execute, emit)
+        mode = job.get('verify_mode', 'fast')
+        return run_queue(queue, metadata, lambda item: execute(dict(item, verify_mode=item.get('verify_mode', mode))), emit)
     url = validate_url(job['url'])
     if is_vimeo(url): options = metadata_options(options)
     if job['action'] == 'analyze':
@@ -197,9 +198,11 @@ def _execute(job):
         raise RuntimeError('O motor não informou o caminho do arquivo final.')
     path = str(Path(paths[-1]).resolve())
     check_cancelled()
-    emit('stage', message='Verificando arquivo…', detail='Inspeção com ffprobe e decodificação completa com FFmpeg.')
+    mode = 'full' if job.get('verify_mode') == 'full' else 'fast'
+    emit('stage', message='Verificando arquivo…', detail=('Inspeção com ffprobe e decodificação completa com FFmpeg.' if mode == 'full'
+         else 'Inspeção com ffprobe, leitura de todos os pacotes e decodificação de início, meio e fim.'))
     try:
-        verification = verify(path, ffmpeg, ffprobe, job['plan']['expect_video'], job['plan']['expect_audio'])
+        verification = verify(path, ffmpeg, ffprobe, job['plan']['expect_video'], job['plan']['expect_audio'], mode)
     except Exception as exc:
         if job.get('_playlist_item') and Path(path).parent == destination and Path(path).name.startswith(job['filename_prefix']):
             from .playlist_queue import UnverifiedOutputError

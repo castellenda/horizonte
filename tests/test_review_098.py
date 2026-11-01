@@ -41,7 +41,7 @@ class Cards098(SelectionUI):
             for expanded in (False,True,False):
                 p.advanced_fold.setChecked(expanded);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
                 if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);QTest.qWait(40)
-                for c in (p.language,p.device,p.output,p.destination):self.assertEqual(c.height(),34)
+                for c in (p.language,p.device,p.output,p.destination):self.assertEqual(c.height(),28)  # r3+ compact fields
                 for card in (p.source_card,p.settings_card,p.action_card):self.assertIs(card.parentWidget(),p.input_panel)
                 gap=p.action_card.y()-(p.settings_card.y()+p.settings_card.height())
                 self.assertLessEqual(gap,12);self.assertGreaterEqual(gap,0)

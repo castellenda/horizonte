@@ -91,6 +91,7 @@ class PlaylistInterfaceTests(unittest.TestCase):
             w.analyze()
         self.assertEqual(start.call_args.args[0]['scope'], 'video')
 
+    @__import__('unittest').skipUnless(__import__('sys').platform=='win32','r6: Windows-only (taskkill); POSIX group cancel is covered by tests/test_r5.py')
     def test_cancel_signals_manifest_and_targets_only_worker_tree(self):
         w = self.window
         queue = QueueFile.create(playlist(), [1], {'kind': 'video', 'container': 'mp4', 'height': None}, self.temp.name)

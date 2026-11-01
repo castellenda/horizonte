@@ -124,7 +124,7 @@ async function refresh(){
           }
           showActivity();
           if(tracked&&!snapshots[selected]){
-            const result=results[kinds.indexOf(selected)];$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent=t(result?.code||'error');$('task-title').textContent=t(selected==='transcription'?'transcriptionFallback':'taskFallback');$('task-heading').textContent=t(selected==='transcription'?'transcriptionActivity':'lastTask');$('metadata').textContent='';$('task-source').textContent=tracked.source||'';$('thumbnail').src='logo.svg';$('task').dataset.state='interrupted';
+            const result=results[kinds.indexOf(selected)];$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent='';$('task-title').textContent=t(selected==='transcription'?'transcriptionFallback':'taskFallback');$('task-heading').textContent=t(selected==='transcription'?'transcriptionActivity':'lastTask');$('metadata').textContent='';$('task-source').textContent=tracked.source||'';$('thumbnail').src='logo.svg';$('task').dataset.state='interrupted';
             // Explicit result actions can restart a closed app; status never does.
             if(result?.code==='APP_CLOSED')for(const id of selected==='transcription'?['copy-transcript','transcript-open','transcript-reveal']:['task-open'])$(id).hidden=false;
           }

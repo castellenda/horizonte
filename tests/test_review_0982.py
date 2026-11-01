@@ -55,7 +55,8 @@ class Usability0982(base.SelectionUI):
     def test_more_than_four_detected_names_scroll_without_loss(self):
         p=self.load();self.w.show();self.w.navigate('transcribe');p.advanced_fold.setChecked(True)
         for n in range(4,14):p.project['document']['speakers'][f'speaker_{n:02}']={}
-        p.render_project();self.w.resize(1100,800);QTest.qWait(60);p.update_layout_size();QTest.qWait(60)
+        p.render_project();p.rename_fold.setChecked(True)  # r3+: rename list is folded by default
+        self.w.resize(1100,800);QTest.qWait(60);p.update_layout_size();QTest.qWait(60)
         self.assertEqual(len(p.participant_fields),13)
         self.assertGreater(p.participant_scroll.verticalScrollBar().maximum(),0)
         p.participant_scroll.ensureWidgetVisible(list(p.participant_fields.values())[-1])

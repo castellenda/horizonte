@@ -1,3 +1,4 @@
+from app.theme import C as _C  # r6: compare with the themed palette, not the pre-r3 literals
 import copy,tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -55,13 +56,13 @@ class Refinements0983(base.SelectionUI):
         self.assertIsNone(p.assignment_state)
         for control in p.assignment_buttons.values():control.click()
         self.assertEqual(p.project,before)
-        self.assertIn('00:05:',p.selection_timecode.text());self.assertIn('#62C5E8',p.selection_timecode.styleSheet());self.assertIn('italic',p.selection_timecode.styleSheet())
+        self.assertIn('00:05:',p.selection_timecode.text());self.assertIn(_C('#62C5E8'),p.selection_timecode.styleSheet());self.assertIn('italic',p.selection_timecode.styleSheet())
         cursor=p.preview.textCursor();cursor.clearSelection();cursor.setPosition(p.review_headers[0]['start']+1);p.preview.setTextCursor(cursor);self.assertIsNotNone(p.assignment_state)
         self.assertFalse(hasattr(p,'internal_button'));self.assertTrue(p.utterance_select.isHidden())
 
     def test_stale_assignment_choice_does_not_leak_to_another_utterance(self):
         p=self.load();p.focus_identifiers(['4']);p.assignment_buttons['speaker_02'].click()
-        p.focus_identifiers(['1']);self.assertTrue(p.assignment_box.isHidden());self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})
+        p.focus_identifiers(['1']);self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})  # r3+: 'Definir locutor' stays visible by design; nothing leaks
 
     def prepared(self,playing=False):
         p=self.load();self.w.resize(1672,1000);self.w.show();self.w.navigate('transcribe');QTest.qWait(40)

@@ -20,13 +20,23 @@ class ThumbnailLoader(QObject):
     received=Signal(str,bytes)
     def __init__(self,parent=None):
         super().__init__(parent);self.pending={};self.failed={};self.closed=False
+        from collections import OrderedDict
+        self.memory=OrderedDict()  # r6: decoded pixmaps, so queue refreshes never re-read PNGs from disk
         self.pool=ThreadPoolExecutor(max_workers=3,thread_name_prefix='horizon-thumbnail')
         self.received.connect(self.finished)
     def cache_path(self,url):return data_dir()/'thumbnails'/(hashlib.sha256(str(url).encode()).hexdigest()+'.png')
+    MEMORY_ITEMS=256
+    def remember(self,url,image):
+        if image.isNull():return
+        self.memory[url]=image;self.memory.move_to_end(url)
+        while len(self.memory)>self.MEMORY_ITEMS:self.memory.popitem(last=False)
     def cached(self,url):
         if not url:return QPixmap()
+        hit=self.memory.get(url)
+        if hit is not None:self.memory.move_to_end(url);return hit
         path=self.cache_path(url)
-        return QPixmap(str(path)) if path.is_file() else QPixmap()
+        image=QPixmap(str(path)) if path.is_file() else QPixmap()
+        self.remember(url,image);return image
     def load(self,url,callback):
         if self.closed:return
         cached=self.cached(url)
@@ -78,6 +88,7 @@ class ThumbnailLoader(QObject):
                         finally:temporary.unlink(missing_ok=True)
                     except OSError:pass
         if image.isNull():self.failed[url]=time.monotonic()+30
+        else:self.remember(url,image)
         for callback in callbacks:
             try:callback(image)
             except RuntimeError:pass  # A row may have been destroyed during asynchronous loading.

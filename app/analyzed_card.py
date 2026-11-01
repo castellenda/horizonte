@@ -2,6 +2,17 @@
 import copy,hashlib,json
 from .catalog import validate_url
 
+_FINGERPRINTS={}
+
+def cached_configuration(item):
+    """r6: queue items keep the same job object between persisted changes, so the
+    fingerprint is computed once per item version instead of on every refresh."""
+    key=item['id'];job=item['job'];hit=_FINGERPRINTS.get(key)
+    if hit and hit[0] is job:return hit[1]
+    value=configuration(job);_FINGERPRINTS[key]=(job,value)
+    if len(_FINGERPRINTS)>2000:_FINGERPRINTS.clear()
+    return value
+
 def configuration(job):
     clip=job.get('clip') or {}
     data={k:job.get(k) for k in ('url','kind','container','height','selected_height','audio_language','destination')}
@@ -41,7 +52,7 @@ class CardController:
         try:
             job=self.job();fingerprint=configuration(job)
             if w.download_queue.model is None:raise ValueError('Fila indisponível.')
-            matches=[x for x in w.download_queue.model.items if x['id'] not in self.ignored_ids and configuration(x['job'])==fingerprint]
+            matches=[x for x in w.download_queue.model.items if x['id'] not in self.ignored_ids and cached_configuration(x)==fingerprint]
             accepted=bool(matches and matches[-1]['status'] not in ('failed','cancelled'))
         except (ValueError,KeyError,TypeError) as exc:error=str(exc)
         enabled=not(error or accepted or self.sending or (w.busy() and not w.download_queue.active_id))

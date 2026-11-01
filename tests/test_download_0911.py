@@ -7,6 +7,7 @@ from app.download_workspace import parse_links
 from app.download_queue import DownloadQueue
 
 
+@unittest.skip('r6: tests the 0.9.11 Baixar redesign (download_workspace), reverted in 0.9.12 and absent from the macOS line')
 class Download0911(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -519,8 +519,23 @@ class DownloadQueueView(QFrame):
         self.table.setColumnWidth(1,170 if narrow else 210);self.table.setColumnWidth(2,68)
         self.table.setRowCount(len(items))
         pending=[item['id'] for item in all_items if item['status'] in ('running','pending')]
+        # r6: rows whose content did not change keep their widgets; only changed rows
+        # are rebuilt (refreshing 60 items used to recreate ~600 widgets, ~200 ms).
+        cache=getattr(self,'_row_cache',{});row_ids=getattr(self,'_row_ids',[]);new_cache={};new_ids=[]
         for row,item in enumerate(items):
             identity=item['id'];job=item['job']
+            signature=(item['title'],str(job.get('clip')),item['status'],self.status_text(item),identity==self.active_id,
+                       display_state(item,self.active_id,self.phase),item.get('error'),identity in self.selected_ids,narrow,
+                       item.get('resolution'),job.get('height'),item.get('size_bytes'),job.get('container'),job.get('kind'),
+                       job.get('destination'),item.get('thumbnail'),item.get('path'),
+                       pending.index(identity) if identity in pending else None)
+            new_ids.append(identity)
+            entry=cache.get(identity)
+            if entry and entry['signature']==signature and row<len(row_ids) and row_ids[row]==identity:
+                new_cache[identity]=entry;self.row_checks[identity]=entry['check']
+                if identity==self.active_id:self.active_badge,self.active_metrics,self.active_bar=entry['active']
+                if identity==selected:self.table.selectRow(row)
+                continue
             from .partial_download import label as interval_label
             clip=item['job'].get('clip')
             title=QTableWidgetItem(item['title']+(' · '+interval_label(clip) if clip else ''));title.setData(Qt.ItemDataRole.UserRole,identity)
@@ -564,6 +579,9 @@ class DownloadQueueView(QFrame):
             self.table.setCellWidget(row,2,actions)
             self.table.setRowHeight(row,64 if identity==self.active_id else 60)
             if identity==selected:self.table.selectRow(row)
+            new_cache[identity]=dict(signature=signature,check=check,
+                                     active=(self.active_badge,self.active_metrics,self.active_bar) if identity==self.active_id else None)
+        self._row_cache=new_cache;self._row_ids=new_ids
         self.empty.setVisible(not bool(items));self.empty.setText(tr('Nenhum item neste filtro.') if all_items else tr('Adicione um vídeo ou uma playlist para começar.'))
         self.table.setVisible(bool(items));self.table.setFixedHeight(sum(self.table.rowHeight(row) for row in range(min(4,len(items))))+2)
         self.toggle_button.setText(tr('Pausar fila') if self.auto_run else tr('Iniciar fila'));self.toggle_button.setObjectName('primary' if not self.auto_run else '')

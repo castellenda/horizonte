@@ -110,6 +110,42 @@ class Window(QMainWindow):
         self.refresh_resume()
         self.sync_operation_view()
         self.update_preview()
+        QTimer.singleShot(8000, self.auto_cleanup)  # r6: old temporary data, in the background
+
+    # r6: temporary data -------------------------------------------------------------
+    def kept_partials(self):
+        q = getattr(self, 'download_queue', None)
+        items = q.model.items if q is not None and q.model is not None else []
+        return {item['job']['clip']['task_id'] for item in items
+                if item['job'].get('clip') and item['status'] != 'completed'}
+
+    def auto_cleanup(self):
+        if self._closing: return
+        import threading
+        from .storage_cleanup import candidates, remove
+        busy = self.busy(); keep = self.kept_partials(); data = data_dir()
+        def run():
+            try: remove(candidates(data, auto=True, busy=busy, keep_partial=keep), data)
+            except OSError: pass
+        threading.Thread(target=run, name='horizon-cleanup', daemon=True).start()
+
+    def refresh_storage(self):
+        from .storage_cleanup import summary, human
+        try: values = summary(data_dir())
+        except OSError: self.storage_label.setText('—'); return
+        self.storage_label.setText(tr('Podem ser liberados: {removable}. Transcrições salvas (texto e áudio para ouvir trechos): {kept}.')
+                                   .format(removable=human(values['removable']), kept=human(values['transcriptions'])))
+        self.storage_button.setEnabled(values['removable'] > 0)
+
+    def clean_storage(self):
+        from .storage_cleanup import candidates, remove, human
+        if self.busy() or self.transcription_page.busy():
+            QMessageBox.information(self, tr('Operação em andamento'), tr('Aguarde as operações em andamento terminarem para limpar os dados temporários.'))
+            return
+        items = candidates(data_dir(), auto=False, busy=False, keep_partial=self.kept_partials())
+        freed, errors = remove(items, data_dir())
+        self.refresh_storage(); self.refresh_resume()
+        self.storage_label.setText(self.storage_label.text() + ' ' + tr('Liberado agora: {freed}.').format(freed=human(freed)))
 
     def change_interface_language(self):
         from .i18n import locale,set_locale,retranslate_tree,canonical
@@ -148,6 +184,7 @@ class Window(QMainWindow):
             button.setIcon(icon({'download':'download','history':'history','settings':'settings','about':'info','transcribe':'waveform'}[name],
                                 C('#62e9ad') if name == page else C('#a4b6ca')))
         if page == 'history': self.history_page.refresh()
+        if page == 'settings' and hasattr(self, 'storage_label'): self.refresh_storage()
         if changed: self.fade_in_page(self.pages.currentWidget())
 
     def fade_in_page(self, widget):
@@ -701,6 +738,9 @@ class Window(QMainWindow):
             self.download_queue.adopt(job)
             if job.get('clip') and self.download_queue.active_id:
                 job=dict(self.download_queue.model.get(self.download_queue.active_id)['job'])
+        if job['action'] in ('download', 'playlist_download', 'queued_download'):
+            # r6: quick verification by default; full decoding only when chosen in Settings.
+            job = dict(job, verify_mode='full' if self.store.get('full_verification', '0') == '1' else 'fast')
         jobs = data_dir() / 'jobs'; jobs.mkdir(exist_ok=True)
         self.job_path = jobs / (uuid.uuid4().hex + '.json')
         self.job_path.write_text(json.dumps(job), encoding='utf-8')
@@ -749,6 +789,7 @@ class Window(QMainWindow):
 
     def handle_event(self, item):
         if getattr(self, 'perf_meter', None): self.perf_meter.observe(item)
+        previous_state = self.operation_state
         if self.download_queue.observe(item):
             self.received_result=True
             return
@@ -832,7 +873,9 @@ class Window(QMainWindow):
             self.stage.setText(tr('Download concluído!'))
             self.metrics.setText(message('100% • ' + human_bytes(item['verification']['bytes'])))
             self.log.appendPlainText(message(tr('Salvo em: ') + item['path']))
-            self.log.appendPlainText(tr('Verificação: faixas inspecionadas e arquivo decodificado sem erros.'))
+            self.log.appendPlainText(tr('Verificação rápida: faixas inspecionadas, todos os pacotes lidos e início, meio e fim decodificados sem erros.')
+                                     if item['verification'].get('verification_mode') == 'fast' else
+                                     tr('Verificação: faixas inspecionadas e arquivo decodificado sem erros.'))
             for key, value in item['verification'].items():
                 self.log.appendPlainText(message(f'{key}: {value}'))
             self.open_button.setEnabled(True); self.folder_button.setEnabled(True)
@@ -848,6 +891,9 @@ class Window(QMainWindow):
         elif event == 'queue_complete': self.operation_state = 'error' if item['failed'] else 'success'
         if event in ('catalog', 'playlist'): self.update_preview()
         self.stage.setProperty('i18n_verbatim',bool(self.current_item and self.stage.text().startswith(self.current_item)))
+        # r6: progress already updated its own labels above; the whole-window sync
+        # (cards, layout, queue fingerprints) only runs when the state really changes.
+        if event in ('progress', 'queue_progress', 'log', 'discovery') and previous_state == self.operation_state: return
         self.sync_operation_view()
 
     def finished(self, code, *args):

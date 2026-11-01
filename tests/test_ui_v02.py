@@ -42,8 +42,8 @@ class CleanInterfaceTests(unittest.TestCase):
         self.assertEqual(w.table.rowCount(), len(w.catalog['formats']))
         self.assertTrue(w.download_button.isEnabled())
         import json
-        version=json.loads((Path(__file__).resolve().parents[1]/'companion/extension/manifest.json').read_text(encoding='utf-8'))['version']
-        self.assertEqual(w.windowTitle(), f'Horizonte Downloader {version} — candidata de teste')
+        from app.version import window_title  # r5+: one version source for every platform
+        self.assertEqual(w.windowTitle(), window_title())
 
     def test_simple_choice_starts_best_exact_plan_without_touching_advanced_table(self):
         w = self.window

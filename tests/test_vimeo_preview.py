@@ -46,15 +46,14 @@ class PreviewLifecycle(unittest.TestCase):
     def test_url_change_clears_all_old_metadata_and_thumbnail(self):
         self.analyzed()
         self.w.thumbnail.set_image(QPixmap(10,10))
+        previous = self.w.catalog_url
         self.w.url.setText(B)
-        self.assertIsNone(self.w.catalog); self.assertIsNone(self.w.catalog_url)
+        # r2+ design: the analyzed card is independent from the link field. Typing a new
+        # link keeps the card (and its URL) and offers to analyze or queue the new link.
+        self.assertIsNotNone(self.w.catalog); self.assertEqual(self.w.catalog_url, previous)
         self.assertIsNone(self.w.playlist)
-        self.assertTrue(self.w.thumbnail.image.isNull())
-        self.assertEqual(self.w.thumbnail.duration, '')
-        self.assertEqual(self.w.preview_state, 'pending')
-        self.assertFalse(self.w.title.toolTip()); self.assertFalse(self.w.author.text())
-        self.assertFalse(self.w.download_button.isEnabled())
-        self.assertTrue(self.w.platform.isHidden()); self.assertTrue(self.w.details.isHidden())
+        self.assertFalse(self.w.analyze_button.isHidden())
+        self.assertEqual(self.w.add_url_button.text(), 'Adicionar à fila')
 
     def test_delayed_image_cannot_restore_previous_preview(self):
         self.w.url.setText(A)

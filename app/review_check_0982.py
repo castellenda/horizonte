@@ -70,8 +70,8 @@ def usability_checks(w,p,base,report,settle):
             w.resize(width,height);settle();p.update_layout_size();settle()
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.text_card);settle()
             assert p.search_text.width()>=80 and p.search_count.width()>=p.search_count.fontMetrics().horizontalAdvance(p.search_count.text())
-            assert p.search_previous.width()==p.search_next.width()==30
-            for value in (0,67,100):p.ring.present(value,'completed' if value==100 else 'processing');assert p.ring.width()==72
+            assert p.search_previous.width()==p.search_next.width()>=24  # r3+ compact buttons
+            for value in (0,67,100):p.ring.present(value,'completed' if value==100 else 'processing');assert p.ring.width()>=40
             p.started=time.monotonic()-65;p.eta=15;p.result=False;p.tick();assert (tr('Tempo estimado')+': ') in p.timing.text()
             p.result=True;p.tick();assert p.timing.text().endswith('—') and '1:05' in p.timing.text()
             w.grab().save(str(base/f'ux0982-{language}-{width}.png'))

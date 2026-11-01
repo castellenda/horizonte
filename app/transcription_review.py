@@ -242,7 +242,27 @@ class ReviewControls:
         if not scroll:cursor.clearSelection()
         self.preview.setTextCursor(cursor);self.setting_review=False
         self.select_review(list(identifiers),spans[0]['group_ids'],force=True);self.highlight_identifiers(identifiers)
-        if scroll:self.preview.ensureCursorVisible();self.ensureWidgetVisible(self.preview)
+        if scroll:
+            self.preview.ensureCursorVisible();self.ensureWidgetVisible(self.preview)
+            start=min(s['start'] for s in spans)
+            self.keep_reading_start(start)
+            # r6 (M7): the right-hand panel can change height right after a selection;
+            # re-check once the layout settles so the start of the speech stays in view.
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0,lambda start=start:self.keep_reading_start(start))
+
+    def keep_reading_start(self,start):
+        """Scroll so the first line of the selected speech is visible (top third)."""
+        try:
+            cursor=QTextCursor(self.preview.document());cursor.setPosition(start)
+            bar=self.preview.verticalScrollBar();height=self.preview.viewport().height()
+            # QPlainTextEdit scrolls by lines, so step until the start sits in the upper part.
+            for _ in range(200):
+                top=self.preview.cursorRect(cursor).top()
+                if top<0 and bar.value()>bar.minimum():bar.setValue(bar.value()-1);continue
+                if top>height*2//3 and bar.value()<bar.maximum():bar.setValue(bar.value()+1);continue
+                break
+        except (RuntimeError,ValueError,AttributeError):pass
 
     def apply_review_text(self):
         self.update_correction_state()

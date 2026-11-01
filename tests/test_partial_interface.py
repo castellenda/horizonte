@@ -1,4 +1,4 @@
-import json,os,tempfile,unittest
+import json,os,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 os.environ['QT_QPA_PLATFORM']='offscreen'
@@ -31,9 +31,10 @@ class PartialInterface(unittest.TestCase):
   c.restore(dict(partial_json=json.dumps(dict(clip=clip,kind='audio',container='mp3',height=None))))
   self.assertEqual(c.mode.currentIndex(),1);self.assertEqual(c.start.text(),'00:00:05');self.assertEqual(c.end.text(),'00:00:10')
   c.restore({});self.assertEqual(c.mode.currentIndex(),0)
+ @unittest.skipUnless(sys.platform=='darwin','r6: macOS candidate data folder')
  def test_experimental_state_isolated_by_default(self):
   from app.paths import data_dir
   with patch.dict(os.environ):
    os.environ.pop('DOWNLOADER_DATA',None)
    with patch('pathlib.Path.mkdir'):
-    self.assertIn('Horizonte Downloader Candidates/v1.0.1-r5',str(data_dir()))
+    self.assertIn('Horizonte Downloader Candidates/v1.0.1-r6',str(data_dir()))

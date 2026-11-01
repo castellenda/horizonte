@@ -1,3 +1,4 @@
+from app.theme import C as _C  # r6: compare with the themed palette, not the pre-r3 literals
 import copy
 from PySide6.QtGui import QTextCursor
 from app import transcription_project as data, review_selection as ranges
@@ -35,12 +36,12 @@ class Presentation0984(base.SelectionUI):
         self.assertEqual((p.review_player.context['start'],p.review_player.context['end']),(300,303))
         self.assertFalse(hasattr(p,'full_range_button'));self.assertFalse(hasattr(p,'internal_button'))
         self.assertTrue(p.selection_kind.isHidden());self.assertTrue(p.utterance_select.isHidden())
-        self.assertTrue(p.assignment_box.isHidden())
+        # r3+: the speaker block ('Definir locutor') is always present when there are speakers.
         p.focus_identifiers(['4'])
         self.assertFalse(p.assignment_box.isHidden());self.assertNotIn(None,p.assignment_buttons)
         self.assertEqual(p.selection_speaker.text(),'Locutor indefinido [Sobreposição]')
         self.assertTrue(p.selection_info.isHidden())
-        self.assertIn('italic',p.selection_timecode.styleSheet());self.assertIn('#62C5E8',p.selection_timecode.styleSheet())
+        self.assertIn('italic',p.selection_timecode.styleSheet());self.assertIn(_C('#62C5E8'),p.selection_timecode.styleSheet())
 
     def test_unknown_is_retained_without_choice_and_assignments_stay_editable(self):
         p=self.load();before=copy.deepcopy(p.project['document']);p.focus_identifiers(['4'])

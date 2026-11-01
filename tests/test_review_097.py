@@ -44,12 +44,12 @@ class UX097(unittest.TestCase):
 
     def test_layout_has_compact_breakpoints_and_no_horizontal_clipping(self):
         self.w.show();self.w.navigate('transcribe');p=self.load();p.advanced_fold.setChecked(True)
-        for width,height,mode in ((1672,1040,'three'),(1448,900,'three'),(1100,760,'two'),(850,600,'stack')):
+        for width,height,mode in ((1672,1040,'two'),(1448,900,'two'),(1100,760,'two'),(850,600,'stack')):  # r3+: settings | text, stacked when narrow
             self.w.resize(width,height);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             self.assertEqual(p.layout_mode,mode);self.assertEqual(p.horizontalScrollBar().maximum(),0)
-            self.assertLessEqual(p.input_panel.width(),p.input_scroller.viewport().width())
-            self.assertLessEqual(p.operation.height(),140)
+            self.assertLessEqual(p.input_scroller.widget().width(),p.input_scroller.viewport().width())  # r3+: inspector content fits its scroller
+            self.assertGreater(p.preview.height(),100)  # r3+: progress and text share the right panel; the text keeps room
             self.assertTrue(p.review_mode.isHidden());self.assertFalse(hasattr(p.review_player,'image'))
             self.assertLessEqual(p.preview.width(),p.text_card.width())
             for control in (p.source,p.start_button,p.speaker_select,p.merge_button):

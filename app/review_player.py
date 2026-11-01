@@ -4,7 +4,7 @@ import array,os,uuid,wave
 from pathlib import Path
 from PySide6.QtCore import QProcess,QTimer,Qt,Signal,QPointF,QSignalBlocker,QEvent
 from PySide6.QtGui import QPainter,QColor,QPen
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QSlider,QCheckBox,QSizePolicy,QFrame,QPushButton,QButtonGroup,QMenu
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QSlider,QCheckBox,QSizePolicy,QFrame,QPushButton,QButtonGroup,QMenu,QToolButton
 from .interface import label,button,compact
 from .paths import data_dir,media_tools
 from .i18n import tr
@@ -75,7 +75,7 @@ class ContextSwitch(QFrame):
         row=QHBoxLayout(self);row.setContentsMargins(0,0,0,0);row.setSpacing(6)
         for index,text in enumerate(('Sem contexto','Contexto +2s')):
             control=QPushButton(tr(text));control.setCheckable(True);control.setMinimumWidth(0)
-            control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);control.setFixedHeight(34)
+            control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);control.setFixedHeight(28)  # r6: same height as play/speed
             control.setStyleSheet(qss('QPushButton{padding:4px 6px;font-size:12px;font-weight:500;border:1px solid #304B5B;border-radius:4px;} QPushButton:checked{background:#1B493F;color:#55E2AB;border-color:#55E2AB;}'))
             self.group.addButton(control,index);self.buttons.append(control);row.addWidget(control,1)
         self.buttons[0].setChecked(True);self.group.idClicked.connect(self.setCurrentIndex)
@@ -98,14 +98,22 @@ class ReviewPlayer(QWidget):
         self.begin=0;self.duration=0;self.generation=0;self.prepare_only=False;self.selection_playable=True;self.scrub_resume=False
         self.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Maximum)
         box=QVBoxLayout(self);box.setContentsMargins(0,0,0,0);box.setSpacing(5);box.setAlignment(Qt.AlignmentFlag.AlignTop)
-        box.addWidget(label(tr('Revisão do trecho'),'title'))
+        # r6 (item 5): compact header - title, clock and a fold button share one row.
+        header=QHBoxLayout();header.setSpacing(8)
+        self.title_label=label(tr('Revisão do trecho'),'sectionLabel');header.addWidget(self.title_label)
+        header.addStretch(1)
+        self.clock=label('00:00:00.000','muted');header.addWidget(self.clock)
+        self.fold_button=QToolButton();self.fold_button.setCheckable(True);self.fold_button.setChecked(True)
+        self.fold_button.setArrowType(Qt.ArrowType.DownArrow);self.fold_button.setAutoRaise(True)
+        self.fold_button.setToolTip(tr('Mostrar ou ocultar a forma de onda e as opções'));self.fold_button.setAccessibleName(tr('Mostrar ou ocultar a forma de onda e as opções'))
+        self.fold_button.toggled.connect(self.set_details_visible);header.addWidget(self.fold_button)
+        box.addLayout(header)
         self.caption=label(tr('Áudio local e prévia sincronizada.'),'muted');self.caption.setWordWrap(True);box.addWidget(self.caption)
         from .review_timeline import SeekSlider
         self.timeline=SeekSlider();self.timeline.setEnabled(False);box.addWidget(self.timeline)
         self.timeline.setStyleSheet(qss('QSlider::groove:horizontal{height:5px;background:#283C49;border-radius:2px;}QSlider::handle:horizontal{width:12px;margin:-5px 0;background:#55E2AB;border-radius:6px;}QSlider::sub-page:horizontal{background:#55E2AB;}QSlider::handle:horizontal:disabled{background:#667382;}'))
-        self.clock=label('00:00:00.000','muted');box.addWidget(self.clock)
-        self.waveform=Waveform();self.waveform.setMinimumHeight(72);self.waveform.setMaximumHeight(88)
-        box.insertWidget(1,self.waveform);self.waveform.seekRequested.connect(self.wave_seek)
+        self.waveform=Waveform();self.waveform.setMinimumHeight(48);self.waveform.setMaximumHeight(56)  # r6: was 72-88 px
+        box.insertWidget(box.indexOf(self.caption)+1,self.waveform);self.waveform.seekRequested.connect(self.wave_seek)
         actions=QHBoxLayout();self.play_button=compact(button(tr('Ouvir trecho'),'play',self.toggle),34)
         self.speed_button=compact(QPushButton('1×'),34);self.speed_button.setProperty('i18n_verbatim',True);self.speed_button.setFixedWidth(76)
         self.speed_menu=QMenu(self.speed_button);self.speed_button.setMenu(self.speed_menu)
@@ -119,6 +127,7 @@ class ReviewPlayer(QWidget):
         box.addLayout(actions)
         self.context_options=ContextSwitch();box.addWidget(self.context_options)
         self.continuous=QCheckBox(tr('Continuar após o intervalo'));box.addWidget(self.continuous)
+        self.details=(self.waveform,self.timeline,self.context_options,self.continuous)
         self.continuous.setStyleSheet(qss('font-size:12px;'))
         self.browser_button=compact(button(tr('Abrir na origem'),'link',self.open_browser),28);box.addWidget(self.browser_button);self.browser_button.hide()
         self.browser_button.setToolTip(tr('O navegador controla a reprodução; não há parada automática no fim da seleção.'))
@@ -348,6 +357,11 @@ class ReviewPlayer(QWidget):
         with QSignalBlocker(self.timeline):self.timeline.setSliderDown(False)
 
         if self.process:self.process.kill();self.process=None;self.generation+=1
+    def set_details_visible(self,shown):
+        """r6: fold the waveform, timeline and context options away; play/speed stay."""
+        self.fold_button.setArrowType(Qt.ArrowType.DownArrow if shown else Qt.ArrowType.RightArrow)
+        for widget in self.details:widget.setVisible(shown)
+
     def close_player(self):
         self.stop();self.tempo.reset();self.rate_ready=None;self.play_clip=None;self.generation+=1;self.preview_delay.stop()
         for path in (self.clip,):

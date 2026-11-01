@@ -4,7 +4,7 @@ Windows keeps its own numbering (RC6 line); macOS candidates use 1.0.1-rN.
 """
 import sys
 
-MACOS_VERSION = '1.0.1-r5'
+MACOS_VERSION = '1.0.1-r6'
 WINDOWS_VERSION = '1.0.0 RC6'
 VERSION = MACOS_VERSION if sys.platform == 'darwin' else WINDOWS_VERSION
 # Protocol-facing identifier (no spaces), e.g. 1.0.1-r5 or 1.0.0-rc6.
