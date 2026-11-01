@@ -58,7 +58,7 @@ def recognize(config):
     os.environ['DOWNLOADER_DATA']=str(Path(config['run'])/'simple-worker')
     job=dict(id=identifier,source='local',file=str(Path(config['run'])/'audio.wav'),
              destination=str(Path(config['run'])/'simple'),language=config['language'],
-             device=config['device'],output='both',action='transcribe')
+             device=config.get('asr_device') or config['device'],output='both',action='transcribe')
     if config.get('capture_language'):job['advanced_metadata']=True
     device={}
     def forward(event,**value):

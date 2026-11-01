@@ -1,4 +1,5 @@
 """Presentation-only search over spoken body spans, with UTF-16 Qt offsets."""
+from .theme import C, qss
 import re
 from PySide6.QtCore import QObject,QEvent,Qt,QSignalBlocker
 from PySide6.QtGui import QColor,QTextCursor
@@ -20,8 +21,8 @@ class SearchKeys(QObject):
 def build(p,layout):
     p.search_row=QWidget();row=QHBoxLayout(p.search_row);row.setContentsMargins(0,0,0,0);row.setSpacing(4)
     p.search_text=QLineEdit();p.search_text.setMinimumWidth(0);p.search_text.setPlaceholderText(tr('Buscar no texto…'));p.search_text.setFixedHeight(34)
-    p.search_text.setStyleSheet('QLineEdit{padding:5px 8px;font-size:13px;}');row.addWidget(p.search_text,1)
-    p.search_count=label('','muted');p.search_count.setWordWrap(False);p.search_count.setProperty('i18n_verbatim',True);p.search_count.setStyleSheet('font-size:11px;');row.addWidget(p.search_count)
+    p.search_text.setStyleSheet(qss('QLineEdit{padding:5px 8px;font-size:13px;}'));row.addWidget(p.search_text,1)
+    p.search_count=label('','muted');p.search_count.setWordWrap(False);p.search_count.setProperty('i18n_verbatim',True);p.search_count.setStyleSheet(qss('font-size:11px;'));row.addWidget(p.search_count)
     p.search_previous=compact(button('','previous',lambda:p.find_in_text(-1)),30)
     p.search_next=compact(button('','next',lambda:p.find_in_text(1)),30)
     for control,title in ((p.search_previous,'Ocorrência anterior'),(p.search_next,'Próxima ocorrência')):
@@ -58,7 +59,7 @@ def present(p,scroll=False):
     selections=list(p.review_highlights)
     for n,(a,b) in enumerate(hits):
         selection=QTextEdit.ExtraSelection();cursor=QTextCursor(p.preview.document());cursor.setPosition(a);cursor.setPosition(b,QTextCursor.MoveMode.KeepAnchor)
-        selection.cursor=cursor;selection.format.setBackground(QColor('#E6B65E' if n==p.search_active else '#384C66'));selection.format.setForeground(QColor('#0D2021' if n==p.search_active else '#EEF5FA'));selections.append(selection)
+        selection.cursor=cursor;selection.format.setBackground(QColor(C('#E6B65E') if n==p.search_active else C('#384C66')));selection.format.setForeground(QColor(C('#0D2021') if n==p.search_active else C('#EEF5FA')));selections.append(selection)
     p.preview.setExtraSelections(selections)
     if scroll and hits:
         # Scroll using a temporary cursor, then restore the native selection.

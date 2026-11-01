@@ -1,4 +1,5 @@
 """One owned, non-interactive tooltip near the copy click in Qt logical coordinates."""
+from .theme import C, qss
 from PySide6.QtCore import Qt,QTimer,QPropertyAnimation,QPoint
 from PySide6.QtGui import QCursor,QGuiApplication,QPainter,QColor
 from PySide6.QtWidgets import QLabel,QGraphicsOpacityEffect
@@ -22,7 +23,7 @@ class CopyFeedback(QLabel):
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setProperty('i18n_verbatim',True)
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.background='#55E2AB'
+        self.background=C('#55E2AB')
         self.effect=QGraphicsOpacityEffect(self);self.setGraphicsEffect(self.effect)
         self.timer=QTimer(self);self.timer.setSingleShot(True);self.timer.setInterval(1000)
         self.timer.setTimerType(Qt.TimerType.PreciseTimer)
@@ -41,12 +42,12 @@ class CopyFeedback(QLabel):
     def present(self,anchor,text,success=True,global_pos=None):
         self.timer.stop();self.fade.stop();self.effect.setOpacity(1.0)
         self.setText(text)
-        self.background='#55E2AB' if success else '#ED707A'
+        self.background=C('#55E2AB') if success else C('#ED707A')
         parent=self.parentWidget();font=parent.font()
         pixels=font.pixelSize() if font.pixelSize()>0 else font.pointSizeF()*parent.logicalDpiY()/72
         self.font_pixels=max(1,round(pixels*.9))
-        self.setStyleSheet('QLabel {background:'+self.background+
-                          f';color:#0D2021;border:none;border-radius:4px;font-size:{self.font_pixels}px;padding:5px 11px;}}')
+        self.setStyleSheet(qss('QLabel {background:'+self.background+
+                          f';color:#0D2021;border:none;border-radius:4px;font-size:{self.font_pixels}px;padding:5px 11px;}}'))
         self.adjustSize()
         point=QPoint(global_pos) if global_pos is not None else QCursor.pos()
         screen=QGuiApplication.screenAt(point) or anchor.screen() or QGuiApplication.primaryScreen()

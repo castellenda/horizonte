@@ -80,6 +80,10 @@ def execute(job):
             experimental_python=settings['python'],asr_python=settings['asr_python'],capture_language=True,
             clip_start=source_info['source_offset'],clip_end=options.get('end'),
             num_speakers=options.get('speakers_expected') or None)
+        # r3: on macOS the speech-recognition stage uses the same Apple GPU (MLX)
+        # path as the simple mode; alignment/diarization keep their torch device.
+        import sys as _sys
+        if _sys.platform=='darwin' and job.get('device','auto') in ('auto','mlx'):config['asr_device']=job.get('device','auto')
         identity=dict(schema=1,source={k:job.get(k) for k in ('source','file','url','file_identity')},
             options=options,language=job.get('language'),
             models={key:sha(Path(settings[key])/'provenance.json') if (Path(settings[key])/'provenance.json').exists()

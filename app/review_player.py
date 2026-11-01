@@ -1,4 +1,5 @@
 """Local, asynchronous audio review. Existing FFmpeg + asynchronous Windows PCM audio."""
+from .theme import C, qss
 import array,os,uuid,wave
 from pathlib import Path
 from PySide6.QtCore import QProcess,QTimer,Qt,Signal,QPointF,QSignalBlocker,QEvent
@@ -55,14 +56,14 @@ class Waveform(QWidget):
                 peaks.append(max(map(abs,samples),default=0)/32768)
         self.peaks=peaks;self.position=0;self.region=region;self.update()
     def paintEvent(self,event):
-        painter=QPainter(self);painter.fillRect(self.rect(),QColor('#0B1721'))
+        painter=QPainter(self);painter.fillRect(self.rect(),QColor(C('#0B1721')))
         if not self.peaks:return
         w,h=self.width(),self.height();a,b=self.region
-        painter.fillRect(int(a*w),0,max(1,int((b-a)*w)),h,QColor('#213A46'))
+        painter.fillRect(int(a*w),0,max(1,int((b-a)*w)),h,QColor(C('#213A46')))
         for i,peak in enumerate(self.peaks):
-            x=(i+.5)*w/len(self.peaks);painter.setPen(QColor('#55E2AB' if x<=self.position*w else '#869AA9'))
+            x=(i+.5)*w/len(self.peaks);painter.setPen(QColor(C('#55E2AB') if x<=self.position*w else C('#869AA9')))
             painter.drawLine(QPointF(x,h*(1-peak)/2),QPointF(x,h*(1+peak)/2))
-        painter.setPen(QPen(QColor('#E6B65E'),2));painter.drawLine(QPointF(self.position*w,0),QPointF(self.position*w,h))
+        painter.setPen(QPen(QColor(C('#E6B65E')),2));painter.drawLine(QPointF(self.position*w,0),QPointF(self.position*w,h))
     def mousePressEvent(self,event):
         if self.peaks:self.seekRequested.emit(max(0,min(1,event.position().x()/max(1,self.width()))))
 
@@ -75,7 +76,7 @@ class ContextSwitch(QFrame):
         for index,text in enumerate(('Sem contexto','Contexto +2s')):
             control=QPushButton(tr(text));control.setCheckable(True);control.setMinimumWidth(0)
             control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);control.setFixedHeight(34)
-            control.setStyleSheet('QPushButton{padding:4px 6px;font-size:12px;font-weight:500;border:1px solid #304B5B;border-radius:4px;} QPushButton:checked{background:#1B493F;color:#55E2AB;border-color:#55E2AB;}')
+            control.setStyleSheet(qss('QPushButton{padding:4px 6px;font-size:12px;font-weight:500;border:1px solid #304B5B;border-radius:4px;} QPushButton:checked{background:#1B493F;color:#55E2AB;border-color:#55E2AB;}'))
             self.group.addButton(control,index);self.buttons.append(control);row.addWidget(control,1)
         self.buttons[0].setChecked(True);self.group.idClicked.connect(self.setCurrentIndex)
     def currentData(self):return (0,2)[self._index]
@@ -101,30 +102,30 @@ class ReviewPlayer(QWidget):
         self.caption=label(tr('Áudio local e prévia sincronizada.'),'muted');self.caption.setWordWrap(True);box.addWidget(self.caption)
         from .review_timeline import SeekSlider
         self.timeline=SeekSlider();self.timeline.setEnabled(False);box.addWidget(self.timeline)
-        self.timeline.setStyleSheet('QSlider::groove:horizontal{height:5px;background:#283C49;border-radius:2px;}QSlider::handle:horizontal{width:12px;margin:-5px 0;background:#55E2AB;border-radius:6px;}QSlider::sub-page:horizontal{background:#55E2AB;}QSlider::handle:horizontal:disabled{background:#667382;}')
+        self.timeline.setStyleSheet(qss('QSlider::groove:horizontal{height:5px;background:#283C49;border-radius:2px;}QSlider::handle:horizontal{width:12px;margin:-5px 0;background:#55E2AB;border-radius:6px;}QSlider::sub-page:horizontal{background:#55E2AB;}QSlider::handle:horizontal:disabled{background:#667382;}'))
         self.clock=label('00:00:00.000','muted');box.addWidget(self.clock)
         self.waveform=Waveform();self.waveform.setMinimumHeight(72);self.waveform.setMaximumHeight(88)
         box.insertWidget(1,self.waveform);self.waveform.seekRequested.connect(self.wave_seek)
         actions=QHBoxLayout();self.play_button=compact(button(tr('Ouvir trecho'),'play',self.toggle),34)
         self.speed_button=compact(QPushButton('1×'),34);self.speed_button.setProperty('i18n_verbatim',True);self.speed_button.setFixedWidth(76)
         self.speed_menu=QMenu(self.speed_button);self.speed_button.setMenu(self.speed_menu)
-        self.speed_menu.setStyleSheet('QMenu{background:#192635;color:#E8F1FA;border:1px solid #304B5B;padding:4px;}QMenu::item{padding:5px 18px;}QMenu::item:selected,QMenu::item:checked{background:#1B493F;color:#55E2AB;}')
+        self.speed_menu.setStyleSheet(qss('QMenu{background:#192635;color:#E8F1FA;border:1px solid #304B5B;padding:4px;}QMenu::item{padding:5px 18px;}QMenu::item:selected,QMenu::item:checked{background:#1B493F;color:#55E2AB;}'))
         self.speed_menu.aboutToShow.connect(self.populate_speeds)
         for control in (self.play_button,self.speed_button):
             control.setMinimumWidth(0);control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
-            control.setStyleSheet('padding:4px 6px;font-size:12px;font-weight:500;')
+            control.setStyleSheet(qss('padding:4px 6px;font-size:12px;font-weight:500;'))
         self.speed_button.setFixedWidth(76);self.speed_button.setSizePolicy(QSizePolicy.Policy.Fixed,QSizePolicy.Policy.Fixed)
         actions.addWidget(self.play_button,1);actions.addWidget(self.speed_button)
         box.addLayout(actions)
         self.context_options=ContextSwitch();box.addWidget(self.context_options)
         self.continuous=QCheckBox(tr('Continuar após o intervalo'));box.addWidget(self.continuous)
-        self.continuous.setStyleSheet('font-size:12px;')
+        self.continuous.setStyleSheet(qss('font-size:12px;'))
         self.browser_button=compact(button(tr('Abrir na origem'),'link',self.open_browser),28);box.addWidget(self.browser_button);self.browser_button.hide()
         self.browser_button.setToolTip(tr('O navegador controla a reprodução; não há parada automática no fim da seleção.'))
         self.context_note=label('','muted');self.context_note.setWordWrap(True);box.addWidget(self.context_note)
         self.context_note.hide()
         self.caption.hide()
-        self.caption.setStyleSheet('font-size:11px;');self.clock.setStyleSheet('font-size:12px;');self.context_note.setStyleSheet('font-size:11px;')
+        self.caption.setStyleSheet(qss('font-size:11px;'));self.clock.setStyleSheet(qss('font-size:12px;'));self.context_note.setStyleSheet(qss('font-size:11px;'))
         self.continuous.setToolTip(tr('A reprodução contínua vai até o fim da mídia disponível.'))
         box.setSpacing(5)
         self.context_options.currentIndexChanged.connect(self.refresh_interval);self.continuous.toggled.connect(self.refresh_interval)
@@ -277,7 +278,7 @@ class ReviewPlayer(QWidget):
 
     def play_control(self,text):
         from .visuals import icon
-        self.play_caption=text;self.fit_controls();self.play_button.setIcon(icon('pause' if self.playing else 'play','#E8F1FA'))
+        self.play_caption=text;self.fit_controls();self.play_button.setIcon(icon('pause' if self.playing else 'play',C('#E8F1FA')))
         self.play_button.setProperty('playback_icon','pause' if self.playing else 'play')
 
     def fit_controls(self):

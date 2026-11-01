@@ -112,6 +112,12 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             platform=message(event.get('platform',''))
             self.metadata.setText(f"{event['title']}\n{platform} · {message(duration_label(event.get('duration')))}")
         else:self.metadata.setText(tr('Escolha um arquivo de vídeo ou áudio.') if self.source.currentData()=='local' else tr('Título, duração e plataforma aparecerão após a análise.'))
+        if hasattr(self,'header_meta'):
+            event=self.metadata_event or {}
+            parts=[event.get('title') or '',message(duration_label(event.get('duration'))) if event.get('duration') else '']
+            self.header_meta.setText(' · '.join(part for part in parts if part))
+            self.header_meta.setToolTip(self.header_meta.text())
+        if hasattr(self,'refresh_clip'):self.refresh_clip()
 
     def audio_prefix(self):
         return tr('Preparação de áudio: ') if self.source.currentData()=='local' else tr('Extração de áudio: ')
@@ -234,10 +240,13 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             titles={'extraction':'Preparando o áudio…','transcription':'Transcrevendo…','alignment':'Alinhando palavras…',
                 'diarization':'Identificando locutores…','association':'Associando falas e locutores…','export':'Finalizando e exportando…'}
             stage=event['stage'];percent=event.get('percent');self.status.setText(tr(titles.get(stage,'Processando…')))
-            now=time.monotonic();key=(stage,event.get('substage'));previous=getattr(self,'advanced_observation',None);self.eta=None
-            if previous and previous[0]==key and percent is not None and previous[1] is not None and 0<percent<100 and percent>previous[1]:
-                self.eta=(now-previous[2])*(100-percent)/(percent-previous[1])
-            self.advanced_observation=(key,percent,now)
+            now=time.monotonic();key=(stage,event.get('substage'));origin=getattr(self,'advanced_observation',None)
+            if not origin or origin[0]!=key or percent is None or origin[1] is None or percent<origin[1]:
+                origin=(key,percent,now);self.advanced_observation=origin;self.eta=None
+            elif percent>=origin[1]+1 and percent<100 and now-origin[2]>=3:
+                estimate=(now-origin[2])*(100-percent)/(percent-origin[1])
+                self.eta=estimate if self.eta is None else .7*self.eta+.3*estimate
+            if percent is not None and percent>=100:self.eta=None
             bar=self.audio if stage=='extraction' else self.transcription
             self.progress_stage=bar;colorize(bar,'processing');bar.setRange(0,0 if percent is None else 100)
             if percent is not None:bar.setValue(round(percent))
@@ -287,6 +296,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 self.log.appendPlainText(text)
                 text=tr('Não foi possível carregar uma dependência de extração. Consulte os detalhes da operação.')
             self.result=True;self.status.setText(message(text))
+            if name=='error' and self.process:
+                running=self.process;QTimer.singleShot(8000,lambda:self.force_stop(running))
         elif name=='runtime_dependency':
             self.log.appendPlainText('URL extraction: '+json.dumps({key:event[key] for key in ('python','pid','yt_dlp_version','yt_dlp_module')},ensure_ascii=False))
         elif name=='log':self.log.appendPlainText(message(event['message']))
@@ -302,9 +313,11 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
     def cancel(self):
         if not self.process:return
         self.cancelled=True;self.cancel_button.setEnabled(False);self.status.setText(message('Cancelando e limpando temporários…'))
-        (task_directory(self.task_id)/'cancel').touch()
+        try:(task_directory(self.task_id)/'cancel').touch()
+        except (OSError,ValueError) as exc:self.log.appendPlainText(message(str(exc)))
         process=self.process
-        QTimer.singleShot(6000,lambda:self.force_stop(process))
+        # r3: stop for sure — graceful marker first, then the whole process tree.
+        QTimer.singleShot(4000,lambda:self.force_stop(process))
 
     def force_stop(self,process):
         if self.process is not process or process.state()==QProcess.ProcessState.NotRunning:return
@@ -312,7 +325,17 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         if sys.platform=='win32' and pid:
             subprocess.Popen(['taskkill','/PID',str(pid),'/T','/F'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,
                            creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-        else:process.kill()
+        else:
+            try:
+                import psutil
+                children=psutil.Process(pid).children(recursive=True) if pid else []
+                for child in children:
+                    try:child.kill()
+                    except psutil.Error:pass
+            except Exception:pass
+            process.kill()
+        # If the engine never reports its exit, release the page anyway.
+        QTimer.singleShot(3000,lambda:self.process is process and self.finished(-1))
 
     def finished(self,code,status=None):
         if not self.process:return
@@ -323,6 +346,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'));self.color_stage_failure('failed')
         self.job_path.unlink(missing_ok=True);process.deleteLater();self.lock(False);self.refresh_resume();self.update_progress_values()
         self.companionFinished.emit(self.task_id or '',code,self.cancelled)
+        QTimer.singleShot(0,self.update_layout_size)  # r3: open the review tab when a result is ready
+        QTimer.singleShot(200,self.update_layout_size)
 
     def open_folder(self):
         existing=next((Path(p) for p in self.paths if Path(p).is_file()),None)

@@ -1,3 +1,4 @@
+from .theme import C, qss
 from .i18n import message as translate_dialog_message
 from .i18n import tr, message
 import json
@@ -88,7 +89,7 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizon Downloader macOS v1.0.1-r2 — Experimental' if sys.platform=='darwin' else 'Horizonte Downloader 1.0.0 RC6 — candidata de teste')
+        self.setWindowTitle('Horizonte Downloader — v1.0.1-r3 (teste)' if sys.platform=='darwin' else 'Horizonte Downloader 1.0.0 RC6 — candidata de teste')
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -131,14 +132,34 @@ class Window(QMainWindow):
         return self.process is not None
 
     def navigate(self, page):
+        if getattr(self, '_navigating', False): return  # r3: setChecked below re-enters via 'toggled'
+        self._navigating = True
+        try: self._navigate(page)
+        finally: self._navigating = False
+
+    def _navigate(self, page):
         index = {'download': 0, 'history': 1, 'settings': 2, 'about': 3, 'transcribe': 4}[page]
+        changed = self.pages.currentIndex() != index
         self.pages.setCurrentIndex(index)
         for name, button in self.nav_buttons.items():
             button.setChecked(name == page)
             from .visuals import icon
             button.setIcon(icon({'download':'download','history':'history','settings':'settings','about':'info','transcribe':'waveform'}[name],
-                                '#62e9ad' if name == page else '#a4b6ca'))
+                                C('#62e9ad') if name == page else C('#a4b6ca')))
         if page == 'history': self.history_page.refresh()
+        if changed: self.fade_in_page(self.pages.currentWidget())
+
+    def fade_in_page(self, widget):
+        """r3: short cross-fade so page changes do not 'jump'."""
+        if widget is None or os.environ.get('QT_QPA_PLATFORM') == 'offscreen': return
+        from PySide6.QtCore import QPropertyAnimation, QEasingCurve
+        from PySide6.QtWidgets import QGraphicsOpacityEffect
+        effect = QGraphicsOpacityEffect(widget); widget.setGraphicsEffect(effect)
+        animation = QPropertyAnimation(effect, b'opacity', self)
+        animation.setDuration(160); animation.setStartValue(0.0); animation.setEndValue(1.0)
+        animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+        animation.finished.connect(lambda: widget.setGraphicsEffect(None))
+        animation.start(); self._page_animation = animation
 
     def save_settings_destination(self):
         if self.busy() or self._closing: return
@@ -281,6 +302,13 @@ class Window(QMainWindow):
                 if parts and all(part.get('size') for part in parts): size = sum(part['size'] for part in parts)
             except ValueError: pass
         self.file_size.setText(message(human_bytes(size) if size is not None else '—'))
+        if hasattr(self,'card_summary'):
+            parts=[self.container.currentText()]
+            if self.kind.currentData()=='video' and self.quality.currentText():parts.append(self.quality.currentText())
+            if size is not None:parts.append('≈ '+human_bytes(size))
+            clip=self.partial_controls.duration.text() if self.partial_controls.mode.currentIndex()==1 else ''
+            if clip:parts.append(clip)
+            self.card_summary.setText(' · '.join(part for part in parts if part))
 
     def sync_operation_view(self):
         if not hasattr(self, 'status_icon'): return
@@ -321,51 +349,40 @@ class Window(QMainWindow):
         if self.kind.currentData()=='audio' and self.container.count() and self.container.itemData(0)=='original':
             self.container.setItemText(0,tr('Original' if compact else 'Original (sem recodificar)'))
         mode = (self.width(),self.kind.currentData(),self.container.currentData(),self.quality.currentText(),self.partial_controls.mode.currentText(),self.width()<950, self.width()<1000, self.width()<1050, compact,
-                self.height()>=820, self.height()>=700,self.width()>=1550)
+                self.height()>=820, self.height()>=700,self.width()>=1550,len(QApplication.instance().styleSheet() if QApplication.instance() else ''))
         if getattr(self, '_layout_mode', None) == mode: return
         self._layout_mode = mode
-        self.sidebar.setFixedWidth(190 if self.width() < 1000 else 224 if compact else 258)
-        self.main_layout.setContentsMargins(24 if compact else 30, 22, 24 if compact else 30, 20)
-        self.thumbnail.setFixedSize(300 if self.width()>=1550 else 230 if self.width()>=1180 else 208,
-                                    170 if self.width()>=1550 else 138 if self.width()>=1180 else 118)
+        small = self.width() < 1000
+        self.sidebar.setFixedWidth(168 if small else 216)
+        side=16 if small else 20 if compact else 24
+        self.main_layout.setContentsMargins(side, 20, side, 20)
+        thumb_width,thumb_height=(240,135) if self.width()>=1180 else (208,117)
+        self.thumbnail.setFixedSize(thumb_width,thumb_height)
         self.open_button.setText(message(tr('Abrir arquivo') if compact else tr('Reproduzir arquivo')))
-        self.remove_current_button.setFixedWidth(36)
+        self.remove_current_button.setFixedWidth(30)
         from PySide6.QtWidgets import QBoxLayout
-        self.settings_destination_row.setDirection(QBoxLayout.Direction.TopToBottom if self.settings_scroll.viewport().width()<640 else QBoxLayout.Direction.LeftToRight)
+        self.settings_destination_row.setDirection(QBoxLayout.Direction.TopToBottom if self.settings_scroll.viewport().width()<560 else QBoxLayout.Direction.LeftToRight)
         for widget in self.preference_fields:self.controls_layout.removeWidget(widget)
         columns=5
         for index,widget in enumerate(self.preference_fields):self.controls_layout.addWidget(widget,index//columns,index%columns)
-        for index,stretch in enumerate((113,104,82,137,0)):self.controls_layout.setColumnStretch(index,stretch)
-        thumb_width=300 if self.width()>=1550 else 230 if self.width()>=1180 else 208
-        self.thumbnail_actions.setFixedWidth(thumb_width);self.enqueue_button.setFixedWidth(thumb_width)
+        for index,stretch in enumerate((113,104,82,137,90)):self.controls_layout.setColumnStretch(index,stretch)
+        self.thumbnail_actions.setFixedWidth(thumb_width)
         from PySide6.QtWidgets import QStyleOptionComboBox,QStyle
         from PySide6.QtCore import QRect
         for widget in (self.kind,self.quality,self.container,self.partial_controls.mode):
-            widget.ensurePolished();option=QStyleOptionComboBox();widget.initStyleOption(option);option.rect=QRect(0,0,1000,36)
+            widget.ensurePolished();option=QStyleOptionComboBox();widget.initStyleOption(option);option.rect=QRect(0,0,1000,28)
             edit=widget.style().subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,widget)
             text=widget.currentText()
             if widget is self.partial_controls.mode:text=max(('Selecionar trecho','Vídeo completo'),key=widget.fontMetrics().horizontalAdvance)
             icon_width=option.iconSize.width()+4 if not option.currentIcon.isNull() else 0
             widget.setMinimumWidth(widget.fontMetrics().horizontalAdvance(text)+1000-edit.width()+icon_width+2)
-        required=sum(x.minimumWidth() for x in (self.kind,self.quality,self.container,self.partial_controls.mode))+38+48+28
-        side_space=self.width()-self.sidebar.width()-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-thumb_width-46
-        if required>side_space:self.preview_layout.addWidget(self.quick_preferences)
-        else:self.preview_info_layout.addWidget(self.quick_preferences)
+        required=sum(x.minimumWidth() for x in (self.kind,self.quality,self.container,self.partial_controls.mode))+120+40+20
+        side_space=self.width()-self.sidebar.width()-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-thumb_width-52
+        if required>side_space:self.preview_layout.insertWidget(1,self.quick_preferences)
+        else:self.preview_info_layout.insertWidget(1,self.quick_preferences)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)
         self.actions_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.download_scroll.viewport().width() < 900 else QBoxLayout.Direction.LeftToRight)
-
-        for item in self.nav_buttons.values():
-            item.setStyleSheet('font-size:14px;padding:12px;' if self.width() < 1000 else '')
-        brand_name=self.sidebar.findChild(QLabel,'brandName')
-        brand_sub=self.sidebar.findChild(QLabel,'brandSub')
-        small=self.width()<1000
-        self.brand_layout.setContentsMargins(16 if small else 30,0,10 if small else 14,0)
-        self.brand_mark.setFixedSize(40 if small else 52,40 if small else 52)
-        self.brand_layout.setSpacing(10 if small else 14)
-
-        self.metadata_row.setSpacing(8 if small else 16)
-        brand_name.setStyleSheet('font-size:18px;' if self.width()<1000 else 'font-size:21px;' if compact else '')
-        brand_sub.setStyleSheet('font-size:16px;' if self.width()<1000 else 'font-size:18px;' if compact else '')
+        self.metadata_row.setSpacing(10)
         self.sidebar.layout().activate(); self.sidebar.position_decoration()
 
     def resizeEvent(self, event):
@@ -925,6 +942,8 @@ class Window(QMainWindow):
 def launch():
     app = QApplication(sys.argv)
     app.setWindowIcon(QIcon(str(app_icon())))
-    app.setStyle('Fusion'); app.setStyleSheet(STYLE)
+    app.setStyle('Fusion')
+    from . import theme
+    theme.apply(app)
     from .companion_bridge import launch_single
     return launch_single(app,Window)

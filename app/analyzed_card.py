@@ -28,6 +28,9 @@ class CardController:
         w=self.window;b=w.enqueue_button
         w.apply_layout_size()
         ready=bool(w.catalog and not w.playlist);w.thumbnail_actions.setVisible(bool(w.catalog or w.playlist));b.setVisible(ready)
+        if hasattr(w,'card_summary'):
+            w.card_summary.setVisible(ready);w.shortcut_hint.setVisible(ready)
+            if ready:w.update_preview_size()
         w.partial_controls.mode.setEnabled(ready)
         w.partial_controls.setVisible(ready and w.partial_controls.mode.currentIndex()==1)
         text=w.url.text().strip();same=bool(w.catalog and text==w.catalog_url)
