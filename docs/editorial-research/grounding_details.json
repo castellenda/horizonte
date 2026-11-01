@@ -1,0 +1,254 @@
+[
+  {
+    "case": "short",
+    "model": "light",
+    "variant": "original",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 3,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "short",
+    "model": "light",
+    "variant": "experimental",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 6,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "short",
+    "model": "advanced",
+    "variant": "original",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 3,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "short",
+    "model": "advanced",
+    "variant": "experimental",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 4,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "interview_synthetic",
+    "model": "light",
+    "variant": "original",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 3,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 8,
+        "last_id": 12,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "interview_synthetic",
+    "model": "light",
+    "variant": "experimental",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 4,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 8,
+        "last_id": 12,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "interview_synthetic",
+    "model": "advanced",
+    "variant": "original",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 3,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 8,
+        "last_id": 12,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "interview_synthetic",
+    "model": "advanced",
+    "variant": "experimental",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 4,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 8,
+        "last_id": 12,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "long_synthetic",
+    "model": "light",
+    "variant": "original",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 3,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 6,
+        "last_id": 10,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 12,
+        "last_id": 15,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "long_synthetic",
+    "model": "light",
+    "variant": "experimental",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 4,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 6,
+        "last_id": 10,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 12,
+        "last_id": 15,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "long_synthetic",
+    "model": "advanced",
+    "variant": "original",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 3,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 6,
+        "last_id": 9,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 12,
+        "last_id": 15,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": false,
+        "incomplete_transition_included": false
+      }
+    ]
+  },
+  {
+    "case": "long_synthetic",
+    "model": "advanced",
+    "variant": "experimental",
+    "cuts": [
+      {
+        "first_id": 0,
+        "last_id": 4,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 6,
+        "last_id": 10,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      },
+      {
+        "first_id": 12,
+        "last_id": 16,
+        "exact_source_structure": true,
+        "contains_full_authored_arc": true,
+        "incomplete_transition_included": false
+      }
+    ]
+  }
+]

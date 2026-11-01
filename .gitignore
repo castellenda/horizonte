@@ -108,3 +108,7 @@ Thumbs.db
 
 # Managed shared environment link in candidate worktrees.
 /.venv
+
+# Research runs: private data and caches never versioned
+/benchmarks/editorial/results*/
+/benchmarks/editorial/cache/

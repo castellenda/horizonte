@@ -300,3 +300,7 @@ Candidata source-only sobre macos-v1.0.1-r1-experimental. Fonte em candidates/ma
 
 ## Motor editorial isolado — 01/11/2026
 Branch feature/ai-cuts-engine; módulo independente ai_cuts, sem integração ao produto ou build. Reutiliza exclusivamente runtime/modelos shared/ai-cuts. Contrato Claude e validação em docs/ai-cuts/CLAUDE_INTEGRATION.md e VALIDATION.md. R4 e app instalado preservados; não promover esta branch como versão do aplicativo.
+
+
+## Editorial engine research - 2026-11-01
+Isolated branch experiment/ai-cuts-editorial-review. Original ai_cuts unchanged; ai_cuts_experiment v2 remains experimental. No Horizon UI/download/Whisper/build changes. Research, 16 regression tests, local Qwen comparisons, memory/cancellation evidence and decision: docs/editorial-research/RELATORIO_FINAL.md. No promotion; human editorial validation and full natural interview remain pending.

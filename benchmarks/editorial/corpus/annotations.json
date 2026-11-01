@@ -1,0 +1,104 @@
+{
+  "provisional": true,
+  "source": "Authored synthetic fixtures, narrative arc IDs specified before inference; not blind human ratings",
+  "cases": {
+    "short": {
+      "complete_arcs": [
+        [
+          0,
+          6
+        ]
+      ],
+      "incomplete_ids": [],
+      "min_duration": 25,
+      "max_duration": 130,
+      "count": 1,
+      "window_chars": 4000
+    },
+    "interview_synthetic": {
+      "complete_arcs": [
+        [
+          0,
+          4
+        ],
+        [
+          8,
+          12
+        ],
+        [
+          13,
+          17
+        ]
+      ],
+      "incomplete_ids": [
+        5,
+        6,
+        7
+      ],
+      "min_duration": 25,
+      "max_duration": 130,
+      "count": 2,
+      "window_chars": 4000
+    },
+    "long_synthetic": {
+      "complete_arcs": [
+        [
+          0,
+          4
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          12,
+          16
+        ],
+        [
+          18,
+          22
+        ],
+        [
+          24,
+          28
+        ],
+        [
+          30,
+          34
+        ],
+        [
+          36,
+          40
+        ],
+        [
+          42,
+          46
+        ],
+        [
+          48,
+          52
+        ],
+        [
+          54,
+          58
+        ]
+      ],
+      "incomplete_ids": [
+        5,
+        11,
+        17,
+        23,
+        29,
+        35,
+        41,
+        47,
+        53,
+        59
+      ],
+      "min_duration": 25,
+      "max_duration": 160,
+      "count": 3,
+      "window_chars": 4000
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "sha256": "3b452bafcb91cd097c548cb79f3cdfa3866af2e03a9308da4e1ce241a6e9f642",
+  "reason": "Preserved before fixing external-context leakage and duration/template anchoring"
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "path": "ai_cuts/__init__.py",
+    "sha256": "bfb10f91a7a7861287f68bda40cd772f3d8beb50aeb77f95b4eaee1fe7fed182",
+    "original_unchanged": true,
+    "experimental_base_unchanged": true
+  },
+  {
+    "path": "ai_cuts/__main__.py",
+    "sha256": "f8ea33a04def8fb55943c847ffbc5027196fd36059089c74c1bdfae89db8607e",
+    "original_unchanged": true,
+    "experimental_base_unchanged": true
+  }
+]

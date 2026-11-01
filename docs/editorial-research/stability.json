@@ -1,0 +1,54 @@
+[
+  {
+    "variant": "ai_cuts",
+    "test": "cancel",
+    "exit": 130,
+    "output": {
+      "schema_version": 1,
+      "status": "cancelled",
+      "suggestions": []
+    },
+    "stderr": "{\"event\": \"unloaded\", \"mlx_active_bytes\": 8, \"mlx_cache_bytes\": 0}\n"
+  },
+  {
+    "variant": "ai_cuts",
+    "test": "timeout",
+    "exit": 1,
+    "output": {
+      "schema_version": 1,
+      "status": "error",
+      "error": {
+        "code": "TimeoutError",
+        "message": "Analysis timeout"
+      },
+      "suggestions": []
+    },
+    "stderr": "{\"event\": \"unloaded\", \"mlx_active_bytes\": 8, \"mlx_cache_bytes\": 0}\n"
+  },
+  {
+    "variant": "ai_cuts_experiment",
+    "test": "cancel",
+    "exit": 130,
+    "output": {
+      "schema_version": 1,
+      "status": "cancelled",
+      "suggestions": []
+    },
+    "stderr": "{\"event\": \"unloaded\", \"mlx_active_bytes\": 8, \"mlx_cache_bytes\": 0}\n"
+  },
+  {
+    "variant": "ai_cuts_experiment",
+    "test": "timeout",
+    "exit": 1,
+    "output": {
+      "schema_version": 1,
+      "status": "error",
+      "error": {
+        "code": "TimeoutError",
+        "message": "Analysis timeout"
+      },
+      "suggestions": []
+    },
+    "stderr": "{\"event\": \"finder\", \"window\": 0, \"first_id\": 0, \"last_id\": 59}\n{\"event\": \"unloaded\", \"mlx_active_bytes\": 8, \"mlx_cache_bytes\": 0}\n"
+  }
+]

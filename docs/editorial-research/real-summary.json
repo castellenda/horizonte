@@ -1,0 +1,54 @@
+[
+  {
+    "case": "real_authorized",
+    "model": "light",
+    "variant": "original",
+    "exit": 0,
+    "seconds": 5.172012291004648,
+    "status": "partial",
+    "cuts": 0,
+    "calls": 2,
+    "windows": 1,
+    "peak_mlx_bytes": 3033226484,
+    "peak_rss_bytes": 2631073792
+  },
+  {
+    "case": "real_authorized",
+    "model": "light",
+    "variant": "experimental",
+    "exit": 0,
+    "seconds": 21.594773374992656,
+    "status": "partial",
+    "cuts": 0,
+    "calls": 5,
+    "windows": 1,
+    "peak_mlx_bytes": 3202393312,
+    "peak_rss_bytes": 2631073792
+  },
+  {
+    "case": "real_authorized",
+    "model": "advanced",
+    "variant": "original",
+    "exit": 0,
+    "seconds": 9.201225790995522,
+    "status": "partial",
+    "cuts": 0,
+    "calls": 2,
+    "windows": 1,
+    "peak_mlx_bytes": 5234215056,
+    "peak_rss_bytes": 2718171136
+  },
+  {
+    "case": "real_authorized",
+    "model": "advanced",
+    "variant": "experimental",
+    "exit": 0,
+    "seconds": 12.844369416998234,
+    "status": "partial",
+    "cuts": 0,
+    "calls": 2,
+    "windows": 1,
+    "peak_mlx_bytes": 5467050260,
+    "peak_rss_bytes": 4842586112
+  }
+]
