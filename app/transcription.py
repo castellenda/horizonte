@@ -255,7 +255,7 @@ def execute(job,emit):
             retained=review/(uuid.uuid4().hex+audio.suffix)
             audio=audio.replace(retained)
         model_path=configure_runtime()
-        if not (model_path/'model.bin').is_file(): raise RuntimeError('Modelo Whisper Turbo ausente. Reinstale a distribuição completa da versão 0.7.')
+        if not (model_path/'model.bin').is_file(): raise RuntimeError('Modelo Whisper Turbo ausente. Reinstale o Horizon Downloader.' if sys.platform=='darwin' else 'Modelo Whisper Turbo ausente. Reinstale a distribuição completa da versão 0.7.')
         import ctranslate2
         from faster_whisper import WhisperModel
         requested=job.get('device','auto')

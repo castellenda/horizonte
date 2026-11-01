@@ -89,7 +89,8 @@ class Window(QMainWindow):
         self.preview_state = 'idle'
         self._closing = False
         self.thumbnails = ThumbnailLoader(self)
-        self.setWindowTitle('Horizonte Downloader — v1.0.1-r4 (teste)' if sys.platform=='darwin' else 'Horizonte Downloader 1.0.0 RC6 — candidata de teste')
+        from .version import window_title
+        self.setWindowTitle(window_title())
         self.setMinimumSize(850, 480)
         screen = self.screen().availableGeometry()
         self.resize(min(1448, max(850, screen.width()-64)), min(1048, max(480, screen.height()-64)))
@@ -192,7 +193,7 @@ class Window(QMainWindow):
         try:
             path = checked_file(record['path'])
             if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
-                raise RuntimeError(tr('O Windows não conseguiu abrir o arquivo. Verifique o aplicativo padrão.'))
+                raise RuntimeError(tr('O macOS não conseguiu abrir o arquivo. Verifique o aplicativo padrão.') if sys.platform=='darwin' else tr('O Windows não conseguiu abrir o arquivo. Verifique o aplicativo padrão.'))
         except (OSError, RuntimeError) as exc:
             QMessageBox.warning(self, tr('Arquivo indisponível'), translate_dialog_message(str(exc))); self.history_page.refresh()
 
@@ -723,6 +724,12 @@ class Window(QMainWindow):
         args = ['--worker', str(self.job_path)]
         if not getattr(sys, 'frozen', False): args.insert(0, str(root() / 'main.py'))
         self.process.start(sys.executable, args)
+        # r5: local performance log (one line per run; see app/perf_log.py).
+        from .perf_log import Meter
+        kind = 'analysis' if job['action'] == 'analyze' else 'download'
+        self.perf_meter = Meter(kind, playlist=job['action'] == 'playlist_download' or None,
+                                container=job.get('container'), requested_kind=job.get('kind'),
+                                clip=bool(job.get('clip')) or None).attach(self.process, self)
 
     def process_error(self, error):
         if error == QProcess.ProcessError.FailedToStart:
@@ -741,6 +748,7 @@ class Window(QMainWindow):
             self.handle_event(event)
 
     def handle_event(self, item):
+        if getattr(self, 'perf_meter', None): self.perf_meter.observe(item)
         if self.download_queue.observe(item):
             self.received_result=True
             return
@@ -866,6 +874,11 @@ class Window(QMainWindow):
                 and not self.current_analysis()):
             self.operation_state = 'idle'
         self.sync_operation_view()
+        meter = getattr(self, 'perf_meter', None); self.perf_meter = None
+        if meter:
+            outcome = ('cancelled' if self.cancelled else 'completed'
+                       if code == 0 and self.received_result and self.operation_state != 'error' else 'failed')
+            meter.finish(self.store, outcome)
         if self.cancelled and self.active_job.get('clip'):
             from .partial_download import cleanup_cancelled
             try:cleanup_cancelled(self.active_job,data_dir())
@@ -890,7 +903,9 @@ class Window(QMainWindow):
             except (OSError, subprocess.TimeoutExpired) as exc:
                 self.log.appendPlainText(message(str(exc)))
                 self.process.kill()
-        elif self.active_job.get('clip') and pid:
+        elif pid:
+            # r5: macOS/Linux workers lead their own process group (worker.main),
+            # so the whole tree — including a merging FFmpeg — stops together.
             import signal
             try:
                 if os.getpgid(pid)==pid:os.killpg(pid,signal.SIGKILL)
@@ -903,7 +918,7 @@ class Window(QMainWindow):
         try:
             path = checked_file(self.last_path)
             if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(path))):
-                raise RuntimeError(tr('O Windows não conseguiu abrir o arquivo. Verifique o reprodutor padrão.'))
+                raise RuntimeError(tr('O macOS não conseguiu abrir o arquivo. Verifique o reprodutor padrão.') if sys.platform=='darwin' else tr('O Windows não conseguiu abrir o arquivo. Verifique o reprodutor padrão.'))
         except (OSError, RuntimeError) as exc: self.file_action_error(exc)
 
     def open_folder(self):
@@ -913,7 +928,7 @@ class Window(QMainWindow):
                 QMessageBox.warning(self, tr('Pasta indisponível'), translate_dialog_message(tr('A pasta da playlist foi movida ou excluída.')))
                 self.folder_button.setEnabled(False)
             elif not QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory))):
-                QMessageBox.warning(self, tr('Pasta indisponível'), translate_dialog_message(tr('O Windows não conseguiu abrir a pasta da playlist.')))
+                QMessageBox.warning(self, tr('Pasta indisponível'), translate_dialog_message(tr('O macOS não conseguiu abrir a pasta da playlist.') if sys.platform=='darwin' else tr('O Windows não conseguiu abrir a pasta da playlist.')))
             return
         if not self.last_path: return
         try: reveal_file(self.last_path)

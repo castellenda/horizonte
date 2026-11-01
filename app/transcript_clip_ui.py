@@ -134,13 +134,15 @@ def start_cut(p, source, start, end):
     folder = data_dir() / 'jobs'; folder.mkdir(parents=True, exist_ok=True)
     p.clip_job = job; p.clip_job_path = folder / f'cut-{job["id"]}.json'
     p.clip_job_path.write_text(json.dumps(job, ensure_ascii=False), encoding='utf-8')
-    p.clip_buffer = ''; p.clip_temporary = None
+    p.clip_buffer = ''; p.clip_temporary = None; p.clip_result = None
     process = QProcess(p); p.clip_process = process
     process.readyReadStandardOutput.connect(lambda: read(p)); process.finished.connect(lambda *a: finished(p, *a))
     args = ['--cut-worker', str(p.clip_job_path)]
     if not getattr(sys, 'frozen', False): args.insert(0, str(root() / 'main.py'))
     p.clip_progress.setValue(0); p.clip_status.setText(tr('Gerando corte…')); refresh(p)
     process.start(sys.executable, args)
+    from .perf_log import Meter
+    p.clip_meter = Meter('cut').attach(process, p)
 
 
 def read(p):
@@ -151,6 +153,7 @@ def read(p):
         try: event = json.loads(line)
         except ValueError: continue
         name = event.get('event')
+        if getattr(p, 'clip_meter', None): p.clip_meter.observe(event)
         if name == 'cut_started': p.clip_temporary = event.get('temporary')
         elif name == 'cut_progress': p.clip_progress.setValue(int(event.get('percent') or 0))
         elif name == 'cut_stage': p.clip_status.setText(message(event['message']))
@@ -184,6 +187,8 @@ def finished(p, code, *unused):
     read(p); p.clip_process = None; process.deleteLater()
     cancelled = not p.clip_cancel.isEnabled()
     p.clip_cancel.setEnabled(True)
+    meter = getattr(p, 'clip_meter', None); p.clip_meter = None
+    if meter: meter.finish(p.window.store, 'cancelled' if cancelled else 'completed' if code == 0 and getattr(p, 'clip_result', None) else 'failed')
     for path in (getattr(p, 'clip_temporary', None),):
         if path: Path(path).unlink(missing_ok=True)  # never leave partial files behind
     if p.clip_job_path: p.clip_job_path.unlink(missing_ok=True)

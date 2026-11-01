@@ -12,7 +12,7 @@ class BackgroundController(QObject):
     def __init__(self,window):
         super().__init__(window);self.window=window;self.exiting=False;self.disposed=False
         self.app=QApplication.instance();self.app.setQuitOnLastWindowClosed(False)
-        self.tray=QSystemTrayIcon(QIcon(str(app_icon())),self);self.tray.setToolTip('Horizonte Downloader 1.0.0 RC6')
+        self.tray=QSystemTrayIcon(QIcon(str(app_icon())),self);from .version import VERSION;self.tray.setToolTip('Horizonte Downloader '+VERSION)
         self.menu=QMenu(window);self.menu.aboutToShow.connect(self.populate_menu);self.tray.setContextMenu(self.menu)
         self.tray.activated.connect(self.activated)
         self.timer=QTimer(self);self.timer.setInterval(80);self.timer.timeout.connect(self.await_workers)
@@ -53,7 +53,9 @@ class BackgroundController(QObject):
     def active_workers(self):
         # Wait for the finished handlers, not just the OS process state: they
         # persist the final receipt/history before releasing their pointer.
-        return bool(self.window.process or self.window.transcription_page.process)
+        # r5: a local cut (Gerar corte) is a worker too; exiting must wait for it.
+        return bool(self.window.process or self.window.transcription_page.process
+                    or getattr(self.window.transcription_page,'clip_process',None))
 
     def request_exit(self):
         if self.exiting:return
@@ -66,6 +68,8 @@ class BackgroundController(QObject):
         # record their real outcome while SQLite and the model remain open.
         self.window.download_queue.auto_run=False
         self.window.cancel();self.window.transcription_page.cancel()
+        from .transcript_clip_ui import cancel as cancel_clip
+        if getattr(self.window.transcription_page,'clip_process',None):cancel_clip(self.window.transcription_page)
         self.window.transcription_page.review_player.close_player()
         self.await_workers()
 

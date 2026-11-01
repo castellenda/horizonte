@@ -231,9 +231,12 @@ def _execute(job):
 def main(job_path):
     try:
         job = json.loads(Path(job_path).read_text(encoding='utf-8'))
-        if job.get('clip'):
-            import os
-            if os.name!='nt':os.setsid()  # One process group for this worker and its FFmpeg only.
+        import os
+        if os.name!='nt':
+            # r5: every worker (analysis, download, playlist, clip) leads its own
+            # process group, so cancelling also stops the FFmpeg it spawned.
+            try:os.setsid()
+            except OSError:pass  # Already a group leader (e.g. started detached).
         execute(job)
         return 0
     except Exception as exc:

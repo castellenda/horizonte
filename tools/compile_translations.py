@@ -18,7 +18,8 @@ for index,language in enumerate(('en','es','de')):
     for source,values in catalog.items():
         entry=ET.SubElement(context,'message');ET.SubElement(entry,'source').text=source;ET.SubElement(entry,'translation').text=values[index]
     ts=directory/('horizonte_'+language+'.ts');ET.ElementTree(tree).write(ts,encoding='utf-8',xml_declaration=True)
-    subprocess.run([str(qt/'lrelease.exe'),str(ts),'-qm',str(ts.with_suffix('.qm'))],check=True)
+    tool=qt/'lrelease.exe' if (qt/'lrelease.exe').exists() else qt/'lrelease' if (qt/'lrelease').exists() else Path(shutil.which('pyside6-lrelease') or shutil.which('lrelease'))  # r5: also macOS/Linux
+    subprocess.run([str(tool),str(ts),'-qm',str(ts.with_suffix('.qm'))],check=True)
 for language in ('pt_BR','es','de'):
     path=qt/'translations'/('qtbase_'+language+'.qm')
     if path.exists():shutil.copy2(path,directory/path.name)

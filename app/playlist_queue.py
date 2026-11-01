@@ -104,16 +104,37 @@ class QueueFile:
         try: yield
         finally: lock.unlink(missing_ok=True)
 
+    _pending_cache = None
+
+    @staticmethod
+    def resumable(state):
+        """r5: a queue that ran to its end ('complete' or 'complete_with_errors') is
+        resolved; items that failed for good (private/removed videos) no longer keep
+        "Retomar playlist" on screen forever. Interrupted or cancelled queues resume."""
+        if state.get('status') in ('complete', 'complete_with_errors'): return False
+        return any(item['status'] != 'verified' for item in state['items'])
+
     @classmethod
     def latest_pending(cls):
         directory = data_dir() / 'playlist-queues'
-        paths = sorted(directory.glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
-        for path in paths:
+        try:
+            entries = sorted(((p.stat().st_mtime_ns, p) for p in directory.glob('*.json')), reverse=True)
+        except OSError:
+            entries = []
+        # r5: the UI asks several times per operation; re-read manifests only when
+        # a manifest was added, removed or rewritten.
+        key = (str(directory), tuple((m, p.name) for m, p in entries))
+        if cls._pending_cache and cls._pending_cache[0] == key:
+            path = cls._pending_cache[1]
+            return cls.load(path) if path else None
+        found = None
+        for _, path in entries:
             try:
                 queue = cls.load(path)
-                if any(item['status'] != 'verified' for item in queue.state['items']): return queue
+                if cls.resumable(queue.state): found = queue; break
             except (OSError, ValueError, KeyError): continue
-        return None
+        cls._pending_cache = (key, found.path if found else None)
+        return found
 
 
 def run_queue(queue, metadata, download, emit, cancelled=None):

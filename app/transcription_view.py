@@ -204,6 +204,15 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             args=['--transcribe-worker',str(self.job_path)]
             if not getattr(sys,'frozen',False):args.insert(0,str(root()/'main.py'))
             self.process.start(sys.executable,args)
+        # r5: local performance log for real transcriptions (not the quick analysis).
+        self.perf_meter=None
+        if job.get('action')=='transcribe':
+            from .perf_log import Meter
+            options=job.get('advanced_options') or {}
+            self.perf_meter=Meter('transcription',mode='avançado' if job.get('advanced') else 'simples',
+                speakers=bool(options.get('speakers')) or None,timecodes=bool(options.get('timecodes')) or None,
+                source=job.get('source','url'),language=job.get('language') or 'auto',requested_device=job.get('device'),
+                range=bool(options.get('start') or options.get('end') is not None) or None).attach(self.process,self)
 
     def process_error(self,error):
         if error==QProcess.ProcessError.FailedToStart:
@@ -233,6 +242,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 if line.strip():self.log.appendPlainText(message(line))
 
     def handle_event(self,event):
+        if getattr(self,'perf_meter',None):self.perf_meter.observe(event)
         name=event['event']
         if name=='metadata':self.metadata_event=event;self.render_metadata()
         elif name=='stage':self.status.setText(message(event['message']));self.show_stage_color(event['message'])
@@ -344,6 +354,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         except (OSError,ValueError) as exc:self.log.appendPlainText(message(tr('Limpeza pendente: ')+str(exc)))
         if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'));self.color_stage_failure('cancelled')
         elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'));self.color_stage_failure('failed')
+        meter=getattr(self,'perf_meter',None);self.perf_meter=None
+        if meter:meter.finish(self.window.store,'cancelled' if self.cancelled else 'completed' if self.result and code==0 else 'failed')
         self.job_path.unlink(missing_ok=True);process.deleteLater();self.lock(False);self.refresh_resume();self.update_progress_values()
         self.companionFinished.emit(self.task_id or '',code,self.cancelled)
         QTimer.singleShot(0,self.update_layout_size)  # r3: open the review tab when a result is ready

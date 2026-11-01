@@ -127,14 +127,19 @@ def cut(job, emit=emit, should_stop=lambda: False):
             '-ss', f'{start:.3f}', '-i', str(source), '-t', f'{duration:.3f}',
             '-map', '0:v:0?', '-map', '0:a:0?', '-sn', '-dn', '-map_metadata', '0',
             *(VIDEO_ARGS if info['video'] else AUDIO_ARGS), '-movflags', '+faststart', str(temporary)]
-    process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    # r5: stderr goes to a file, so a flood of decoder errors can never fill the
+    # pipe and stall FFmpeg while we read progress from stdout.
+    import tempfile
+    log = Path(tempfile.gettempdir()) / f'horizonte-corte-{job["id"]}.log'  # never in the user's folder
+    errors = log.open('w+', encoding='utf-8', errors='replace')
+    process = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=errors, text=True)
     try:
         for line in process.stdout:
             if should_stop(): process.kill(); raise InterruptedError('Corte cancelado.')
             key, _, value = line.strip().partition('=')
             if key in ('out_time_us', 'out_time_ms') and value.isdigit():
                 emit('cut_progress', percent=min(99.0, int(value) / 1e6 / duration * 100))
-        code = process.wait(); error = process.stderr.read()[-1500:]
+        code = process.wait(); errors.flush(); errors.seek(0); error = errors.read()[-1500:]
         if code: raise RuntimeError('O FFmpeg não conseguiu gerar o corte: ' + error)
         emit('cut_stage', message='Verificando o corte…')
         result = verify(temporary, ffmpeg, ffprobe, bool(info['video']), info['audio'])
@@ -144,14 +149,39 @@ def cut(job, emit=emit, should_stop=lambda: False):
         if info['video'] and result.get('height') != info['video'].get('height'):
             raise RuntimeError('A resolução do corte difere da original.')
         if final.exists(): final = output_path(destination, source.stem, start, end, suffix)
-        os.link(temporary, final)  # fails instead of overwriting an existing file
-        temporary.unlink(missing_ok=True)
+        final = publish(temporary, final, lambda: output_path(destination, source.stem, start, end, suffix))
         emit('cut_complete', path=str(final), duration=measured, height=result.get('height'), verification=result)
         return final
     finally:
         if process.poll() is None:
             process.kill(); process.wait()
+        errors.close(); log.unlink(missing_ok=True)
         temporary.unlink(missing_ok=True)
+
+
+def publish(temporary, final, next_name):
+    """Expose a verified file under `final` without ever overwriting another file.
+
+    Hard links are atomic and refuse existing names, but exFAT/FAT drives and many
+    network shares do not support them (EPERM/ENOTSUP). Then fall back to an
+    exclusive rename: the name is re-checked right before the rename and the
+    hidden temporary name is unique per job, so nothing existing is replaced."""
+    import errno
+    try:
+        os.link(temporary, final)
+        temporary.unlink(missing_ok=True)
+        return final
+    except FileExistsError:
+        return publish(temporary, next_name(), next_name)
+    except OSError as exc:
+        if exc.errno not in (errno.EPERM, errno.ENOTSUP, errno.EOPNOTSUPP, errno.EMLINK, errno.EXDEV, errno.ENOSYS, errno.EACCES):
+            raise
+    for _ in range(100):
+        if not final.exists() and not final.is_symlink():
+            os.rename(temporary, final)
+            return final
+        final = next_name()
+    raise RuntimeError('Não foi possível escolher um nome livre para o corte.')
 
 
 def main(job_path):

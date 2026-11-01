@@ -351,3 +351,11 @@ Converta vídeos em texto com IA de forma rápida e precisa.¦Convert videos to 
 2. Configurações da transcrição¦2. Transcription settings¦2. Configuración de transcripción¦2. Transkriptionseinstellungen
 Texto transcrito¦Transcript¦Texto transcrito¦Transkribierter Text
 Transcrição¦Transcription¦Transcripción¦Transkription
+O macOS não conseguiu abrir o arquivo. Verifique o aplicativo padrão.¦macOS could not open the file. Check the default application.¦macOS no pudo abrir el archivo. Comprueba la aplicación predeterminada.¦macOS konnte die Datei nicht öffnen. Standardanwendung prüfen.
+O macOS não conseguiu abrir o arquivo. Verifique o reprodutor padrão.¦macOS could not open the file. Check the default player.¦macOS no pudo abrir el archivo. Comprueba el reproductor predeterminado.¦macOS konnte die Datei nicht öffnen. Standardplayer prüfen.
+O macOS não conseguiu abrir a pasta da playlist.¦macOS could not open the playlist folder.¦macOS no pudo abrir la carpeta de la lista.¦macOS konnte den Playlist-Ordner nicht öffnen.
+Modelo Whisper Turbo ausente. Reinstale o Horizon Downloader.¦Whisper Turbo model missing. Reinstall Horizon Downloader.¦Falta el modelo Whisper Turbo. Reinstala Horizon Downloader.¦Whisper-Turbo-Modell fehlt. Horizon Downloader neu installieren.
+Diagnóstico¦Diagnostics¦Diagnóstico¦Diagnose
+Registrar o desempenho de downloads e transcrições¦Record download and transcription performance¦Registrar el rendimiento de descargas y transcripciones¦Leistung von Downloads und Transkriptionen protokollieren
+Uma linha por tarefa concluída, só neste computador, sem links, títulos ou nomes de arquivo. Um resumo é gerado a cada 20 downloads ou 10 transcrições.¦One line per finished task, on this computer only, without links, titles or file names. A summary is generated every 20 downloads or 10 transcriptions.¦Una línea por tarea terminada, solo en este equipo, sin enlaces, títulos ni nombres de archivo. Se genera un resumen cada 20 descargas o 10 transcripciones.¦Eine Zeile pro abgeschlossener Aufgabe, nur auf diesem Computer, ohne Links, Titel oder Dateinamen. Alle 20 Downloads oder 10 Transkriptionen entsteht eine Zusammenfassung.
+Abrir pasta de diagnóstico¦Open diagnostics folder¦Abrir carpeta de diagnóstico¦Diagnoseordner öffnen

@@ -24,7 +24,8 @@ class CardRevision(unittest.TestCase):
   self.w.partial_controls.mode.setCurrentIndex(1);self.w.partial_controls.start.setText('00:05');self.w.partial_controls.end.setText('00:10')
  def test_accepted_only_after_persistence_and_preserves_card(self):
   self.partial();w=self.w;c=w.catalog;item=self.add()
-  self.assertIs(w.catalog,c);self.assertEqual(w.catalog_url,self.url);self.assertEqual(w.url.text(),self.url);self.assertEqual(w.enqueue_button.text(),'Adicionado à fila');self.assertFalse(w.enqueue_button.isEnabled());self.assertEqual(item['job']['clip']['start'],5)
+  self.assertIs(w.catalog,c);self.assertEqual(w.catalog_url,self.url);self.assertEqual(w.url.text(),'');  # r5 (decisão 01/11): link sai do campo; a ficha fica
+  self.assertEqual(w.enqueue_button.text(),'Adicionado à fila');self.assertFalse(w.enqueue_button.isEnabled());self.assertEqual(item['job']['clip']['start'],5)
  def test_repeated_click_does_not_duplicate(self):
   self.add();self.w.download_queue.add_analyzed();self.assertEqual(len(self.w.download_queue.model.items),1)
  def test_start_end_edits_and_return_to_accepted(self):
@@ -51,10 +52,10 @@ class CardRevision(unittest.TestCase):
   self.assertNotEqual(first['job']['clip']['task_id'],second['job']['clip']['task_id']);self.assertEqual(first['job']['clip']['start'],5);self.assertEqual(second['job']['clip']['start'],10)
  def test_new_input_keeps_old_card_task_identity(self):
   self.partial();self.w.url.setText('https://www.youtube.com/watch?v=new');self.w.auto_timer.stop();item=self.add()
-  self.assertEqual(item['url'],self.url);self.assertEqual(self.w.url.text(),'https://www.youtube.com/watch?v=new');self.assertEqual(self.w.catalog['id'],'owned')
+  self.assertEqual(item['url'],self.url);self.assertEqual(self.w.url.text(),'');self.assertEqual(self.w.catalog['id'],'owned')
  def test_upper_new_url_downloads_complete_even_in_partial_mode(self):
   self.partial();w=self.w;w.url.setText('https://www.youtube.com/watch?v=new');w.auto_timer.stop();w.download_queue.add_current();item=w.download_queue.model.items[-1]
-  self.assertEqual(item['url'],w.url.text());self.assertEqual(item['job']['action'],'queued_download');self.assertNotIn('clip',item['job']);self.assertEqual(w.catalog['id'],'owned')
+  self.assertEqual(item['url'],'https://www.youtube.com/watch?v=new');self.assertEqual(w.url.text(),'');self.assertEqual(item['job']['action'],'queued_download');self.assertNotIn('clip',item['job']);self.assertEqual(w.catalog['id'],'owned')
  def test_upper_analyzed_link_is_reanalysis_only(self):
   with patch.object(self.w,'analyze') as analyze:self.w.download_queue.add_current();analyze.assert_called_once()
   self.assertEqual(len(self.w.download_queue.model.items),0)

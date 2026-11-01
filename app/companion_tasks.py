@@ -1,5 +1,6 @@
 """Read the existing queue/worker and perform identifier-only media actions."""
 import base64
+import os
 import math
 from pathlib import Path
 from PySide6.QtCore import QUrl,QBuffer,QByteArray,QIODevice
@@ -14,7 +15,7 @@ def available_file(window,item):
     try:
         path=Path(item['path']).resolve()
         if path.is_dir() and item.get('manifest'):
-            prefix=str(path)+'\\'
+            prefix=str(path)+os.sep  # r5: was a hard-coded Windows backslash; never matched on macOS
             escaped=prefix.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
             row=window.store.db.execute("SELECT path,size_bytes FROM history WHERE path LIKE ? ESCAPE '\\' LIMIT 1",(escaped,)).fetchone()
             if row:

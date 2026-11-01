@@ -154,6 +154,7 @@ class DownloadQueueView(QFrame):
             if not self.confirm(job):return
             self.add([url],job,title,metadata=window.playlist if job['action']=='playlist_download' else None)
             window.auto_timer.stop()
+            window.url.clear()  # r5 (decisão 01/11): o link sai do campo ao entrar na fila
         except (OSError,ValueError,KeyError) as exc:self.error(str(exc))
 
     def confirm(self, job):
@@ -573,7 +574,10 @@ class DownloadQueueView(QFrame):
         self.window.add_url_button.setEnabled(self.model is not None)
         self.update_actions()
         if self.model:self.update_progress()
-        if any(item['id']==self.active_id for item in items):self.table.scrollToTop()
+        # r5: jump to the active row only when a new download becomes active, not on
+        # every refresh (it used to yank the list back while the user was scrolling).
+        if self.active_id!=getattr(self,'_scrolled_for',None) and any(item['id']==self.active_id for item in items):self.table.scrollToTop()
+        self._scrolled_for=self.active_id
         self.update_layout()
         if hasattr(self.window,'card_controller'):self.window.card_controller.refresh()
 

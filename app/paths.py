@@ -14,7 +14,8 @@ def data_dir():
     default = (known_folder('localappdata') / 'Horizonte Downloader 0.9'
                if getattr(sys, 'frozen', False) else root() / 'data')
     if sys.platform == 'darwin':
-        default = known_folder('localappdata') / 'Horizonte Downloader Candidates/v1.0.1-r4'
+        from .version import DATA_NAMESPACE
+        default = known_folder('localappdata') / DATA_NAMESPACE
     path = Path(os.environ.get('DOWNLOADER_DATA', default))
     path.mkdir(parents=True, exist_ok=True)
     return path

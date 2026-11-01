@@ -93,7 +93,7 @@ def build_interface(self, Collapsible):
     divider=QFrame(); divider.setObjectName('separator'); divider.setFixedHeight(1); sidebar.addWidget(divider); sidebar.addSpacing(8)
     sidebar.addWidget(nav_item('settings',tr('Configurações'),'settings'))
     about_item=nav_item('about',tr('Sobre'),'info'); about_item.hide(); sidebar.addWidget(about_item)  # About lives in Settings.
-    self.version_label=label(tr('v1.0.1-r4 · TESTE'),'version'); self.version_label.setContentsMargins(10,8,10,0); sidebar.addWidget(self.version_label)
+    self.version_label=label('v'+__import__('app.version',fromlist=['VERSION']).VERSION+' · '+tr('TESTE'),'version'); self.version_label.setContentsMargins(10,8,10,0); sidebar.addWidget(self.version_label)
     self.mountain_art=self.sidebar.art
     outer.addWidget(self.sidebar)
 
@@ -357,10 +357,24 @@ def build_interface(self, Collapsible):
     self.background_close.setChecked(self.store.get('background_on_close','1')=='1')
     self.background_close.toggled.connect(lambda checked:self.store.set('background_on_close','1' if checked else '0'))
     companion_fields.addWidget(self.background_close)
+    # r5: local performance log (app/perf_log.py) — on by default, can be turned off.
+    diagnostics_card,diagnostics_fields=section(tr('Diagnóstico'))
+    self.performance_log=QCheckBox(tr('Registrar o desempenho de downloads e transcrições'))
+    self.performance_log.setChecked(self.store.get('performance_log','1')=='1')
+    self.performance_log.toggled.connect(lambda checked:self.store.set('performance_log','1' if checked else '0'))
+    diagnostics_fields.addWidget(self.performance_log)
+    diagnostics_fields.addWidget(label(tr('Uma linha por tarefa concluída, só neste computador, sem links, títulos ou nomes de arquivo. Um resumo é gerado a cada 20 downloads ou 10 transcrições.'),'muted'))
+    def open_diagnostics():
+        from .perf_log import directory
+        from PySide6.QtGui import QDesktopServices
+        from PySide6.QtCore import QUrl
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory())))
+    self.diagnostics_button=compact(button(tr('Abrir pasta de diagnóstico'),'folder',open_diagnostics),28)
+    diagnostics_fields.addWidget(self.diagnostics_button,0,Qt.AlignmentFlag.AlignLeft)
     about_card,about_fields=section(tr('Sobre'))
     about_row=QHBoxLayout(); about_row.setSpacing(12); about_row.addWidget(BrandMark(32),0,Qt.AlignmentFlag.AlignTop)
     about_text=QVBoxLayout(); about_text.setSpacing(4)
-    about_text.addWidget(label('Horizon Downloader macOS v1.0.1-r4 — Experimental','operationTitle'))
+    about_text.addWidget(label(__import__('app.version',fromlist=['product_label']).product_label(),'operationTitle'))
     about_text.addWidget(label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs. '
@@ -376,7 +390,7 @@ def build_interface(self, Collapsible):
     self.about_page=QWidget(); self.about_page.setObjectName('mainPage')
     about=QVBoxLayout(self.about_page); about.setContentsMargins(24,20,24,24); about.setSpacing(12)
     about.addWidget(BrandMark(48))
-    about.addWidget(label('Horizon Downloader macOS v1.0.1-r4 — Experimental','operationTitle'))
+    about.addWidget(label(__import__('app.version',fromlist=['product_label']).product_label(),'operationTitle'))
     description=label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs.\n'

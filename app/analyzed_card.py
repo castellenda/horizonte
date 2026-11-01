@@ -58,5 +58,6 @@ class CardController:
             if not q.confirm(job):return
             ids=q.add([job['url']],job,w.catalog['title'],metadata=w.catalog)
             if not ids or any(q.model.get(i) is None for i in ids):raise ValueError('A fila não confirmou a tarefa.')
+            w.url.clear()  # r5: o link sai do campo; a ficha analisada continua para outros trechos
         except (OSError,ValueError,KeyError) as exc:q.error(str(exc))
         finally:self.sending=False;self.refresh()
