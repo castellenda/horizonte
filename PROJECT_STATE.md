@@ -331,3 +331,6 @@ Validação real da instalação: inicialização, download próprio MP4, CPU, M
 ## macOS v1.0.1-r2 — 31/10/2026, experimental
 
 Candidata source-only sobre macos-v1.0.1-r1-experimental. Fonte em candidates/macos-v1-0-1-r2/source, sem nova build ou pacotes. Ver docs/MACOS_V1_0_1_R2.md para os 140 testes, fluxos reais, limites e inicialização por ambiente compartilhado. Instalação v1.0, app/checkpoint r1 e backups preservados; Windows/Whisper/Companion não alterados. Aprovação humana e qualquer promoção continuam pendentes.
+
+## Motor editorial isolado — 01/11/2026
+Branch feature/ai-cuts-engine; módulo independente ai_cuts, sem integração ao produto ou build. Reutiliza exclusivamente runtime/modelos shared/ai-cuts. Contrato Claude e validação em docs/ai-cuts/CLAUDE_INTEGRATION.md e VALIDATION.md. R4 e app instalado preservados; não promover esta branch como versão do aplicativo.

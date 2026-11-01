@@ -1,0 +1,105 @@
+{
+  "result": {
+    "schema_version": 1,
+    "model": "light",
+    "suggestions": [
+      {
+        "title": "Do dia ocupado ao foco intencional",
+        "start": 0.0,
+        "end": 66.0,
+        "reason": "Segmentos iniciais apresentam a problemática do dia cheio e a descoberta de que a falta de prioridade é o verdadeiro obstáculo, seguidos pela ação concreta de definir três entregas e reservar tempo. O corte entre 0 e 3 segundos oferece uma narrativa clara de diagnóstico e início de mudança, com desenvolvimento lógico e conclusão implícita no silenciamento do celular como ação decisiva.",
+        "confidence": null,
+        "structure": {
+          "beginning": {
+            "segment_id": 0,
+            "start": 0.0,
+            "end": 12.0,
+            "text": "Você termina o dia ocupado e sente que não fez nada importante? Eu passei meses assim."
+          },
+          "middle": {
+            "segment_id": 1,
+            "start": 12.0,
+            "end": 30.0,
+            "text": "Eu anotava vinte tarefas por dia e pulava de uma para outra. O problema não era falta de esforço, era falta de prioridade."
+          },
+          "end": {
+            "segment_id": 3,
+            "start": 48.0,
+            "end": 66.0,
+            "text": "No começo cometi um erro: deixei todas as notificações ligadas. Cada interrupção me fazia perder o fio. Silenciar o celular foi essencial."
+          }
+        }
+      },
+      {
+        "title": "Do caos ao foco: a jornada das três entregas",
+        "start": 140.0,
+        "end": 206.0,
+        "reason": "História autossuficiente que começa com a sensação de sobrecarga, apresenta a mudança de estratégia para três entregas e um bloco de 40 minutos, com uma conclusão sobre a importância de priorizar tarefas.",
+        "confidence": null,
+        "structure": {
+          "beginning": {
+            "segment_id": 7,
+            "start": 140.0,
+            "end": 152.0,
+            "text": "Você termina o dia ocupado e sente que não fez nada importante? Eu passei meses assim."
+          },
+          "middle": {
+            "segment_id": 9,
+            "start": 170.0,
+            "end": 188.0,
+            "text": "Decidi escolher somente três entregas por manhã. Antes de abrir mensagens, reservei um bloco de quarenta minutos para a primeira."
+          },
+          "end": {
+            "segment_id": 10,
+            "start": 188.0,
+            "end": 206.0,
+            "text": "No começo cometi um erro: deixei todas as notificações ligadas. Cada interrupção me fazia perder o fio. Silenciar o celular foi essencial."
+          }
+        }
+      },
+      {
+        "title": "Do caos ao foco: escolhendo três entregas por dia",
+        "start": 280.0,
+        "end": 346.0,
+        "reason": "Narrativa coerente que começa com a sensação de ocupação vazia, revela o problema de priorização e apresenta a solução prática de reservar 40 minutos para uma entrega. Tem desenvolvimento lógico e encerramento com ação concreta, duração adequada e contexto completo.",
+        "confidence": null,
+        "structure": {
+          "beginning": {
+            "segment_id": 14,
+            "start": 280.0,
+            "end": 292.0,
+            "text": "Você termina o dia ocupado e sente que não fez nada importante? Eu passei meses assim."
+          },
+          "middle": {
+            "segment_id": 16,
+            "start": 310.0,
+            "end": 328.0,
+            "text": "Decidi escolher somente três entregas por manhã. Antes de abrir mensagens, reservei um bloco de quarenta minutos para a primeira."
+          },
+          "end": {
+            "segment_id": 17,
+            "start": 328.0,
+            "end": 346.0,
+            "text": "No começo cometi um erro: deixei todas as notificações ligadas. Cada interrupção me fazia perder o fio. Silenciar o celular foi essencial."
+          }
+        }
+      }
+    ],
+    "warnings": [
+      {
+        "window": 9,
+        "error": "invalid_model_output"
+      },
+      {
+        "window": 14,
+        "error": "invalid_model_output"
+      },
+      {
+        "window": 16,
+        "error": "invalid_model_output"
+      }
+    ],
+    "status": "partial"
+  },
+  "stderr": "{\"event\": \"window\", \"index\": 0, \"first_id\": 0, \"last_id\": 8}\n{\"event\": \"window\", \"index\": 1, \"first_id\": 2, \"last_id\": 9}\n{\"event\": \"window\", \"index\": 2, \"first_id\": 3, \"last_id\": 10}\n{\"event\": \"window\", \"index\": 3, \"first_id\": 4, \"last_id\": 11}\n{\"event\": \"window\", \"index\": 4, \"first_id\": 5, \"last_id\": 12}\n{\"event\": \"window\", \"index\": 5, \"first_id\": 6, \"last_id\": 14}\n{\"event\": \"window\", \"index\": 6, \"first_id\": 8, \"last_id\": 15}\n{\"event\": \"window\", \"index\": 7, \"first_id\": 9, \"last_id\": 16}\n{\"event\": \"window\", \"index\": 8, \"first_id\": 10, \"last_id\": 17}\n{\"event\": \"window\", \"index\": 9, \"first_id\": 11, \"last_id\": 18}\n{\"event\": \"window\", \"index\": 10, \"first_id\": 12, \"last_id\": 19}\n{\"event\": \"window\", \"index\": 11, \"first_id\": 13, \"last_id\": 21}\n{\"event\": \"window\", \"index\": 12, \"first_id\": 15, \"last_id\": 22}\n{\"event\": \"window\", \"index\": 13, \"first_id\": 16, \"last_id\": 23}\n{\"event\": \"window\", \"index\": 14, \"first_id\": 17, \"last_id\": 24}\n{\"event\": \"window\", \"index\": 15, \"first_id\": 18, \"last_id\": 25}\n{\"event\": \"window\", \"index\": 16, \"first_id\": 19, \"last_id\": 26}\n{\"event\": \"window\", \"index\": 17, \"first_id\": 20, \"last_id\": 27}\n{\"event\": \"unloaded\", \"mlx_active_bytes\": 8, \"mlx_cache_bytes\": 0}\n"
+}

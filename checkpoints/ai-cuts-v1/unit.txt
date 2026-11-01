@@ -1,0 +1,13 @@
+test_bad_model_output (test_ai_cuts_engine.EngineTests) ... {"event": "window", "index": 0, "first_id": 0, "last_id": 11}
+ok
+test_boundaries_and_structure (test_ai_cuts_engine.EngineTests) ... ok
+test_json_and_srt (test_ai_cuts_engine.EngineTests) ... ok
+test_long_windows_cover_all (test_ai_cuts_engine.EngineTests) ... ok
+test_overlapping_speech (test_ai_cuts_engine.EngineTests) ... ok
+test_retry_and_dedup (test_ai_cuts_engine.EngineTests) ... {"event": "window", "index": 0, "first_id": 0, "last_id": 11}
+ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.007s
+
+OK
