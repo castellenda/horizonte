@@ -1,6 +1,18 @@
+from .theme import C, qss
 """Presentation-only task colors; mirrored and checked against Companion CSS."""
-COLORS = dict(waiting='#8999AD', analyzing='#62C5E8', downloading='#E6B65E',
+_RAW = dict(waiting='#8999AD', analyzing='#62C5E8', downloading='#E6B65E',
               processing='#E6B65E', completed='#55E2AB', failed='#ED707A', cancelled='#667382')
+
+class _ThemedColors(dict):
+    """Raw values for comparisons/export; themed values when read for painting."""
+    def __getitem__(self, key):
+        return C(super().__getitem__(key))
+    def get(self, key, default=None):
+        return C(super().get(key, default)) if key in self else default
+
+
+COLORS = _ThemedColors(_RAW)
+
 
 def display_state(item, active_id=None, phase=None):
     status=item['status']
@@ -11,4 +23,4 @@ def display_state(item, active_id=None, phase=None):
 def colorize(widget,state):
     color=COLORS[state]
     widget.setProperty('taskState',state)
-    widget.setStyleSheet(f'QLabel#queueStatus {{color:{color};background:#243241;}} QProgressBar::chunk {{background:{color};}}')
+    widget.setStyleSheet(qss(f'QLabel#queueStatus {{color:{color};background:transparent;}} QProgressBar::chunk {{background:{color};}}'))

@@ -348,6 +348,9 @@ def execute(job,emit):
         check(); emit('stage',message='Exportando e verificando a transcrição…')
         outputs=export_outputs(job['destination'],metadata['title'],identifier,state['segments'],job['output'])
         review_result=(dict(review_segments=state['segments'],review_source=dict(kind=job.get('source','url'),file=str(audio),title=metadata['title'])) if job.get('review_audio') else {})
+        if review_result and job.get('source','url')=='local':
+            # r4: keep the ORIGINAL file (not the temporary review audio) for "Gerar corte".
+            review_result['review_source'].update(original_file=job.get('file'),original_identity=job.get('file_identity'))
         if review_result and job.get('source','url')=='url':review_result['review_source']['url']=job['url']
         emit('complete',paths=outputs,title=metadata['title'],duration=duration,device=device,compute_type=compute,
              elapsed=time.monotonic()-started,segments=len(state['segments']),

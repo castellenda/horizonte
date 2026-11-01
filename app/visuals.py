@@ -1,19 +1,19 @@
 """Original vector marks and small UI illustrations, drawn by Qt."""
+from .theme import C, qss, hue, T
 import math
 from PySide6.QtCore import QPointF, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PySide6.QtWidgets import (QFrame, QLabel, QPushButton, QSizePolicy, QStyle,
                               QStyleOptionButton, QStylePainter, QWidget)
 
-MINT = '#62e9ad'
+MINT = C('#62e9ad')
 
 
 class NavigationButton(QPushButton):
     """Keep a fixed icon column, independent of the menu label's length."""
     def content_rects(self):
-        compact=self.width()<190
-        icon_x,text_x,right=(14,46,10) if compact else (22,58,12)
-        return (QRectF(icon_x,(self.height()-24)/2,24,24),
+        icon_x,text_x,right=(10,34,8)
+        return (QRectF(icon_x,(self.height()-16)/2,16,16),
                 QRectF(text_x,0,max(0,self.width()-text_x-right),self.height()))
 
     def paintEvent(self, event):
@@ -27,7 +27,7 @@ class NavigationButton(QPushButton):
         mode = QIcon.Mode.Normal if self.isEnabled() else QIcon.Mode.Disabled
         self.icon().paint(painter, icon_rect.toRect(), Qt.AlignmentFlag.AlignCenter, mode)
         painter.setFont(self.font())
-        painter.setPen(QColor('#f2f7f9' if self.isChecked() else '#abc0d7'))
+        painter.setPen(QColor(C('#f2f7f9')))
         if not self.isEnabled():
             painter.setOpacity(.5)
         painter.drawText(text_rect, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
@@ -42,10 +42,10 @@ def polygon(painter, points, color):
 def paint_logo(painter, rectangle):
     painter.save(); painter.translate(rectangle.x(), rectangle.y())
     painter.scale(rectangle.width()/52, rectangle.height()/52)
-    polygon(painter, [(2,45),(16,21),(24,33),(17,46),(4,46)], '#42dd9d')
-    polygon(painter, [(17,18),(24,6),(28,5),(35,17),(26,30)], '#73f1b7')
-    polygon(painter, [(28,33),(37,20),(50,43),(49,46),(35,46)], '#67eeb1')
-    polygon(painter, [(26,38),(31,46),(21,46)], '#227461')
+    polygon(painter, [(2,45),(16,21),(24,33),(17,46),(4,46)], hue('#42dd9d'))
+    polygon(painter, [(17,18),(24,6),(28,5),(35,17),(26,30)], hue('#73f1b7'))
+    polygon(painter, [(28,33),(37,20),(50,43),(49,46),(35,46)], hue('#67eeb1'))
+    polygon(painter, [(26,38),(31,46),(21,46)], hue('#227461'))
     painter.restore()
 
 
@@ -58,7 +58,7 @@ class BrandMark(QWidget):
         paint_logo(painter, QRectF(self.rect()))
 
 
-def icon(name, color='#a4b6ca', size=24):
+def icon(name, color=C('#a4b6ca'), size=24):
     image=QPixmap(size*2, size*2); image.fill(Qt.GlobalColor.transparent)
     p=QPainter(image); p.setRenderHint(QPainter.RenderHint.Antialiasing); p.scale(size/12, size/12)
     p.setPen(QPen(QColor(color), 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
@@ -128,6 +128,9 @@ def icon(name, color='#a4b6ca', size=24):
     elif name=='link':
         p.save(); p.translate(12,12); p.rotate(-42)
         rect(-8,-4,10,8,3); rect(-2,-4,10,8,3); p.restore(); line(8,12,16,12)
+    elif name=='more':
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor(color))
+        for x in (5,12,19): p.drawEllipse(QRectF(x-1.7,10.3,3.4,3.4))
     elif name=='check':
         line(5,12,10,17); line(10,17,20,7)
     elif name=='close':
@@ -161,10 +164,10 @@ class StateBadge(QWidget):
         from .status_palette import COLORS
         key={'success':'completed','error':'failed'}.get(self.state,self.state)
         color=COLORS[key] if key in ('analyzing','downloading','processing','completed','failed') else MINT
-        p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor(color if successful else '#21313d'))
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor(color if successful else C('#21313d')))
         p.drawEllipse(QRectF(1,1,52,52))
         name='check' if successful else 'close' if failed else 'download'
-        icon(name,'#10251d' if successful else color,28).paint(p,13,13,28,28)
+        icon(name,C('#10251d') if successful else color,28).paint(p,13,13,28,28)
 
 
 class MountainArt(QWidget):
@@ -175,28 +178,28 @@ class MountainArt(QWidget):
     def paintEvent(self, event):
         p=QPainter(self); p.setRenderHint(QPainter.RenderHint.Antialiasing)
         w,h=self.width(),self.height(); scale=w/258; p.translate(0,h-240*scale); p.scale(scale,scale)
-        gradient=QLinearGradient(0,0,0,240); gradient.setColorAt(0,QColor('#0d151f')); gradient.setColorAt(1,QColor('#12212b'))
+        gradient=QLinearGradient(0,0,0,240); gradient.setColorAt(0,QColor(C('#0d151f'))); gradient.setColorAt(1,QColor(C('#12212b')))
         p.fillRect(QRectF(0,0,258,240),gradient)
         p.setPen(Qt.PenStyle.NoPen)
         for r,alpha in ((64,8),(48,10),(32,14),(20,255)):
             p.setBrush(QColor(226,203,143,alpha)); p.drawEllipse(QRectF(211-r,117-r,2*r,2*r))
-        polygon(p,[(0,145),(20,149),(42,160),(70,148),(94,155),(132,139),(159,121),(189,145),(222,133),(258,159),(258,240),(0,240)],'#263b46')
-        polygon(p,[(0,152),(23,161),(52,154),(78,169),(109,143),(139,163),(183,181),(222,160),(258,153),(258,240),(0,240)],'#182c3b')
-        polygon(p,[(0,189),(26,178),(47,193),(91,181),(115,194),(144,188),(180,201),(221,181),(258,203),(258,240),(0,240)],'#0f1c2a')
+        polygon(p,[(0,145),(20,149),(42,160),(70,148),(94,155),(132,139),(159,121),(189,145),(222,133),(258,159),(258,240),(0,240)],C('#263b46'))
+        polygon(p,[(0,152),(23,161),(52,154),(78,169),(109,143),(139,163),(183,181),(222,160),(258,153),(258,240),(0,240)],C('#182c3b'))
+        polygon(p,[(0,189),(26,178),(47,193),(91,181),(115,194),(144,188),(180,201),(221,181),(258,203),(258,240),(0,240)],C('#0f1c2a'))
         for x,y,sz in ((9,214,18),(28,220,13),(47,210,17),(67,225,15),(176,218,17),(191,212,26),(210,199,30),(231,205,21),(250,194,28)):
             for offset in (0,sz*.25,sz*.5):
                 half=sz*.3*(1+offset/sz)
-                polygon(p,[(x,y-sz+offset),(x-half,y+offset*.2),(x+half,y+offset*.2)],'#09131e')
-        fade=QLinearGradient(0,180,0,240); fade.setColorAt(0,QColor(11,18,27,0)); fade.setColorAt(1,QColor('#0b121b'))
+                polygon(p,[(x,y-sz+offset),(x-half,y+offset*.2),(x+half,y+offset*.2)],C('#09131e'))
+        fade=QLinearGradient(0,180,0,240); fade.setColorAt(0,QColor(11,18,27,0)); fade.setColorAt(1,QColor(C('#0b121b')))
         p.fillRect(QRectF(0,180,258,60),fade)
 
 
 def tile_icon(name):
     image=QPixmap(104,104); image.fill(Qt.GlobalColor.transparent)
     painter=QPainter(image); painter.setRenderHint(QPainter.RenderHint.Antialiasing); painter.scale(2,2)
-    painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(QColor('#2a3748'))
+    painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(QColor(C('#2a3748')))
     painter.drawRoundedRect(QRectF(1,1,50,50),10,10)
-    icon(name,'#e5eef7',28).paint(painter,12,12,28,28)
+    icon(name,C('#e5eef7'),28).paint(painter,12,12,28,28)
     painter.end(); image.setDevicePixelRatio(2); return QIcon(image)
 
 
@@ -209,21 +212,25 @@ class ThumbnailBox(QWidget):
 
     def paintEvent(self, event):
         p=QPainter(self); p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        path=QPainterPath(); path.addRoundedRect(QRectF(self.rect()),8,8); p.setClipPath(path)
-        p.fillRect(self.rect(),QColor('#101c29'))
+        radius=8 if self.width()>=160 else 5
+        path=QPainterPath(); path.addRoundedRect(QRectF(self.rect()),radius,radius); p.setClipPath(path)
+        p.fillRect(self.rect(),QColor(T('thumb')))
         if not self.image.isNull():
             image=self.image.scaled(self.size(),Qt.AspectRatioMode.KeepAspectRatioByExpanding,Qt.TransformationMode.SmoothTransformation)
             p.drawPixmap((self.width()-image.width())//2,(self.height()-image.height())//2,image)
-            p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor(13,24,34,165))
-            p.drawEllipse(QRectF(self.width()/2-25,self.height()/2-25,50,50))
-            icon('play','#f4f7fa',25).paint(p,int(self.width()/2-12),int(self.height()/2-12),25,25)
+            if self.width()>=160:
+                p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor(0,0,0,120))
+                p.drawEllipse(QRectF(self.width()/2-18,self.height()/2-18,36,36))
+                icon('play','#FFFFFF',16).paint(p,int(self.width()/2-7),int(self.height()/2-8),16,16)
         else:
-            icon('video','#42586f',45).paint(p,(self.width()-45)//2,(self.height()-45)//2,45,45)
-        if self.duration:
-            p.setFont(self.font()); width=p.fontMetrics().horizontalAdvance(self.duration)+14
-            rect=QRectF(self.width()-width-8,self.height()-31,width,24)
-            p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor(7,13,19,210)); p.drawRoundedRect(rect,5,5)
-            p.setPen(QColor('#f5f7fa')); p.drawText(rect,Qt.AlignmentFlag.AlignCenter,self.duration)
+            side=max(16,min(28,self.height()//3))
+            icon('video',T('text_ter'),side).paint(p,(self.width()-side)//2,(self.height()-side)//2,side,side)
+        if self.duration and self.width()>=120:
+            font=self.font(); font.setPixelSize(11); font.setWeight(font.Weight.Medium); p.setFont(font)
+            width=p.fontMetrics().horizontalAdvance(self.duration)+12
+            rect=QRectF(self.width()-width-6,self.height()-24,width,18)
+            p.setPen(Qt.PenStyle.NoPen); p.setBrush(QColor(0,0,0,185)); p.drawRoundedRect(rect,4,4)
+            p.setPen(QColor('#FFFFFF')); p.drawText(rect,Qt.AlignmentFlag.AlignCenter,self.duration)
 
 
 class SidebarFrame(QFrame):
@@ -237,12 +244,7 @@ class SidebarFrame(QFrame):
         self.art_layer.lower()
 
     def position_decoration(self):
-        buttons=self.findChildren(NavigationButton)
-        top=max((button.mapTo(self,QPointF(0,button.height()).toPoint()).y()+12 for button in buttons),default=0)
-        height=max(0,min(240,self.height()-top))
-        self.art_layer.setGeometry(0,self.height()-height,max(0,self.width()-1),height)
-        self.art.setGeometry(0,height-240,max(0,self.width()-1),240)
-        self.art_layer.setVisible(height>0);self.art_layer.lower()
+        self.art_layer.hide()  # r3: no decorative illustration in the sidebar.
 
     def resizeEvent(self,event):
         super().resizeEvent(event)

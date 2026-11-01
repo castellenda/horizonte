@@ -1,4 +1,5 @@
 """Contextual review over one text document; original data stays immutable."""
+from .theme import C, qss
 from pathlib import Path
 from PySide6.QtCore import Qt,QSignalBlocker
 from PySide6.QtGui import QColor,QTextCursor,QTextCharFormat,QSyntaxHighlighter
@@ -11,7 +12,7 @@ from . import review_selection as ranges
 from .review_player import ReviewPlayer
 from .paths import data_dir
 
-COLORS=('#E98ACF','#E6B65E','#70D2B4','#B9A1E8','#F49B80')
+COLORS=(C('#E98ACF'),C('#E6B65E'),C('#70D2B4'),C('#B9A1E8'),C('#F49B80'))
 
 
 class SpeakerHighlighter(QSyntaxHighlighter):
@@ -25,29 +26,31 @@ def build_review(p,box):
     p.review_player=ReviewPlayer();box.addWidget(p.review_player)
     p.listen_button=p.review_player.play_button
     box.addWidget(label(tr('Fala selecionada'),'title'))
-    p.selection_timecode=label('—','muted');p.selection_timecode.setProperty('i18n_verbatim',True);p.selection_timecode.setStyleSheet('font-size:12px;font-style:italic;color:#62C5E8;');p.selection_timecode.setTextFormat(Qt.TextFormat.PlainText);box.addWidget(p.selection_timecode)
+    p.selection_timecode=label('—','muted');p.selection_timecode.setProperty('i18n_verbatim',True);p.selection_timecode.setStyleSheet(qss('font-size:12px;font-style:italic;color:#62C5E8;'));p.selection_timecode.setTextFormat(Qt.TextFormat.PlainText);box.addWidget(p.selection_timecode)
     p.review_mode=ComboBox();p.review_mode.addItem(tr('Timecode completo'),'full');p.review_mode.addItem(tr('Trecho selecionado'),'selection')
     p.review_mode.setMinimumWidth(0);p.review_mode.setFixedHeight(34);box.addWidget(p.review_mode)
     p.review_mode.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
-    p.review_mode.setStyleSheet('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}')
+    p.review_mode.setStyleSheet(qss('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}'))
     p.review_mode.hide() # The text selection is the mode; no redundant selector.
     p.selection_kind=label(tr('Timecode completo'),'muted');p.selection_kind.hide() # Internal selection state, never an extra visible row.
     # Internal utterance data/choice API remains; the redundant button is gone.
     p.utterance_select=ComboBox();p.utterance_select.setProperty('i18n_native_names',True);p.utterance_select.setMinimumWidth(0)
     p.utterance_select.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.utterance_select.setFixedHeight(36);box.addWidget(p.utterance_select)
-    p.utterance_select.setStyleSheet('QComboBox{padding:5px 24px 5px 8px;font-size:12px;}');p.utterance_select.hide()
+    p.utterance_select.setStyleSheet(qss('QComboBox{padding:5px 24px 5px 8px;font-size:12px;}'));p.utterance_select.hide()
     p.selection_info=label(tr('Clique no texto para localizar uma fala.'),'muted');p.selection_info.setWordWrap(True);p.selection_info.hide()
     p.selection_info.setTextFormat(Qt.TextFormat.PlainText)
     p.selection_speaker=label('','muted');p.selection_speaker.setProperty('i18n_verbatim',True);p.selection_speaker.setTextFormat(Qt.TextFormat.PlainText);box.addWidget(p.selection_speaker)
     p.revision_text=QPlainTextEdit();p.revision_text.setMinimumWidth(0);p.revision_text.setMinimumHeight(80);p.revision_text.setMaximumHeight(150)
     p.revision_text.setPlaceholderText(tr('Texto da fala selecionada'));box.addWidget(p.revision_text)
-    p.revision_text.setStyleSheet('QPlainTextEdit{padding:8px;font-size:13px;background:#0D1620;border:1px solid #30465B;}QPlainTextEdit:focus{border-color:#30465B;}')
+    p.revision_text.setStyleSheet(qss('QPlainTextEdit{padding:8px;font-size:13px;background:#0D1620;border:1px solid #30465B;}QPlainTextEdit:focus{border-color:#30465B;}'))
     p.apply_text_button=compact(button(tr('Corrigir fala'),'file',p.apply_review_text),34);box.addWidget(p.apply_text_button)
-    p.review_hint=label(tr('Selecione palavras para corrigir. Os tempos originais são preservados.'),'muted');p.review_hint.setWordWrap(True);p.review_hint.setStyleSheet('font-size:11px;');box.addWidget(p.review_hint);box.addWidget(p.selection_info)
+    p.review_hint=label(tr('Selecione palavras para corrigir. Os tempos originais são preservados.'),'muted');p.review_hint.setWordWrap(True);p.review_hint.setStyleSheet(qss('font-size:11px;'));box.addWidget(p.review_hint);box.addWidget(p.selection_info)
     p.revision_text.setMinimumHeight(64);p.revision_text.setMaximumHeight(100)
-    p.selection_info.setStyleSheet('font-size:12px;')
+    p.selection_info.setStyleSheet(qss('font-size:12px;'))
     from .speaker_assignment import build as build_assignment
     build_assignment(p,box)
+    from .transcript_clip_ui import build as build_clip
+    build_clip(p,box)
     p.utterance_select.currentIndexChanged.connect(p.review_choice)
     p.review_player.positionChanged.connect(p.playback_position)
     p.preview.cursorPositionChanged.connect(p.review_cursor)
@@ -83,7 +86,7 @@ class ReviewControls:
         with QSignalBlocker(self.preview):self.preview.setPlainText(text)
         headers={}
         for item in self.review_headers:
-            block=self.preview.document().findBlock(item['start']);number=block.blockNumber();color='#62C5E8' if item['kind']=='timecode' else '#A8BDD0'
+            block=self.preview.document().findBlock(item['start']);number=block.blockNumber();color=C('#62C5E8') if item['kind']=='timecode' else C('#A8BDD0')
             if item['speaker_id']:color=COLORS[(int(item['speaker_id'].rsplit('_',1)[1])-1)%len(COLORS)]
             headers.setdefault(number,[]).append((item['start']-block.position(),item['end']-item['start'],color,item['kind']))
         self.highlighter.headers=headers;self.highlighter.rehighlight();self.setting_review=False
@@ -108,6 +111,8 @@ class ReviewControls:
             self.assignment_grid.removeWidget(control);self.assignment_group.removeButton(control);control.hide();control.deleteLater()
         self.assignment_buttons={};self.assignment_pending=None
         self.selection_kind.setText(tr('Timecode completo'))
+        if hasattr(self,'clip_box') and self.clip_process is None:
+            self.clip_start.clear();self.clip_end.clear();self.clip_status.clear();self.clip_box.hide()
 
     def show_selection_time(self,start,end,precise=True):
         self.selection_timecode.setText('['+data.timestamp(start,True)+' → '+data.timestamp(end,True)+']' if precise else tr('Timecode indisponível para esta seleção.'))
@@ -202,7 +207,7 @@ class ReviewControls:
             if unresolved:name=tr('Locutor indefinido')
             labels.append(name);colors.append(color(None if unresolved else sid))
         self.selection_speaker.setText(' / '.join(dict.fromkeys(labels))+(' ['+tr('Sobreposição')+']' if any(r.get('overlap') for r in rows) else ''))
-        self.selection_speaker.setStyleSheet('font-size:12px;color:'+(colors[0] if len(set(colors))==1 else '#A8BDD0')+';')
+        self.selection_speaker.setStyleSheet(qss('font-size:12px;color:'+(colors[0] if len(set(colors))==1 else C('#A8BDD0'))+';'))
         self.selection_info.setText('')
         self.selection_info.setVisible(bool(self.selection_info.text()))
         self.show_selection_time(start,end)
@@ -225,7 +230,7 @@ class ReviewControls:
         for span in self.review_spans:
             if span['id'] not in identifiers:continue
             choice=QTextEdit.ExtraSelection();cursor=QTextCursor(self.preview.document());cursor.setPosition(span['start']);cursor.setPosition(span['end'],QTextCursor.MoveMode.KeepAnchor)
-            choice.cursor=cursor;choice.format.setBackground(QColor('#28434E'));selected.append(choice)
+            choice.cursor=cursor;choice.format.setBackground(QColor(C('#28434E')));selected.append(choice)
         self.set_review_highlights(selected)
 
     def focus_identifiers(self,identifiers,scroll=True):

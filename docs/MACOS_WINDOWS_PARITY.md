@@ -14,3 +14,24 @@ Fonte de verdade do Windows: backup original RC6 preservado. Estado em 31/10/202
 | Revisão de áudio | Backend CoreAudio existente, inalterado | Backend Windows de referência preservado | CoreAudio versus waveOut | Validação de reprodução/pausa/seek/velocidades na entrega 28/10 | Revalidar cada backend quando houver alteração compartilhada |
 
 Nesta atualização de organização não houve alteração no comportamento compartilhado do downloader nem na interface. Atualizações futuras devem adicionar linhas com nome, versão macOS, estado Windows, diferenças, evidências e pendências; não assumir implementação automática em ambas as plataformas.
+
+## Candidata experimental macOS v1.0.1-r1 — 31/10/2026
+
+| Alteração | macOS | Windows | Evidência / pendência |
+|---|---|---|---|
+| Trecho de vídeo por Início/Fim | Implementado na candidata isolada; completo continua padrão | Pendente, não instalado nem testado | 720p/1080p no YouTube autorizado; 4K SDR local; registro em PARTIAL_DOWNLOAD_R1.md |
+| UUID persistente, fila, retomada e histórico com intervalo | Implementado com schema aditivo | Pendente | Testes automatizados de colisão, retomada e cancelamento individual |
+| Temporários e publicação exclusivos por tarefa | Implementado; cancelamento de grupo worker/FFmpeg próprio | Grupo de processos Windows exige validação própria | Teste real de dois workers concorrentes e retomada do cancelado |
+
+A versão aprovada e instalada permanece 1.0.0. A candidata não foi promovida e não representa aprovação de paridade Windows. MLX, diarização, alinhamento e Companion não foram alterados.
+
+## macOS v1.0.1-r2 — experimental
+
+| Alteração | macOS | Windows | Validação / pendência |
+|---|---|---|---|
+| Thumbnail HTTPS, cache e consumidores | Implementado com TLS Python e cache compartilhado | Implementação Windows pendente | HTTPS real na análise/fila/histórico; testar certificados, imagem e caminhos Windows antes de portar |
+| Ficha independente da entrada e botão confirmado | Implementado no fonte r2 | Pendente | Dois cortes sem reanálise, estados por fingerprint, erros/sucesso de nova análise |
+| Linha de quatro controles, pasta e ação sob thumbnail | Implementado sem redesign geral | Pendente | Qt real com tema em três larguras; revisar métricas/telas Windows |
+| Playlists/lotes/temporários e motores | Fluxos preservados | Não modificado | Regressões, cancelamento/retomada reais; sem novo teste Windows/Whisper |
+
+Módulos compartilháveis: analyzed_card.py, thumbnails.py, controles Qt e armazenamento existente. Dependências específicas: certificados/runtime Python de cada plataforma, métricas Qt, caminhos de estado e seletor nativo. Não copiar caminhos macOS para Windows. Nenhum arquivo da instalação ou backup Windows foi modificado.

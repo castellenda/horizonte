@@ -61,6 +61,9 @@ if __name__ == '__main__':
         restore_worker_streams()
         from app.transcription import main
         raise SystemExit(main(sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] == '--cut-worker':
+        from app.transcript_clip import main as cut_main
+        raise SystemExit(cut_main(sys.argv[2]))
     if len(sys.argv) == 3 and sys.argv[1] == '--worker':
         from app.worker_stdio import restore_worker_streams
         restore_worker_streams()

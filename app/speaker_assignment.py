@@ -1,4 +1,5 @@
 """Explicit per-utterance speaker overrides over the existing revision layer."""
+from .theme import C, qss
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QGridLayout,QPushButton,QSizePolicy,QButtonGroup
 from .interface import label,button,compact
@@ -8,13 +9,13 @@ from . import transcription_project as data
 
 def color(identifier):
     from .transcription_review import COLORS
-    return COLORS[(int(identifier.rsplit('_',1)[1])-1)%len(COLORS)] if identifier else '#A8BDD0'
+    return COLORS[(int(identifier.rsplit('_',1)[1])-1)%len(COLORS)] if identifier else C('#A8BDD0')
 
 
 def build(p,layout):
     p.assignment_box=QWidget();p.assignment_box.setMinimumWidth(0);box=QVBoxLayout(p.assignment_box);box.setContentsMargins(0,2,0,0);box.setSpacing(5)
     box.addWidget(label(tr('Definir locutor'),'fieldLabel'))
-    p.assignment_hint=label(tr('Escolha o locutor correto para este trecho.'),'muted');p.assignment_hint.setWordWrap(True);p.assignment_hint.setStyleSheet('font-size:11px;');box.addWidget(p.assignment_hint)
+    p.assignment_hint=label(tr('Escolha o locutor correto para este trecho.'),'muted');p.assignment_hint.setWordWrap(True);p.assignment_hint.setStyleSheet(qss('font-size:11px;'));box.addWidget(p.assignment_hint)
     p.assignment_grid=QGridLayout();p.assignment_grid.setSpacing(5);box.addLayout(p.assignment_grid)
     p.assignment_buttons={};p.assignment_group=QButtonGroup(p.assignment_box);p.assignment_signature=None;p.assignment_pending=None;p.assignment_state=None
     layout.addWidget(p.assignment_box);p.assignment_box.hide()
@@ -46,7 +47,8 @@ def refresh(p):
     value=state(p)
     rows={r['id']:r for r in p.project['document']['segments']} if p.project else {}
     unresolved=bool(p.project and any(key in rows and (data.effective(p.project,rows[key]) is None or (rows[key].get('ambiguous') and key not in p.project['edits']['assignments'])) for key in p.review_ids))
-    p.assignment_box.setVisible(bool(p.project and p.project['document']['speakers'] and any(rows.get(key,{}).get('ambiguous') or rows.get(key,{}).get('speaker_id') is None or key in p.project['edits']['assignments'] for key in p.review_ids)))
+    # r3: any selected speech can be (re)assigned, not only undefined/ambiguous ones.
+    p.assignment_box.setVisible(bool(p.project and p.project['document']['speakers'] and p.review_ids))
     if not value:
         for control in p.assignment_buttons.values():control.setEnabled(False)
         p.assignment_state=None;p.assignment_signature=None
@@ -63,7 +65,7 @@ def refresh(p):
         for key,name in options:
             control=QPushButton(name);control.setProperty('i18n_verbatim',True);control.setProperty('speaker_id',key);control.setToolTip(name);control.setAccessibleName(name)
             control.setCheckable(True);control.setMinimumWidth(0);control.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);control.setFixedHeight(30)
-            tint=color(key);control.setStyleSheet('QPushButton{font-size:11px;padding:3px 5px;border-radius:5px;color:'+tint+';}QPushButton:checked{background:#263D4B;border-color:'+tint+';}QPushButton:disabled{color:#667382;border-color:#2E3D4E;background:#202C3A;}')
+            tint=color(key);control.setStyleSheet(qss('QPushButton{font-size:11px;padding:3px 5px;border-radius:5px;color:'+tint+';}QPushButton:checked{background:#263D4B;border-color:'+tint+';}QPushButton:disabled{color:#667382;border-color:#2E3D4E;background:#202C3A;}'))
             p.assignment_group.addButton(control);control.clicked.connect(lambda checked=False,key=key:choose(p,key));p.assignment_buttons[key]=control
         p.assignment_columns=None;reflow(p)
     p.assignment_hint.setText(tr('Escolha o locutor correto para este trecho.'))

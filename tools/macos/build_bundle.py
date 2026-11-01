@@ -34,6 +34,8 @@ def tree(src,dest,ignore=None):
   if ignore and ignore(rel):continue
   t=dest/rel
   if p.is_symlink():
+   shared=[ROOT/'source/RC6-macos/models',ROOT/'source/RC6-macos/data/diarization-095/models']
+   if p.is_dir() and any(p.resolve().is_relative_to(x) for x in shared):tree(p.resolve(),t,ignore);continue
    t.parent.mkdir(parents=True,exist_ok=True);t.symlink_to(os.readlink(p))
   elif p.is_file():copy(p,t)
   elif p.is_dir():t.mkdir(parents=True,exist_ok=True)

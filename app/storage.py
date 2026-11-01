@@ -21,6 +21,8 @@ class Store:
             format TEXT NOT NULL, resolution INTEGER, size_bytes INTEGER,
             content_type TEXT NOT NULL, thumbnail_url TEXT, author TEXT)''')
         self.db.execute('CREATE INDEX IF NOT EXISTS history_completed ON history(completed_at DESC)')
+        if 'partial_json' not in {row[1] for row in self.db.execute('PRAGMA table_info(history)')}:
+            self.db.execute('ALTER TABLE history ADD COLUMN partial_json TEXT')
         self.db.commit()
 
     def get(self, key, default=''):
@@ -50,12 +52,12 @@ class Store:
         with self.db:
             self.db.execute('''INSERT OR IGNORE INTO history
                 (id,event_key,title,platform,source_url,completed_at,filename,path,format,resolution,
-                 size_bytes,content_type,thumbnail_url,author) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                 size_bytes,content_type,thumbnail_url,author,partial_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
                 (record_id, str(event_key), str(title or file.stem),
                  metadata.get('platform') or platform_name(source_url), source_url, completed,
                  file.name, str(file), file.suffix.lstrip('.').lower(), resolution, file.stat().st_size,
                  metadata.get('content_type') or ('video' if verification.get('video') else 'audio'),
-                 metadata.get('thumbnail_url'), metadata.get('author')))
+                 metadata.get('thumbnail_url'), metadata.get('author'),json.dumps(metadata['partial']) if metadata.get('partial') else None))
         row = self.db.execute('SELECT id FROM history WHERE event_key=?', (str(event_key),)).fetchone()
         return row[0] if row else None
 

@@ -292,3 +292,8 @@ Produto instalado continua v1.0.0/macOS-v1.0.0, sem mudanças no downloader, int
 Gerenciador em tools/macos/manage_environment.py com diagnosticar, preparar-atualizacao e aprovar-atualizacao; promoção por padrão é apenas plano, execução depende de autorização explícita/token e testes vinculados ao bundle/commit. Uma candidata, recursos compatíveis compartilhados, clone APFS independente e rollback preservado; sem exclusão permanente automática. Receitas eliminam cópias expandidas persistentes de distribuição/staging/validação. Legacy backup create/finalize desativados conforme nova política.
 
 Validação real da instalação: inicialização, download próprio MP4, CPU, MLX, host Companion e dados preservados; logs/ENVIRONMENT_RUNTIME_VALIDATION_20261031.json. Recuperação: DMG montado, ZIP lido em fluxo, arquivos/modos/links e diagnóstico da recuperação aprovados; logs/ENVIRONMENT_RECOVERY_VALIDATION_20261031.json. Fluxo de promoção/rollback ensaiado em aplicações fictícias, não promovido na instalação real. Código próprio compilado em diretório temporário e comparado ao bundle; não foi gerado um novo aplicativo completo nem repetida uma compilação nativa integral. Detalhes em docs/MACOS_ENVIRONMENT_POLICY.md, paridade em docs/MACOS_WINDOWS_PARITY.md.
+
+
+## macOS v1.0.1-r2 — 31/10/2026, experimental
+
+Candidata source-only sobre macos-v1.0.1-r1-experimental. Fonte em candidates/macos-v1-0-1-r2/source, sem nova build ou pacotes. Ver docs/MACOS_V1_0_1_R2.md para os 140 testes, fluxos reais, limites e inicialização por ambiente compartilhado. Instalação v1.0, app/checkpoint r1 e backups preservados; Windows/Whisper/Companion não alterados. Aprovação humana e qualquer promoção continuam pendentes.

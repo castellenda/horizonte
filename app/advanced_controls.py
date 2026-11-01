@@ -1,4 +1,5 @@
 """Compact advanced controls added to the existing transcription columns."""
+from .theme import C, qss
 from pathlib import Path
 from PySide6.QtCore import Qt,QSize,QRect,QSignalBlocker
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QCheckBox,
@@ -36,33 +37,82 @@ class SpeakerCount(ComboBox):
         for count in range(1,5):self.setItemText(count,tr('1 locutor') if count==1 else tr('{count} locutores').format(count=count))
 
 
+class ClipBar(QWidget):
+    """Where the clip falls inside the analyzed media (paint only)."""
+    def __init__(self,page):
+        super().__init__();self.page=page;self.setFixedHeight(14);self.setMinimumWidth(60)
+    def paintEvent(self,event):
+        from PySide6.QtGui import QPainter,QColor
+        from PySide6.QtCore import QRectF
+        from .theme import T
+        from .advanced_runtime import parse_time
+        p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing);p.setPen(Qt.PenStyle.NoPen)
+        w=self.width();p.setBrush(QColor(T('raised')));p.drawRoundedRect(QRectF(0,5,w,4),2,2)
+        try:
+            total=float((getattr(self.page,'metadata_event',None) or {}).get('duration') or 0)
+            start=parse_time(self.page.range_start.text()) or 0;end=parse_time(self.page.range_end.text())
+        except (ValueError,TypeError):return
+        if total<=0 or end is None or end<=start:return
+        a=max(0,min(1,start/total))*w;b=max(a+3,min(1,end/total)*w)
+        p.setBrush(QColor(T('accent')));p.drawRect(QRectF(a,5,b-a,4))
+        for x in (a,b):p.drawRoundedRect(QRectF(x-2,0,4,14),2,2)
+
+
 def build_options(p,form):
     outer=form
     p.advanced_fold=QToolButton();p.advanced_fold.setText(tr('Locutores e timecodes'));p.advanced_fold.setCheckable(True)
-    p.advanced_fold.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon);p.advanced_fold.setArrowType(Qt.ArrowType.RightArrow);outer.addWidget(p.advanced_fold)
+    p.advanced_fold.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon);p.advanced_fold.setArrowType(Qt.ArrowType.DownArrow)
+    # r3: always visible (no fold); the fold object stays for compatibility.
+    p.advanced_fold.blockSignals(True);p.advanced_fold.setChecked(True);p.advanced_fold.blockSignals(False);p.advanced_fold.hide()
+    p.advanced_heading=label(tr('Locutores e timecodes'),'sectionLabel');outer.addSpacing(6);outer.addWidget(p.advanced_heading)
     p.advanced_group=QWidget();p.advanced_group.setMinimumWidth(0);form=QVBoxLayout(p.advanced_group);form.setContentsMargins(0,0,0,0);form.setSpacing(5);form.setAlignment(Qt.AlignmentFlag.AlignTop)
-    outer.addWidget(p.advanced_group);p.advanced_group.hide()
+    outer.addWidget(p.advanced_group)
     p.advanced_fold.toggled.connect(p.advanced_group.setVisible)
     p.advanced_fold.toggled.connect(lambda shown:p.advanced_fold.setArrowType(Qt.ArrowType.DownArrow if shown else Qt.ArrowType.RightArrow))
     p.advanced_fold.toggled.connect(p.update_layout_size)
     box=QWidget();box.setMinimumWidth(0);layout=QVBoxLayout(box);layout.setContentsMargins(0,0,0,0);layout.setSpacing(4)
     from .switch import Switch
     p.identify_speakers=Switch(tr('Identificar locutores'));p.include_timecodes=Switch(tr('Incluir timecodes'))
-    layout.addWidget(p.identify_speakers);layout.addWidget(p.include_timecodes)
+    layout.addWidget(p.identify_speakers)
     row=QHBoxLayout();heading=label(tr('Locutores esperados'),'muted');heading.setWordWrap(True)
     row.addWidget(heading,1)
     p.expected_speakers=SpeakerCount();p.expected_speakers.setMinimumWidth(110);p.expected_speakers.setMaximumWidth(150)
-    p.expected_speakers.setFixedHeight(32)
+    p.expected_speakers.setFixedHeight(28)
     p.expected_speakers.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
-    p.expected_speakers.setStyleSheet('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}')
+    p.expected_speakers.setStyleSheet(qss('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}'))
     row.addWidget(p.expected_speakers,1);layout.addLayout(row)
+    layout.addWidget(p.include_timecodes)  # r3: speaker count right below "Identificar locutores"
     p.range_enabled=Switch(tr('Processar trecho selecionado'));layout.addWidget(p.range_enabled)
-    p.range_row=QWidget();times=QHBoxLayout(p.range_row);times.setContentsMargins(0,0,0,0)
-    p.range_start=QLineEdit();p.range_start.setPlaceholderText(tr('Início HH:MM:SS'));p.range_start.setMinimumWidth(0)
-    p.range_end=QLineEdit();p.range_end.setPlaceholderText(tr('Fim HH:MM:SS'));p.range_end.setMinimumWidth(0)
-    for widget in (p.range_start,p.range_end):widget.setProperty('compact',True);widget.setFixedHeight(32);times.addWidget(widget,1)
+    # r3: same clip controls as Baixar — Início / Fim, duration and a bar over the media.
+    from PySide6.QtWidgets import QLabel as _QLabel
+    p.range_row=QWidget();clip=QVBoxLayout(p.range_row);clip.setContentsMargins(0,2,0,0);clip.setSpacing(6)
+    times=QHBoxLayout();times.setSpacing(6);clip.addLayout(times)
+    p.range_start=QLineEdit('00:00');p.range_end=QLineEdit('01:00')
+    for title,widget in ((tr('Início'),p.range_start),(tr('Fim'),p.range_end)):
+        caption=_QLabel(title);caption.setObjectName('muted');times.addWidget(caption)
+        widget.setProperty('compact',True);widget.setFixedHeight(28);widget.setFixedWidth(68)
+        widget.setAlignment(Qt.AlignmentFlag.AlignCenter);widget.setPlaceholderText('MM:SS');times.addWidget(widget)
+    times.addStretch(1)
+    p.range_duration=label('','muted');p.range_duration.setWordWrap(False);clip.addWidget(p.range_duration)
+    p.range_bar=ClipBar(p);clip.addWidget(p.range_bar)
+    def refresh_clip(*unused):
+        from .advanced_runtime import parse_time
+        from .presentation import duration_label
+        try:
+            start=parse_time(p.range_start.text()) or 0;end=parse_time(p.range_end.text())
+            total=(getattr(p,'metadata_event',None) or {}).get('duration')
+            if end is None or end<=start:p.range_duration.setText(tr('Intervalo inválido'))
+            elif total and end>total+.5:p.range_duration.setText(tr('O fim passa da duração da mídia'))
+            else:p.range_duration.setText(tr('Duração: ')+duration_label(end-start))
+        except ValueError as exc:p.range_duration.setText(str(exc))
+        p.range_bar.update()
+    p.refresh_clip=refresh_clip
+    for widget in (p.range_start,p.range_end):widget.textChanged.connect(refresh_clip)
+    refresh_clip()
     layout.addWidget(p.range_row);p.range_row.hide()
     p.range_enabled.toggled.connect(p.range_row.setVisible)
+    # r3: a clip is processed by the timecode engine; turning it on enables timecodes.
+    p.range_enabled.toggled.connect(lambda on:on and not (p.identify_speakers.isChecked() or p.include_timecodes.isChecked()) and p.include_timecodes.setChecked(True))
     p.advanced_available=label('','muted');layout.addWidget(p.advanced_available)
     form.addWidget(box)
     p.speaker_box=QWidget();p.speaker_box.setMinimumWidth(0);speakers=QVBoxLayout(p.speaker_box);speakers.setContentsMargins(0,0,0,0);speakers.setSpacing(6)
@@ -110,7 +160,8 @@ class AdvancedControls(ReviewControls):
     def advanced_options_changed(self,*args):
         enabled=self.identify_speakers.isChecked() or self.include_timecodes.isChecked()
         self.expected_speakers.setEnabled(self.identify_speakers.isChecked() and not self.busy())
-        self.range_enabled.setEnabled(enabled and not self.busy())
+        if not enabled and self.range_enabled.isChecked():self.range_enabled.setChecked(False)
+        self.range_enabled.setEnabled(not self.busy())
         if enabled:
             try:
                 from .advanced_runtime import configuration
@@ -134,7 +185,7 @@ class AdvancedControls(ReviewControls):
                         self.open_result_button,self.save_result_button,self.export_result_button):control.setEnabled(bool(self.project) and not busy)
         for field in self.participant_fields.values():field.setEnabled(bool(self.project) and not busy)
         self.expected_speakers.setEnabled(self.identify_speakers.isChecked() and not busy)
-        self.range_enabled.setEnabled((self.identify_speakers.isChecked() or self.include_timecodes.isChecked()) and not busy)
+        self.range_enabled.setEnabled(not busy)
         self.update_correction_state()
         self.utterance_select.setEnabled(bool(self.project) and not busy)
         context=self.review_player.context
@@ -156,6 +207,8 @@ class AdvancedControls(ReviewControls):
         self.view_speakers.setEnabled(bool(value['document']['speakers']))
         self.view_timecodes.setChecked(bool(value['options'].get('timecodes')))
         self.copy_options.show();self.render_project();self.lock_advanced(self.busy())
+        from PySide6.QtCore import QTimer as _QTimer
+        _QTimer.singleShot(0,self.update_layout_size)  # r3: show the Configurações tab/cards for the loaded result
         self.folder_button.setEnabled(True);self.paths=[str(path)];self.preview.show()
         self.view_timecodes.setToolTip(tr('No modo simples, os tempos vêm do reconhecimento; não há alinhamento adicional.') if not value['options'].get('speakers') and value['document']['metadata'].get('timing_method') else '')
         if not self.busy():
@@ -195,7 +248,7 @@ class AdvancedControls(ReviewControls):
         for identifier in identifiers:
             name=project_data.name(self.project,identifier,tr)
             if identifier not in self.participant_fields:
-                field=QLineEdit();field.setMinimumWidth(0);field.setFixedHeight(34);field.setStyleSheet('QLineEdit{padding:5px 8px;font-size:13px;}')
+                field=QLineEdit();field.setMinimumWidth(0);field.setFixedHeight(34);field.setStyleSheet(qss('QLineEdit{padding:5px 8px;font-size:13px;}'))
                 field.setProperty('i18n_verbatim',True);field.setProperty('speaker_id',identifier)
                 field.editingFinished.connect(lambda key=identifier:self.confirm_participant(key))
                 self.participant_fields[identifier]=field
