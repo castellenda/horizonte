@@ -246,5 +246,104 @@ class CompanionRedesign(unittest.TestCase):
             self.assertRegex(html, rf'id="{name}"')
 
 
+class CompletionGlowRow(Base):
+    """Mint outline that crosses a queue row once on the real transition to 'completed'."""
+    def setUp(self):
+        super().setUp()
+        os.environ['HORIZON_REDUCE_MOTION'] = '0'
+        from app.ui import Window
+        self.w = Window(); self.q = self.w.download_queue; self.q.auto_run = False; self.q.user_paused = True
+        self.w.resize(1200, 800); self.w.show(); self.w.navigate('download'); self.app.processEvents()
+
+    def tearDown(self):
+        os.environ.pop('HORIZON_REDUCE_MOTION', None)
+        self.q.active_id = None; self.w._closing = True; self.w.close(); self.app.processEvents()
+        super().tearDown()
+
+    def glows(self):
+        from app.completion_glow import CompletionGlow
+        return [g for g in self.q.table.viewport().findChildren(CompletionGlow) if g.isVisible()]
+
+    def wait(self, ms):
+        from PySide6.QtTest import QTest
+        QTest.qWait(ms)
+
+    def run_item(self, outcome='completed', url='https://example.org/v'):
+        identity = self.q.model.add([url], self.q.policy())[0]
+        self.q.refresh(); self.q.active_id = identity; self.q.phase = 'processing'
+        self.q.model.update(identity, status='running'); self.q.refresh()
+        if outcome == 'completed':
+            self.q.completion = dict(path=str(self.root / 'v.mp4'), verification=dict(bytes=10, decoded_without_errors=True))
+        elif outcome == 'failed':
+            self.q.worker_error = 'boom'
+        with patch.object(self.q, 'schedule'):
+            self.q.worker_finished(0 if outcome == 'completed' else 1, outcome == 'cancelled')
+        self.app.processEvents()
+        return identity
+
+    def test_completed_row_glows_once_then_everything_stops(self):
+        identity = self.run_item()
+        glows = self.glows(); self.assertEqual(len(glows), 1)
+        glow = glows[0]; row = self.q._row_ids.index(identity)
+        self.assertTrue(glow.geometry().intersects(self.q.table.visualRect(self.q.table.model().index(row, 0))))
+        self.assertTrue(glow.testAttribute(__import__('PySide6.QtCore', fromlist=['Qt']).Qt.WidgetAttribute.WA_TransparentForMouseEvents))
+        self.wait(400); self.assertGreater(glow.get_progress(), 0)
+        for _ in range(5): self.q.refresh()          # repeated updates of the same state never replay
+        self.assertEqual(len(self.glows()), 1)
+        self.wait(1100); self.assertEqual(self.glows(), [])
+        self.assertEqual(self.q.glows, {})
+
+    def test_failed_and_cancelled_never_glow(self):
+        self.run_item('failed'); self.run_item('cancelled', 'https://example.org/c')
+        self.assertEqual([i['status'] for i in self.q.model.items], ['failed', 'cancelled'])
+        self.assertEqual(self.glows(), [])
+
+    def test_transfer_at_100_percent_without_final_file_does_not_glow(self):
+        identity = self.q.model.add(['https://example.org/v'], self.q.policy())[0]
+        self.q.active_id = identity; self.q.phase = 'downloading'; self.q.model.update(identity, status='running', percent=100)
+        self.q.refresh(); self.app.processEvents()
+        self.assertEqual(self.glows(), [])
+
+    def test_sequential_completions_each_glow_independently(self):
+        first = self.run_item(url='https://example.org/a'); self.wait(300)
+        second = self.run_item(url='https://example.org/b')
+        self.assertEqual(set(self.q.glows), {first, second}); self.assertEqual(len(self.glows()), 2)
+        self.wait(1300); self.assertEqual(self.glows(), [])
+
+    def test_history_loaded_completed_items_do_not_glow(self):
+        self.run_item(); self.wait(1300)
+        from app.ui import Window
+        other = Window(); other.show(); self.app.processEvents()
+        self.addCleanup(lambda: (setattr(other, '_closing', True), other.close(), self.app.processEvents()))
+        from app.completion_glow import CompletionGlow
+        self.assertEqual(other.download_queue.model.items[0]['status'], 'completed')
+        self.assertEqual(other.download_queue.table.viewport().findChildren(CompletionGlow), [])
+
+    def test_row_removed_during_animation_stops_it(self):
+        identity = self.run_item(); self.assertEqual(len(self.glows()), 1)
+        self.q.model.clear_completed(); self.q.refresh(); self.wait(80)
+        self.assertEqual(self.glows(), [])
+
+    def test_window_closing_during_animation_is_safe(self):
+        self.run_item(); self.w._closing = True; self.w.close(); self.wait(200)
+
+    def test_reduced_motion_shows_static_outline(self):
+        os.environ['HORIZON_REDUCE_MOTION'] = '1'
+        self.run_item(); glow = self.glows()[0]
+        self.assertTrue(glow.still); self.assertIsNone(glow.animation)
+        self.wait(1100); self.assertEqual(self.glows(), [])
+
+    def test_color_follows_theme(self):
+        import app.theme as theme
+        from app.completion_glow import glow_color
+        previous = theme.mode()
+        try:
+            theme.set_mode('dark'); dark = glow_color().name()
+            theme.set_mode('light'); light = glow_color().name()
+        finally: theme.set_mode(previous)
+        self.assertNotEqual(dark, light)
+        self.assertEqual(dark.upper(), theme.DARK['accent_hover'].upper())
+
+
 if __name__ == '__main__':
     unittest.main()

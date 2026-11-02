@@ -356,8 +356,33 @@ class DownloadQueueView(QFrame):
             try: self.model.update(self.active_id, **values)
             except OSError as exc:
                 self.auto_run = False; self.user_paused = True; self.error(str(exc))
+            celebrate = self.active_id if status == 'completed' else None
             self.active_id = None; self.completion = None;self.phase=None;self.analysis=None
+        else: celebrate = None
         self.refresh(); self.schedule()
+        if celebrate: self.celebrate(celebrate)
+
+    def celebrate(self, identity):
+        """Completion glow on this row only. Called solely on the real transition to
+        'completed' (final file verified), never for rows loaded from history."""
+        from .completion_glow import CompletionGlow
+        try:
+            if not self.model or self.model.get(identity)['status'] != 'completed' or self.window._closing: return
+        except (KeyError, TypeError): return
+        table = self.table
+        def locate():
+            ids = getattr(self, '_row_ids', [])
+            if identity not in ids or not table.isVisible(): return None
+            row = ids.index(identity); model = table.model()
+            rect = table.visualRect(model.index(row, 0)).united(table.visualRect(model.index(row, model.columnCount() - 1)))
+            return rect.intersected(table.viewport().rect()) if rect.intersects(table.viewport().rect()) else None
+        glows = getattr(self, 'glows', {})
+        old = glows.get(identity)
+        try:
+            if old is not None: old.finish()
+        except RuntimeError: pass
+        glows[identity] = CompletionGlow(table.viewport(), locate); self.glows = glows
+        glows[identity].destroyed.connect(lambda *_: glows.pop(identity, None))
 
     def toggle(self):
         self.auto_run = not self.auto_run; self.user_paused = not self.auto_run
