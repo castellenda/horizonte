@@ -75,7 +75,12 @@ class Meter:
         try:
             import psutil  # noqa: F401
         except ImportError:
-            return self
+            # The macOS environment has no psutil (that is why the Mac logs had
+            # samples: 0). The worker leads its own process group, so one `ps`
+            # call reads the memory of the whole tree (worker + FFmpeg).
+            if os.name == 'nt':
+                return self
+            self.use_ps = True
         from PySide6.QtCore import QTimer
         self.timer = QTimer(parent)
         self.timer.setInterval(SAMPLE_MS)
@@ -90,10 +95,28 @@ class Meter:
         except (RuntimeError, AttributeError, TypeError):
             return 0
 
+    def sample_ps(self, pid):
+        import subprocess
+        try:
+            out = subprocess.run(['ps', '-A', '-o', 'pgid=,rss='], capture_output=True, text=True, timeout=2).stdout
+            rss = 0
+            for line in out.splitlines():  # same syntax on macOS and Linux
+                group, _, size = line.strip().partition(' ')
+                if group == str(pid) and size.strip().isdigit():
+                    rss += int(size.strip()) * 1024
+        except Exception as exc:
+            self.sampler_error = self.sampler_error or type(exc).__name__
+            return
+        if rss:
+            self.peak_rss = max(self.peak_rss, rss); self.samples += 1
+            self.fields['memory_source'] = 'ps'
+
     def sample(self):
         pid = self.pid()
         if not pid:
             return
+        if getattr(self, 'use_ps', False):
+            return self.sample_ps(pid)
         try:
             import psutil
             root = psutil.Process(pid)

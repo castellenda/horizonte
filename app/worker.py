@@ -113,6 +113,16 @@ def _execute(job):
     paths = []
     aggregate = TransferProgress(job['plan'].get('parts') or [{'id': part} for part in job['plan']['format'].split('+')])
 
+    class KeepPartsInStaging(PostProcessor):
+        """r6 fix: with keepvideo, yt-dlp moves the separate video/audio parts
+        (".f401.mp4", ".f140.m4a") next to the final file after merging, so one
+        download left three files. Parts downloaded into this job's staging stay
+        there and are removed with it after verification; files outside staging
+        (reused inputs) are never touched."""
+        def run(self, info):
+            keep_parts_in_staging(info, staging)
+            return [], info
+
     class CaptureFinal(PostProcessor):
         def run(self, info):
             from .audio_tracks import selected_diagnostic
@@ -179,6 +189,7 @@ def _execute(job):
         if workspace:
             from .partial_download import configure
             configure(ydl,job)
+        ydl.add_post_processor(KeepPartsInStaging(ydl), when='post_process')
         ydl.add_post_processor(CaptureFinal(ydl), when='after_move')
         if is_vimeo(url):
             # Resolve metadata before downloading. A failed transfer or FFmpeg
@@ -229,6 +240,20 @@ def _execute(job):
     result = {'path': path, 'title': info.get('title'), 'verification': verification, 'metadata': metadata}
     emit('item_complete' if job.get('_playlist_item') else 'complete', **result)
     return result
+
+
+def keep_parts_in_staging(info, staging):
+    """Drop from yt-dlp's move list the kept intermediate files that live in staging."""
+    moves = info.get('__files_to_move') or {}
+    root = Path(staging).resolve()
+    for source in list(moves):
+        try:
+            inside = Path(source).resolve().is_relative_to(root)
+        except OSError:
+            inside = False
+        if inside and source != info.get('filepath') and not moves[source]:
+            del moves[source]
+    return info
 
 
 def main(job_path):

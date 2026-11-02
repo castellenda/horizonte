@@ -369,3 +369,9 @@ Aguarde as operações em andamento terminarem para limpar os dados temporários
 Liberado agora: {freed}.¦Freed now: {freed}.¦Liberado ahora: {freed}.¦Jetzt freigegeben: {freed}.
 Mostrar ou ocultar a forma de onda e as opções¦Show or hide the waveform and options¦Mostrar u ocultar la forma de onda y las opciones¦Wellenform und Optionen ein- oder ausblenden
 Verificação rápida: faixas inspecionadas, todos os pacotes lidos e início, meio e fim decodificados sem erros.¦Quick verification: tracks inspected, every packet read and start, middle and end decoded without errors.¦Verificación rápida: pistas inspeccionadas, todos los paquetes leídos y principio, mitad y final decodificados sin errores.¦Schnellprüfung: Spuren geprüft, alle Pakete gelesen und Anfang, Mitte und Ende fehlerfrei dekodiert.
+Adicionado à fila¦Added to queue¦Añadido a la cola¦Zur Warteschlange hinzugefügt
+Adicionando…¦Adding…¦Añadiendo…¦Wird hinzugefügt…
+Adicionar novamente¦Add again¦Añadir de nuevo¦Erneut hinzufügen
+Esta configuração já foi aceita pela fila.¦The queue has accepted this configuration.¦La cola ya aceptó esta configuración.¦Die Warteschlange hat diese Konfiguration übernommen.
+Esta configuração já está na fila ou foi baixada. Clique para adicioná-la outra vez.¦This configuration is already in the queue or was downloaded. Click to add it again.¦Esta configuración ya está en la cola o fue descargada. Haz clic para añadirla otra vez.¦Diese Konfiguration ist bereits in der Warteschlange oder wurde heruntergeladen. Klicken, um sie erneut hinzuzufügen.
+Adicionar a configuração desta ficha.¦Add this card's configuration.¦Añadir la configuración de esta ficha.¦Die Konfiguration dieser Karte hinzufügen.

@@ -1,6 +1,7 @@
 """Analyzed-card identity independent from the editable entry URL."""
-import copy,hashlib,json
+import copy,hashlib,json,time
 from .catalog import validate_url
+from .i18n import tr
 
 _FINGERPRINTS={}
 
@@ -22,9 +23,11 @@ def configuration(job):
 
 class CardController:
     def __init__(self,window):
-        self.window=window;self.sending=False;self.ignored_ids=set()
+        self.window=window;self.sending=False;self.ignored_ids=set();self.recent=None
         for control in (window.kind,window.quality,window.container,window.partial_controls.mode):control.currentIndexChanged.connect(self.refresh)
         for control in (window.destination,window.partial_controls.start,window.partial_controls.end):control.textChanged.connect(self.refresh)
+    REPEAT_GUARD=1.5  # seconds
+
     def job(self):
         w=self.window
         if not w.catalog or w.playlist:raise ValueError('Analise um vídeo individual.')
@@ -55,11 +58,19 @@ class CardController:
             matches=[x for x in w.download_queue.model.items if x['id'] not in self.ignored_ids and cached_configuration(x)==fingerprint]
             accepted=bool(matches and matches[-1]['status'] not in ('failed','cancelled'))
         except (ValueError,KeyError,TypeError) as exc:error=str(exc)
-        enabled=not(error or accepted or self.sending or (w.busy() and not w.download_queue.active_id))
-        b.setText('Adicionado à fila' if accepted else 'Adicionando…' if self.sending else 'Adicionar à fila')
+        # r6 (pedido de 01/11): a ficha analisada pode ir para a fila quantas vezes o usuário
+        # quiser. Logo após adicionar, o botão fica "Adicionado à fila" por um instante
+        # (evita duplicar com clique duplo) e depois vira "Adicionar novamente".
+        just_added=bool(accepted and self.recent and self.recent[0]==fingerprint and time.monotonic()-self.recent[1]<self.REPEAT_GUARD)
+        enabled=not(error or just_added or self.sending or (w.busy() and not w.download_queue.active_id))
+        b.setText(tr('Adicionado à fila') if just_added else tr('Adicionando…') if self.sending else tr('Adicionar novamente') if accepted else tr('Adicionar à fila'))
         b.setObjectName('secondary' if accepted else 'primary');b.setEnabled(enabled)
-        b.setToolTip(error or ('Esta configuração já foi aceita pela fila.' if accepted else 'Adicionar a configuração desta ficha.'))
+        b.setToolTip(error or (tr('Esta configuração já foi aceita pela fila.') if just_added else
+                               tr('Esta configuração já está na fila ou foi baixada. Clique para adicioná-la outra vez.') if accepted else
+                               tr('Adicionar a configuração desta ficha.')))
         b.style().unpolish(b);b.style().polish(b)
+    def refresh_later(self):
+        if not getattr(self.window,'_closing',False):self.refresh()
     def submit(self):
         w=self.window;q=w.download_queue
         if self.sending or not w.enqueue_button.isEnabled():return
@@ -69,6 +80,9 @@ class CardController:
             if not q.confirm(job):return
             ids=q.add([job['url']],job,w.catalog['title'],metadata=w.catalog)
             if not ids or any(q.model.get(i) is None for i in ids):raise ValueError('A fila não confirmou a tarefa.')
+            self.recent=(configuration(job),time.monotonic())
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(int(self.REPEAT_GUARD*1000)+50,w.enqueue_button,self.refresh_later)
             w.url.clear()  # r5: o link sai do campo; a ficha analisada continua para outros trechos
         except (OSError,ValueError,KeyError) as exc:q.error(str(exc))
         finally:self.sending=False;self.refresh()

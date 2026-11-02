@@ -1,9 +1,9 @@
 """r6: performance stage (fast verification, lighter UI, temporary-data cleanup),
 sampler robustness and the Companion redesign."""
-import json, os, re, shutil, subprocess, tempfile, time, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QPushButton
 from app import perf_log, playlist_queue, storage_cleanup, verification
 from app.version import MACOS_VERSION
 
@@ -293,9 +293,32 @@ class CompletionGlowRow(Base):
         self.wait(1100); self.assertEqual(self.glows(), [])
         self.assertEqual(self.q.glows, {})
 
-    def test_failed_and_cancelled_never_glow(self):
-        self.run_item('failed'); self.run_item('cancelled', 'https://example.org/c')
-        self.assertEqual([i['status'] for i in self.q.model.items], ['failed', 'cancelled'])
+    def test_cancelled_never_glows_and_failed_turns_red_then_stays(self):
+        self.run_item('cancelled', 'https://example.org/c')
+        self.assertEqual(self.glows(), [])
+        failed = self.run_item('failed')
+        glows = self.glows(); self.assertEqual(len(glows), 1)
+        glow = glows[0]; self.assertEqual(glow.kind, 'failed'); self.assertFalse(glow.resting)
+        self.wait(1400)
+        self.assertEqual(self.glows(), [glow]); self.assertTrue(glow.resting); self.assertIsNone(glow.animation)
+        self.q.refresh(); self.app.processEvents(); self.assertEqual(self.glows(), [glow])   # survives refreshes
+        # the failed row's own action is now an X that removes it (only when clicked)
+        row = self.q._row_ids.index(failed); action = self.q.table.cellWidget(row, 2).findChildren(QPushButton)[0]
+        self.assertEqual(action.toolTip(), 'Remover da lista')
+        action.click(); self.app.processEvents(); self.wait(50)
+        self.assertIsNone(self.q.model.get(failed)); self.assertEqual(self.glows(), [])
+
+    def test_failed_rows_loaded_later_are_marked_without_animation(self):
+        self.run_item('failed'); self.wait(1300)
+        from app.ui import Window
+        other = Window(); other.resize(1200, 800); other.show(); other.navigate('download'); self.app.processEvents()
+        self.addCleanup(lambda: (setattr(other, '_closing', True), other.close(), self.app.processEvents()))
+        marks = list(other.download_queue.glows.values())
+        self.assertEqual(len(marks), 1); self.assertTrue(marks[0].resting); self.assertIsNone(marks[0].animation)
+
+    def test_red_mark_leaves_when_row_is_no_longer_failed(self):
+        identity = self.run_item('failed'); self.wait(1300)
+        self.q.model.update(identity, status='pending'); self.q.refresh(); self.app.processEvents(); self.wait(50)
         self.assertEqual(self.glows(), [])
 
     def test_transfer_at_100_percent_without_final_file_does_not_glow(self):
@@ -343,6 +366,96 @@ class CompletionGlowRow(Base):
         finally: theme.set_mode(previous)
         self.assertNotEqual(dark, light)
         self.assertEqual(dark.upper(), theme.DARK['accent_hover'].upper())
+
+
+@unittest.skipUnless(FFMPEG, 'needs ffmpeg')
+class MergedPartsStayInStaging(Base):
+    """01/11 bug: a song downloaded as MP4 left three files (final + .f401.mp4 + .f140.m4a)."""
+    def test_real_yt_dlp_merge_leaves_only_the_final_file(self):
+        import functools, http.server, threading
+        from yt_dlp import YoutubeDL
+        from yt_dlp.postprocessor import PostProcessor
+        from app.worker import keep_parts_in_staging
+        media = self.root / 'media'; media.mkdir()
+        subprocess.run([FFMPEG, '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=160x120:duration=2', '-c:v', 'libx264', str(media / 'v.mp4')], check=True)
+        subprocess.run([FFMPEG, '-v', 'error', '-f', 'lavfi', '-i', 'sine=duration=2', '-c:a', 'aac', str(media / 'a.m4a')], check=True)
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(media)))
+        server.RequestHandlerClass.log_message = lambda *a: None
+        threading.Thread(target=server.serve_forever, daemon=True).start(); self.addCleanup(server.shutdown)
+        base = f'http://127.0.0.1:{server.server_port}/'
+        results = {}
+        for fixed in (False, True):
+            home = self.root / f'home{fixed}'; staging = self.root / f'staging{fixed}'; home.mkdir(); staging.mkdir()
+            info = {'id': 'x1', 'title': 'Song', 'extractor': 'test', 'extractor_key': 'Test', 'webpage_url': base,
+                    'formats': [{'format_id': '401', 'url': base + 'v.mp4', 'ext': 'mp4', 'vcodec': 'avc1', 'acodec': 'none', 'protocol': 'http'},
+                                {'format_id': '140', 'url': base + 'a.m4a', 'ext': 'm4a', 'vcodec': 'none', 'acodec': 'mp4a', 'protocol': 'http'}]}
+            options = {'format': '401+140', 'paths': {'home': str(home), 'temp': str(staging)}, 'keepvideo': True, 'quiet': True,
+                       'no_warnings': True, 'noprogress': True, 'outtmpl': '%(title)s [%(id)s].%(ext)s', 'merge_output_format': 'mp4',
+                       'ffmpeg_location': str(Path(FFMPEG).parent), 'postprocessors': [{'key': 'FFmpegVideoRemuxer', 'preferedformat': 'mp4'}]}
+            with YoutubeDL(options) as ydl:
+                if fixed:
+                    class Keep(PostProcessor):
+                        def run(self, data, staging=staging): keep_parts_in_staging(data, staging); return [], data
+                    ydl.add_post_processor(Keep(ydl), when='post_process')
+                ydl.process_ie_result(info, download=True)
+            results[fixed] = sorted(p.name for p in home.iterdir())
+        self.assertEqual(len(results[False]), 3)                       # reproduces the reported bug
+        self.assertEqual(results[True], ['Song [x1].mp4'])
+
+    def test_files_outside_staging_are_left_alone(self):
+        from app.worker import keep_parts_in_staging
+        staging = self.root / 'staging'; staging.mkdir()
+        inside, outside = str(staging / 'a.f1.mp4'), str(self.root / 'kept.mp4')
+        info = {'filepath': str(staging / 'a.mp4'), '__files_to_move': {inside: '', outside: '', str(staging / 'sub.vtt'): str(self.root / 'sub.vtt')}}
+        keep_parts_in_staging(info, staging)
+        self.assertEqual(set(info['__files_to_move']), {outside, str(staging / 'sub.vtt')})
+
+    def test_worker_registers_the_filter(self):
+        self.assertIn("ydl.add_post_processor(KeepPartsInStaging(ydl), when='post_process')", Path('app/worker.py').read_text(encoding='utf-8'))
+
+
+@unittest.skipIf(os.name == 'nt', 'ps fallback is POSIX')
+class SamplerWithoutPsutil(unittest.TestCase):
+    def test_ps_reads_the_whole_process_group(self):
+        child = subprocess.Popen([sys.executable, '-c', 'import os,time;os.setsid();x=bytearray(60*10**6);time.sleep(3)'])
+        self.addCleanup(child.wait); time.sleep(1)
+        meter = perf_log.Meter('download'); meter.use_ps = True
+        meter.process = type('P', (), {'processId': lambda self: child.pid})()
+        meter.sample()
+        self.assertEqual(meter.samples, 1); self.assertGreater(meter.peak_rss, 50 * 2**20)
+        self.assertEqual(meter.fields['memory_source'], 'ps')
+
+
+class RepeatAnalyzedCard(Base):
+    def test_add_again_after_short_guard(self):
+        from app.ui import Window
+        from test_v02 import source
+        w = Window(); q = w.download_queue; q.auto_run = False; q.user_paused = True
+        self.addCleanup(lambda: (setattr(w, '_closing', True), w.close(), self.app.processEvents()))
+        url = 'https://www.youtube.com/watch?v=abc'
+        w.url.setText(url); w.catalog = source(); w.catalog_url = url; w.card_controller.refresh()
+        b = w.enqueue_button; self.assertEqual(b.text(), 'Adicionar à fila'); self.assertTrue(b.isEnabled())
+        q.add_analyzed(); q.add_analyzed()                                  # double click: one item
+        self.assertEqual(len(q.model.items), 1)
+        self.assertEqual(b.text(), 'Adicionado à fila'); self.assertFalse(b.isEnabled())
+        w.card_controller.recent = (w.card_controller.recent[0], time.monotonic() - 5); w.card_controller.refresh()
+        self.assertEqual(b.text(), 'Adicionar novamente'); self.assertTrue(b.isEnabled())
+        q.add_analyzed(); self.assertEqual(len(q.model.items), 2)
+        q.model.update(q.model.items[0]['id'], status='completed')           # downloaded (and maybe deleted): still repeatable
+        w.card_controller.recent = None; w.card_controller.refresh()
+        self.assertTrue(b.isEnabled())
+
+    def test_inner_glow_paints_inside_the_row(self):
+        from PySide6.QtCore import QRect
+        from PySide6.QtWidgets import QWidget
+        from app.completion_glow import CompletionGlow
+        os.environ['HORIZON_REDUCE_MOTION'] = '0'; self.addCleanup(os.environ.pop, 'HORIZON_REDUCE_MOTION', None)
+        host = QWidget(); host.resize(600, 80); host.show(); self.addCleanup(host.deleteLater)
+        glow = CompletionGlow(host, lambda: QRect(0, 10, 600, 60)); glow.animation.stop(); glow.set_progress(0.45)
+        image = glow.grab().toImage()
+        center = image.pixelColor(int(600 * (-0.32 + 0.45 * 1.64)), 30)
+        self.assertGreater(center.alpha() + center.green(), 0)            # the band lights the inside, not only the border
+        glow.finish()
 
 
 if __name__ == '__main__':

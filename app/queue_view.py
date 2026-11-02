@@ -74,6 +74,7 @@ class DownloadQueueView(QFrame):
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().hide(); self.table.setShowGrid(False)
         self.table.setObjectName('centralQueue');self.table.horizontalHeader().hide()
+        self.table.verticalScrollBar().valueChanged.connect(self.sync_marks)  # r6: failed-row marks follow scrolling
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
         self.table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
@@ -356,18 +357,22 @@ class DownloadQueueView(QFrame):
             try: self.model.update(self.active_id, **values)
             except OSError as exc:
                 self.auto_run = False; self.user_paused = True; self.error(str(exc))
-            celebrate = self.active_id if status == 'completed' else None
+            celebrate = (self.active_id, status) if status in ('completed', 'failed') else None
             self.active_id = None; self.completion = None;self.phase=None;self.analysis=None
         else: celebrate = None
+        self._fresh_failure = celebrate[0] if celebrate and celebrate[1] == 'failed' else None
         self.refresh(); self.schedule()
-        if celebrate: self.celebrate(celebrate)
+        self._fresh_failure = None
+        if celebrate: self.celebrate(*celebrate)
 
-    def celebrate(self, identity):
-        """Completion glow on this row only. Called solely on the real transition to
-        'completed' (final file verified), never for rows loaded from history."""
+    def celebrate(self, identity, kind='completed', animate=True):
+        """Row glow. 'completed': mint sweep, only on the real transition to completed
+        (final file verified), never for rows loaded from history. 'failed': red sweep
+        on a real failure, then a static red mark that stays until the row stops being
+        failed or is removed (rows already failed when the list loads get it static)."""
         from .completion_glow import CompletionGlow
         try:
-            if not self.model or self.model.get(identity)['status'] != 'completed' or self.window._closing: return
+            if not self.model or self.model.get(identity)['status'] != kind or self.window._closing: return
         except (KeyError, TypeError): return
         table = self.table
         def locate():
@@ -375,14 +380,30 @@ class DownloadQueueView(QFrame):
             if identity not in ids or not table.isVisible(): return None
             row = ids.index(identity); model = table.model()
             rect = table.visualRect(model.index(row, 0)).united(table.visualRect(model.index(row, model.columnCount() - 1)))
-            return rect.intersected(table.viewport().rect()) if rect.intersects(table.viewport().rect()) else None
+            return rect if rect.intersects(table.viewport().rect()) else None
+        def keep():
+            item = self.model.get(identity) if self.model else None
+            return bool(item and item['status'] == 'failed')
         glows = getattr(self, 'glows', {})
-        old = glows.get(identity)
+        old = glows.pop(identity, None)
         try:
             if old is not None: old.finish()
         except RuntimeError: pass
-        glows[identity] = CompletionGlow(table.viewport(), locate); self.glows = glows
-        glows[identity].destroyed.connect(lambda *_: glows.pop(identity, None))
+        glow = CompletionGlow(table.viewport(), locate, kind=kind, animate=animate, keep=keep if kind == 'failed' else None)
+        glows[identity] = glow; self.glows = glows
+        glow.destroyed.connect(lambda *_, glow=glow: glows.pop(identity, None) if glows.get(identity) is glow else None)
+
+    def sync_marks(self, *unused):
+        """Keep failed-row marks on their rows after refresh, scroll or resize."""
+        glows = getattr(self, 'glows', {})
+        for identity, glow in list(glows.items()):
+            try:
+                if glow.persistent and glow.resting: glow.sync()
+            except RuntimeError: glows.pop(identity, None)
+        if not self.model or self.window._closing: return
+        for item in self.model.items:
+            if item['status'] == 'failed' and item['id'] not in glows and item['id'] != getattr(self, '_fresh_failure', None):
+                self.celebrate(item['id'], 'failed', animate=False)
 
     def toggle(self):
         self.auto_run = not self.auto_run; self.user_paused = not self.auto_run
@@ -475,7 +496,7 @@ class DownloadQueueView(QFrame):
     def row_action(self,identity):
         item=self.model.get(identity) if self.model else None
         if not item:return
-        if item['status']=='pending':
+        if item['status'] in ('pending','failed'):  # r6: a failed row stays (red) until the user removes it with its X
             try:self.model.remove_records([identity])
             except OSError as exc:self.error(str(exc));return
             self.window.clear_operation_feedback();self.refresh()
@@ -596,7 +617,7 @@ class DownloadQueueView(QFrame):
             elif item.get('size_bytes'):status_layout.addWidget(label(human_bytes(item['size_bytes']),'muted'))
             self.table.setCellWidget(row,1,status_cell)
             actions=QWidget();buttons=QHBoxLayout(actions);buttons.setContentsMargins(0,0,0,0);buttons.setSpacing(3)
-            glyph,tip=('trash',tr('Remover aguardando')) if item['status']=='pending' else ('close',tr('Cancelar')) if item['status']=='running' else ('folder',tr('Abrir pasta')) if item.get('path') and Path(item['path']).is_dir() else ('play',tr('Abrir arquivo')) if item.get('path') else ('info',tr('Detalhes da operação'))
+            glyph,tip=('trash',tr('Remover aguardando')) if item['status']=='pending' else ('close',tr('Cancelar')) if item['status']=='running' else ('close',tr('Remover da lista')) if item['status']=='failed' else ('folder',tr('Abrir pasta')) if item.get('path') and Path(item['path']).is_dir() else ('play',tr('Abrir arquivo')) if item.get('path') else ('info',tr('Detalhes da operação'))
             action=compact(button('',glyph,lambda checked=False,identity=identity:self.row_action(identity)),28);action.setFixedWidth(28)
             action.setObjectName('historyAction');action.setToolTip(tip);action.setAccessibleName(tip);buttons.addWidget(action)
             extra=compact(button('','more',lambda:None),28);extra.setFixedWidth(28);extra.setObjectName('historyAction');extra.setToolTip(tr('Ações do download'));extra.setAccessibleName(tr('Ações do download'))
@@ -622,10 +643,12 @@ class DownloadQueueView(QFrame):
         if self.active_id!=getattr(self,'_scrolled_for',None) and any(item['id']==self.active_id for item in items):self.table.scrollToTop()
         self._scrolled_for=self.active_id
         self.update_layout()
+        self.sync_marks()
         if hasattr(self.window,'card_controller'):self.window.card_controller.refresh()
 
     def resizeEvent(self,event):
         super().resizeEvent(event);self.update_layout()
+        if hasattr(self,'glows'):QTimer.singleShot(0,self.sync_marks)
 
     def update_layout(self):
         if not hasattr(self,'history_button'):return
