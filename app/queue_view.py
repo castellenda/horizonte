@@ -603,8 +603,8 @@ class DownloadQueueView(QFrame):
                 # A failed row stays (red) until the user removes it with this X.
                 remove=compact(button('','close',lambda checked=False,identity=identity:self.remove_row(identity)),20)
                 remove.setFixedSize(20,20);remove.setObjectName('historyAction');remove.setProperty('rowRemove',True)
-                from .status_palette import COLORS
-                remove.setIcon(icon('close',COLORS['failed']))
+                from .status_palette import _RAW
+                remove.setIcon(icon('close',template=_RAW['failed']))
                 remove.setToolTip(tr('Remover da lista'));remove.setAccessibleName(tr('Remover da lista')+': '+item['title'])
                 slot_layout.addWidget(remove)
             else:

@@ -322,17 +322,22 @@ def execute(job,emit):
             emit('stage',message=f'Transcrevendo bloco {index+1}/{total}…')
             run_process([ffmpeg,'-nostdin','-hide_banner','-loglevel','error','-y','-ss',str(begin),'-i',str(audio),
                          '-t',str(stop-begin),'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',str(chunk)],check)
+            # r6: songs - VAD discards most of the singing; such blocks are transcribed without it.
+            from .speech_activity import policy,drop_low_confidence_repeats
+            use_vad,activity=policy(chunk)
+            state.setdefault('activity',{})[str(index)]=activity
+            if not use_vad:emit('log',message='Bloco '+str(index+1)+': música detectada (VAD manteria '+str(round(activity['vad_speech']*100))+'% de um áudio '+str(round(activity['active']*100))+'% ativo); transcrevendo sem filtro de voz.')
             while True:
                 accepted=[]
                 try:
                     segments,info=model.transcribe(str(chunk),language=language,beam_size=5,
-                                                   vad_filter=True,condition_on_previous_text=False)
+                                                   vad_filter=use_vad,condition_on_previous_text=False)
                     # The speech-based decision stays consistent across blocks.
                     for segment in segments:
                         check(); a=max(0,begin+segment.start); b=min(duration,begin+segment.end)
                         midpoint=(a+b)/2
                         if segment.text.strip() and core<=midpoint<end:
-                            accepted.append(dict(start=a,end=max(a,b),text=segment.text.strip()))
+                            accepted.append(dict(start=a,end=max(a,b),text=segment.text.strip(),avg_logprob=getattr(segment,'avg_logprob',0)))
                         elapsed=time.monotonic()-started; progress=min(end,begin+segment.end)
                         # ETA only after actual transcription progress, never during model load.
                         emit('transcription_progress',percent=min(99,progress/duration*100),elapsed=elapsed,
@@ -341,6 +346,10 @@ def execute(job,emit):
                 except RuntimeError as exc:
                     if device=='cpu': raise
                     load_next(exc)  # Retry this whole uncommitted block; never duplicate segments.
+            if not use_vad:
+                accepted,dropped=drop_low_confidence_repeats(accepted)
+                if dropped:activity['dropped_repeats']=dropped
+            for row in accepted:row.pop('avg_logprob',None)  # the saved segments keep their original shape
             state['segments'].extend(accepted); state['segments'].sort(key=lambda s:s['start'])
             state['blocks'].append(index); atomic_json(checkpoint,state)
             chunk.unlink(missing_ok=True)

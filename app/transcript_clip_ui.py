@@ -11,6 +11,8 @@ from .interface import label, button, compact
 from .i18n import tr, message
 from . import transcript_clip as clip
 from .paths import data_dir, root
+from .partial_download_ui import TimecodeEdit
+from .partial_download import timestamp as hms, seconds as parse_hms
 
 
 def build(p, box):
@@ -19,20 +21,24 @@ def build(p, box):
     line = QFrame(); line.setObjectName('separator'); line.setFixedHeight(1); layout.addWidget(line)
     p.clip_title = label(tr('Trecho do vídeo'), 'fieldLabel'); layout.addWidget(p.clip_title)
     times = QHBoxLayout(); times.setSpacing(6)
-    p.clip_start = QLineEdit(); p.clip_end = QLineEdit()
+    # r6: the same timecode field as Baixar > Selecionar trecho (HH:MM:SS, never cut).
+    # The precise selection (milliseconds) is kept internally until the user edits a field.
+    p.clip_start = TimecodeEdit(); p.clip_end = TimecodeEdit(); p.clip_exact = None
     for caption, field in ((tr('Início'), p.clip_start), (tr('Fim'), p.clip_end)):
         text = label(caption, 'muted'); text.setWordWrap(False); times.addWidget(text)
-        field.setProperty('compact', True); field.setFixedHeight(28); field.setMinimumWidth(0); field.setMaximumWidth(112)
-        field.setAlignment(Qt.AlignmentFlag.AlignCenter); field.setPlaceholderText('HH:MM:SS.mmm')
-        field.textEdited.connect(lambda *_: refresh(p)); times.addWidget(field, 1)
+        field.textEdited.connect(lambda *_: (setattr(p, 'clip_exact', None), refresh(p))); times.addWidget(field)
+    times.addStretch(1)
     layout.addLayout(times)
-    p.clip_note = label('', 'muted'); p.clip_note.setWordWrap(True); layout.addWidget(p.clip_note)
+    p.clip_note = label('', 'muted'); p.clip_note.setWordWrap(True); p.clip_note.setObjectName('error'); layout.addWidget(p.clip_note)
     actions = QHBoxLayout(); actions.setSpacing(6)
     p.clip_action = compact(button(tr('Baixar trecho'), 'download', lambda: run(p)), 28)
+    p.clip_enqueue = compact(button(tr('Adicionar à fila'), 'download', lambda: enqueue(p)), 28)
+    p.clip_enqueue.setToolTip(tr('Adiciona este trecho direto à fila, com o formato e a resolução escolhidos em Baixar.'))
+    p.clip_enqueue_guard = None
     p.clip_folder = compact(button('', 'folder', lambda: choose_folder(p)), 28); p.clip_folder.setFixedWidth(30)
     p.clip_folder.setAccessibleName(tr('Alterar pasta do corte'))
     p.clip_cancel = compact(button(tr('Cancelar'), 'close', lambda: cancel(p)), 28); p.clip_cancel.setObjectName('danger')
-    actions.addWidget(p.clip_action); actions.addWidget(p.clip_folder); actions.addWidget(p.clip_cancel); actions.addStretch(1)
+    actions.addWidget(p.clip_action); actions.addWidget(p.clip_enqueue); actions.addWidget(p.clip_folder); actions.addWidget(p.clip_cancel); actions.addStretch(1)
     layout.addLayout(actions)
     p.clip_progress = QProgressBar(); p.clip_progress.setRange(0, 100); p.clip_progress.setTextVisible(False); p.clip_progress.setFixedHeight(4)
     layout.addWidget(p.clip_progress)
@@ -54,12 +60,19 @@ def kind(p):
 
 def select(p, start, end, precise=True):
     if p.clip_process is not None: return  # do not move a running cut
-    p.clip_start.setText(clip.format_clock(start)); p.clip_end.setText(clip.format_clock(end))
-    p.clip_precise = bool(precise); refresh(p)
+    # Whole seconds on screen (start rounded down, end up: never cuts the speech); exact values kept.
+    import math
+    p.clip_exact = (float(start), float(end))
+    p.clip_start.setText(hms(math.floor(start))); p.clip_end.setText(hms(math.ceil(end)))
+    p.clip_shown = (p.clip_start.text(), p.clip_end.text())
+    p.clip_precise = bool(precise); p.clip_status.setText(''); refresh(p)
 
 
 def interval(p):
-    start = clip.parse_clock(p.clip_start.text()); end = clip.parse_clock(p.clip_end.text())
+    if getattr(p, 'clip_exact', None) and getattr(p, 'clip_shown', None) == (p.clip_start.text(), p.clip_end.text()):
+        start, end = p.clip_exact  # untouched fields: the precise selection
+    else:
+        start = parse_hms(p.clip_start.text()); end = parse_hms(p.clip_end.text())
     clip.check_interval(start, end, None)  # the engines validate against the real media duration
     return start, end
 
@@ -72,6 +85,7 @@ def refresh(p):
     p.clip_folder.setVisible(what == 'local' and not running)
     p.clip_cancel.setVisible(running); p.clip_progress.setVisible(running)
     p.clip_action.setText(tr('Gerar corte') if what == 'local' else tr('Baixar trecho'))
+    p.clip_enqueue.setVisible(what == 'url' and youtube_id(value) is not None)
     from .visuals import icon
     p.clip_action.setIcon(icon('file' if what == 'local' else 'download'))
     try:
@@ -80,17 +94,13 @@ def refresh(p):
         error = str(exc)
     if what is None: error = error or value
     p.clip_action.setEnabled(not error and not running and not p.busy())
+    import time
+    guarded = bool(p.clip_enqueue_guard and time.monotonic() < p.clip_enqueue_guard)
+    p.clip_enqueue.setEnabled(not error and not running and not guarded)
     if running: return
-    if error: p.clip_note.setText(error); return
-    note = tr('Duração: ') + clip.format_clock(end - start)
-    if not getattr(p, 'clip_precise', True):
-        note += ' · ' + tr('limites do timecode (sem tempo por palavra)')
-    if what == 'url':
-        note += ' · ' + tr('o download usa segundos inteiros, com margem para não cortar a fala')
-    else:
-        note += ' · ' + tr('salvar em') + ' ' + destination(p).name
-        p.clip_folder.setToolTip(str(destination(p)))
-    p.clip_note.setText(note)
+    # r6: no permanent explanation - only real errors are shown here.
+    p.clip_note.setText(message(error) if error else ''); p.clip_note.setVisible(bool(error))
+    if what == 'local': p.clip_folder.setToolTip(tr('Salvar em') + ' ' + str(destination(p)))
 
 
 def destination(p):
@@ -126,7 +136,53 @@ def send_to_download(p, url, start, end):
     else:
         w.partial_controls.restore(record); w._partial_repeat_record = record
         w.prepare_redownload(url)
-    p.clip_status.setText(tr('Trecho enviado para Baixar. Escolha resolução e formato e adicione à fila.'))
+    p.clip_status.setText('')  # Baixar is now open with the interval filled
+
+
+def youtube_id(url):
+    from urllib.parse import urlparse, parse_qs
+    try: parsed = urlparse(str(url))
+    except ValueError: return None
+    host = (parsed.hostname or '').lower()
+    if host == 'youtu.be': value = parsed.path.strip('/').split('/')[0]
+    elif host in ('youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'):
+        value = (parse_qs(parsed.query).get('v') or [''])[0]
+        if not value and parsed.path.startswith(('/shorts/', '/live/')): value = parsed.path.split('/')[2]
+    else: return None
+    import re
+    return value if re.fullmatch(r'[A-Za-z0-9_-]{11}', value or '') else None
+
+
+def enqueue(p):
+    """r6: add the selected interval straight to the download queue, without leaving the
+    transcription. Times and download settings are captured now; a later selection never
+    changes a task already added."""
+    import math, time
+    from .partial_download import create
+    what, url = kind(p); w = p.window; q = w.download_queue
+    if what != 'url' or not youtube_id(url):
+        p.clip_status.setText(tr('Trechos de vídeo podem ir para a fila só quando a origem é do YouTube.')); return
+    if p.clip_enqueue_guard and time.monotonic() < p.clip_enqueue_guard: return  # double click
+    try:
+        start, end = interval(p)
+        project = getattr(p, 'project', None) or {}
+        duration = float((project.get('document') or {}).get('metadata', {}).get('duration') or 0) or None
+        if duration is None: raise ValueError(tr('A duração da mídia não é conhecida; use Baixar trecho.'))
+        clip.check_interval(start, end, duration)
+        if q.model is None: raise ValueError(tr('Fila indisponível.'))
+        job = q.policy()
+        job['url'] = url
+        job['clip'] = create(url, youtube_id(url), duration, hms(math.floor(start)), hms(min(math.ceil(end), int(duration))))
+        if not q.confirm(job): return
+        title = (project.get('source') or {}).get('title') or w.windowTitle()
+        ids = q.add([url], job, title)
+        if not ids or any(q.model.get(i) is None for i in ids): raise ValueError(tr('A fila não confirmou a tarefa.'))
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        p.clip_status.setText(message(str(exc))); return
+    p.clip_enqueue_guard = time.monotonic() + 1.0
+    from .partial_download import label as interval_label
+    p.clip_status.setText(tr('Trecho adicionado à fila: ') + interval_label(job['clip']))
+    refresh(p); QTimer.singleShot(1050, p.clip_enqueue, lambda: refresh(p))
 
 
 def start_cut(p, source, start, end):

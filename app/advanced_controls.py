@@ -47,7 +47,7 @@ class ClipBar(QWidget):
         from .theme import T
         from .advanced_runtime import parse_time
         p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing);p.setPen(Qt.PenStyle.NoPen)
-        w=self.width();p.setBrush(QColor(T('raised')));p.drawRoundedRect(QRectF(0,5,w,4),2,2)
+        w=self.width();from .partial_download_ui import track_color;p.setBrush(QColor(track_color()));p.drawRoundedRect(QRectF(0,5,w,4),2,2)  # r6: lighter track, close to YouTube's
         try:
             total=float((getattr(self.page,'metadata_event',None) or {}).get('duration') or 0)
             start=parse_time(self.page.range_start.text()) or 0;end=parse_time(self.page.range_end.text())

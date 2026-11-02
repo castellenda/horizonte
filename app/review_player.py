@@ -95,7 +95,7 @@ class ReviewPlayer(QWidget):
         self.process=None;self.clip=None;self.loaded_key=None;self.playing=False
         from .review_tempo import TempoCache
         self.tempo=TempoCache(self);self.rate=1.;self.device_scale=1.;self.play_clip=None;self.rate_ready=None;self.rate_resume=False
-        self.begin=0;self.duration=0;self.generation=0;self.prepare_only=False;self.selection_playable=True;self.scrub_resume=False
+        self.begin=0;self.duration=0;self.start_position=0;self.generation=0;self.prepare_only=False;self.selection_playable=True;self.scrub_resume=False
         self.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Maximum)
         box=QVBoxLayout(self);box.setContentsMargins(0,0,0,0);box.setSpacing(5);box.setAlignment(Qt.AlignmentFlag.AlignTop)
         # r6 (item 5): compact header - title, clock and a fold button share one row.
@@ -165,8 +165,9 @@ class ReviewPlayer(QWidget):
 
     def prepare_selection(self):
         if not self.context:return
-        # Continuous mode may cover hours; prepare it only on explicit Play.
-        if not self.playing and self.process is None and self.loaded_key!=self.context['key'] and not self.continuous.isChecked():self.prepare(False)
+        # r6: continuous mode is prepared too (asynchronously, in FFmpeg) so the waveform of the
+        # whole media appears as soon as the option is ticked; peaks are sampled with a bound.
+        if not self.playing and self.process is None and self.loaded_key!=self.context['key']:self.prepare(False)
 
     def open_browser(self):
         if not self.context:return
@@ -204,7 +205,9 @@ class ReviewPlayer(QWidget):
             self.stop();self.loaded_key=None;self.caption.setText(tr('A mídia de origem foi alterada. Reabra o resultado com a mídia correta.'));self.play_button.setEnabled(False);return
         self.stop();self.tempo.reset();self.rate_ready=None;self.play_clip=None;self.generation+=1;generation=self.generation;c=self.context
         extra=self.context_options.currentData() or 0
-        self.begin=max(c['offset'],c['start']-extra);end=max(self.begin+.001,c['end']+extra)
+        whole=self.continuous.isChecked()
+        # Continuous: the whole available media (from its first second), starting at the selection.
+        self.begin=c['offset'] if whole else max(c['offset'],c['start']-extra);end=max(self.begin+.001,c['end']+extra)
         self.loaded_key=None
         target=self.cache('.wav');process=QProcess(self);self.process=process;self.play_button.setEnabled(False)
         self.caption.setText(tr('Preparando prévia local…'))
@@ -221,12 +224,15 @@ class ReviewPlayer(QWidget):
                     actual_end=self.begin+self.duration
                     if c['start']<c['offset']-.001 or actual_end<c['end']-.025:
                         raise OSError(tr('A mídia disponível não cobre o intervalo selecionado.'))
-                    self.clip=target;self.loaded_key=c['key'];self.timeline.setRange(0,round(self.duration*1000));self.timeline.setValue(0);self.timeline.setEnabled(True)
+                    self.start_position=round(max(0,c['start']-self.begin)*1000) if whole else 0
+                    self.clip=target;self.loaded_key=c['key'];self.timeline.setRange(0,round(self.duration*1000))
+                    with QSignalBlocker(self.timeline):self.timeline.setValue(self.start_position)
+                    self.timeline.setEnabled(True)
                     self.waveform.load(target,self.duration,((c['start']-self.begin)/self.duration,min(1,(c['end']-self.begin)/self.duration)))
                     from .transcription_project import timestamp
                     self.context_note.setText(tr('Reprodução')+': '+timestamp(self.begin,True)+' → '+timestamp(actual_end,True))
                     self.context_note.setVisible(bool(extra or self.continuous.isChecked()))
-                    self.display_position(0);self.caption.setText(tr('Forma de onda real · horários do arquivo original.'));self.caption.hide();self.prepared.emit(str(target))
+                    self.display_position(self.start_position);self.caption.setText(tr('Forma de onda real · horários do arquivo original.'));self.caption.hide();self.prepared.emit(str(target))
                     if play:self.play_loaded()
                 except (OSError,wave.Error) as exc:self.fail(exc)
             process.deleteLater()
@@ -242,7 +248,7 @@ class ReviewPlayer(QWidget):
             if self.rate_ready!=(self.clip,self.rate):self.prepare_rate(True);return
             if not self.device.opened:self.device.open(self.play_clip)
             position=self.timeline.value()
-            if position>=self.timeline.maximum():position=0
+            if position>=self.timeline.maximum():position=getattr(self,'start_position',0)
             self.device.play(round(position/self.device_scale),round(self.timeline.maximum()/self.device_scale));self.playing=True;self.timer.start();self.play_control('Pausar')
         except OSError as exc:self.fail(exc)
     def rate_label(self,value):
@@ -287,7 +293,7 @@ class ReviewPlayer(QWidget):
 
     def play_control(self,text):
         from .visuals import icon
-        self.play_caption=text;self.fit_controls();self.play_button.setIcon(icon('pause' if self.playing else 'play',C('#E8F1FA')))
+        self.play_caption=text;self.fit_controls();self.play_button.setIcon(icon('pause' if self.playing else 'play',template='#E8F1FA'))
         self.play_button.setProperty('playback_icon','pause' if self.playing else 'play')
 
     def fit_controls(self):

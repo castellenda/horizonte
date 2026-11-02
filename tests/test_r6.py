@@ -1,6 +1,6 @@
 """r6: performance stage (fast verification, lighter UI, temporary-data cleanup),
 sampler robustness and the Companion redesign."""
-import json, os, re, shutil, subprocess, sys, tempfile, time, unittest
+import json, os, re, shutil, subprocess, sys, tempfile, time, types, unittest
 from pathlib import Path
 from unittest.mock import patch
 from PySide6.QtWidgets import QApplication, QPushButton, QCheckBox
@@ -475,6 +475,194 @@ class RepeatAnalyzedCard(Base):
         center = image.pixelColor(int(600 * (-0.32 + 0.45 * 1.64)), 30)
         self.assertGreater(center.alpha() + center.green(), 0)            # the band lights the inside, not only the border
         glow.finish()
+
+
+
+class MusicTranscription(Base):
+    """01/11: a song transcribed only 15 lines (to 2:45 of 3:07): Silero VAD kept 43 s of 187 s."""
+    def test_policy_decision(self):
+        from app import speech_activity as sa
+        wav = self.root / 'x.wav'
+        import wave
+        with wave.open(str(wav), 'wb') as out: out.setnchannels(1); out.setsampwidth(2); out.setframerate(16000); out.writeframes(b'\0\0' * 16000)
+        with patch.object(sa, 'measure', return_value=(0.99, 0.23)): self.assertEqual(sa.policy(wav)[0], False)   # the song
+        with patch.object(sa, 'measure', return_value=(0.88, 1.0)): self.assertEqual(sa.policy(wav)[0], True)    # the interview
+        with patch.object(sa, 'measure', return_value=(0.2, 0.15)): self.assertEqual(sa.policy(wav)[0], True)    # speech with long silences
+        with patch.object(sa, 'measure', side_effect=RuntimeError): self.assertEqual(sa.policy(wav)[0], True)    # failure keeps VAD
+        self.assertTrue(sa.policy(self.root / 'missing.wav')[0])
+
+    def test_low_confidence_loops_are_dropped_but_real_repeats_stay(self):
+        from app.speech_activity import drop_low_confidence_repeats
+        rows = [dict(text='Bueno', avg_logprob=-0.23), dict(text='Bueno', avg_logprob=-0.23), dict(text='Bueno', avg_logprob=-0.72),
+                dict(text='bueno ', avg_logprob=-0.72), dict(text='Outra', avg_logprob=-0.9)]
+        kept, dropped = drop_low_confidence_repeats(rows)
+        self.assertEqual([r['text'] for r in kept], ['Bueno', 'Bueno', 'Outra']); self.assertEqual(dropped, 2)
+
+    @unittest.skipUnless(shutil.which('ffmpeg'), 'needs ffmpeg')
+    def test_real_vad_measure_on_synthetic_music_and_silence(self):
+        try: import faster_whisper.vad  # noqa
+        except Exception: self.skipTest('faster_whisper not installed')
+        from app import speech_activity as sa
+        music = self.root / 'music.wav'; quiet = self.root / 'quiet.wav'
+        subprocess.run([FFMPEG, '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=20', '-f', 'lavfi', '-i', 'anoisesrc=d=20:a=0.05',
+                        '-filter_complex', 'amix=inputs=2', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', str(music)], check=True)
+        subprocess.run([FFMPEG, '-v', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=16000:cl=mono', '-t', '10', '-c:a', 'pcm_s16le', str(quiet)], check=True)
+        use, info = sa.policy(music); self.assertFalse(use); self.assertEqual(info['mode'], 'music')
+        use, info = sa.policy(quiet); self.assertTrue(use)
+
+    def test_engine_transcribes_music_blocks_without_vad_and_says_so(self):
+        import test_v06
+        case = test_v06.TranscriptionEngine('test_timestamp_rounding_and_long_hours'); case.setUp(); self.addCleanup(case.tearDown)
+        seen = []
+        class Model:
+            def __init__(self, *a, **k): pass
+            def transcribe(self, *a, **k):
+                seen.append(k.get('vad_filter'))
+                return iter([types.SimpleNamespace(start=2, end=3, text='Verso', avg_logprob=-0.2)]), types.SimpleNamespace(language='pt')
+        from app import speech_activity
+        with patch.object(speech_activity, 'policy', return_value=(False, dict(mode='music', active=0.99, vad_speech=0.23))):
+            case.execute(200, model_factory=Model)
+        self.assertEqual(seen, [False])
+        self.assertTrue(any('música detectada' in e.get('message', '') for e in case.events if e['event'] == 'log'))
+        seen.clear(); case2 = test_v06.TranscriptionEngine('test_timestamp_rounding_and_long_hours'); case2.setUp(); self.addCleanup(case2.tearDown)
+        with patch.object(speech_activity, 'policy', return_value=(True, dict(mode='speech', active=0.9, vad_speech=0.95))):
+            case2.execute(200, model_factory=Model)
+        self.assertEqual(seen, [True])                                      # speech keeps the old path
+
+
+@unittest.skipUnless(FFMPEG, 'needs ffmpeg')
+class ContinuousWaveform(Base):
+    def player(self):
+        from app.review_player import ReviewPlayer
+        audio = self.root / 'whole.wav'
+        subprocess.run([FFMPEG, '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=330:duration=30', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', str(audio)], check=True)
+        player = ReviewPlayer(); self.addCleanup(player.deleteLater)
+        return player, dict(sample_audio=str(audio), sample_audio_offset=0.0)
+
+    def wait_loaded(self, player):
+        from PySide6.QtTest import QTest
+        for _ in range(100):
+            QTest.qWait(50)
+            if player.waveform.peaks and player.loaded_key == player.context['key']: return
+        self.fail('waveform not prepared')
+
+    def test_whole_media_when_continuous_and_interval_again_when_unticked(self):
+        player, source = self.player()
+        player.set_context(source, 10.0, 12.0); player.prepare_selection(); self.wait_loaded(player)
+        self.assertAlmostEqual(player.duration, 2.0, places=1); self.assertEqual(player.timeline.value(), 0)
+        player.continuous.setChecked(True); self.assertEqual(player.waveform.peaks, [])   # no stale waveform while loading
+        player.prepare_selection(); self.wait_loaded(player)
+        self.assertAlmostEqual(player.duration, 30.0, places=1); self.assertEqual(player.begin, 0.0)
+        self.assertEqual(player.timeline.value(), 10000)                                  # cursor at the selection start
+        a, b = player.waveform.region; self.assertAlmostEqual(a, 10 / 30, places=2); self.assertAlmostEqual(b, 12 / 30, places=2)
+        self.assertAlmostEqual(player.waveform.position, 10 / 30, places=2)
+        player.continuous.setChecked(False); player.prepare_selection(); self.wait_loaded(player)
+        self.assertAlmostEqual(player.duration, 2.0, places=1)
+
+    def test_changing_selection_while_loading_never_shows_old_waveform(self):
+        player, source = self.player()
+        player.continuous.setChecked(True)
+        player.set_context(source, 5.0, 6.0); player.prepare_selection()
+        player.set_context(source, 20.0, 22.0); self.assertEqual(player.waveform.peaks, [])
+        player.prepare_selection(); self.wait_loaded(player)
+        self.assertEqual(player.timeline.value(), 20000)
+
+
+class SharedTimecodeAndQueueFromTranscript(Base):
+    def window(self):
+        from app.ui import Window
+        w = Window(); w.download_queue.user_paused = True; w.download_queue.auto_run = False
+        self.addCleanup(lambda: (setattr(w, '_closing', True), w.close(), self.app.processEvents()))
+        return w
+
+    def test_both_screens_use_the_same_field_and_nothing_is_cut(self):
+        from app.partial_download_ui import TimecodeEdit
+        w = self.window(); p = w.transcription_page
+        self.assertIsInstance(w.partial_controls.start, TimecodeEdit); self.assertIsInstance(p.clip_start, TimecodeEdit)
+        p.clip_start.setText('00:01:22')
+        needed = p.clip_start.fontMetrics().horizontalAdvance('00:01:22')
+        self.assertGreater(p.clip_start.width(), needed + 10)
+        w.resize(760, 600); self.app.processEvents(); self.assertGreater(p.clip_start.width(), needed + 10)
+
+    def load(self, w, url='https://www.youtube.com/watch?v=FU-x4_Zs-MQ&list=RDghNz-xBQ7cY&index=2', duration=187.16):
+        from app import transcript_clip_ui as ui
+        p = w.transcription_page
+        p.project = dict(source=dict(kind='url', url=url, title='Colômbia'), document=dict(metadata=dict(duration=duration)))
+        ui.select(p, 82.95, 86.412)
+        return p, ui
+
+    def test_hints_removed_errors_still_visible(self):
+        w = self.window(); p, ui = self.load(w)
+        self.assertFalse(hasattr(p, 'review_hint') and p.review_hint.isVisibleTo(p))
+        self.assertEqual(p.clip_note.text(), '')
+        p.clip_start.setText('00:01:30'); p.clip_end.setText('00:01:20'); ui.refresh(p)
+        self.assertIn('antes do fim', p.clip_note.text()); self.assertFalse(p.clip_enqueue.isEnabled())
+
+    def test_several_intervals_go_straight_to_the_queue_and_stay_frozen(self):
+        w = self.window(); p, ui = self.load(w); q = w.download_queue
+        page = w.pages.currentIndex()
+        self.assertFalse(p.clip_enqueue.isHidden()); p.clip_enqueue.click(); p.clip_enqueue.click()   # double click
+        self.assertEqual(len(q.model.items), 1); self.assertEqual(w.pages.currentIndex(), page)      # stays on the transcription
+        first = q.model.items[0]; self.assertEqual((first['job']['clip']['start'], first['job']['clip']['end']), (82, 87))
+        self.assertEqual(first['job']['url'], first['job']['clip']['source_url']); self.assertEqual(first['job']['clip']['video_id'], 'FU-x4_Zs-MQ')
+        self.assertIn('adicionado', p.clip_status.text().lower())
+        p.clip_enqueue_guard = 0; ui.select(p, 161.29, 165.25); p.clip_enqueue.click()
+        self.assertEqual(len(q.model.items), 2)
+        self.assertEqual((q.model.items[0]['job']['clip']['start'], q.model.items[0]['job']['clip']['end']), (82, 87))  # unchanged
+        self.assertEqual((q.model.items[1]['job']['clip']['start'], q.model.items[1]['job']['clip']['end']), (161, 166))
+        self.assertEqual(q.model.items[1]['job']['action'], 'queued_download')
+        self.assertTrue(q.user_paused)                                    # respects a paused queue
+
+    def test_local_sources_and_other_sites_get_no_url_action(self):
+        w = self.window(); p, ui = self.load(w, url='https://vimeo.com/123')
+        self.assertTrue(p.clip_enqueue.isHidden())
+        p.clip_enqueue.click(); self.assertEqual(len(w.download_queue.model.items), 0)
+
+    def test_interval_beyond_media_is_refused(self):
+        w = self.window(); p, ui = self.load(w, duration=100.0)
+        p.clip_enqueue.click(); self.assertEqual(len(w.download_queue.model.items), 1)
+        p.clip_enqueue_guard = 0; ui.select(p, 98.0, 120.0); p.clip_enqueue.click()
+        self.assertEqual(len(w.download_queue.model.items), 1); self.assertIn('duração', p.clip_status.text())
+
+
+class LiveTheme(Base):
+    def test_logo_switches_live_saves_and_matches_a_fresh_start(self):
+        import numpy as np
+        import app.theme as theme
+        from app.ui import Window
+        os.environ['HORIZON_REDUCE_MOTION'] = '1'; self.addCleanup(os.environ.pop, 'HORIZON_REDUCE_MOTION', None)
+        previous = theme.mode(); self.addCleanup(lambda: (theme.set_mode(previous), QApplication.instance().setStyleSheet(theme.STYLE)))
+        theme.set_mode('dark'); theme.track_styles(); QApplication.instance().setStyleSheet(theme.STYLE)
+        def grab(window):
+            window.resize(1100, 700); window.show(); window.navigate('settings'); self.app.processEvents()
+            image = window.grab().toImage().convertToFormat(window.grab().toImage().Format.Format_RGB32)
+            return np.frombuffer(image.constBits(), np.uint8).reshape(image.height(), image.bytesPerLine())[:, :image.width() * 4].copy()
+        w = Window(); self.addCleanup(lambda: (setattr(w, '_closing', True), w.close(), self.app.processEvents()))
+        dark = grab(w)
+        w.brand_mark.on_click(); self.app.processEvents()
+        self.assertEqual(theme.mode(), 'light'); self.assertEqual(json.loads((self.root / 'appearance.json').read_text())['appearance'], 'light')
+        self.assertEqual(w.appearance.currentData(), 'light')
+        live = grab(w)
+        fresh = Window(); self.addCleanup(lambda: (setattr(fresh, '_closing', True), fresh.close(), self.app.processEvents()))
+        self.assertLess((np.abs(grab(fresh).astype(int) - live.astype(int)) > 30).mean(), 0.01)   # same as starting in light
+        self.assertGreater((np.abs(dark.astype(int) - live.astype(int)) > 30).mean(), 0.3)
+        w.brand_mark.on_click(); self.app.processEvents(); self.assertEqual(theme.mode(), 'dark')
+
+    def test_reveal_grows_from_the_logo_and_logo_turns(self):
+        import app.theme as theme
+        from PySide6.QtTest import QTest
+        from app.ui import Window
+        os.environ['HORIZON_REDUCE_MOTION'] = '0'; self.addCleanup(os.environ.pop, 'HORIZON_REDUCE_MOTION', None)
+        previous = theme.mode(); self.addCleanup(lambda: (theme.set_mode(previous), QApplication.instance().setStyleSheet(theme.STYLE)))
+        w = Window(); w.resize(900, 600); w.show(); self.app.processEvents()
+        self.addCleanup(lambda: (setattr(w, '_closing', True), w.close(), self.app.processEvents()))
+        w.toggle_theme(); reveal = w._theme_reveal
+        center = w.brand_mark.mapTo(w, w.brand_mark.rect().center())
+        self.assertAlmostEqual(reveal.center.x(), center.x(), delta=1)
+        QTest.qWait(250); self.assertGreater(reveal._radius, 0); self.assertNotEqual(w.brand_mark.angle, 0)
+        QTest.qWait(700); self.assertEqual(w.brand_mark.angle, 0.0)
+        from app.theme_toggle import Reveal
+        self.assertEqual([r for r in w.findChildren(Reveal) if r.isVisible()], [])
 
 
 if __name__ == '__main__':

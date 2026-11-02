@@ -44,7 +44,9 @@ def build_review(p,box):
     p.revision_text.setPlaceholderText(tr('Texto da fala selecionada'));box.addWidget(p.revision_text)
     p.revision_text.setStyleSheet(qss('QPlainTextEdit{padding:8px;font-size:13px;background:#0D1620;border:1px solid #30465B;}QPlainTextEdit:focus{border-color:#30465B;}'))
     p.apply_text_button=compact(button(tr('Corrigir fala'),'file',p.apply_review_text),34);box.addWidget(p.apply_text_button)
-    p.review_hint=label(tr('Selecione palavras para corrigir. Os tempos originais são preservados.'),'muted');p.review_hint.setWordWrap(True);p.review_hint.setStyleSheet(qss('font-size:11px;'));box.addWidget(p.review_hint);box.addWidget(p.selection_info)
+    p.apply_text_button.setToolTip(tr('Selecione palavras para corrigir. Os tempos originais são preservados.'))
+    # r6: the permanent hint under "Corrigir fala" was removed (the button's tooltip keeps it).
+    box.addWidget(p.selection_info)
     p.revision_text.setMinimumHeight(64);p.revision_text.setMaximumHeight(100)
     p.selection_info.setStyleSheet(qss('font-size:12px;'))
     from .speaker_assignment import build as build_assignment

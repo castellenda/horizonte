@@ -169,8 +169,50 @@ def hue(value):
 _HEX = re.compile(r'#[0-9A-Fa-f]{6}\b')
 
 
+class Themed(str):
+    """A style sheet already mapped to the current mode that remembers its template,
+    so it can be mapped again when the mode changes while the app is open (r6)."""
+    template = ''
+
+
 def qss(text):
-    return _HEX.sub(lambda match: C(match.group(0)), text)
+    value = Themed(_HEX.sub(lambda match: C(match.group(0)), text))
+    value.template = getattr(text, 'template', text)
+    return value
+
+
+_STYLED = None
+
+
+def track_styles():
+    """Remember which widgets received a qss() style sheet (weakly), once per process."""
+    global _STYLED
+    if _STYLED is not None:
+        return
+    import weakref
+    from PySide6.QtWidgets import QWidget
+    _STYLED = weakref.WeakKeyDictionary()
+    original = QWidget.setStyleSheet
+
+    def setStyleSheet(widget, text):
+        try:
+            if isinstance(text, Themed):
+                _STYLED[widget] = text.template
+            else:
+                _STYLED.pop(widget, None)
+        except TypeError:
+            pass
+        original(widget, text)
+    QWidget.setStyleSheet = setStyleSheet
+
+
+def restyle_tracked():
+    """Map every remembered style sheet to the current mode."""
+    for widget, template in list((_STYLED or {}).items()):
+        try:
+            widget.setStyleSheet(qss(template))
+        except RuntimeError:  # widget already destroyed on the C++ side
+            pass
 
 
 def ui_font_family():
@@ -325,5 +367,10 @@ STYLE = build_style()
 
 def apply(app, store=None):
     """Install the style sheet for the mode chosen at import time."""
+    track_styles()
     app.setStyleSheet(STYLE)
     return _mode
+
+
+def system_mode():
+    return _system_mode()

@@ -6,6 +6,12 @@ from PySide6.QtGui import QColor,QPainter
 from PySide6.QtWidgets import QWidget,QHBoxLayout,QVBoxLayout,QLabel,QComboBox,QLineEdit
 from .partial_download import create,seconds,timestamp
 
+def track_color():
+    """Unselected part of the interval bars: a light grey like YouTube's unplayed bar."""
+    from .theme import T,mode
+    return '#5C5C63' if mode()=='dark' else T('border_strong')
+
+
 class RangeBar(QWidget):
     """r3: where the clip falls inside the analyzed video (paint only)."""
     def __init__(self,controls):
@@ -20,12 +26,32 @@ class RangeBar(QWidget):
     def paintEvent(self,event):
         from .theme import T
         p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing);p.setPen(Qt.PenStyle.NoPen)
-        w=self.width();p.setBrush(QColor(T('raised')));p.drawRoundedRect(QRectF(0,5,w,4),2,2)
+        w=self.width();p.setBrush(QColor(track_color()));p.drawRoundedRect(QRectF(0,5,w,4),2,2)  # r6: lighter track, close to YouTube's
         span=self.span()
         if span:
             a,b=span;x1=a*w;x2=max(x1+3,b*w);p.setBrush(QColor(T('accent')))
             p.drawRect(QRectF(x1,5,x2-x1,4))
             for x in (x1,x2):p.drawRoundedRect(QRectF(x-2,0,4,14),2,2)
+
+
+class TimecodeEdit(QLineEdit):
+    """r6: the one timecode field (HH:MM:SS) shared by Baixar > Selecionar trecho and the
+    transcription's Trecho do vídeo. Its width follows the font, so no digit is ever cut."""
+    SAMPLE='00:00:00'
+    def __init__(self,text='',parent=None):
+        super().__init__(text,parent)
+        self.setProperty('compact',True);self.setFixedHeight(28);self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setPlaceholderText('HH:MM:SS');self.fit()
+    def fit(self):
+        self.setFixedWidth(max(76,self.fontMetrics().horizontalAdvance(self.SAMPLE)+26))
+    def changeEvent(self,event):
+        super().changeEvent(event)
+        from PySide6.QtCore import QEvent
+        if event.type() in (QEvent.Type.FontChange,QEvent.Type.StyleChange):self.fit()
+    def focusInEvent(self,event):
+        super().focusInEvent(event)
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(0,self.selectAll)
 
 
 class PartialControls(QWidget):
@@ -37,12 +63,10 @@ class PartialControls(QWidget):
         from .selectors import ComboBox
         self.mode=ComboBox();self.mode.addItems(['Vídeo completo','Selecionar trecho']);row.addWidget(self.mode)
         self.fields=QWidget();fields=QHBoxLayout(self.fields);fields.setContentsMargins(0,0,0,0);fields.setSpacing(8)
-        self.start=QLineEdit('00:00');self.end=QLineEdit('00:10');self.duration=QLabel();self.duration.setObjectName('muted')
+        self.start=TimecodeEdit('00:00');self.end=TimecodeEdit('00:10');self.duration=QLabel();self.duration.setObjectName('muted')
         for title,control in [('Início',self.start),('Fim',self.end)]:
             caption=QLabel(title);caption.setObjectName('muted');fields.addWidget(caption)
-            control.setFixedWidth(76);control.setFixedHeight(28);control.setProperty('compact',True)
-            control.setAlignment(Qt.AlignmentFlag.AlignCenter);fields.addWidget(control)
-            control.setPlaceholderText('HH:MM:SS');control.textChanged.connect(self.update_duration)
+            fields.addWidget(control);control.textChanged.connect(self.update_duration)
         fields.addWidget(self.duration);fields.addSpacing(8)
         self.range_bar=RangeBar(self);fields.addWidget(self.range_bar,1)
         outer.addWidget(self.fields);row.addStretch()

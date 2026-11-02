@@ -168,6 +168,17 @@ class Window(QMainWindow):
     def busy(self):
         return self.process is not None
 
+    def toggle_theme(self):
+        """r6: the Horizonte logo switches light/dark live, with the reveal animation."""
+        from .theme_toggle import toggle
+        from . import theme
+        target = toggle(self)
+        try: theme.save_appearance(target)
+        except OSError: pass
+        if hasattr(self, 'appearance'):
+            from PySide6.QtCore import QSignalBlocker
+            with QSignalBlocker(self.appearance): self.appearance.setCurrentIndex(max(0, self.appearance.findData(target)))
+
     def navigate(self, page):
         if getattr(self, '_navigating', False): return  # r3: setChecked below re-enters via 'toggled'
         self._navigating = True
@@ -182,7 +193,7 @@ class Window(QMainWindow):
             button.setChecked(name == page)
             from .visuals import icon
             button.setIcon(icon({'download':'download','history':'history','settings':'settings','about':'info','transcribe':'waveform'}[name],
-                                C('#62e9ad') if name == page else C('#a4b6ca')))
+                                template='#62e9ad' if name == page else '#a4b6ca'))
         if page == 'history': self.history_page.refresh()
         if page == 'settings' and hasattr(self, 'storage_label'): self.refresh_storage()
         if changed: self.fade_in_page(self.pages.currentWidget())

@@ -7,6 +7,9 @@ from PySide6.QtWidgets import (QFrame, QLabel, QPushButton, QSizePolicy, QStyle,
                               QStyleOptionButton, QStylePainter, QWidget)
 
 MINT = C('#62e9ad')
+# r6: icons made from a theme template are recorded (by QIcon cache key) so they can be
+# redrawn when the light/dark mode changes while the app is open.
+ICONS = {}
 
 
 class NavigationButton(QPushButton):
@@ -50,15 +53,45 @@ def paint_logo(painter, rectangle):
 
 
 class BrandMark(QWidget):
-    def __init__(self, size=52):
-        super().__init__(); self.setFixedSize(size, size)
+    """The Horizonte mark. r6: optionally clickable (light/dark switch) and able to turn."""
+    def __init__(self, size=52, on_click=None):
+        super().__init__(); self.setFixedSize(size, size); self.angle=0.0; self.on_click=on_click
+        if on_click:
+            self.setCursor(Qt.CursorShape.PointingHandCursor); self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+            from .i18n import tr
+            self.setToolTip(tr('Alternar tema claro/escuro')); self.setAccessibleName(tr('Alternar tema claro/escuro'))
+
+    def mouseReleaseEvent(self, event):
+        if self.on_click and event.button()==Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
+            self.on_click(); return
+        super().mouseReleaseEvent(event)
+
+    def keyPressEvent(self, event):
+        if self.on_click and event.key() in (Qt.Key.Key_Space, Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            self.on_click(); return
+        super().keyPressEvent(event)
 
     def paintEvent(self, event):
         painter=QPainter(self); painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self.angle:
+            c=QRectF(self.rect()).center(); painter.translate(c); painter.rotate(self.angle); painter.translate(-c)
         paint_logo(painter, QRectF(self.rect()))
 
 
-def icon(name, color=C('#a4b6ca'), size=24):
+def icon(name, color=None, size=24, template=None):
+    """`color` is a final colour (used as is); without it, `template` (a legacy hex, default
+    the muted icon grey) is mapped to the current mode and the icon can be re-themed."""
+    if color is None:
+        template = template or '#a4b6ca'; color = C(template)
+    else:
+        template = None
+    result = _draw_icon(name, color, size)
+    if template:
+        ICONS[result.cacheKey()] = ('icon', name, template, size)
+    return result
+
+
+def _draw_icon(name, color, size):
     image=QPixmap(size*2, size*2); image.fill(Qt.GlobalColor.transparent)
     p=QPainter(image); p.setRenderHint(QPainter.RenderHint.Antialiasing); p.scale(size/12, size/12)
     p.setPen(QPen(QColor(color), 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
@@ -195,6 +228,18 @@ class MountainArt(QWidget):
 
 
 def tile_icon(name):
+    result = _draw_tile(name); ICONS[result.cacheKey()] = ('tile', name, None, None); return result
+
+
+def retheme_icon(qicon):
+    """The same icon drawn for the current mode, or None when it was not made from a template."""
+    meta = ICONS.get(qicon.cacheKey()) if qicon is not None and not qicon.isNull() else None
+    if not meta: return None
+    kind, name, template, size = meta
+    return tile_icon(name) if kind == 'tile' else icon(name, size=size, template=template)
+
+
+def _draw_tile(name):
     image=QPixmap(104,104); image.fill(Qt.GlobalColor.transparent)
     painter=QPainter(image); painter.setRenderHint(QPainter.RenderHint.Antialiasing); painter.scale(2,2)
     painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(QColor(C('#2a3748')))

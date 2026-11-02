@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QTextCursor
 from PySide6.QtTest import QTest
 from app import transcript_clip as clip
+from app.transcript_clip_ui import interval
 from app import transcription_project as data
 from app.paths import media_tools
 
@@ -100,27 +101,30 @@ class ClipTests(unittest.TestCase):
         header = data.timestamp(0.5, True); position = text.index(header) + 2
         cursor = QTextCursor(self.p.preview.document()); cursor.setPosition(position); self.p.preview.setTextCursor(cursor)
         self.p.review_cursor()
-        self.assertEqual(self.p.clip_start.text(), '00:00:00.500'); self.assertEqual(self.p.clip_end.text(), '00:00:14.000')
+        # r6: same HH:MM:SS field as Baixar; the precise bounds stay internal
+        self.assertEqual(self.p.clip_start.text(), '00:00:00'); self.assertEqual(self.p.clip_end.text(), '00:00:14')
+        self.assertEqual(interval(self.p), (0.5, 14.0))
         self.assertTrue(self.p.clip_box.isVisibleTo(self.p)); self.assertEqual(self.p.clip_action.text(), 'Gerar corte')
 
     # 2. Free word selection -> word-precise bounds
     def test_2_select_words(self):
         self.local(); self.select_text('segunda fala')
         words = document()['segments'][1]['words']
-        self.assertAlmostEqual(clip.parse_clock(self.p.clip_start.text()), words[2]['start'], places=3)
-        self.assertAlmostEqual(clip.parse_clock(self.p.clip_end.text()), words[3]['end'], places=3)
+        self.assertAlmostEqual(interval(self.p)[0], words[2]['start'], places=3)
+        self.assertAlmostEqual(interval(self.p)[1], words[3]['end'], places=3)
         # across utterances
         text = self.p.preview.toPlainText(); a = text.index('importante'); b = text.index('Terceira') + len('Terceira')
         cursor = QTextCursor(self.p.preview.document()); cursor.setPosition(a); cursor.setPosition(b, QTextCursor.MoveMode.KeepAnchor)
         self.p.preview.setTextCursor(cursor); self.p.review_cursor()
-        self.assertAlmostEqual(clip.parse_clock(self.p.clip_start.text()), words[4]['start'], places=3)
-        self.assertAlmostEqual(clip.parse_clock(self.p.clip_end.text()), document()['segments'][2]['words'][0]['end'], places=3)
+        self.assertAlmostEqual(interval(self.p)[0], words[4]['start'], places=3)
+        self.assertAlmostEqual(interval(self.p)[1], document()['segments'][2]['words'][0]['end'], places=3)
 
     # 2b. Without word timing, the utterance bounds are used and the user is told.
     def test_2b_segment_fallback(self):
         self.local(words=False); self.select_text('segunda fala')
-        self.assertEqual(self.p.clip_start.text(), '00:00:05.000'); self.assertEqual(self.p.clip_end.text(), '00:00:09.000')
-        self.assertIn('sem tempo por palavra', self.p.clip_note.text())
+        self.assertEqual(self.p.clip_start.text(), '00:00:05'); self.assertEqual(self.p.clip_end.text(), '00:00:09')
+        self.assertEqual(interval(self.p), (5.0, 9.0))
+        self.assertFalse(self.p.clip_note.isVisibleTo(self.p))  # r6: no permanent explanation
 
     # 3. YouTube transcript -> Baixar with interval filled; no new analysis when metadata is valid
     def test_3_send_to_download(self):
@@ -135,7 +139,7 @@ class ClipTests(unittest.TestCase):
             analyze.assert_not_called()
         self.assertEqual(self.w.pages.currentIndex(), 0)
         c = self.w.partial_controls; self.assertEqual(c.mode.currentIndex(), 1)
-        start = clip.parse_clock(self.p.clip_start.text()); end = clip.parse_clock(self.p.clip_end.text())
+        start, end = interval(self.p)
         self.assertLessEqual(clip.parse_clock(c.start.text()), start); self.assertGreaterEqual(clip.parse_clock(c.end.text()), end)
         self.w.update_download_state(); job = self.w.card_controller.job()
         self.assertEqual(job['clip']['start'], int(start)); self.assertEqual(job['clip']['url'] if 'url' in job['clip'] else job['url'], url)
@@ -148,7 +152,7 @@ class ClipTests(unittest.TestCase):
     # 4 + 5 + 6. Local cut: new file, precise start/end, same resolution, A/V in sync
     def test_4_local_cut_precision_resolution(self):
         self.local(); self.select_text('segunda fala importante')
-        start = clip.parse_clock(self.p.clip_start.text()); end = clip.parse_clock(self.p.clip_end.text())
+        start, end = interval(self.p)
         before = self.video.stat().st_mtime_ns
         self.p.clip_action.click(); self.wait_cut()
         result = Path(self.p.clip_result); self.assertTrue(result.is_file(), self.p.clip_status.text())
@@ -183,7 +187,7 @@ class ClipTests(unittest.TestCase):
         big = Path(self.temp.name) / 'longo.mp4'; make_video(big, seconds=120, size='1920x1080')
         stat = big.stat()
         self.load(dict(kind='local', file=str(big), original_identity=dict(bytes=stat.st_size, mtime_ns=stat.st_mtime_ns), title='t'))
-        self.select_text('segunda'); self.p.clip_start.setText('00:00:01.000'); self.p.clip_end.setText('00:01:55.000')
+        self.select_text('segunda'); self.p.clip_start.setText('00:00:01'); self.p.clip_end.setText('00:01:55')
         from app.transcript_clip_ui import refresh, cancel; refresh(self.p)
         self.p.clip_action.click(); QTest.qWait(1500)
         self.assertIsNotNone(self.p.clip_process); cancel(self.p); self.wait_cut(15)
@@ -191,10 +195,10 @@ class ClipTests(unittest.TestCase):
         cortes = big.parent / 'Cortes'
         self.assertFalse(cortes.exists() and any(cortes.iterdir()), 'partial file left behind')
         # invalid interval
-        self.p.clip_start.setText('00:00:09.000'); self.p.clip_end.setText('00:00:03.000'); refresh(self.p)
+        self.p.clip_start.setText('00:00:09'); self.p.clip_end.setText('00:00:03'); refresh(self.p)
         self.assertFalse(self.p.clip_action.isEnabled()); self.assertIn('antes do fim', self.p.clip_note.text())
         # original changed after transcription
-        self.p.clip_start.setText('00:00:01.000'); self.p.clip_end.setText('00:00:03.000')
+        self.p.clip_start.setText('00:00:01'); self.p.clip_end.setText('00:00:03')
         os.utime(big, ns=(stat.st_atime_ns, stat.st_mtime_ns + 10**9)); refresh(self.p)
         self.assertFalse(self.p.clip_action.isEnabled()); self.assertIn('alterado', self.p.clip_note.text())
 

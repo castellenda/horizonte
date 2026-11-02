@@ -19,7 +19,7 @@ def label(text, name):
 
 
 def button(text, glyph, callback, primary=False):
-    item=QPushButton(message(text)); item.setIcon(icon(glyph,C('#10291e') if primary else C('#e8f1fa')))  # r6: themed (icons were white on white in light mode)
+    item=QPushButton(message(text)); item.setIcon(icon(glyph,template='#10291e' if primary else '#e8f1fa'))  # r6: themed, and re-themed on a live mode change
     item.setIconSize(QSize(15,15)); item.setMinimumHeight(28); item.clicked.connect(callback)
     item.setCursor(Qt.CursorShape.PointingHandCursor)
     if primary: item.setObjectName('primary')
@@ -70,7 +70,7 @@ def build_interface(self, Collapsible):
     self.sidebar=SidebarFrame(); self.sidebar.setObjectName('sidebar'); self.sidebar.setFixedWidth(216)
     sidebar=QVBoxLayout(self.sidebar); sidebar.setContentsMargins(10,16,10,12); sidebar.setSpacing(0)
     self.brand_layout=brand=QHBoxLayout(); brand.setContentsMargins(10,0,10,0); brand.setSpacing(8)
-    self.brand_mark=BrandMark(20); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignVCenter)
+    self.brand_mark=BrandMark(20,on_click=lambda:self.toggle_theme()); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignVCenter)
     names=QVBoxLayout(); names.setSpacing(0)
     names.addWidget(label('Horizonte','brandName')); brand_sub=label('Downloader','brandSub'); brand_sub.hide(); names.addWidget(brand_sub)
     brand.addLayout(names,1)
@@ -342,10 +342,14 @@ def build_interface(self, Collapsible):
     self.appearance=QComboBox(); self.appearance.setProperty('compact',True); self.appearance.setFixedHeight(28); self.appearance.setFixedWidth(220)
     for title,value in ((tr('Automática (sistema)'),'system'),(tr('Clara'),'light'),(tr('Escura'),'dark')): self.appearance.addItem(title,value)
     self.appearance.setCurrentIndex(max(0,self.appearance.findData(_theme.stored_appearance())))
-    self.appearance_note=label(tr('A aparência escolhida é aplicada ao reabrir o aplicativo.'),'muted'); self.appearance_note.hide()
+    self.appearance_note=label(tr('Dica: clique no logo do Horizonte para alternar entre claro e escuro.'),'muted'); self.appearance_note.hide()
     def change_appearance(*unused):
-        try:_theme.save_appearance(self.appearance.currentData())
-        except OSError:return
+        # r6: applied at once (the app may keep running in the background, so "on reopening" never came)
+        choice=self.appearance.currentData()
+        try:_theme.save_appearance(choice)
+        except OSError:pass
+        from .theme_toggle import toggle
+        toggle(self,_theme.system_mode() if choice=='system' else choice)
         self.appearance_note.show()
     self.appearance.currentIndexChanged.connect(change_appearance)
     grid.addWidget(self.appearance,1,1)
