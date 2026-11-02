@@ -110,6 +110,7 @@ def build(page,window):
     p.header_meta=label('','muted');p.header_meta.setWordWrap(False);p.header_meta.setProperty('i18n_verbatim',True)
     p.header_meta.setMinimumWidth(0);p.header_meta.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
     p.heading.extra.addWidget(p.header_meta,1)
+    p.header_meta.hide()  # r6 revisão: the header shows only "Transcrever" (the media stays in the Fonte card)
     p.columns=QSplitter(Qt.Orientation.Horizontal);p.columns.setHandleWidth(1);p.columns.setChildrenCollapsible(False);box.addWidget(p.columns,1)
 
     # ---- center: progress strip, waveform/player, transcript
@@ -117,6 +118,9 @@ def build(page,window):
     p.result_layout=result=QVBoxLayout(p.result_panel);result.setContentsMargins(16,16,20,16);result.setSpacing(12)
     p.operation,progress=frame('progressCard');result.addWidget(p.operation)
     p.operation.setStyleSheet(qss('QProgressBar{min-height:4px;max-height:4px;border-radius:2px;} QProgressBar::chunk{border-radius:2px;}'))
+    # r6: shared animation layer of the processing card (yellow beams while active; green pass at the end)
+    from .completion_glow import ActivityOverlay
+    p.activity=ActivityOverlay(p.operation,lambda:p.operation.rect() if p.operation.isVisible() else None,radius=12)
     progress.setContentsMargins(14,10,14,10);progress.setSpacing(6)
     p.progress_row=QHBoxLayout();p.progress_row.setSpacing(12);progress.addLayout(p.progress_row)
     p.ring=ProgressRing();p.ring_value=0;p.ring.setFixedSize(40,40);p.progress_row.addWidget(p.ring,0,Qt.AlignmentFlag.AlignVCenter)

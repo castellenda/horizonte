@@ -18,6 +18,7 @@ from .interface import button,label,compact
 from .segmented import SourceSwitch
 from .selectors import ComboBox as QComboBox
 from .status_palette import colorize
+from .theme import qss
 from .advanced_controls import AdvancedControls
 
 
@@ -62,11 +63,13 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             self.ring.present(self.ring_value,state)
             states={'waiting':tr('Aguardando'),'analyzing':tr('Analisando…'),'downloading':tr('Baixando'),'processing':tr('Processando…'),'completed':tr('Concluído'),'failed':tr('Falhou'),'cancelled':tr('Cancelado')}
             for bar,label in zip((self.audio,self.transcription),self.stage_states):
-                label.setText(states[bar.property('taskState') or 'waiting'])
+                cancelling=getattr(self,'terminal',None)=='cancelling' and bar is self.progress_stage and bar.property('taskState')!='completed'
+                label.setText(tr('Cancelando…') if cancelling else states[bar.property('taskState') or 'waiting'])
             self.stage_labels[0].setText(self.audio_prefix().rstrip(': '))
 
     def reset_stage_colors(self):
         colorize(self.audio,'waiting');colorize(self.transcription,'waiting')
+        self.terminal=None  # a new operation (r6)
         self.progress_stage=self.audio
         self.ring_value=0
         if hasattr(self,'stage_labels'):self.stage_labels[1].setText(tr('Transcrição: ').rstrip(': '))
@@ -84,6 +87,45 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
 
     def color_stage_failure(self,state):
         if self.progress_stage.property('taskState')!='completed':colorize(self.progress_stage,state)
+        self.stop_stage_animation()
+
+    # ---- r6: one visual system (see completion_glow.ActivityOverlay) ----
+    def set_stage_progress(self,bar,percent):
+        """Real percentage: green fill of the stage bar. Unknown: indeterminate bar (no number invented)."""
+        colorize(bar,'processing')
+        if percent is None:bar.setRange(0,0);return
+        bar.setRange(0,100);bar.setValue(round(percent))
+        bar.setStyleSheet(qss('QProgressBar::chunk {background:#55E2AB;}'))
+
+    def finish_stage(self,bar):
+        colorize(bar,'completed')
+        if bar.maximum()==0:bar.setRange(0,100);bar.setValue(100)
+
+    def stop_stage_animation(self):
+        """No bar may keep its indeterminate (moving) look once the work stopped."""
+        for bar in (self.audio,self.transcription):
+            if bar.maximum()==0:bar.setRange(0,100);bar.setValue(0)
+
+    def stage_cancelling(self):
+        bar=self.progress_stage
+        if bar.property('taskState')!='completed':
+            colorize(bar,'waiting')
+            labels=getattr(self,'stage_states',None)
+            if labels:
+                index=0 if bar is self.audio else 1;labels[index].setText(tr('Cancelando…'))
+
+    def present_activity(self,celebrate=False):
+        activity=getattr(self,'activity',None)
+        if activity is None:return
+        active=self.busy() and not getattr(self,'terminal',None) and self.operation.isVisible()
+        activity.set_state('processing' if active else None)
+        if celebrate and self.operation.isVisible():
+            from .completion_glow import CompletionGlow
+            glow=getattr(self,'operation_glow',None)
+            try:
+                if glow is not None:glow.finish()
+            except RuntimeError:pass
+            self.operation_glow=CompletionGlow(self.operation,lambda:self.operation.rect() if self.operation.isVisible() else None)
 
     def update_layout_size(self,*args):
         from .transcription_layout import resize
@@ -117,7 +159,11 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             parts=[event.get('title') or '',message(duration_label(event.get('duration'))) if event.get('duration') else '']
             self.header_meta.setText(' · '.join(part for part in parts if part))
             self.header_meta.setToolTip(self.header_meta.text())
-        if hasattr(self,'refresh_clip'):self.refresh_clip()
+        if hasattr(self,'refresh_clip'):
+            if self.range_enabled.isChecked() and not self.range_end.text().strip() and (self.metadata_event or {}).get('duration'):
+                from .advanced_controls import default_range
+                default_range(self)  # r6: the duration arrived - propose the interval now
+            else:self.refresh_clip()
 
     def audio_prefix(self):
         return tr('Preparação de áudio: ') if self.source.currentData()=='local' else tr('Extração de áudio: ')
@@ -150,9 +196,10 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         self.destination.setText(job['destination']);self.start(job=job)
 
     def start(self,action='transcribe',job=None,external=False):
-        if self.busy():return
+        if self.busy():return  # repeated clicks never start a second transcription
+        clicked=time.monotonic()
         try:
-            if sys.platform=='darwin' and ((job and job.get('advanced') and job.get('device')=='mlx') or (job is None and self.device.currentData()=='mlx' and (self.identify_speakers.isChecked() or self.include_timecodes.isChecked()))):
+            if sys.platform=='darwin' and ((job and job.get('advanced') and job.get('device')=='mlx') or (job is None and self.device.currentData()=='mlx' and self.advanced_requested())):
                 raise ValueError(tr('Os recursos avançados usam o backend CPU nesta versão. Selecione Automático ou CPU (compatibilidade).'))
             if job is None:
                 source=self.source.currentData()
@@ -166,7 +213,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                          language=self.language.currentData(),device=self.device.currentData(),output=self.output.currentData(),source=source)
                 if self.window.store.get('audio_language'):job['audio_language']=self.window.store.get('audio_language')
                 if source=='local':job['file']=self.local_path
-                if action=='transcribe' and (self.identify_speakers.isChecked() or self.include_timecodes.isChecked()):
+                if action=='transcribe' and self.advanced_requested():
                     from .advanced_runtime import configuration
                     job.update(advanced=True,advanced_options=self.advanced_settings(),advanced_runtime=configuration(require_diarization=self.identify_speakers.isChecked()),data_directory=str(data_dir()))
             elif job.get('advanced') and not external:
@@ -174,17 +221,20 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 job['advanced_runtime']=configuration(require_diarization=job['advanced_options']['speakers']);job['data_directory']=str(data_dir())
                 self.identify_speakers.setChecked(job['advanced_options']['speakers']);self.include_timecodes.setChecked(job['advanced_options']['timecodes'])
                 options=job['advanced_options'];self.expected_speakers.setValue(options.get('speakers_expected',0))
-                self.range_enabled.setChecked(bool(options.get('start') or options.get('end') is not None))
-                from .transcription_project import timestamp
-                self.range_start.setText(timestamp(options.get('start',0),True).split('.')[0])
-                self.range_end.setText(timestamp(options['end'],True).split('.')[0] if options.get('end') is not None else '')
+                # r6 fix: a resumed job without an interval used to write "0:00:00" / "" into the
+                # fields, so turning the option on later showed "Intervalo inválido" at once.
+                if options.get('start') or options.get('end') is not None:
+                    from .partial_download import timestamp
+                    self.range_start.setText(timestamp(options.get('start',0)));self.range_end.setText(timestamp(options['end']))
+                    self.range_enabled.setChecked(True)
+                else:self.range_enabled.setChecked(False)
             if job.get('action')=='transcribe' and not job.get('advanced'):job['review_audio']=True
             self.task_id=job['id'];task=task_directory(self.task_id);task.mkdir(exist_ok=True)
             (task/'cancel').unlink(missing_ok=True)
             jobs=data_dir()/'jobs';jobs.mkdir(exist_ok=True);self.job_path=jobs/('transcription-'+uuid.uuid4().hex+'.json');atomic_json(self.job_path,job)
             if not external:self.window.store.set('transcription_destination',job['destination'])
         except (OSError,ValueError) as exc:self.status.setText(message(str(exc)));return
-        self.buffer='';self.result=False;self.cancelled=False;self.paths=[];self.started=time.monotonic();self.eta=None
+        self.buffer='';self.result=False;self.cancelled=False;self.paths=[];self.started=time.monotonic();self.eta=None;self.terminal=None
         self.reset_project();self.current_advanced=bool(job.get('advanced'))
         self.reset_stage_colors();self.audio.setRange(0,100);self.transcription.setRange(0,100)
         self.preview.clear();self.copy_button.setEnabled(False);self.log.clear();self.audio.setValue(0);self.transcription.setValue(0);self.audio_label.setText(message(self.audio_prefix()+'0%'));self.transcription_label.setText(message('Transcrição: 0%'));self.folder_button.setEnabled(False)
@@ -213,6 +263,13 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 speakers=bool(options.get('speakers')) or None,timecodes=bool(options.get('timecodes')) or None,
                 source=job.get('source','url'),language=job.get('language') or 'auto',requested_device=job.get('device'),
                 range=bool(options.get('start') or options.get('end') is not None) or None).attach(self.process,self)
+        # r6 fix: the processing panel used to appear only on the next relayout (e.g. clicking
+        # the Configurações tab): the last relayout ran inside reset_project(), before the
+        # process existed, while the page still counted as "pristine". Relayout now, busy.
+        self.update_layout_size();self.present_activity()
+        shown=self.operation.isVisible() or not self.isVisible()
+        self.log.appendPlainText(message(tr('Interface: painel de processamento exibido em {ms} ms.').format(ms=round((time.monotonic()-clicked)*1000)) if shown
+                                         else tr('Interface: painel de processamento não ficou visível ao iniciar.')))
 
     def process_error(self,error):
         if error==QProcess.ProcessError.FailedToStart:
@@ -241,9 +298,13 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             except (ValueError,KeyError,TypeError):
                 if line.strip():self.log.appendPlainText(message(line))
 
+    LATE=('stage','advanced_progress','audio_progress','transcription_progress','device','metadata')
+
     def handle_event(self,event):
         if getattr(self,'perf_meter',None):self.perf_meter.observe(event)
         name=event['event']
+        # r6: after cancel/error/completion, late worker updates never reactivate the interface.
+        if getattr(self,'terminal',None) and name in self.LATE:return
         if name=='metadata':self.metadata_event=event;self.render_metadata()
         elif name=='stage':self.status.setText(message(event['message']));self.show_stage_color(event['message'])
         elif name=='advanced_progress':
@@ -258,8 +319,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 self.eta=estimate if self.eta is None else .7*self.eta+.3*estimate
             if percent is not None and percent>=100:self.eta=None
             bar=self.audio if stage=='extraction' else self.transcription
-            self.progress_stage=bar;colorize(bar,'processing');bar.setRange(0,0 if percent is None else 100)
-            if percent is not None:bar.setValue(round(percent))
+            if bar is self.transcription and self.audio.property('taskState')!='completed':self.finish_stage(self.audio)
+            self.progress_stage=bar;self.set_stage_progress(bar,percent)
             if event.get('completed'):colorize(bar,'completed')
             self.ring_value=percent
             if bar is self.transcription:self.stage_labels[1].setText(tr(titles.get(stage,'Processando…')))
@@ -272,21 +333,20 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                 self.processor_label.setText(message(('CPU — o processamento poderá ser mais demorado' if event['device']=='cpu' else 'GPU NVIDIA')+' · '+event['compute_type']))
             self.log.appendPlainText(message(f"Processamento: {event['device']} / {event['compute_type']}"))
         elif name=='audio_progress':
-            self.progress_stage=self.audio;colorize(self.audio,'processing')
-            self.audio.setRange(0,100 if event.get('percent') is not None else 0)
+            self.progress_stage=self.audio;self.set_stage_progress(self.audio,event.get('percent'))
             if event.get('percent') is not None:
-                self.audio.setValue(round(event['percent']));self.audio_label.setText(message(self.audio_prefix()+f"{event['percent']:.0f}%"))
+                self.audio_label.setText(message(self.audio_prefix()+f"{event['percent']:.0f}%"))
             else:self.audio_label.setText(message(self.audio_prefix()+human_bytes(event.get('downloaded',0))))
         elif name=='transcription_progress':
-            colorize(self.audio,'completed');self.progress_stage=self.transcription;colorize(self.transcription,'processing')
+            self.finish_stage(self.audio);self.progress_stage=self.transcription
             self.audio.setRange(0,100);self.audio.setValue(100);self.eta=event.get('eta');self.audio_label.setText(message(self.audio_prefix()+'100%'))
-            percent=event.get('percent');self.transcription.setRange(0,100 if percent is not None else 0)
-            if percent is not None:self.transcription.setValue(round(percent))
+            percent=event.get('percent');self.set_stage_progress(self.transcription,percent)
             self.transcription_label.setText(message(f"{tr('Transcrição: ')}{percent:.0f}%") if percent is not None else tr('Transcrição: ')+'—')
         elif name=='analyzed':
             colorize(self.audio,'completed' if self.source.currentData()=='local' and self.audio.value()==100 else 'waiting')
             self.result=True;self.status.setText(message(tr('Arquivo analisado. Escolha as opções e clique em Transcrever.') if self.source.currentData()=='local' else tr('Link analisado. Escolha as opções e clique em Transcrever.')))
         elif name=='complete':
+            self.terminal='completed'
             colorize(self.audio,'completed');colorize(self.transcription,'completed')
             self.transcription.setRange(0,100)
             self.stage_labels[1].setText(tr('Transcrição: ').rstrip(': '))
@@ -300,6 +360,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             elif event.get('review_segments'):
                 self.load_simple_result(event)
         elif name in ('error','cancelled'):
+            self.terminal='failed' if name=='error' else 'cancelled'
             self.color_stage_failure('failed' if name=='error' else 'cancelled')
             text=event['message']
             if name=='error' and 'No module named ' in text:
@@ -317,12 +378,14 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         elif name=='complete':self.ring_value=100
         elif name=='analyzed':self.ring_value=0;self.progress_stage=self.transcription
         if name=='error':self.details_button.setChecked(True)
-        self.update_progress_values()
+        self.update_progress_values();self.present_activity(celebrate=name=='complete')
         self.companionEvent.emit(self.task_id or '',event)
 
     def cancel(self):
         if not self.process:return
         self.cancelled=True;self.cancel_button.setEnabled(False);self.status.setText(message('Cancelando e limpando temporários…'))
+        # r6: "Cancelando": the active stage stops animating at once and says so; "Cancelado" comes on confirmation.
+        self.terminal='cancelling';self.stop_stage_animation();self.stage_cancelling();self.present_activity()
         try:(task_directory(self.task_id)/'cancel').touch()
         except (OSError,ValueError) as exc:self.log.appendPlainText(message(str(exc)))
         process=self.process
@@ -352,8 +415,9 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         self.read();self.read_error();process=self.process;self.process=None;self.timer.stop();self.tick()
         try:cleanup_media(self.task_id)
         except (OSError,ValueError) as exc:self.log.appendPlainText(message(tr('Limpeza pendente: ')+str(exc)))
-        if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'));self.color_stage_failure('cancelled')
-        elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'));self.color_stage_failure('failed')
+        if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'));self.color_stage_failure('cancelled');self.terminal='cancelled'
+        elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'));self.color_stage_failure('failed');self.terminal='failed'
+        self.terminal=self.terminal or 'finished';self.stop_stage_animation();self.present_activity()
         meter=getattr(self,'perf_meter',None);self.perf_meter=None
         if meter:meter.finish(self.window.store,'cancelled' if self.cancelled else 'completed' if self.result and code==0 else 'failed')
         self.job_path.unlink(missing_ok=True);process.deleteLater();self.lock(False);self.refresh_resume();self.update_progress_values()

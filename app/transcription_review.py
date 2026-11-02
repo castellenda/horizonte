@@ -233,6 +233,7 @@ class ReviewControls:
             if span['id'] not in identifiers:continue
             choice=QTextEdit.ExtraSelection();cursor=QTextCursor(self.preview.document());cursor.setPosition(span['start']);cursor.setPosition(span['end'],QTextCursor.MoveMode.KeepAnchor)
             choice.cursor=cursor;choice.format.setBackground(QColor(C('#28434E')));selected.append(choice)
+        self._phrase_highlights=selected;self._follow_word=None
         self.set_review_highlights(selected)
 
     def focus_identifiers(self,identifiers,scroll=True):
@@ -293,11 +294,87 @@ class ReviewControls:
         self.project=candidate;self.review_drafts={};self.range_drafts={}
         if changed:self.render_project()
 
+    # ---- r6 revisão: the text follows the audio ----
+    MANUAL_PAUSE=4.0  # seconds the follow waits after the user scrolls the text himself
+
     def playback_position(self,seconds):
         if not self.project:return
-        if self.active_range:return # Playback must not destroy free selection.
+        player=self.review_player;context=player.context or {}
+        inside=context and context.get('start',0)-.05<=seconds<=context.get('end',0)+.05
+        if self.active_range and inside:return  # a free selection stays untouched while its own audio plays
         rows=[r for r in self.project['document']['segments'] if r['start']<=seconds<r['end']]
-        if rows:self.highlight_identifiers([r['id'] for r in rows])
+        if not rows:return
+        ids=[r['id'] for r in rows]
+        if ids!=getattr(self,'_follow_ids',None):
+            self._follow_ids=ids;self.highlight_identifiers(ids)
+            if player.playing or not inside:self.follow_scroll(ids)
+        self.highlight_word(rows,seconds)
+
+    def follow_scroll(self,identifiers):
+        """Keep the spoken phrase near the vertical centre, smoothly; never fight the user."""
+        import time
+        if time.monotonic()<getattr(self,'_manual_scroll_until',0):return
+        spans=[s for s in self.review_spans if s['id'] in identifiers]
+        if not spans:return
+        cursor=QTextCursor(self.preview.document());cursor.setPosition(min(s['start'] for s in spans))
+        bar=self.preview.verticalScrollBar();height=self.preview.viewport().height()
+        line=max(1,self.preview.fontMetrics().lineSpacing())
+        offset=self.preview.cursorRect(cursor).center().y()-height//2
+        target=max(bar.minimum(),min(bar.maximum(),bar.value()+round(offset/line)))
+        if abs(target-bar.value())<1:return
+        from PySide6.QtCore import QPropertyAnimation,QEasingCurve
+        animation=getattr(self,'_follow_animation',None)
+        if animation is None:
+            animation=self._follow_animation=QPropertyAnimation(bar,b'value',self.preview)
+            animation.setDuration(260);animation.setEasingCurve(QEasingCurve.Type.OutCubic)
+            bar.valueChanged.connect(self._scroll_moved);bar.sliderPressed.connect(self._manual_scroll)
+            from PySide6.QtCore import QObject
+            class WheelWatch(QObject):
+                def __init__(self,owner):super().__init__(owner.preview);self.owner=owner
+                def eventFilter(self,watched,event):
+                    from PySide6.QtCore import QEvent
+                    if event.type()==QEvent.Type.Wheel:self.owner._manual_scroll()
+                    return False
+            self._wheel_watch=WheelWatch(self);self.preview.viewport().installEventFilter(self._wheel_watch)
+        self._auto_scroll=True;animation.stop();animation.setStartValue(bar.value());animation.setEndValue(target)
+        animation.finished.connect(self._auto_scroll_done) if not getattr(self,'_follow_connected',False) else None
+        self._follow_connected=True;animation.start()
+
+    def _auto_scroll_done(self):self._auto_scroll=False
+
+    def _scroll_moved(self,*unused):
+        animation=getattr(self,'_follow_animation',None)
+        if not getattr(self,'_auto_scroll',False) and not (animation and animation.state()==animation.State.Running):self._manual_scroll()
+
+    def _manual_scroll(self):
+        import time
+        self._manual_scroll_until=time.monotonic()+self.MANUAL_PAUSE
+
+    def highlight_word(self,rows,seconds):
+        """With real word timings, mark the spoken word too (no new processing)."""
+        words=[w for r in rows for w in (r.get('words') or []) if w.get('start') is not None and w.get('end') is not None]
+        current=next((w for w in words if w['start']<=seconds<w['end']),None)
+        if current is None:return
+        key=(current['start'],current.get('word'))
+        if key==getattr(self,'_follow_word',None):return
+        self._follow_word=key
+        row=next(r for r in rows if current in (r.get('words') or []))
+        span=next((s for s in self.review_spans if s['id']==row['id']),None)
+        if not span:return
+        text=self.preview.document().toPlainText()[span['start']:span['end']]
+        position=0;target=None
+        for word in row['words']:
+            token=str(word.get('word','')).strip()
+            if not token:continue
+            found=text.find(token,position)
+            if found<0:return  # edited text no longer matches the timings: phrase highlight only
+            if word is current:target=(found,found+len(token));break
+            position=found+len(token)
+        if not target:return
+        selection=QTextEdit.ExtraSelection();cursor=QTextCursor(self.preview.document())
+        cursor.setPosition(span['start']+target[0]);cursor.setPosition(span['start']+target[1],QTextCursor.MoveMode.KeepAnchor)
+        selection.cursor=cursor;selection.format.setBackground(QColor(C('#3D6474')))
+        self.set_review_highlights(list(getattr(self,'_phrase_highlights',[]))+[selection])
 
     def listen_selected(self):
         if not self.project:return

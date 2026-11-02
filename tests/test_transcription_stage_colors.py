@@ -34,7 +34,7 @@ class TranscriptionStageColors(unittest.TestCase):
         self.event('stage',message='Extraindo o áudio temporário…')
         self.event('audio_progress',percent=37,downloaded=370,total=1000)
         self.assertEqual(self.states(),('processing','waiting'))
-        self.assertEqual(p.audio.value(),37);self.assertIn(_C('#E6B65E'),p.audio.styleSheet())
+        self.assertEqual(p.audio.value(),37);self.assertIn(_C('#55E2AB'),p.audio.styleSheet())  # r6 revisão: real progress = green fill
         # Download bytes at 100% do not prove the prepared audio/export succeeded.
         self.event('audio_progress',percent=100)
         self.assertEqual(self.states(),('processing','waiting'))
@@ -42,7 +42,7 @@ class TranscriptionStageColors(unittest.TestCase):
         self.assertEqual(self.states(),('completed','processing'))
         self.event('transcription_progress',percent=63,eta=2)
         self.assertEqual((p.audio_percent.text(),p.transcription_percent.text()),('100%','63%'))
-        self.assertIn(_C('#E6B65E'),p.transcription.styleSheet())
+        self.assertIn(_C('#55E2AB'),p.transcription.styleSheet())  # r6 revisão: real progress = green fill
         self.event('transcription_progress',percent=100)
         self.event('stage',message='Exportando e verificando a transcrição…')
         self.assertEqual(self.states(),('completed','processing'))
@@ -99,8 +99,8 @@ class TranscriptionStageColors(unittest.TestCase):
         p=self.w.transcription_page;self.w.show();self.w.navigate('transcribe');self.app.processEvents()
         self.event('audio_progress',percent=37)
         image=p.audio.grab().toImage()
-        self.assertEqual(image.pixelColor(image.width()//10,image.height()//2).name().upper(),_C('#E6B65E'))
+        self.assertEqual(image.pixelColor(image.width()//10,image.height()//2).name().upper(),_C('#55E2AB'))
         self.event('transcription_progress',percent=63)
-        for bar,expected in [(p.audio,_C('#55E2AB')),(p.transcription,_C('#E6B65E'))]:
+        for bar,expected in [(p.audio,_C('#55E2AB')),(p.transcription,_C('#55E2AB'))]:
             image=bar.grab().toImage()
             self.assertEqual(image.pixelColor(image.width()//10,image.height()//2).name().upper(),expected)

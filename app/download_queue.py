@@ -137,8 +137,10 @@ class DownloadQueue:
     def begin(self):
         if self.active:
             return None
+        # r6: held Companion items no longer exist (automatic start); an old held item never blocks the queue.
         item = next((item for item in self.items if item['status'] == 'pending'), None)
-        if item and not item.get('companion_hold'):
+        if item:
+            item.pop('companion_hold', None)
             self.update(item['id'], status='running', percent=None, error='')
             return self.get(item['id'])
 

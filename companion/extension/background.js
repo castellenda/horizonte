@@ -31,11 +31,12 @@ async function execute(command,url,task_id,options={}){
     url=describeSource(url).video;
     if(!url)return {ok:false,code:'INDIVIDUAL_VIDEO_REQUIRED'};
     if(typeof options.speakers!=='boolean'||typeof options.timecodes!=='boolean')return {ok:false,code:'INVALID_MESSAGE'};
+    if(options.speakers_expected!==undefined&&![0,1,2,3,4].includes(options.speakers_expected))return {ok:false,code:'INVALID_MESSAGE'};
   }
   const transcription=command==='transcribe'||command.startsWith('transcript_');
   const pendingKey=transcription?'pendingTranscription':'pendingDownload';
   const stored=await chrome.storage.local.get([pendingKey,'pending','lastTask']);
-  const extras=command==='enqueue'?{...(options.format?{format:options.format}:{}),...(options.height!==undefined?{height:options.height}:{}),...(options.download_type?{download_type:options.download_type}:{}),...(options.mix_limit?{mix_limit:options.mix_limit}:{})}:command==='transcribe'?{speakers:options.speakers,timecodes:options.timecodes}:command==='transcript_text'?{cursor:options.cursor??0,...(options.copy_token?{copy_token:options.copy_token}:{})}:{};
+  const extras=command==='enqueue'?{...(options.format?{format:options.format}:{}),...(options.height!==undefined?{height:options.height}:{}),...(options.download_type?{download_type:options.download_type}:{}),...(options.mix_limit?{mix_limit:options.mix_limit}:{})}:command==='transcribe'?{speakers:options.speakers,timecodes:options.timecodes,...(options.speakers&&options.speakers_expected!==undefined?{speakers_expected:options.speakers_expected}:{})}:command==='transcript_text'?{cursor:options.cursor??0,...(options.copy_token?{copy_token:options.copy_token}:{})}:{};
   const payload={command,...(isUrl?{url}:{}),...(isTask?{task_id}:{}),...extras};
   const pending=stored[pendingKey]||(!transcription?stored.pending:null);
   const same=pending&&JSON.stringify(Object.fromEntries(Object.keys(payload).sort().map(k=>[k,payload[k]])))===JSON.stringify(Object.fromEntries(Object.keys(pending).filter(k=>!['id','v','created'].includes(k)).sort().map(k=>[k,pending[k]])))&&Date.now()/1000-pending.created<604800;

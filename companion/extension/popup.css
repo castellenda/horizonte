@@ -181,3 +181,30 @@ body[data-compact="mix"] #mix-count{width:78px;padding-left:4px;padding-right:4p
 body[data-compact="mix"] .download-selectors{gap:6px}
 body[data-compact="mix"] #resolution-trigger{width:70px;gap:4px}
 body[data-compact="mix"] #resolution-trigger>svg:first-child{display:none}
+
+/* r6 revisão: the same animation system as the app, fed only by Horizonte's real state.
+   fill  - downloading with a real percentage: green fill inside the card (--fill = 0..1)
+   orbit - processing: two yellow beams half a perimeter apart, circling the outline
+   sweep - a completion watched by this popup: one green pass, left to right, then gone */
+@property --orbit{syntax:'<angle>';inherits:false;initial-value:0deg}
+#task{position:relative;isolation:isolate;--beam:#F3B84C}
+@media (prefers-color-scheme:light){#task{--beam:#B26A00}}
+#task:before,#task:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0}
+#task[data-anim="fill"]:before{opacity:1;inset:0 auto 0 0;width:calc(var(--fill,0) * 100%);border-radius:12px 0 0 12px;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent) 0 calc(100% - 10px),color-mix(in srgb,var(--accent) 28%,transparent));
+  transition:width .3s ease-out}
+#task[data-anim="orbit"]:after{opacity:1;z-index:1;padding:1.5px;
+  background:conic-gradient(from var(--orbit),var(--beam) 0deg,transparent 40deg 180deg,var(--beam) 180deg,transparent 220deg 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:orbit 2.6s linear infinite}
+@keyframes orbit{to{--orbit:360deg}}
+#task.sweep:after{z-index:1;padding:1.5px;opacity:0;
+  background:linear-gradient(90deg,transparent 0 35%,var(--accent) 50%,transparent 65%) 0 0/300% 100% no-repeat;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:sweep 1.2s ease-in-out 1 forwards}
+@keyframes sweep{0%{opacity:0;background-position:100% 0}12%{opacity:1}75%{opacity:1}100%{opacity:0;background-position:0 0}}
+@media (prefers-reduced-motion:reduce){
+  #task[data-anim="orbit"]:after{animation:none;background:var(--beam);opacity:.55}
+  #task[data-anim="fill"]:before{transition:none}
+  #task.sweep:after{animation:none;opacity:0}
+}

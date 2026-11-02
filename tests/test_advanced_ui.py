@@ -33,6 +33,10 @@ class AdvancedUI(unittest.TestCase):
         self.assertEqual(p.audio.property('taskState'),'processing')
         p.handle_event(dict(event='error',message='Owned error'))
         self.assertEqual((p.audio.value(),p.ring_value),(47,47))
+        # r6 revisão: updates arriving after the error are ignored; a new operation starts clean
+        p.handle_event(dict(event='advanced_progress',stage='extraction',percent=60,completed=False))
+        self.assertEqual(p.audio.property('taskState'),'failed')
+        p.reset_stage_colors()
         p.handle_event(dict(event='advanced_progress',stage='extraction',percent=100,completed=True))
         p.handle_event(dict(event='advanced_progress',stage='alignment',percent=None))
         p.handle_event(dict(event='error',message='Owned alignment error'))

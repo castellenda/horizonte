@@ -70,8 +70,8 @@ def handle_task(window,request,common):
         if item['job'].get('scope'):job['scope']=item['job']['scope']
         if item['job'].get('mix_limit'):job['mix_limit']=item['job']['mix_limit']
         if item['job'].get('audio_language'):job['audio_language']=item['job']['audio_language']
-        auto=window.store.get('companion_auto_start','1')=='1' and not q.user_paused
-        ids=q.add([item['url']],job,external_request=(request['id'],digest),start=None,hold=not auto)
+        auto=not q.user_paused  # r6: always automatic
+        ids=q.add([item['url']],job,external_request=(request['id'],digest),start=None,hold=False)  # r6: the queue always starts by itself
         if auto:q.auto_run=True;q.refresh();q.schedule()
         common['pending']=sum(i['status']=='pending' for i in q.model.items)
         return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,**common)

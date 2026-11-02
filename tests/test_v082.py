@@ -78,8 +78,9 @@ class Management(unittest.TestCase):
         ids=self.add();self.history()
         for identity,status in zip(ids,('completed','failed','cancelled','pending')):self.q.model.update(identity,status=status,path=str(self.file))
         self.q.clear_finished()
-        self.assertEqual([i['id'] for i in self.q.model.items],ids[1:]);self.assertEqual(self.w.store.history_count(),1)
-        self.assertEqual(len(DownloadQueue(self.q.model.path).items),3)
+        # r6 revisão: completed and failed leave; cancelled and pending stay; history and files untouched
+        self.assertEqual([i['id'] for i in self.q.model.items],ids[2:]);self.assertEqual(self.w.store.history_count(),1)
+        self.assertEqual(len(DownloadQueue(self.q.model.path).items),2);self.assertTrue(self.file.exists())
 
     def test_history_confirmation_preserves_files_settings_and_queue(self):
         self.history();ids=self.add(1);self.w.store.set('custom','keep')

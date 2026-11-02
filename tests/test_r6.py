@@ -458,11 +458,14 @@ class RepeatAnalyzedCard(Base):
         self.assertEqual(len(q.model.items), 1)
         self.assertEqual(b.text(), 'Adicionado à fila'); self.assertFalse(b.isEnabled())
         w.card_controller.recent = (w.card_controller.recent[0], time.monotonic() - 5); w.card_controller.refresh()
-        self.assertEqual(b.text(), 'Adicionar novamente'); self.assertTrue(b.isEnabled())
+        # r6 revisão: held while the same configuration waits/downloads (no accidental duplicate)
+        self.assertEqual(b.text(), 'Adicionado à fila'); self.assertFalse(b.isEnabled())
+        q.model.update(q.model.items[0]['id'], status='completed'); w.card_controller.refresh()
+        self.assertEqual(b.text(), 'Adicionar novamente'); self.assertTrue(b.isEnabled()); self.assertEqual(b.objectName(), 'primary')
         q.add_analyzed(); self.assertEqual(len(q.model.items), 2)
-        q.model.update(q.model.items[0]['id'], status='completed')           # downloaded (and maybe deleted): still repeatable
-        w.card_controller.recent = None; w.card_controller.refresh()
-        self.assertTrue(b.isEnabled())
+        q.model.update(q.model.items[1]['id'], status='failed'); w.card_controller.recent = None; w.card_controller.refresh()
+        self.assertTrue(b.isEnabled()); self.assertEqual(b.objectName(), 'primary')                 # after an error: green again
+        q.model.update(q.model.items[1]['id'], status='cancelled'); w.card_controller.refresh(); self.assertTrue(b.isEnabled())
 
     def test_inner_glow_paints_inside_the_row(self):
         from PySide6.QtCore import QRect

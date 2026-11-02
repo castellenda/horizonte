@@ -12,26 +12,75 @@ def track_color():
     return '#5C5C63' if mode()=='dark' else T('border_strong')
 
 
-class RangeBar(QWidget):
-    """r3: where the clip falls inside the analyzed video (paint only)."""
-    def __init__(self,controls):
-        super().__init__();self.controls=controls;self.setFixedHeight(14);self.setMinimumWidth(80)
+class IntervalBar(QWidget):
+    """r6 revisão: the green interval bar with draggable handles (left = Início, right = Fim).
+    The fields stay the source of truth: dragging writes them, typing moves the handles.
+    Subclasses give total(), values() -> (start, end) in seconds and write(start, end)."""
+    GRAB=10           # px around a handle that grabs it (larger than its 4 px drawing)
+    MIN_SECONDS=1
+    def __init__(self):
+        super().__init__();self.setFixedHeight(22);self.setMinimumWidth(80);self.dragging=None
+        self.setMouseTracking(True)
+    def total(self):return 0
+    def values(self):return None
+    def write(self,start,end):pass
     def span(self):
-        try:
-            total=float((self.controls.window.catalog or {}).get('duration') or 0)
-            start=seconds(self.controls.start.text());end=seconds(self.controls.end.text())
-        except (ValueError,TypeError):return None
-        if total<=0 or end<=start:return None
+        total=self.total();values=self.values()
+        if not values or total<=0:return None
+        start,end=values
+        if end<=start:return None
         return max(0,min(1,start/total)),max(0,min(1,end/total))
     def paintEvent(self,event):
         from .theme import T
         p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing);p.setPen(Qt.PenStyle.NoPen)
-        w=self.width();p.setBrush(QColor(track_color()));p.drawRoundedRect(QRectF(0,5,w,4),2,2)  # r6: lighter track, close to YouTube's
+        w=self.width();top=(self.height()-14)/2
+        p.setBrush(QColor(track_color()));p.drawRoundedRect(QRectF(0,top+5,w,4),2,2)  # r6: lighter track, close to YouTube's
         span=self.span()
         if span:
             a,b=span;x1=a*w;x2=max(x1+3,b*w);p.setBrush(QColor(T('accent')))
-            p.drawRect(QRectF(x1,5,x2-x1,4))
-            for x in (x1,x2):p.drawRoundedRect(QRectF(x-2,0,4,14),2,2)
+            p.drawRect(QRectF(x1,top+5,x2-x1,4))
+            for x,which in ((x1,'start'),(x2,'end')):
+                grow=1 if self.dragging==which else 0
+                p.drawRoundedRect(QRectF(x-2-grow,top-grow,4+2*grow,14+2*grow),2,2)
+    def handle_at(self,x):
+        span=self.span()
+        if not span:return None
+        w=self.width();a,b=span[0]*w,span[1]*w
+        near={'start':abs(x-a),'end':abs(x-b)}
+        which=min(near,key=near.get)
+        if near[which]<=self.GRAB:return which
+        return 'start' if x<a else 'end' if x>b else which   # a click on the track moves the nearest edge
+    def mousePressEvent(self,event):
+        if event.button()!=Qt.MouseButton.LeftButton or not self.span():return
+        self.dragging=self.handle_at(event.position().x());self.drag_to(event.position().x())
+    def mouseMoveEvent(self,event):
+        if self.dragging:self.drag_to(event.position().x());return
+        self.setCursor(Qt.CursorShape.SizeHorCursor if self.span() and self.handle_at(event.position().x()) and min(
+            abs(event.position().x()-self.span()[0]*self.width()),abs(event.position().x()-self.span()[1]*self.width()))<=self.GRAB else Qt.CursorShape.ArrowCursor)
+    def mouseReleaseEvent(self,event):
+        if self.dragging:self.drag_to(event.position().x());self.dragging=None;self.update()
+    def drag_to(self,x):
+        total=self.total();values=self.values()
+        if not values or total<=0 or not self.dragging:return
+        start,end=values;moment=round(max(0,min(1,x/max(1,self.width())))*total)
+        if self.dragging=='start':start=max(0,min(moment,end-self.MIN_SECONDS))
+        else:end=min(int(total) if total>=1 else total,max(moment,start+self.MIN_SECONDS))
+        if (start,end)!=tuple(values):self.write(start,end)
+        self.update()
+
+
+class RangeBar(IntervalBar):
+    """r3: where the clip falls inside the analyzed video; r6: handles can be dragged."""
+    def __init__(self,controls):
+        super().__init__();self.controls=controls
+    def total(self):
+        try:return float((self.controls.window.catalog or {}).get('duration') or 0)
+        except (TypeError,ValueError):return 0
+    def values(self):
+        try:return seconds(self.controls.start.text()),seconds(self.controls.end.text())
+        except (ValueError,TypeError):return None
+    def write(self,start,end):
+        self.controls.start.setText(timestamp(start));self.controls.end.setText(timestamp(end))
 
 
 class TimecodeEdit(QLineEdit):

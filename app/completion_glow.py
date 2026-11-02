@@ -181,3 +181,122 @@ class CompletionGlow(QWidget):
         tint = QColor(color); tint.setAlphaF(STATIC_TINT * level); painter.fillPath(path, tint)
         line = QColor(color); line.setAlphaF(0.9 * level); painter.setPen(QPen(line, 1.5)); painter.drawPath(path)
         painter.restore()
+
+
+# ---------------------------------------------------------------------------
+# r6 (revisão geral): the shared visual system for downloads and transcription.
+#   progress   - translucent green fill inside the card, left to right, from a REAL fraction
+#   processing - two yellow beams half a perimeter apart, orbiting the rounded outline
+#   (complete / failed use CompletionGlow above; None clears everything, no timer left)
+# ---------------------------------------------------------------------------
+from PySide6.QtCore import QVariantAnimation
+
+ORBIT_MS = 2600          # one lap of the beams
+BEAM = 0.11              # beam length, as a fraction of the perimeter
+FILL_ALPHA = 0.16
+
+
+def beam_color():
+    from .theme import T
+    return QColor(T('warning'))
+
+
+class ActivityOverlay(QWidget):
+    """Mouse-transparent layer over a card. `locate()` gives the card rectangle in the
+    parent's coordinates (None = out of view). Only 'processing' runs a timer, and only
+    while visible; 'progress' repaints when the real value changes."""
+
+    def __init__(self, parent, locate, radius=RADIUS):
+        super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.locate = locate; self.radius = radius
+        self.kind = None; self.fraction = None; self.shown_fraction = 0.0; self.phase = 0.0
+        self.still = reduce_motion()
+        self.orbit = QVariantAnimation(self); self.orbit.setStartValue(0.0); self.orbit.setEndValue(1.0)
+        self.orbit.setDuration(ORBIT_MS); self.orbit.setLoopCount(-1)
+        self.orbit.valueChanged.connect(self._turn)
+        self.ease = QVariantAnimation(self); self.ease.setDuration(280); self.ease.setEasingCurve(QEasingCurve.Type.OutCubic)
+        self.ease.valueChanged.connect(self._ease)
+        self.hide()
+
+    # -- state -------------------------------------------------------------
+    def set_state(self, kind, fraction=None):
+        """kind: 'progress' (needs a real fraction 0..1), 'processing' or None."""
+        if kind == 'progress' and fraction is None:
+            kind = None  # never invent a percentage
+        if kind == 'progress':
+            fraction = max(0.0, min(1.0, float(fraction)))
+            if self.kind != 'progress': self.shown_fraction = fraction
+            elif fraction != self.fraction and not self.still:
+                self.ease.stop(); self.ease.setStartValue(self.shown_fraction); self.ease.setEndValue(fraction); self.ease.start()
+            else: self.shown_fraction = fraction
+        self.kind = kind; self.fraction = fraction if kind == 'progress' else None
+        if kind != 'processing': self.orbit.stop()
+        if kind is None:
+            self.ease.stop(); self.hide(); return
+        self.sync()
+        if kind == 'processing' and not self.still and self.isVisible() and self.orbit.state() != QVariantAnimation.State.Running:
+            self.orbit.start()
+        self.update()
+
+    def clear(self):
+        self.set_state(None)
+
+    def running(self):
+        return self.orbit.state() == QVariantAnimation.State.Running or self.ease.state() == QVariantAnimation.State.Running
+
+    def sync(self):
+        if self.kind is None: self.hide(); return
+        try: rect = self.locate()
+        except RuntimeError: rect = None
+        if rect is None or rect.isEmpty():
+            self.orbit.stop(); self.hide(); return
+        if self.geometry() != rect: self.setGeometry(rect)
+        self.show(); self.raise_()
+        if self.kind == 'processing' and not self.still and self.orbit.state() != QVariantAnimation.State.Running: self.orbit.start()
+
+    def hideEvent(self, event):
+        self.orbit.stop(); super().hideEvent(event)
+
+    def _turn(self, value):
+        self.phase = float(value); self.update()
+
+    def _ease(self, value):
+        self.shown_fraction = float(value); self.update()
+
+    # -- painting ----------------------------------------------------------
+    def paintEvent(self, event):
+        width, height = self.width(), self.height()
+        if width < 6 or height < 6 or self.kind is None: return
+        painter = QPainter(self); painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        path = QPainterPath(); path.addRoundedRect(QRectF(1.5, 1.5, width - 3, height - 3), self.radius, self.radius)
+        if self.kind == 'progress':
+            from .theme import mode
+            green = glow_color(); edge = width * self.shown_fraction
+            gradient = QLinearGradient(0, 0, max(1.0, edge), 0)
+            base = QColor(green); base.setAlphaF(FILL_ALPHA * (1.0 if mode() == 'dark' else 0.8))
+            front = QColor(green); front.setAlphaF(min(1.0, base.alphaF() * 1.8))
+            gradient.setColorAt(0, base); gradient.setColorAt(max(0.0, 1 - 10 / max(10.0, edge)), base); gradient.setColorAt(1, front)
+            painter.setClipPath(path); painter.fillRect(QRectF(0, 0, edge, height), gradient)
+        else:
+            yellow = beam_color()
+            if self.still:   # reduced motion: a quiet static outline
+                line = QColor(yellow); line.setAlphaF(0.6); painter.setPen(QPen(line, 1.5)); painter.drawPath(path)
+            else:
+                for start in (self.phase, (self.phase + 0.5) % 1.0):
+                    self._beam(painter, path, start, yellow)
+        painter.end()
+
+    def _beam(self, painter, path, head, color):
+        steps = 14
+        for i in range(steps):
+            a = (head - BEAM * (i + 1) / steps) % 1.0; b = (head - BEAM * i / steps) % 1.0
+            p1 = path.pointAtPercent(a); p2 = path.pointAtPercent(b)
+            if (p1 - p2).manhattanLength() > self.width():  # wrapped around the start point
+                continue
+            strength = (1 - i / steps) ** 1.6
+            for pen_width, alpha in ((5, 0.18), (2, 0.95)):
+                c = QColor(color); c.setAlphaF(alpha * strength)
+                painter.setPen(QPen(c, pen_width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)); painter.drawLine(p1, p2)

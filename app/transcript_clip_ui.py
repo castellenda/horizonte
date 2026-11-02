@@ -15,6 +15,15 @@ from .partial_download_ui import TimecodeEdit
 from .partial_download import timestamp as hms, seconds as parse_hms
 
 
+from PySide6.QtWidgets import QLabel
+
+
+class StatusLabel(QLabel):
+    """Takes no room while empty (r6: no empty band below the buttons)."""
+    def setText(self, text):
+        super().setText(text); self.setVisible(bool(text))
+
+
 def build(p, box):
     p.clip_box = QWidget(); p.clip_box.setMinimumWidth(0)
     layout = QVBoxLayout(p.clip_box); layout.setContentsMargins(0, 6, 0, 0); layout.setSpacing(6)
@@ -29,6 +38,7 @@ def build(p, box):
         field.textEdited.connect(lambda *_: (setattr(p, 'clip_exact', None), refresh(p))); times.addWidget(field)
     times.addStretch(1)
     layout.addLayout(times)
+    layout.addSpacing(4)  # r6 revisão: a little more air between the times and the buttons
     p.clip_note = label('', 'muted'); p.clip_note.setWordWrap(True); p.clip_note.setObjectName('error'); layout.addWidget(p.clip_note)
     actions = QHBoxLayout(); actions.setSpacing(6)
     p.clip_action = compact(button(tr('Baixar trecho'), 'download', lambda: run(p)), 28)
@@ -42,11 +52,11 @@ def build(p, box):
     layout.addLayout(actions)
     p.clip_progress = QProgressBar(); p.clip_progress.setRange(0, 100); p.clip_progress.setTextVisible(False); p.clip_progress.setFixedHeight(4)
     layout.addWidget(p.clip_progress)
-    p.clip_status = label('', 'muted'); p.clip_status.setWordWrap(True); p.clip_status.setProperty('i18n_verbatim', True)
+    p.clip_status = StatusLabel(); p.clip_status.setObjectName('muted'); p.clip_status.setWordWrap(True); p.clip_status.setProperty('i18n_verbatim', True)
     p.clip_status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse); layout.addWidget(p.clip_status)
     box.addWidget(p.clip_box)
     p.clip_process = None; p.clip_job = None; p.clip_job_path = None; p.clip_buffer = ''; p.clip_destination = None
-    p.clip_cancel.hide(); p.clip_progress.hide(); p.clip_box.hide()
+    p.clip_cancel.hide(); p.clip_progress.hide(); p.clip_box.hide(); p.clip_status.setText('')
     # Every selection already goes through show_selection_time (text drag or timecode click).
     original = p.show_selection_time
     def show_selection_time(start, end, precise=True):

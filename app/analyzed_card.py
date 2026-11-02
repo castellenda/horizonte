@@ -57,16 +57,22 @@ class CardController:
             if w.download_queue.model is None:raise ValueError('Fila indisponível.')
             matches=[x for x in w.download_queue.model.items if x['id'] not in self.ignored_ids and cached_configuration(x)==fingerprint]
             accepted=bool(matches and matches[-1]['status'] not in ('failed','cancelled'))
+            active=bool(matches and matches[-1]['status'] in ('pending','running'))
         except (ValueError,KeyError,TypeError) as exc:error=str(exc)
         # r6 (pedido de 01/11): a ficha analisada pode ir para a fila quantas vezes o usuário
         # quiser. Logo após adicionar, o botão fica "Adicionado à fila" por um instante
         # (evita duplicar com clique duplo) e depois vira "Adicionar novamente".
+        # r6 revisão: while the same configuration waits or downloads, the button is held (no
+        # accidental duplicate); once that attempt ends - completed, failed or cancelled - it is
+        # green and clickable again ("Adicionar novamente"), without a new analysis.
+        active=locals().get('active',False)
         just_added=bool(accepted and self.recent and self.recent[0]==fingerprint and time.monotonic()-self.recent[1]<self.REPEAT_GUARD)
-        enabled=not(error or just_added or self.sending or (w.busy() and not w.download_queue.active_id))
-        b.setText(tr('Adicionado à fila') if just_added else tr('Adicionando…') if self.sending else tr('Adicionar novamente') if accepted else tr('Adicionar à fila'))
-        b.setObjectName('secondary' if accepted else 'primary');b.setEnabled(enabled)
-        b.setToolTip(error or (tr('Esta configuração já foi aceita pela fila.') if just_added else
-                               tr('Esta configuração já está na fila ou foi baixada. Clique para adicioná-la outra vez.') if accepted else
+        held=just_added or active
+        enabled=not(error or held or self.sending or (w.busy() and not w.download_queue.active_id))
+        b.setText(tr('Adicionado à fila') if held else tr('Adicionando…') if self.sending else tr('Adicionar novamente') if accepted else tr('Adicionar à fila'))
+        b.setObjectName('secondary' if held else 'primary');b.setEnabled(enabled)
+        b.setToolTip(error or (tr('Esta configuração está na fila; quando terminar, você pode adicioná-la de novo.') if held else
+                               tr('Esta configuração já foi baixada. Clique para adicioná-la outra vez.') if accepted else
                                tr('Adicionar a configuração desta ficha.')))
         b.style().unpolish(b);b.style().polish(b)
     def refresh_later(self):

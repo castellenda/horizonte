@@ -362,7 +362,7 @@ def build_interface(self, Collapsible):
     self.companion_auto=QCheckBox(tr('Iniciar automaticamente downloads enviados pela extensão'))
     self.companion_auto.setChecked(self.store.get('companion_auto_start','1')=='1')
     self.companion_auto.toggled.connect(lambda checked:self.store.set('companion_auto_start','1' if checked else '0'))
-    companion_fields.addWidget(self.companion_auto)
+    companion_fields.addWidget(self.companion_auto);self.companion_auto.hide()  # r6: downloads always start by themselves
     self.background_close=QCheckBox(tr('Manter Horizonte em segundo plano ao fechar'))
     self.background_close.setChecked(self.store.get('background_on_close','1')=='1')
     self.background_close.toggled.connect(lambda checked:self.store.set('background_on_close','1' if checked else '0'))

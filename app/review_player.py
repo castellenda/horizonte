@@ -43,8 +43,19 @@ def source_media(source):
 
 class Waveform(QWidget):
     seekRequested=Signal(float)
+    scrubStarted=Signal();scrubMoved=Signal(float);scrubFinished=Signal(float)
+    # r6 revisão: the drawing uses the same horizontal span as the timeline handle's centre
+    # (the slider handle is 12 px wide), so mouse, waveform, cursor and slider line up.
+    INSET=6
     def __init__(self,parent=None):
         super().__init__(parent);self.peaks=[];self.position=0;self.region=(0,1);self.setMinimumHeight(44);self.setMaximumHeight(58)
+        self.dragging=False;self.setCursor(Qt.CursorShape.PointingHandCursor)
+    def span(self):
+        return self.INSET,max(1.0,self.width()-2*self.INSET)
+    def x_of(self,ratio):
+        left,width=self.span();return left+ratio*width
+    def ratio_at(self,x):
+        left,width=self.span();return max(0.0,min(1.0,(x-left)/width))
     def load(self,path,duration,region):
         peaks=[]
         with wave.open(str(path),'rb') as stream:
@@ -58,14 +69,23 @@ class Waveform(QWidget):
     def paintEvent(self,event):
         painter=QPainter(self);painter.fillRect(self.rect(),QColor(C('#0B1721')))
         if not self.peaks:return
-        w,h=self.width(),self.height();a,b=self.region
-        painter.fillRect(int(a*w),0,max(1,int((b-a)*w)),h,QColor(C('#213A46')))
+        h=self.height();a,b=self.region;left,span=self.span()
+        painter.fillRect(int(self.x_of(a)),0,max(1,int((b-a)*span)),h,QColor(C('#213A46')))
+        cursor=self.x_of(self.position)
         for i,peak in enumerate(self.peaks):
-            x=(i+.5)*w/len(self.peaks);painter.setPen(QColor(C('#55E2AB') if x<=self.position*w else C('#869AA9')))
+            x=left+(i+.5)*span/len(self.peaks);painter.setPen(QColor(C('#55E2AB') if x<=cursor else C('#869AA9')))
             painter.drawLine(QPointF(x,h*(1-peak)/2),QPointF(x,h*(1+peak)/2))
-        painter.setPen(QPen(QColor(C('#E6B65E')),2));painter.drawLine(QPointF(self.position*w,0),QPointF(self.position*w,h))
+        painter.setPen(QPen(QColor(C('#E6B65E')),2));painter.drawLine(QPointF(cursor,0),QPointF(cursor,h))
+    # Click = jump; press-and-drag = scrub through the audio (released = seek there).
     def mousePressEvent(self,event):
-        if self.peaks:self.seekRequested.emit(max(0,min(1,event.position().x()/max(1,self.width()))))
+        if not self.peaks or event.button()!=Qt.MouseButton.LeftButton:return
+        self.dragging=True;self.press_x=event.position().x();self.scrubStarted.emit();self.scrubMoved.emit(self.ratio_at(self.press_x))
+    def mouseMoveEvent(self,event):
+        if self.dragging:self.scrubMoved.emit(self.ratio_at(event.position().x()))
+    def mouseReleaseEvent(self,event):
+        if not self.dragging:return
+        self.dragging=False;ratio=self.ratio_at(event.position().x())
+        self.scrubFinished.emit(ratio);self.seekRequested.emit(ratio)
 
 
 class ContextSwitch(QFrame):
@@ -114,6 +134,7 @@ class ReviewPlayer(QWidget):
         self.timeline.setStyleSheet(qss('QSlider::groove:horizontal{height:5px;background:#283C49;border-radius:2px;}QSlider::handle:horizontal{width:12px;margin:-5px 0;background:#55E2AB;border-radius:6px;}QSlider::sub-page:horizontal{background:#55E2AB;}QSlider::handle:horizontal:disabled{background:#667382;}'))
         self.waveform=Waveform();self.waveform.setMinimumHeight(48);self.waveform.setMaximumHeight(56)  # r6: was 72-88 px
         box.insertWidget(box.indexOf(self.caption)+1,self.waveform);self.waveform.seekRequested.connect(self.wave_seek)
+        self.waveform.scrubStarted.connect(self.wave_scrub_start);self.waveform.scrubMoved.connect(self.wave_scrub_move)
         actions=QHBoxLayout();self.play_button=compact(button(tr('Ouvir trecho'),'play',self.toggle),34)
         self.speed_button=compact(QPushButton('1×'),34);self.speed_button.setProperty('i18n_verbatim',True);self.speed_button.setFixedWidth(76)
         self.speed_menu=QMenu(self.speed_button);self.speed_button.setMenu(self.speed_menu)
@@ -159,7 +180,7 @@ class ReviewPlayer(QWidget):
         self.clock.setText(timestamp(start,True)+' → '+timestamp(end,True))
         self.caption.setText(tr('Forma de onda do intervalo selecionado.') if audio.is_file() else tr('Áudio de origem indisponível para ouvir.'))
         self.caption.setVisible(not audio.is_file())
-        self.context_note.hide();self.waveform.setToolTip(tr('Clique na forma de onda para navegar no intervalo.'));self.timeline.setToolTip(tr('Clique ou arraste para navegar no intervalo disponível.'))
+        self.context_note.hide();self.waveform.setToolTip(tr('Clique ou arraste na forma de onda para navegar.'));self.timeline.setToolTip(tr('Clique ou arraste para navegar no intervalo disponível.'))
         self.browser_button.setVisible(browser_url(source,start) is not None)
         self.preview_delay.start()
 
@@ -342,8 +363,23 @@ class ReviewPlayer(QWidget):
                 self.device.close();self.playing=False;self.timer.stop();self.play_control('Ouvir trecho')
             else:self.play_loaded()
 
+    def wave_scrub_start(self):
+        if not self.timeline.isEnabled():return
+        self.wave_resume=self.playing
+        if self.playing:
+            try:self.device.pause();self.playing=False;self.timer.stop()
+            except OSError as exc:self.fail(exc)
+
+    def wave_scrub_move(self,ratio):
+        if not self.timeline.isEnabled():return
+        position=round(max(0,min(1,ratio))*self.timeline.maximum())
+        with QSignalBlocker(self.timeline):self.timeline.setValue(position)
+        self.display_position(position)
+
     def wave_seek(self,ratio):
         if not self.timeline.isEnabled():return
+        resume=getattr(self,'wave_resume',None);self.wave_resume=None
+        if resume is not None:self.playing=resume
         self.timeline.setValue(round(max(0,min(1,ratio))*self.timeline.maximum()));self.seek()
 
     def tick(self):

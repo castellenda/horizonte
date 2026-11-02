@@ -97,7 +97,7 @@ class CompanionServer(QObject):
             # an internal addition. No extractor runs in the IPC handler.
             # False preserves scheduler state, including an intentional pause;
             # it must not stop an active queue when auto-start is disabled.
-            auto=window.store.get('companion_auto_start','1')=='1' and not q.user_paused
+            auto=not q.user_paused  # r6: always automatic
             job=q.policy()
             if request.get('format'):
                 job.update(kind='audio' if request['format'] in ('mp3','m4a') else 'video',container=request['format'])
@@ -111,7 +111,7 @@ class CompanionServer(QObject):
                 job.update(scope='mix',mix_limit=request['mix_limit'])
             elif request.get('download_type')=='playlist':job['scope']='playlist'
             elif request.get('download_type')=='video':job['scope']='video'
-            ids=q.add([request['url']],job,external_request=(request['id'],digest),start=None,hold=not auto)
+            ids=q.add([request['url']],job,external_request=(request['id'],digest),start=None,hold=False)  # r6: the queue always starts by itself
             if auto:q.auto_run=True;q.refresh();q.schedule()
             common['pending']=sum(item['status']=='pending' for item in q.model.items)
             return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,persisted=True,queue_state='paused' if q.user_paused else 'waiting',**common)

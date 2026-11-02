@@ -24,19 +24,22 @@ class CompanionTasks(unittest.TestCase):
         self.assertEqual(worker.call_args.args[0]['action'],'analyze')
         self.assertTrue(self.w.isMinimized())
     def test_disabled_and_manual_pause_do_not_start(self):
-        for enabled,paused in (('0',False),('1',True)):
+        # r6 revisão: the "auto start" preference no longer holds tasks (the queue always starts);
+        # only a programmatic pause (user_paused, no longer reachable from the interface) still waits.
+        for enabled,paused in (('1',True),):
             self.w.store.set('companion_auto_start',enabled);q=self.w.download_queue;q.user_paused=paused
             with patch.object(self.w,'start_job') as worker:
                 self.bridge.handle(request(url='https://example.invalid/held',identity=('e' if enabled=='0' else 'f')*32));self.app.processEvents()
             worker.assert_not_called();self.assertFalse(q.auto_run)
-        self.assertTrue(all(i.get('companion_hold') for i in q.model.items))
+        self.assertFalse(any(i.get('companion_hold') for i in q.model.items))
     def test_disabled_add_does_not_stop_active_worker_or_bypass_hold(self):
         q=self.w.download_queue;first=self.add_task();q.model.update(first,companion_hold=False);q.model.begin();q.active_id=first;q.auto_run=True;q.user_paused=False
         self.w.store.set('companion_auto_start','0')
         second=self.bridge.handle(request(identity='e'*32))['task_ids'][0]
         self.assertTrue(q.auto_run);self.assertEqual(q.active_id,first)
         q.model.update(first,status='completed');q.active_id=None
-        self.assertIsNone(q.model.begin());self.assertTrue(q.model.get(second)['companion_hold'])
+        # r6 revisão: nothing is held any more - the next task starts after the active one
+        self.assertEqual(q.model.begin()['id'],second)
     def test_start_releases_hold_in_fifo_order_and_persists_preference(self):
         q=self.w.download_queue;first=self.add_task();self.w.companion_auto.setChecked(False)
         self.assertEqual(self.w.store.get('companion_auto_start'),'0')

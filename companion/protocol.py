@@ -12,7 +12,7 @@ MAX_AGE=7*86400
 HOST_NAME='com.horizonte.downloader'
 
 def validate(message,now=None):
-    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url','task_id','speakers','timecodes','cursor','copy_token','format','height','download_type','mix_limit'}:
+    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url','task_id','speakers','timecodes','speakers_expected','cursor','copy_token','format','height','download_type','mix_limit'}:
         raise ValueError('INVALID_MESSAGE')
     if type(message.get('v')) is not int or message['v']!=VERSION:raise ValueError('PROTOCOL_VERSION')
     if not isinstance(message.get('id'),str) or not re.fullmatch(r'[a-f0-9]{32}',message['id']):raise ValueError('INVALID_ID')
@@ -32,7 +32,9 @@ def validate(message,now=None):
     elif {'format','height','download_type','mix_limit'}&message.keys():raise ValueError('INVALID_MESSAGE')
     if command=='transcribe':
         if any(type(message.get(key)) is not bool for key in ('speakers','timecodes')):raise ValueError('INVALID_MESSAGE')
-    elif {'speakers','timecodes'}&message.keys():raise ValueError('INVALID_MESSAGE')
+        # r6: optional speaker count (0 = automatic, 1-4); older extensions simply omit it
+        if 'speakers_expected' in message and (type(message['speakers_expected']) is not int or message['speakers_expected'] not in (0,1,2,3,4)):raise ValueError('INVALID_MESSAGE')
+    elif {'speakers','timecodes','speakers_expected'}&message.keys():raise ValueError('INVALID_MESSAGE')
     if command=='transcript_text':
         if 'cursor' in message and (type(message['cursor']) is not int or not 0<=message['cursor']<=2**40):raise ValueError('INVALID_MESSAGE')
         if 'copy_token' in message and (not isinstance(message['copy_token'],str) or not re.fullmatch(r'[a-f0-9]{32}',message['copy_token'])):raise ValueError('INVALID_ID')

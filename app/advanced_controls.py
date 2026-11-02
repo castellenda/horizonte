@@ -37,25 +37,25 @@ class SpeakerCount(ComboBox):
         for count in range(1,5):self.setItemText(count,tr('1 locutor') if count==1 else tr('{count} locutores').format(count=count))
 
 
-class ClipBar(QWidget):
-    """Where the clip falls inside the analyzed media (paint only)."""
+from .partial_download_ui import IntervalBar
+
+
+class ClipBar(IntervalBar):
+    """Where the clip falls inside the analyzed media; r6: handles can be dragged."""
     def __init__(self,page):
-        super().__init__();self.page=page;self.setFixedHeight(14);self.setMinimumWidth(60)
-    def paintEvent(self,event):
-        from PySide6.QtGui import QPainter,QColor
-        from PySide6.QtCore import QRectF
-        from .theme import T
+        super().__init__();self.page=page;self.setMinimumWidth(60)
+    def total(self):
+        try:return float((getattr(self.page,'metadata_event',None) or {}).get('duration') or 0)
+        except (TypeError,ValueError):return 0
+    def values(self):
         from .advanced_runtime import parse_time
-        p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing);p.setPen(Qt.PenStyle.NoPen)
-        w=self.width();from .partial_download_ui import track_color;p.setBrush(QColor(track_color()));p.drawRoundedRect(QRectF(0,5,w,4),2,2)  # r6: lighter track, close to YouTube's
         try:
-            total=float((getattr(self.page,'metadata_event',None) or {}).get('duration') or 0)
             start=parse_time(self.page.range_start.text()) or 0;end=parse_time(self.page.range_end.text())
-        except (ValueError,TypeError):return
-        if total<=0 or end is None or end<=start:return
-        a=max(0,min(1,start/total))*w;b=max(a+3,min(1,end/total)*w)
-        p.setBrush(QColor(T('accent')));p.drawRect(QRectF(a,5,b-a,4))
-        for x in (a,b):p.drawRoundedRect(QRectF(x-2,0,4,14),2,2)
+        except (ValueError,TypeError):return None
+        return None if end is None else (start,end)
+    def write(self,start,end):
+        from .partial_download import timestamp
+        self.page.range_start.setText(timestamp(start));self.page.range_end.setText(timestamp(end))
 
 
 def build_options(p,form):
@@ -81,17 +81,20 @@ def build_options(p,form):
     p.expected_speakers.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
     p.expected_speakers.setStyleSheet(qss('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}'))
     row.addWidget(p.expected_speakers,1);layout.addLayout(row)
-    layout.addWidget(p.include_timecodes)  # r3: speaker count right below "Identificar locutores"
+    # r6 revisão: "Incluir timecodes" left the setup - every transcription keeps timestamps internally
+    # (segments always; per word when the advanced engine runs). Showing them is the
+    # "Timecodes no texto" option of the result. The object stays, hidden, for compatibility.
+    p.include_timecodes.setParent(box);p.include_timecodes.hide()
     p.range_enabled=Switch(tr('Processar trecho selecionado'));layout.addWidget(p.range_enabled)
     # r3: same clip controls as Baixar — Início / Fim, duration and a bar over the media.
     from PySide6.QtWidgets import QLabel as _QLabel
     p.range_row=QWidget();clip=QVBoxLayout(p.range_row);clip.setContentsMargins(0,2,0,0);clip.setSpacing(6)
     times=QHBoxLayout();times.setSpacing(6);clip.addLayout(times)
-    p.range_start=QLineEdit('00:00');p.range_end=QLineEdit('01:00')
+    from .partial_download_ui import TimecodeEdit
+    p.range_start=TimecodeEdit('');p.range_end=TimecodeEdit('')  # r6: same field as Baixar (HH:MM:SS, never cut)
     for title,widget in ((tr('Início'),p.range_start),(tr('Fim'),p.range_end)):
         caption=_QLabel(title);caption.setObjectName('muted');times.addWidget(caption)
-        widget.setProperty('compact',True);widget.setFixedHeight(28);widget.setFixedWidth(68)
-        widget.setAlignment(Qt.AlignmentFlag.AlignCenter);widget.setPlaceholderText('MM:SS');times.addWidget(widget)
+        times.addWidget(widget)
     times.addStretch(1)
     p.range_duration=label('','muted');p.range_duration.setWordWrap(False);clip.addWidget(p.range_duration)
     p.range_bar=ClipBar(p);clip.addWidget(p.range_bar)
@@ -99,8 +102,11 @@ def build_options(p,form):
         from .advanced_runtime import parse_time
         from .presentation import duration_label
         try:
-            start=parse_time(p.range_start.text()) or 0;end=parse_time(p.range_end.text())
             total=(getattr(p,'metadata_event',None) or {}).get('duration')
+            if p.range_enabled.isChecked() and not p.range_end.text().strip() and not total:
+                # r6: no duration yet - wait for it instead of calling the interval invalid
+                p.range_duration.setText(tr('Aguardando a duração da mídia para sugerir o trecho…'));p.range_bar.update();return
+            start=parse_time(p.range_start.text()) or 0;end=parse_time(p.range_end.text())
             if end is None or end<=start:p.range_duration.setText(tr('Intervalo inválido'))
             elif total and end>total+.5:p.range_duration.setText(tr('O fim passa da duração da mídia'))
             else:p.range_duration.setText(tr('Duração: ')+duration_label(end-start))
@@ -111,8 +117,8 @@ def build_options(p,form):
     refresh_clip()
     layout.addWidget(p.range_row);p.range_row.hide()
     p.range_enabled.toggled.connect(p.range_row.setVisible)
-    # r3: a clip is processed by the timecode engine; turning it on enables timecodes.
-    p.range_enabled.toggled.connect(lambda on:on and not (p.identify_speakers.isChecked() or p.include_timecodes.isChecked()) and p.include_timecodes.setChecked(True))
+    p.range_enabled.toggled.connect(lambda on:on and default_range(p))
+    p.range_enabled.toggled.connect(p.advanced_options_changed)
     p.advanced_available=label('','muted');layout.addWidget(p.advanced_available)
     form.addWidget(box)
     p.speaker_box=QWidget();p.speaker_box.setMinimumWidth(0);speakers=QVBoxLayout(p.speaker_box);speakers.setContentsMargins(0,0,0,0);speakers.setSpacing(6)
@@ -132,6 +138,37 @@ def build_options(p,form):
     form.addWidget(p.speaker_box);p.speaker_box.hide()
     outer.addWidget(p.undo_button);p.undo_button.hide()
     for control in (p.identify_speakers,p.include_timecodes):control.toggled.connect(p.advanced_options_changed)
+
+
+DEFAULT_RANGE=30
+
+
+def default_range(p,force=False):
+    """r6: turning "Processar trecho selecionado" on proposes a valid interval: the current
+    selection when there is one, otherwise the first 30 s (or the whole media if shorter).
+    Without a known duration the fields wait (no invented interval, no premature error)."""
+    from .advanced_runtime import parse_time
+    from .partial_download import timestamp
+    import math
+    try:
+        start=parse_time(p.range_start.text());end=parse_time(p.range_end.text())
+        if not force and start is not None and end is not None and end>start:p.refresh_clip();return
+    except ValueError:pass
+    total=float((getattr(p,'metadata_event',None) or {}).get('duration') or 0)
+    selection=None
+    try:
+        exact=getattr(p,'clip_exact',None)
+        if exact and getattr(p,'project',None):selection=exact
+    except Exception:selection=None
+    if selection and (not total or selection[1]<=total+.5):
+        a,b=math.floor(selection[0]),math.ceil(selection[1])
+    elif total>0:
+        a,b=0,int(min(DEFAULT_RANGE,math.floor(total))) or 1
+    else:
+        p.range_start.setText(timestamp(0));p.range_end.setText('');p.refresh_clip();return
+    if total:b=min(b,int(math.ceil(total)))
+    if b<=a:b=a+1
+    p.range_start.setText(timestamp(a));p.range_end.setText(timestamp(b));p.refresh_clip()
 
 
 def build_result(p,text):
@@ -157,10 +194,13 @@ class AdvancedControls(ReviewControls):
         self.init_review()
         self.advanced_options_changed();self.lock_advanced(False)
 
+    def advanced_requested(self):
+        """Word-level engine: speaker identification or a selected interval (r6)."""
+        return self.identify_speakers.isChecked() or self.range_enabled.isChecked()
+
     def advanced_options_changed(self,*args):
-        enabled=self.identify_speakers.isChecked() or self.include_timecodes.isChecked()
+        enabled=self.advanced_requested()
         self.expected_speakers.setEnabled(self.identify_speakers.isChecked() and not self.busy())
-        if not enabled and self.range_enabled.isChecked():self.range_enabled.setChecked(False)
         self.range_enabled.setEnabled(not self.busy())
         if enabled:
             try:
@@ -176,7 +216,7 @@ class AdvancedControls(ReviewControls):
         start=parse_time(self.range_start.text()) or 0 if self.range_enabled.isChecked() else 0
         end=parse_time(self.range_end.text()) if self.range_enabled.isChecked() else None
         if end is not None and end<=start:raise ValueError(tr('Intervalo do trecho inválido.'))
-        return dict(speakers=self.identify_speakers.isChecked(),timecodes=self.include_timecodes.isChecked(),
+        return dict(speakers=self.identify_speakers.isChecked(),timecodes=True,  # r6: always kept internally
             speakers_expected=self.expected_speakers.value(),start=start,end=end)
 
     def lock_advanced(self,busy):

@@ -64,5 +64,6 @@ class CompanionQueue(unittest.TestCase):
             self.app.processEvents()
         self.assertTrue(result['ok']);self.assertEqual(result['pending'],1)
         self.assertEqual(q.table.rowCount(),1);self.assertFalse(q.user_paused)
-        self.assertFalse(q.auto_run);self.assertIsNone(q.active_id)
-        self.assertEqual(q.model.items[0]['status'],'pending');start.assert_not_called()
+        # r6 revisão (decisão de 02/11): no "Iniciar fila" - a task sent by the extension always starts
+        self.assertTrue(q.auto_run);start.assert_called_once()
+        q.active_id=None

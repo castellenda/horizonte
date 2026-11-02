@@ -51,6 +51,22 @@ function connection(result){
   return yes;
 }
 async function send(command,url,task_id,options={}){try{return await chrome.runtime.sendMessage({command,...(url?{url}:{}),...(task_id?{task_id}:{}),...options});}catch{return {ok:false,code:'HOST_ERROR'};}}
+// r6: the same visual states as the app, driven only by the task state/percent sent by Horizonte.
+// downloading + real percent -> green fill; processing -> two yellow beams; a completion that
+// this popup actually watched -> one green pass; failed/cancelled/other -> no animation.
+const watched={};
+function animate(task){
+  const card=$('task'),state=task.state,known=typeof task.percent==='number'&&Number.isFinite(task.percent);
+  let mode='';
+  if(state==='downloading'&&known){mode='fill';card.style.setProperty('--fill',String(Math.max(0,Math.min(100,task.percent))/100));}
+  else card.style.removeProperty('--fill');
+  if(state==='processing')mode='orbit';
+  card.dataset.anim=mode;
+  const before=watched[task.id];watched[task.id]=state;
+  if(state==='completed'&&before&&!['completed','failed','cancelled','interrupted'].includes(before)){
+    card.classList.remove('sweep');void card.offsetWidth;card.classList.add('sweep');
+  }else if(state!=='completed')card.classList.remove('sweep');
+}
 function render(task){
   if(task.id!==tracked?.id)return;
   $('task').hidden=false;$('task-title').textContent=task.title||t(selected==='transcription'?'transcriptionFallback':'taskFallback');$('task-title').title=task.title||'';$('task-source').textContent=tracked.source||'';
@@ -62,6 +78,7 @@ function render(task){
   terminal=['completed','failed','cancelled','interrupted'].includes(task.state);$('progress-row').hidden=terminal||['waiting','pending_analysis'].includes(task.state);
   if(typeof task.percent==='number'&&Number.isFinite(task.percent)){$('progress').value=task.percent;$('percent').textContent=Math.floor(task.percent)+'%';}else{$('progress').removeAttribute('value');$('percent').textContent='';}
   $('task-error').textContent=task.missing?t('FILE_UNAVAILABLE'):task.error?t(task.error):'';
+  animate(task);
   const allowed=new Set(task.actions||[]);for(const id of taskButtons)$(id).hidden=true;
   const actions=transcription?[['copy-transcript','transcript_text'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']]:[['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel']];
   for(const [id,command] of actions)$(id).hidden=!allowed.has(command)||(id==='task-open'&&!terminal);
@@ -124,7 +141,7 @@ async function refresh(){
           }
           showActivity();
           if(tracked&&!snapshots[selected]){
-            const result=results[kinds.indexOf(selected)];$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent='';$('task-title').textContent=t(selected==='transcription'?'transcriptionFallback':'taskFallback');$('task-heading').textContent=t(selected==='transcription'?'transcriptionActivity':'lastTask');$('metadata').textContent='';$('task-source').textContent=tracked.source||'';$('thumbnail').src='logo.svg';$('task').dataset.state='interrupted';
+            const result=results[kinds.indexOf(selected)];$('task').dataset.anim='';$('task').classList.remove('sweep');$('task').style.removeProperty('--fill');$('state').textContent=t(result?.code||'error');$('progress-row').hidden=true;$('task-error').textContent='';$('task-title').textContent=t(selected==='transcription'?'transcriptionFallback':'taskFallback');$('task-heading').textContent=t(selected==='transcription'?'transcriptionActivity':'lastTask');$('metadata').textContent='';$('task-source').textContent=tracked.source||'';$('thumbnail').src='logo.svg';$('task').dataset.state='interrupted';
             // Explicit result actions can restart a closed app; status never does.
             if(result?.code==='APP_CLOSED')for(const id of selected==='transcription'?['copy-transcript','transcript-open','transcript-reveal']:['task-open'])$(id).hidden=false;
           }
@@ -181,7 +198,12 @@ $('mix-count').onchange=()=>{sourceChanged();void saveDraft();};
 async function selectScreen(kind){selected=kind;showActivity();await chrome.storage.local.set({selectedActivity:kind});}
 $('tab-download').onclick=()=>selectScreen('download');
 $('transcribe').onclick=()=>selectScreen('transcription');
-$('start-transcription').onclick=async()=>{if(!await syncTab())return;const url=describeSource(current).video;if(url&&validUrl(current))return action('transcribe',url,undefined,{speakers:$('speakers').checked,timecodes:$('timecodes').checked});};
+// r6: timestamps are always kept by Horizonte; the extension chooses only the speaker count.
+const speakersCount=()=>{$('speakers-count').disabled=!$('speakers').checked;};
+$('speakers').addEventListener('change',()=>{speakersCount();chrome.storage.local.set({transcriptionOptions:{speakers:$('speakers').checked,count:Number($('speakers-count').value)}});});
+$('speakers-count').addEventListener('change',()=>chrome.storage.local.set({transcriptionOptions:{speakers:$('speakers').checked,count:Number($('speakers-count').value)}}));
+chrome.storage.local.get('transcriptionOptions').then(({transcriptionOptions:o})=>{if(o){$('speakers').checked=!!o.speakers;if([0,1,2,3,4].includes(o.count))$('speakers-count').value=String(o.count);}speakersCount();});
+$('start-transcription').onclick=async()=>{if(!await syncTab())return;const url=describeSource(current).video;if(url&&validUrl(current))return action('transcribe',url,undefined,{speakers:$('speakers').checked,timecodes:false,...($('speakers').checked?{speakers_expected:Number($('speakers-count').value)}:{})});};
 for(const [id,command] of [['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']])$(id).onclick=()=>tracked&&action(command,undefined,tracked.id);
 $('copy-transcript').onclick=copyTranscript;
 

@@ -108,8 +108,10 @@ class IndependentQueue(unittest.TestCase):
                 with patch.object(view.model,'begin',side_effect=OSError('disk full')), patch('app.queue_view.QTimer.singleShot') as scheduled:
                     view.kick()
                     self.assertFalse(view.auto_run)
-                    self.assertTrue(view.user_paused)
-                    scheduled.assert_not_called()
+                    # r6 revisão: no permanent pause (there is no button to undo it); a delayed retry instead
+                    self.assertFalse(view.user_paused);self.assertGreater(view.retry_after,0)
+                    # one delayed retry (about 10 s), never an immediate retry loop
+                    self.assertEqual(scheduled.call_count,1);self.assertGreaterEqual(scheduled.call_args.args[0],9000)
                 self.assertEqual(view.model.items[0]['status'],'pending')
             finally:window.close()
 

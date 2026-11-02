@@ -23,7 +23,11 @@ class DownloadQueueView(QFrame):
         super().__init__()
         self.window = window
         self.auto_run = False
-        self.user_paused = window.store.get('queue_user_paused','0')=='1'
+        # r6 revisão: no "Iniciar fila" any more - the queue always starts by itself. A pause
+        # saved by an older version would leave tasks waiting forever, so it is not restored.
+        self.user_paused = False
+        if window.store.get('queue_user_paused','0')=='1':window.store.set('queue_user_paused','0')
+        self.retry_after = 0.0
         self.active_id = None
         self.completion = None
         self.worker_error = ''
@@ -82,16 +86,17 @@ class DownloadQueueView(QFrame):
         self.table.setColumnWidth(1,210);self.table.setColumnWidth(2,68)
         self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         box.addWidget(self.table)
-        self.summary=label('','muted');self.summary.setProperty('i18n_verbatim',True);box.addWidget(self.summary)
+        self.summary=label('','muted');self.summary.setProperty('i18n_verbatim',True);self.summary.setParent(self);self.summary.hide()  # r6: kept for the counts, not shown
         self.actions = QHBoxLayout()
         self.toggle_button = button(tr('Iniciar fila'), 'play', self.toggle)
         self.remove_button = button(tr('Remover aguardando'), 'trash', self.remove_selected)
         self.clear_button = button(tr('Limpar concluídos'), 'trash', self.clear_finished)
-        for widget in (self.toggle_button, self.remove_button, self.clear_button):
+        compact(self.toggle_button);self.toggle_button.hide()  # r6: removed from the interface (automatic start)
+        for widget in (self.remove_button, self.clear_button):
             compact(widget); self.actions.addWidget(widget)
+        self.clear_button.setToolTip(tr('Remove da lista os downloads concluídos e os que terminaram com erro. Os arquivos baixados não são apagados.'))
         self.actions.addStretch()
-        self.selection_count=label('','muted');self.selection_count.setProperty('i18n_verbatim',True)
-        box.addWidget(self.selection_count)
+        self.selection_count=label('','muted');self.selection_count.setProperty('i18n_verbatim',True);self.selection_count.setParent(self);self.selection_count.hide()  # r6: not shown (duplicate counters)
         box.addLayout(self.actions)
         self.cancel_button = compact(button(tr('Cancelar'), 'close', self.window.cancel))
         self.cancel_button.hide();self.actions.insertWidget(1,self.cancel_button)
@@ -99,8 +104,8 @@ class DownloadQueueView(QFrame):
         # in the same compact area as the central list.
         self.secondary = QHBoxLayout()
         self.secondary.addWidget(window.resume_button)
-        self.secondary.addWidget(window.operation_details.toggle)
         self.secondary.addStretch()
+        self.secondary.addWidget(window.operation_details.toggle)  # r6: bottom-right corner
         box.addLayout(self.secondary)
         window.operation_details.body.insertWidget(0,window.stage)
         window.operation_details.body.insertWidget(1,window.metrics)
@@ -237,6 +242,16 @@ class DownloadQueueView(QFrame):
     def schedule(self):
         QTimer.singleShot(0, self.kick)
 
+    def ensure_running(self, items=None):
+        """r6: waiting tasks always start by themselves (one at a time, as before)."""
+        import time
+        if self.model is None or self.user_paused or self.window._closing or self.active_id:return
+        items=self.model.items if items is None else items
+        if not any(item['status']=='pending' for item in items):return
+        if time.monotonic()<self.retry_after:
+            QTimer.singleShot(int((self.retry_after-time.monotonic())*1000)+50,lambda:self.ensure_running());return
+        if not self.auto_run:self.auto_run=True;self.schedule()
+
     def kick(self):
         if (self.model is None or not self.auto_run or self.window.busy()
                 or self.window._closing or self.active_id): return
@@ -272,7 +287,8 @@ class DownloadQueueView(QFrame):
                 except OSError: pass
                 self.active_id = None
             if not advance:
-                self.auto_run = False; self.user_paused = True
+                import time
+                self.auto_run = False; self.retry_after = time.monotonic() + 10  # try again later, never stall for good
             self.error(str(exc)); self.refresh()
             if advance: self.schedule()
 
@@ -356,11 +372,13 @@ class DownloadQueueView(QFrame):
                 if metadata.get('thumbnail_url'):values['thumbnail']=metadata['thumbnail_url']
             try: self.model.update(self.active_id, **values)
             except OSError as exc:
-                self.auto_run = False; self.user_paused = True; self.error(str(exc))
+                import time
+                self.auto_run = False; self.retry_after = time.monotonic() + 10; self.error(str(exc))
             celebrate = (self.active_id, status) if status in ('completed', 'failed') else None
             self.active_id = None; self.completion = None;self.phase=None;self.analysis=None
         else: celebrate = None
         self._fresh_failure = celebrate[0] if celebrate and celebrate[1] == 'failed' else None
+        self.present_activity()  # every running animation of the row stops before the result shows
         self.refresh(); self.schedule()
         self._fresh_failure = None
         if celebrate: self.celebrate(*celebrate)
@@ -395,6 +413,7 @@ class DownloadQueueView(QFrame):
 
     def sync_marks(self, *unused):
         """Keep failed-row marks on their rows after refresh, scroll or resize."""
+        if getattr(self, 'activity', None) is not None: self.activity.sync()
         glows = getattr(self, 'glows', {})
         for identity, glow in list(glows.items()):
             try:
@@ -439,8 +458,9 @@ class DownloadQueueView(QFrame):
         self.selected_ids.clear();self.window.clear_operation_feedback();self.refresh()
 
     def clear_finished(self):
+        """r6: completed AND failed records leave the list; running/waiting stay; files are untouched."""
         if self.model:
-            try:self.model.clear_completed()
+            try:self.model.remove_records([item['id'] for item in self.model.items if item['status'] in ('completed','failed')])
             except OSError as exc:self.error(str(exc));return
             self.window.clear_operation_feedback();self.refresh()
 
@@ -468,10 +488,29 @@ class DownloadQueueView(QFrame):
             return group, -index if self.order=='recent' else index
         return sorted(items,key=key)
 
+    def row_rect(self,identity):
+        table=self.table;ids=getattr(self,'_row_ids',[])
+        if identity not in ids or not table.isVisible():return None
+        row=ids.index(identity);model=table.model()
+        rect=table.visualRect(model.index(row,0)).united(table.visualRect(model.index(row,model.columnCount()-1)))
+        return rect if rect.intersects(table.viewport().rect()) else None
+
+    def present_activity(self,item=None,state=None):
+        """r6: the active row's card - green fill from the REAL transfer percentage while
+        downloading, two yellow beams while FFmpeg processes, nothing otherwise."""
+        activity=getattr(self,'activity',None)
+        if activity is None:
+            from .completion_glow import ActivityOverlay
+            activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None)
+        if item is None or state not in ('downloading','processing'):activity.clear();return
+        percent=item.get('percent') if state=='downloading' else None
+        activity.set_state('progress' if state=='downloading' else 'processing',None if percent is None else percent/100)
+
     def update_progress(self):
         item=self.model.get(self.active_id) if self.model and self.active_id else None
-        if not item:return
+        if not item:self.present_activity();return
         state=display_state(item,self.active_id,self.phase)
+        self.present_activity(item,state)
         if self.active_badge:
             self.active_badge.setText(self.status_text(item));colorize(self.active_badge,state)
         if self.active_bar:
@@ -566,7 +605,7 @@ class DownloadQueueView(QFrame):
             summary+=' · '+self.status_text(self.model.get(self.active_id))
         if counts['failed']:summary+=' · '+tr('{count} com erro').format(count=counts['failed'])
         if counts['cancelled']:summary+=' · '+tr('{count} cancelados').format(count=counts['cancelled'])
-        self.summary.setText(summary);self.summary.setVisible(bool(all_items))
+        self.summary.setText(summary)  # r6: counts kept for reading, never shown (no duplicate counters)
         narrow=self.width()<850
         self.table.setColumnWidth(1,170 if narrow else 210);self.table.setColumnWidth(2,68)
         self.table.setRowCount(len(items))
@@ -653,7 +692,8 @@ class DownloadQueueView(QFrame):
         self.table.setVisible(bool(items));self.table.setFixedHeight(sum(self.table.rowHeight(row) for row in range(min(4,len(items))))+2)
         self.toggle_button.setText(tr('Pausar fila') if self.auto_run else tr('Iniciar fila'));self.toggle_button.setObjectName('primary' if not self.auto_run else '')
         self.toggle_button.setEnabled(any(item['status']=='pending' for item in all_items) or self.active_id is not None)
-        self.clear_button.setEnabled(counts['completed']>0)
+        self.clear_button.setEnabled(counts['completed']+counts['failed']>0)
+        self.ensure_running(all_items)
         self.remove_button.show();self.add_button.setEnabled(self.model is not None)
         self.cancel_button.setVisible(bool(self.active_id));self.cancel_button.setEnabled(self.window.busy())
         self.window.add_url_button.setEnabled(self.model is not None)

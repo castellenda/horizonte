@@ -42,7 +42,7 @@ class TranscriptionCompanion(unittest.TestCase):
         for speakers,timecodes in ((False,False),(False,True),(True,False),(True,True)):
             result,start=self.start(speakers,timecodes);self.assertTrue(result['ok']);kwargs=start.call_args.kwargs
             self.assertTrue(kwargs['external']);job=kwargs['job'];self.assertEqual(bool(job.get('advanced')),speakers or timecodes)
-            if speakers or timecodes:self.assertEqual((job['advanced_options']['speakers'],job['advanced_options']['timecodes']),(speakers,timecodes))
+            if speakers or timecodes:self.assertEqual((job['advanced_options']['speakers'],job['advanced_options']['timecodes']),(speakers,True))  # r6: timestamps always kept
             self.assertEqual(before,(page.identify_speakers.isChecked(),page.include_timecodes.isChecked(),page.destination.text(),self.w.store.get('transcription_destination')))
     def test_busy_manual_or_companion_cannot_be_replaced(self):
         page=self.w.transcription_page;page.process=object()
