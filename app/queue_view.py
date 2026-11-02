@@ -501,7 +501,7 @@ class DownloadQueueView(QFrame):
         activity=getattr(self,'activity',None)
         if activity is None:
             from .completion_glow import ActivityOverlay
-            activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None)
+            activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None,tone='accent')
         if item is None or state not in ('downloading','processing'):activity.clear();return
         percent=item.get('percent') if state=='downloading' else None
         activity.set_state('progress' if state=='downloading' else 'processing',None if percent is None else percent/100)
@@ -511,10 +511,17 @@ class DownloadQueueView(QFrame):
         if not item:self.present_activity();return
         state=display_state(item,self.active_id,self.phase)
         self.present_activity(item,state)
+        # r6: a download's short finishing step (merge/verify) is shown in green, not yellow,
+        # so it does not look like a problem; the state itself stays "processing".
+        def paint(widget):
+            colorize(widget,state)
+            if state=='processing':
+                from .theme import qss
+                widget.setStyleSheet(qss('QLabel#queueStatus {color:#55E2AB;background:transparent;} QProgressBar::chunk {background:#55E2AB;}'))
         if self.active_badge:
-            self.active_badge.setText(self.status_text(item));colorize(self.active_badge,state)
+            self.active_badge.setText(self.status_text(item));paint(self.active_badge)
         if self.active_bar:
-            colorize(self.active_bar,state)
+            paint(self.active_bar)
             percent=item.get('percent') if state=='downloading' else None
             self.active_bar.setRange(0,100 if percent is not None or state=='waiting' else 0)
             if state=='waiting':self.active_bar.setValue(0)

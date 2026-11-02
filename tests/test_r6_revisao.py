@@ -122,6 +122,9 @@ class Item3SharedAnimationsInTheQueue(Base):
         self.assertIsNone(q.activity.kind)                                           # unknown total: no invented fill
         q.observe(dict(event='stage', message='Combinando vídeo e áudio…'))
         self.assertEqual(q.activity.kind, 'processing'); self.assertTrue(q.activity.running())
+        self.assertEqual(q.activity.tone, 'accent')                                  # download finishing step is green (02/11)
+        from app.theme import C
+        self.assertIn(C('#55E2AB'), q.active_badge.styleSheet()); self.assertEqual(q.active_badge.property('taskState'), 'processing')
         q.completion = dict(path=str(self.root / 'v.mp4'), verification=dict(bytes=1, decoded_without_errors=True))
         with patch.object(q, 'schedule'): q.worker_finished(0, False)
         self.assertIsNone(q.activity.kind); self.assertFalse(q.activity.running())
@@ -132,6 +135,21 @@ class Item3SharedAnimationsInTheQueue(Base):
         q.observe(dict(event='stage', message='Combinando vídeo e áudio…'))
         with patch.object(q, 'schedule'): q.worker_finished(1, True)
         self.assertFalse(q.activity.running()); self.assertNotIn(identity, getattr(q, 'glows', {}))
+
+    def test_single_light_follows_a_resized_card(self):
+        from PySide6.QtCore import QRect
+        from PySide6.QtWidgets import QWidget
+        from app.completion_glow import ActivityOverlay
+        host = QWidget(); host.resize(300, 80); host.show(); self.addCleanup(host.deleteLater)
+        overlay = ActivityOverlay(host, lambda: host.rect(), radius=9); overlay.set_state('processing'); self.app.processEvents()
+        host.resize(520, 120); QTest.qWait(120)                                      # e.g. the panel growing on first analysis
+        self.assertEqual(overlay.geometry(), host.rect())
+        image = overlay.grab().toImage(); lit = 0
+        for x in range(0, image.width(), 2):
+            for y in (1, 2, image.height() - 2, image.height() - 3):
+                if image.pixelColor(x, y).alpha() > 120: lit += 1
+        self.assertGreater(lit, 0)
+        overlay.clear(); self.assertFalse(overlay.running())
 
     def test_overlay_never_runs_hidden_and_follows_theme(self):
         from app.completion_glow import ActivityOverlay, beam_color

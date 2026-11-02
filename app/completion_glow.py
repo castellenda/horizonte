@@ -196,9 +196,11 @@ BEAM = 0.11              # beam length, as a fraction of the perimeter
 FILL_ALPHA = 0.16
 
 
-def beam_color():
+def beam_color(tone='warning'):
+    """'warning' (yellow) for the transcription engine; 'accent' (green) for the short
+    finishing step of a download, which should not look like a problem (r6)."""
     from .theme import T
-    return QColor(T('warning'))
+    return glow_color() if tone == 'accent' else QColor(T('warning'))
 
 
 class ActivityOverlay(QWidget):
@@ -206,8 +208,9 @@ class ActivityOverlay(QWidget):
     parent's coordinates (None = out of view). Only 'processing' runs a timer, and only
     while visible; 'progress' repaints when the real value changes."""
 
-    def __init__(self, parent, locate, radius=RADIUS):
+    def __init__(self, parent, locate, radius=RADIUS, tone='warning'):
         super().__init__(parent)
+        self.tone = tone
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
@@ -219,7 +222,13 @@ class ActivityOverlay(QWidget):
         self.orbit.valueChanged.connect(self._turn)
         self.ease = QVariantAnimation(self); self.ease.setDuration(280); self.ease.setEasingCurve(QEasingCurve.Type.OutCubic)
         self.ease.valueChanged.connect(self._ease)
+        parent.installEventFilter(self)  # r6: re-fit when the card/viewport is resized or shown
         self.hide()
+
+    def eventFilter(self, watched, event):
+        if self.kind is not None and event.type() in (event.Type.Resize, event.Type.Show, event.Type.LayoutRequest):
+            self.sync()
+        return False
 
     # -- state -------------------------------------------------------------
     def set_state(self, kind, fraction=None):
@@ -261,6 +270,11 @@ class ActivityOverlay(QWidget):
         self.orbit.stop(); super().hideEvent(event)
 
     def _turn(self, value):
+        # r6: follow the card every frame - a card resized after the animation started (e.g. the
+        # transcription panel growing on the first analysis) never leaves the light misplaced.
+        try: rect = self.locate()
+        except RuntimeError: rect = None
+        if rect is not None and not rect.isEmpty() and self.geometry() != rect: self.setGeometry(rect)
         self.phase = float(value); self.update()
 
     def _ease(self, value):
@@ -281,22 +295,32 @@ class ActivityOverlay(QWidget):
             gradient.setColorAt(0, base); gradient.setColorAt(max(0.0, 1 - 10 / max(10.0, edge)), base); gradient.setColorAt(1, front)
             painter.setClipPath(path); painter.fillRect(QRectF(0, 0, edge, height), gradient)
         else:
-            yellow = beam_color()
+            yellow = beam_color(self.tone)
             if self.still:   # reduced motion: a quiet static outline
                 line = QColor(yellow); line.setAlphaF(0.6); painter.setPen(QPen(line, 1.5)); painter.drawPath(path)
             else:
-                for start in (self.phase, (self.phase + 0.5) % 1.0):
-                    self._beam(painter, path, start, yellow)
+                self._beam(painter, path, self.phase, yellow)   # r6: a single light (user's choice)
         painter.end()
 
     def _beam(self, painter, path, head, color):
-        steps = 14
-        for i in range(steps):
-            a = (head - BEAM * (i + 1) / steps) % 1.0; b = (head - BEAM * i / steps) % 1.0
-            p1 = path.pointAtPercent(a); p2 = path.pointAtPercent(b)
-            if (p1 - p2).manhattanLength() > self.width():  # wrapped around the start point
-                continue
-            strength = (1 - i / steps) ** 1.6
-            for pen_width, alpha in ((5, 0.18), (2, 0.95)):
-                c = QColor(color); c.setAlphaF(alpha * strength)
-                painter.setPen(QPen(c, pen_width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap)); painter.drawLine(p1, p2)
+        """One light running along the rounded outline (r6: smooth - short ~2 px steps that
+        follow the curve of the corners, flat joints so no dots/steps appear, soft tail)."""
+        length = max(1.0, path.length() * BEAM)
+        steps = max(24, int(length / 2))
+        points = [path.pointAtPercent((head - BEAM * i / steps) % 1.0) for i in range(steps + 1)]
+        bands = 12   # the tail fades in a few continuous strokes (no per-segment joints = no dots)
+        size = max(1, steps // bands)
+        for pen_width, alpha in ((6, 0.14), (3.2, 0.3), (1.6, 1.0)):   # glow, halo, core
+            for band in range(0, steps, size):
+                chunk = points[band:min(steps, band + size) + 1]
+                stroke = QPainterPath(chunk[0])
+                for a, b in zip(chunk, chunk[1:]):
+                    if (a - b).manhattanLength() > 12: stroke.moveTo(b)   # crossing the path's start point
+                    else: stroke.lineTo(b)
+                strength = max(0.0, 1 - (band + size / 2) / steps) ** 1.4
+                c = QColor(color); c.setAlphaF(max(0.0, alpha * strength))
+                painter.setPen(QPen(c, pen_width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap, Qt.PenJoinStyle.RoundJoin))
+                painter.drawPath(stroke)
+            if self.width() > 0:  # rounded head only once, on top
+                c = QColor(color); c.setAlphaF(alpha); painter.setPen(Qt.PenStyle.NoPen); painter.setBrush(c)
+                painter.drawEllipse(points[0], pen_width / 2, pen_width / 2); painter.setBrush(Qt.BrushStyle.NoBrush)

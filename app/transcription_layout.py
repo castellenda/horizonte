@@ -120,7 +120,7 @@ def build(page,window):
     p.operation.setStyleSheet(qss('QProgressBar{min-height:4px;max-height:4px;border-radius:2px;} QProgressBar::chunk{border-radius:2px;}'))
     # r6: shared animation layer of the processing card (yellow beams while active; green pass at the end)
     from .completion_glow import ActivityOverlay
-    p.activity=ActivityOverlay(p.operation,lambda:p.operation.rect() if p.operation.isVisible() else None,radius=12)
+    p.activity=ActivityOverlay(p.operation,lambda:p.operation.rect() if p.operation.isVisible() else None,radius=9)  # card radius 10 px
     progress.setContentsMargins(14,10,14,10);progress.setSpacing(6)
     p.progress_row=QHBoxLayout();p.progress_row.setSpacing(12);progress.addLayout(p.progress_row)
     p.ring=ProgressRing();p.ring_value=0;p.ring.setFixedSize(40,40);p.progress_row.addWidget(p.ring,0,Qt.AlignmentFlag.AlignVCenter)
