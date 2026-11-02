@@ -496,7 +496,7 @@ class DownloadQueueView(QFrame):
     def row_action(self,identity):
         item=self.model.get(identity) if self.model else None
         if not item:return
-        if item['status'] in ('pending','failed'):  # r6: a failed row stays (red) until the user removes it with its X
+        if item['status']=='pending':
             try:self.model.remove_records([identity])
             except OSError as exc:self.error(str(exc));return
             self.window.clear_operation_feedback();self.refresh()
@@ -506,6 +506,12 @@ class DownloadQueueView(QFrame):
             if path.is_dir():self.open_row_folder(identity)
             else:self.window.open_history_file(item)
         else:self.error(item.get('error') or tr('Cancelado'))
+
+    def remove_row(self,identity):
+        """r6: the X of a failed row (in the selector slot) - removes only when clicked."""
+        try:self.model.remove_records([identity])
+        except OSError as exc:self.error(str(exc));return
+        self.window.clear_operation_feedback();self.refresh()
 
     def open_row_folder(self,identity):
         item=self.model.get(identity) if self.model else None
@@ -578,7 +584,8 @@ class DownloadQueueView(QFrame):
             new_ids.append(identity)
             entry=cache.get(identity)
             if entry and entry['signature']==signature and row<len(row_ids) and row_ids[row]==identity:
-                new_cache[identity]=entry;self.row_checks[identity]=entry['check']
+                new_cache[identity]=entry
+                if entry['check'] is not None:self.row_checks[identity]=entry['check']
                 if identity==self.active_id:self.active_badge,self.active_metrics,self.active_bar=entry['active']
                 if identity==selected:self.table.selectRow(row)
                 continue
@@ -587,11 +594,25 @@ class DownloadQueueView(QFrame):
             title=QTableWidgetItem(item['title']+(' · '+interval_label(clip) if clip else ''));title.setData(Qt.ItemDataRole.UserRole,identity)
             self.table.setItem(row,0,title);self.table.setItem(row,1,QTableWidgetItem(self.status_text(item)))
             cell=QWidget();cell.setObjectName('queueCell');cell.setProperty('active',identity==self.active_id)
-            line=QHBoxLayout(cell);line.setContentsMargins(2,8,8,8);line.setSpacing(12)
-            check=QCheckBox();check.setAccessibleName(tr('Selecionar download')+': '+item['title'])
-            check.setChecked(identity in self.selected_ids and item['status']!='running');check.setEnabled(item['status']!='running')
-            check.toggled.connect(lambda checked,identity=identity:self.select_record(identity,checked))
-            self.row_checks[identity]=check;line.addWidget(check)
+            # r6: the selector sits in a fixed slot centered between the row's left wall and
+            # the thumbnail (same gap on both sides), clear of the completion/error outline.
+            line=QHBoxLayout(cell);line.setContentsMargins(12,8,8,8);line.setSpacing(12)
+            slot=QWidget();slot.setFixedSize(20,20);slot_layout=QHBoxLayout(slot);slot_layout.setContentsMargins(0,0,0,0)
+            slot_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            if item['status']=='failed':
+                # A failed row stays (red) until the user removes it with this X.
+                remove=compact(button('','close',lambda checked=False,identity=identity:self.remove_row(identity)),20)
+                remove.setFixedSize(20,20);remove.setObjectName('historyAction');remove.setProperty('rowRemove',True)
+                from .status_palette import COLORS
+                remove.setIcon(icon('close',COLORS['failed']))
+                remove.setToolTip(tr('Remover da lista'));remove.setAccessibleName(tr('Remover da lista')+': '+item['title'])
+                slot_layout.addWidget(remove)
+            else:
+                check=QCheckBox();check.setAccessibleName(tr('Selecionar download')+': '+item['title'])
+                check.setChecked(identity in self.selected_ids and item['status']!='running');check.setEnabled(item['status']!='running')
+                check.toggled.connect(lambda checked,identity=identity:self.select_record(identity,checked))
+                self.row_checks[identity]=check;slot_layout.addWidget(check)
+            line.addWidget(slot)
             image=ThumbnailBox(64 if narrow else 72,36 if narrow else 40)
             image.set_image(self.window.thumbnails.cached(item.get('thumbnail')));self.window.thumbnails.load(item.get('thumbnail'),image.set_image);line.addWidget(image)
             text=QVBoxLayout();text.setSpacing(3)
@@ -617,7 +638,7 @@ class DownloadQueueView(QFrame):
             elif item.get('size_bytes'):status_layout.addWidget(label(human_bytes(item['size_bytes']),'muted'))
             self.table.setCellWidget(row,1,status_cell)
             actions=QWidget();buttons=QHBoxLayout(actions);buttons.setContentsMargins(0,0,0,0);buttons.setSpacing(3)
-            glyph,tip=('trash',tr('Remover aguardando')) if item['status']=='pending' else ('close',tr('Cancelar')) if item['status']=='running' else ('close',tr('Remover da lista')) if item['status']=='failed' else ('folder',tr('Abrir pasta')) if item.get('path') and Path(item['path']).is_dir() else ('play',tr('Abrir arquivo')) if item.get('path') else ('info',tr('Detalhes da operação'))
+            glyph,tip=('trash',tr('Remover aguardando')) if item['status']=='pending' else ('close',tr('Cancelar')) if item['status']=='running' else  ('folder',tr('Abrir pasta')) if item.get('path') and Path(item['path']).is_dir() else ('play',tr('Abrir arquivo')) if item.get('path') else ('info',tr('Detalhes da operação'))
             action=compact(button('',glyph,lambda checked=False,identity=identity:self.row_action(identity)),28);action.setFixedWidth(28)
             action.setObjectName('historyAction');action.setToolTip(tip);action.setAccessibleName(tip);buttons.addWidget(action)
             extra=compact(button('','more',lambda:None),28);extra.setFixedWidth(28);extra.setObjectName('historyAction');extra.setToolTip(tr('Ações do download'));extra.setAccessibleName(tr('Ações do download'))
@@ -625,7 +646,7 @@ class DownloadQueueView(QFrame):
             self.table.setCellWidget(row,2,actions)
             self.table.setRowHeight(row,64 if identity==self.active_id else 60)
             if identity==selected:self.table.selectRow(row)
-            new_cache[identity]=dict(signature=signature,check=check,
+            new_cache[identity]=dict(signature=signature,check=self.row_checks.get(identity),
                                      active=(self.active_badge,self.active_metrics,self.active_bar) if identity==self.active_id else None)
         self._row_cache=new_cache;self._row_ids=new_ids
         self.empty.setVisible(not bool(items));self.empty.setText(tr('Nenhum item neste filtro.') if all_items else tr('Adicione um vídeo ou uma playlist para começar.'))

@@ -19,7 +19,7 @@ def label(text, name):
 
 
 def button(text, glyph, callback, primary=False):
-    item=QPushButton(message(text)); item.setIcon(icon(glyph,'#10291e' if primary else '#e8f1fa'))
+    item=QPushButton(message(text)); item.setIcon(icon(glyph,C('#10291e') if primary else C('#e8f1fa')))  # r6: themed (icons were white on white in light mode)
     item.setIconSize(QSize(15,15)); item.setMinimumHeight(28); item.clicked.connect(callback)
     item.setCursor(Qt.CursorShape.PointingHandCursor)
     if primary: item.setObjectName('primary')

@@ -3,7 +3,7 @@ sampler robustness and the Companion redesign."""
 import json, os, re, shutil, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 from unittest.mock import patch
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QApplication, QPushButton, QCheckBox
 from app import perf_log, playlist_queue, storage_cleanup, verification
 from app.version import MACOS_VERSION
 
@@ -303,11 +303,30 @@ class CompletionGlowRow(Base):
         self.assertEqual(self.glows(), [glow]); self.assertTrue(glow.resting); self.assertIsNone(glow.animation)
         self.q.refresh(); self.app.processEvents(); self.assertEqual(self.glows(), [glow])   # survives refreshes
         # the failed row's own action is now an X that removes it (only when clicked)
-        row = self.q._row_ids.index(failed); action = self.q.table.cellWidget(row, 2).findChildren(QPushButton)[0]
+        row = self.q._row_ids.index(failed); cell = self.q.table.cellWidget(row, 0)
+        self.assertEqual(cell.findChildren(QCheckBox), [])                # the X takes the selector's place
+        action = [b for b in cell.findChildren(QPushButton) if b.property('rowRemove')][0]
         self.assertEqual(action.toolTip(), 'Remover da lista')
+        right = self.q.table.cellWidget(row, 2).findChildren(QPushButton)[0]
+        self.assertNotEqual(right.toolTip(), 'Remover da lista')
+        with patch.object(self.q, 'error'): right.click()                 # right button shows details, never removes
+        self.assertIsNotNone(self.q.model.get(failed))
         action.click(); self.app.processEvents(); self.wait(50)
         self.assertIsNone(self.q.model.get(failed)); self.assertEqual(self.glows(), [])
 
+
+    def test_selector_is_centered_between_wall_and_thumbnail_and_clear_of_outline(self):
+        from app.visuals import ThumbnailBox
+        identity = self.run_item()
+        for state in ('completed', 'failed'):
+            if state == 'failed': identity = self.run_item('failed', 'https://example.org/f')
+            row = self.q._row_ids.index(identity); cell = self.q.table.cellWidget(row, 0)
+            control = (cell.findChildren(QCheckBox) or [b for b in cell.findChildren(QPushButton) if b.property('rowRemove')])[0]
+            slot = control.parentWidget(); thumb = cell.findChildren(ThumbnailBox)[0]
+            left_gap = slot.geometry().left(); right_gap = thumb.geometry().left() - slot.geometry().right() - 1
+            self.assertEqual(left_gap, right_gap)
+            self.assertGreaterEqual(left_gap, 10)                            # the outline (1.5 px) never touches it
+            self.assertLessEqual(abs(control.geometry().center().x() - slot.width() / 2), 1)
     def test_failed_rows_loaded_later_are_marked_without_animation(self):
         self.run_item('failed'); self.wait(1300)
         from app.ui import Window
