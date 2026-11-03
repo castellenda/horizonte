@@ -172,6 +172,23 @@ class Item3SharedAnimationsInTheQueue(Base):
                 self.assertLess(image.pixelColor(x, y).alpha(), 20, (x, y))
         overlay.clear(); self.assertFalse(overlay.running())
 
+    def test_strip_wraps_around_without_fading(self):
+        """03/11: the light leaves on the right and comes straight back on the left (no fade/bounce)."""
+        from PySide6.QtWidgets import QWidget
+        from app.completion_glow import ActivityOverlay
+        host = QWidget(); host.resize(600, 70); host.show(); self.addCleanup(host.deleteLater)
+        overlay = ActivityOverlay(host, lambda: host.rect(), radius=9); overlay.set_state('processing'); self.app.processEvents(); overlay.orbit.stop()
+        def lit(phase):
+            overlay._turn(phase); image = overlay.grab().toImage()
+            return [x for x in range(image.width()) if image.pixelColor(x, image.height() - 2).alpha() > 150]
+        start, end, wrap = lit(0.0), lit(0.999), lit(0.05)
+        self.assertTrue(start); self.assertLessEqual(abs(len(start) - len(end)), 2)        # end of the loop == its start
+        self.assertLess(min(wrap), 40); self.assertGreater(max(wrap), 560)                 # head on the left, tail still on the right
+        css = (EXT / 'popup.css').read_text(encoding='utf-8')
+        self.assertIn('animation:strip 1.9s linear infinite', css)
+        self.assertIn('@keyframes strip{from{background-position-x:0}to{background-position-x:100cqw}}', css)
+        overlay.clear()
+
     def test_overlay_never_runs_hidden_and_follows_theme(self):
         from app.completion_glow import ActivityOverlay, beam_color
         import app.theme as theme

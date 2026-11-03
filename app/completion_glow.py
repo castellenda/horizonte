@@ -303,22 +303,23 @@ class ActivityOverlay(QWidget):
 
     def _bottom_strip(self, painter, width, height, color):
         """r6 (03/11): processing = an orange light running along the BOTTOM edge only, left
-        to right; it fades at the end and starts again. Sides/top untouched; size unchanged."""
+        to right, wrapping around like a conveyor: what leaves on the right comes back in on the
+        left (no fade, no bounce). Sides/top untouched; size unchanged."""
         left = self.radius; right = width - self.radius; span = max(1.0, right - left)
         y = height - 1.5
         if self.still:  # reduced motion: a quiet static line
             c = QColor(color); c.setAlphaF(0.55); painter.setPen(QPen(c, 1.5)); painter.drawLine(QPointF(left, y), QPointF(right, y)); return
         band = span * STRIP
-        head = left - band * 0.3 + self.phase * (span + band * 0.6)
-        fade = min(1.0, self.phase / 0.12, (1.0 - self.phase) / 0.18)   # soft start, soft disappearance
-        gradient = QLinearGradient(head - band, 0, head, 0)
+        head = left + self.phase * span                                   # linear: constant speed
         clear = QColor(color); clear.setAlphaF(0)
-        mid = QColor(color); mid.setAlphaF(0.55 * fade); full = QColor(color); full.setAlphaF(fade)
-        gradient.setColorAt(0, clear); gradient.setColorAt(0.7, mid); gradient.setColorAt(1, full)
+        mid = QColor(color); mid.setAlphaF(0.55); full = QColor(color)
         painter.save(); painter.setClipRect(QRectF(left, 0, span, height))
-        for pen_width, alpha in ((6, 0.18), (3, 0.35), (1.8, 1.0)):     # discreet glow, then the line
-            pen = QPen(gradient, pen_width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap); painter.setOpacity(alpha)
-            painter.setPen(pen); painter.drawLine(QPointF(max(left, head - band), y), QPointF(min(right, head), y))
+        for tip in (head, head + span):                                   # the part past the right edge re-enters on the left
+            gradient = QLinearGradient(tip - band, 0, tip, 0)
+            gradient.setColorAt(0, clear); gradient.setColorAt(0.7, mid); gradient.setColorAt(1, full)
+            for pen_width, alpha in ((6, 0.18), (3, 0.35), (1.8, 1.0)):     # discreet glow, then the line
+                pen = QPen(gradient, pen_width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap); painter.setOpacity(alpha)
+                painter.setPen(pen); painter.drawLine(QPointF(tip - band, y), QPointF(tip, y))
         painter.restore()
 
     def _beam(self, painter, path, head, color):
