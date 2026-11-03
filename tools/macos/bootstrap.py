@@ -41,7 +41,7 @@ try:
   sys.argv=[args[1]]+args[2:];runpy.run_module(args[1],run_name='__main__',alter_sys=True);raise SystemExit(0)
  if args and args[0].endswith(('.py','.pyc')):
   sys.argv=args;runpy.run_path(args[0],run_name='__main__');raise SystemExit(0)
- if args and args[0] not in ('--worker','--transcribe-worker','--native-host','--background','--companion-assistant'):raise ValueError('Unknown application arguments')
+ if args and args[0] not in ('--worker','--transcribe-worker','--cut-worker','--native-host','--background','--companion-assistant'):raise ValueError('Unknown application arguments')
  sys.argv=[str(exe)]+args
  runpy.run_path(str(app/'entry/production.pyc'),run_name='__main__')
 except SystemExit:raise

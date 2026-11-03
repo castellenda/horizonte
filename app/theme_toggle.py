@@ -52,7 +52,7 @@ def retheme(window, mode):
         try: transcription.render_review()   # timecode/speaker colours are baked into the text format
         except Exception: pass
     for widget in widgets:
-        widget.update()
+        QWidget.update(widget)   # item views overload update(index); PySide6 6.9 rejects the bare call
 
 
 class Reveal(QWidget):

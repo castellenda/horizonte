@@ -1,0 +1,31 @@
+# Relatório de testes — Horizon Downloader macOS v1.0.1 (03/11/2026)
+
+Base: candidata R6 (Git `macos-v1.0.1-r6-experimental`). Equipamento: MacBook Pro M5 Pro, 24 GB, macOS 27.2.
+
+## Compatibilidade
+- Auditoria de todos os 896 binários nativos do aplicativo: nenhum exige mais que macOS 14.0; todos ARM64; nenhuma
+  dependência fora do pacote; assinatura ad hoc válida (`codesign --verify --deep --strict`). Na v1.0, 197 exigiam macOS 27.
+- Não foi possível testar fisicamente em um Mac com macOS 14, 15 ou 26 nem em M1–M4: a compatibilidade é garantida pela
+  auditoria dos binários e pelo uso das distribuições oficiais, não por um teste nesses sistemas.
+
+## Testes no aplicativo empacotado, com Homebrew e código-fonte bloqueados (sandbox)
+- Inicialização e diagnóstico dos três ambientes.
+- Download real do YouTube (360p, AV1 + AAC), com o desafio do YouTube resolvido pelo Node incluído; verificação/decodificação sem erros.
+- Download local controlado com verificação.
+- Transcrição em GPU Apple (MLX, float16) e em CPU (int8), arquivos TXT e SRT válidos.
+- Transcrição avançada com identificação de locutores (CPU): dois locutores detectados no áudio de teste.
+- Conexão do Companion pelo host nativo do aplicativo.
+- Dados e preferências do usuário inalterados durante os testes.
+
+## Suíte de testes da R6 executada dentro do aplicativo empacotado (Python, Qt 6.9.3 e FFmpeg do pacote)
+- 619 testes. As diferenças em relação ao ambiente de desenvolvimento foram todas explicadas: comparações de caminho
+  `/var` × `/private/var` do macOS e testes que exigem a identidade de candidata ou ferramentas de desenvolvimento que
+  não acompanham o produto. Os mesmos módulos falham igualmente no ambiente de desenvolvimento do Mac.
+- Defeito real encontrado e corrigido: cortar um trecho a partir da transcrição não funcionava em nenhuma versão
+  empacotada (o processo de corte não era aceito pelo lançador). Agora os 9 testes de corte passam dentro do pacote.
+
+## Limitações conhecidas
+- Sem notarização da Apple: na primeira abertura é preciso liberar em Ajustes do Sistema > Privacidade e Segurança
+  (passo a passo no LEIA-ME).
+- Somente Macs com chip Apple. Transcrição avançada exige memória adicional; Macs com 8 GB não foram testados.
+- Downloads dependem das regras e da disponibilidade de cada plataforma.

@@ -596,5 +596,17 @@ class DownloadColors(Base):
         self.assertIn("emit('stage', phase='finishing', message='Verificando arquivo…'", src)
 
 
+class PackagedEntryPoints(unittest.TestCase):
+    """v1.0.1: every worker the app starts must be accepted by the packaged entry points too."""
+    def test_cut_worker_is_dispatched_in_production(self):
+        main = Path('main.py').read_text(encoding='utf-8'); production = Path('entry/production.py').read_text(encoding='utf-8')
+        boot = Path('tools/macos/bootstrap.py').read_text(encoding='utf-8')
+        started = set(re.findall(r"'(--[a-z-]+-worker|--worker)'", Path('app/transcript_clip_ui.py').read_text(encoding='utf-8')
+                                 + Path('app/transcription_view.py').read_text(encoding='utf-8') + Path('app/ui.py').read_text(encoding='utf-8')))
+        self.assertEqual(started, {'--worker', '--transcribe-worker', '--cut-worker'})
+        for flag in started:
+            self.assertIn(flag, main); self.assertIn(flag, production); self.assertIn("'" + flag + "'", boot)
+
+
 if __name__ == '__main__':
     unittest.main()

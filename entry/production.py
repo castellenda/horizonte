@@ -15,5 +15,10 @@ if __name__=='__main__':
         else:
             from app.transcription import main
         raise SystemExit(main(sys.argv[2]))
+    # v1.0.1: the transcript cut worker (r4) was only dispatched by main.py, so cutting a passage
+    # from a transcription failed in every packaged build ("Unknown application arguments").
+    if len(sys.argv)==3 and sys.argv[1]=='--cut-worker':
+        from app.transcript_clip import main as cut_main
+        raise SystemExit(cut_main(sys.argv[2]))
     from app.ui import launch
     raise SystemExit(launch())
