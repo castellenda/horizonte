@@ -513,13 +513,12 @@ class DownloadQueueView(QFrame):
         if not item:self.present_activity();return
         state=display_state(item,self.active_id,self.phase)
         self.present_activity(item,state)
-        # r6: a download's short finishing step (merge/verify) is shown in green, not yellow,
+        # r6: a download's short finishing step (merge/verify) uses the same green as the transfer,
         # so it does not look like a problem; the state itself stays "processing".
         def paint(widget):
             colorize(widget,state)
             if state=='processing':
-                from .theme import qss
-                widget.setStyleSheet(qss('QLabel#queueStatus {color:#55E2AB;background:transparent;} QProgressBar::chunk {background:#55E2AB;}'))
+                colorize(widget,'downloading');widget.setProperty('taskState','processing')
         if self.active_badge:
             self.active_badge.setText(self.status_text(item));paint(self.active_badge)
         if self.active_bar:
@@ -677,7 +676,8 @@ class DownloadQueueView(QFrame):
             status_cell=QWidget();status_cell.setObjectName('queueCell');status_cell.setProperty('active',identity==self.active_id)
             status_layout=QVBoxLayout(status_cell);status_layout.setContentsMargins(6,10,10,10);status_layout.setSpacing(4);status_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
             badge=label(self.status_text(item),'queueStatus');badge.setProperty('status',item['status']);badge.setWordWrap(False)
-            colorize(badge,display_state(item,self.active_id,self.phase))
+            state=display_state(item,self.active_id,self.phase);colorize(badge,'downloading' if state=='processing' else state)
+            if state=='processing':badge.setProperty('taskState','processing')
             badge.setToolTip(message(item.get('error') or ''));status_layout.addWidget(badge,0,Qt.AlignmentFlag.AlignLeft)
             if identity==self.active_id:
                 self.active_badge=badge;self.active_metrics=ElideLabel('');self.active_metrics.setObjectName('muted')

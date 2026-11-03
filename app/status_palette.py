@@ -1,6 +1,8 @@
 from .theme import C, qss
 """Presentation-only task colors; mirrored and checked against Companion CSS."""
-_RAW = dict(waiting='#8999AD', analyzing='#62C5E8', downloading='#E6B65E',
+# r6 (03/11): downloading is green (it is going well); yellow/orange is kept for analysing and for
+# a transcription processing. A download's finishing step is painted green by the queue.
+_RAW = dict(waiting='#8999AD', analyzing='#E6B65E', downloading='#55E2AB',
               processing='#E6B65E', completed='#55E2AB', failed='#ED707A', cancelled='#667382')
 
 class _ThemedColors(dict):

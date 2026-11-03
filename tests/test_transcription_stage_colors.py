@@ -24,7 +24,7 @@ class TranscriptionStageColors(unittest.TestCase):
         with patch.object(p,'start') as start:
             self.event('stage',message='Analisando o link…')
             self.assertEqual(self.states(),('analyzing','waiting'))
-            self.assertIn(_C('#62C5E8'),p.audio.styleSheet())
+            self.assertIn(COLORS['analyzing'],p.audio.styleSheet())  # r6 (03/11): analysing is orange
             self.event('analyzed');start.assert_not_called()
         self.assertEqual(self.states(),('waiting','waiting'))
         self.assertEqual(p.transcription.value(),initial)

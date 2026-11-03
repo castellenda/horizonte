@@ -22,18 +22,20 @@
 
 /* Same task palette as app/status_palette.py (checked by tests/test_visual_092.py). */
 #task[data-state="waiting"] {--task-color:#A1A1A8;}
-#task[data-state="analyzing"] {--task-color:#64B5F6;}
-#task[data-state="downloading"] {--task-color:#F3B84C;}
+#task[data-state="analyzing"] {--task-color:#F3B84C;}
+#task[data-state="downloading"] {--task-color:#3DDC97;}
 #task[data-state="processing"] {--task-color:#F3B84C;}
+#task[data-kind="download"][data-state="processing"] {--task-color:#3DDC97;}
 #task[data-state="completed"] {--task-color:#3DDC97;}
 #task[data-state="failed"] {--task-color:#FF6B6B;}
 #task[data-state="cancelled"] {--task-color:#5E5E66;}
 #task[data-state="pending_analysis"],#task[data-state="starting"],#task[data-state="interrupted"] {--task-color:#A1A1A8;}
 @media (prefers-color-scheme:light){
   #task[data-state="waiting"] {--task-color:#5E5E66;}
-  #task[data-state="analyzing"] {--task-color:#1565C0;}
-  #task[data-state="downloading"] {--task-color:#B26A00;}
+  #task[data-state="analyzing"] {--task-color:#B26A00;}
+  #task[data-state="downloading"] {--task-color:#0A7F52;}
   #task[data-state="processing"] {--task-color:#B26A00;}
+  #task[data-kind="download"][data-state="processing"] {--task-color:#0A7F52;}
   #task[data-state="completed"] {--task-color:#0A7F52;}
   #task[data-state="failed"] {--task-color:#C62828;}
   #task[data-state="cancelled"] {--task-color:#A8A8B0;}

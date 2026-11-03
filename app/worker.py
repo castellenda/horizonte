@@ -123,6 +123,25 @@ def _execute(job):
             keep_parts_in_staging(info, staging)
             return [], info
 
+    class UniqueName(PostProcessor):
+        """r6 (03/11): adding the same video again must download it again, with the settings
+        chosen now. yt-dlp (overwrites=False) skipped the transfer when the destination already
+        had "Title [id].ext" and reported that old file - so a 240p request ended as the 1080p
+        file of an earlier download. Existing files are never touched: the new one gets the
+        next free " (2)", " (3)"... name. Runs before yt-dlp builds the file names."""
+        def run(self, info):
+            info['horizon_copy']=''
+            names={entry.name.casefold() for entry in destination.iterdir()}
+            def taken(stem):
+                return any(name==stem or name.startswith(stem+'.') for name in names)
+            for number in range(1,1000):
+                info['horizon_copy']='' if number==1 else f' ({number})'
+                name=Path(self._downloader.prepare_filename(info)).name
+                stem=name[:-len(info['ext'])-1] if info.get('ext') and name.endswith('.'+info['ext']) else Path(name).stem
+                if not taken(stem.casefold()):break
+            if info['horizon_copy']:emit('log',message='Arquivo com o mesmo nome já existe no destino; salvando como: '+name)
+            return [], info
+
     class CaptureFinal(PostProcessor):
         def run(self, info):
             from .audio_tracks import selected_diagnostic
@@ -167,7 +186,7 @@ def _execute(job):
     options.update({'ffmpeg_location': str(Path(ffmpeg).parent), 'format': job['plan']['format'],
                     'paths': {'home': str(destination), 'temp': str(staging)},
                     'keepvideo': True,  # Reused completed inputs are read-only; staging is cleaned after verification.
-                    'outtmpl': job.get('filename_prefix', '') + '%(title).160B [%(id)s].%(ext)s',
+                    'outtmpl': job.get('filename_prefix', '') + '%(title).160B [%(id)s]%(horizon_copy|)s.%(ext)s',
                     'windowsfilenames': True, 'progress_hooks': [progress], 'postprocessor_hooks': [postprocess]})
     postprocessors = []
     if job['kind'] == 'video':
@@ -189,6 +208,7 @@ def _execute(job):
         if workspace:
             from .partial_download import configure
             configure(ydl,job)
+        if not workspace and not job.get('_playlist_item'):ydl.add_post_processor(UniqueName(ydl), when='video')
         ydl.add_post_processor(KeepPartsInStaging(ydl), when='post_process')
         ydl.add_post_processor(CaptureFinal(ydl), when='after_move')
         if is_vimeo(url):

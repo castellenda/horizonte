@@ -502,5 +502,49 @@ class C4Selection(unittest.TestCase):
             self.assertIn('Aproximado', p.clip_note.text())                                        # a cut from here is flagged too
 
 
+class RepeatDownload(Base):
+    """03/11: adding the same video again downloaded nothing - yt-dlp found "Title [id].mp4" in the
+    destination and reported that old file (a 240p request ended as the earlier 1080p file)."""
+    @unittest.skipUnless(__import__('shutil').which('ffmpeg'), 'needs ffmpeg')
+    def test_each_add_downloads_a_new_file_and_never_touches_the_old_one(self):
+        import functools, hashlib, http.server, shutil, subprocess, threading
+        media = self.root / 'media'; media.mkdir(); dest = self.root / 'dest'; dest.mkdir()
+        subprocess.run([shutil.which('ffmpeg'), '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=25:duration=2', '-f', 'lavfi',
+                        '-i', 'sine=duration=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', str(media / 'clip.mp4')], check=True)
+        server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(media)))
+        server.RequestHandlerClass.log_message = lambda *a: None
+        threading.Thread(target=server.serve_forever, daemon=True).start(); self.addCleanup(server.shutdown)
+        w = self.window(); w.destination.setText(str(dest)); q = w.download_queue; q.user_paused = False; q.auto_run = True
+        for n in range(3):
+            w.url.setText(f'http://127.0.0.1:{server.server_address[1]}/clip.mp4'); q.add_current(); q.schedule()
+            deadline = time.monotonic() + 120
+            while time.monotonic() < deadline and not (len(q.model.items) == n + 1 and q.model.items[-1]['status'] in ('completed', 'failed')):
+                self.app.processEvents(); time.sleep(.02)
+            self.assertEqual(q.model.items[-1]['status'], 'completed', q.model.items[-1].get('error'))
+            if n == 0:
+                first = Path(q.model.items[0]['path']); digest = hashlib.sha256(first.read_bytes()).hexdigest(); stamp = first.stat().st_mtime_ns
+        self.assertEqual(sorted(p.name for p in dest.iterdir()), ['clip [clip] (2).mp4', 'clip [clip] (3).mp4', 'clip [clip].mp4'])
+        self.assertEqual(len({i['path'] for i in q.model.items}), 3)
+        self.assertEqual((hashlib.sha256(first.read_bytes()).hexdigest(), first.stat().st_mtime_ns), (digest, stamp))
+
+
+class DownloadColors(Base):
+    """03/11: downloading is green; yellow/orange stays for analysing (and a transcription processing)."""
+    def test_queue_and_companion_palettes(self):
+        import app.theme as theme
+        from app.status_palette import COLORS
+        self.assertEqual(COLORS['downloading'], COLORS['completed']); self.assertEqual(COLORS['analyzing'], theme.T('warning'))
+        w = self.window(); w.navigate('download'); q = w.download_queue
+        identity = q.model.add(['https://example.org/v'], q.policy())[0]
+        q.active_id = identity; q.phase = 'starting'; q.model.update(identity, status='running'); q.refresh()
+        q.observe(dict(event='progress', percent=10.0, downloaded=10, total=100))
+        self.assertIn(COLORS['downloading'], q.active_bar.styleSheet()); self.assertIn(COLORS['downloading'], q.active_badge.styleSheet())
+        q.observe(dict(event='stage', message='Combinando vídeo e áudio…'))
+        self.assertIn(COLORS['downloading'], q.active_badge.styleSheet()); self.assertEqual(q.active_badge.property('taskState'), 'processing')
+        css = (EXT / 'popup.css').read_text(encoding='utf-8'); js = (EXT / 'popup.js').read_text(encoding='utf-8')
+        self.assertIn('#task[data-kind="download"][data-state="processing"] {--task-color:#3DDC97;}', css)
+        self.assertIn("dataset.kind=transcription?'transcription':'download'", js)
+
+
 if __name__ == '__main__':
     unittest.main()
