@@ -12,7 +12,7 @@ With "reduce motion" turned on in the system, a static outline is shown briefly 
 import os
 import subprocess
 import sys
-from PySide6.QtCore import Property, QEasingCurve, QPropertyAnimation, QRectF, Qt, QTimer
+from PySide6.QtCore import Property, QEasingCurve, QPointF, QPropertyAnimation, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
@@ -191,16 +191,19 @@ class CompletionGlow(QWidget):
 # ---------------------------------------------------------------------------
 from PySide6.QtCore import QVariantAnimation
 
-ORBIT_MS = 2600          # one lap of the beams
+ORBIT_MS = 1900          # one pass of the bottom strip
 BEAM = 0.11              # beam length, as a fraction of the perimeter
 FILL_ALPHA = 0.16
 
 
+ORANGE = {'dark': '#FF9F43', 'light': '#C25E00'}
+STRIP = 0.32             # strip length, as a fraction of the bottom edge
+
+
 def beam_color(tone='warning'):
-    """'warning' (yellow) for the transcription engine; 'accent' (green) for the short
-    finishing step of a download, which should not look like a problem (r6)."""
-    from .theme import T
-    return glow_color() if tone == 'accent' else QColor(T('warning'))
+    """Processing light: orange (r6, 03/11); 'accent' = green."""
+    from .theme import mode
+    return glow_color() if tone == 'accent' else QColor(ORANGE['light' if mode() == 'light' else 'dark'])
 
 
 class ActivityOverlay(QWidget):
@@ -295,12 +298,28 @@ class ActivityOverlay(QWidget):
             gradient.setColorAt(0, base); gradient.setColorAt(max(0.0, 1 - 10 / max(10.0, edge)), base); gradient.setColorAt(1, front)
             painter.setClipPath(path); painter.fillRect(QRectF(0, 0, edge, height), gradient)
         else:
-            yellow = beam_color(self.tone)
-            if self.still:   # reduced motion: a quiet static outline
-                line = QColor(yellow); line.setAlphaF(0.6); painter.setPen(QPen(line, 1.5)); painter.drawPath(path)
-            else:
-                self._beam(painter, path, self.phase, yellow)   # r6: a single light (user's choice)
+            self._bottom_strip(painter, width, height, beam_color(self.tone))
         painter.end()
+
+    def _bottom_strip(self, painter, width, height, color):
+        """r6 (03/11): processing = an orange light running along the BOTTOM edge only, left
+        to right; it fades at the end and starts again. Sides/top untouched; size unchanged."""
+        left = self.radius; right = width - self.radius; span = max(1.0, right - left)
+        y = height - 1.5
+        if self.still:  # reduced motion: a quiet static line
+            c = QColor(color); c.setAlphaF(0.55); painter.setPen(QPen(c, 1.5)); painter.drawLine(QPointF(left, y), QPointF(right, y)); return
+        band = span * STRIP
+        head = left - band * 0.3 + self.phase * (span + band * 0.6)
+        fade = min(1.0, self.phase / 0.12, (1.0 - self.phase) / 0.18)   # soft start, soft disappearance
+        gradient = QLinearGradient(head - band, 0, head, 0)
+        clear = QColor(color); clear.setAlphaF(0)
+        mid = QColor(color); mid.setAlphaF(0.55 * fade); full = QColor(color); full.setAlphaF(fade)
+        gradient.setColorAt(0, clear); gradient.setColorAt(0.7, mid); gradient.setColorAt(1, full)
+        painter.save(); painter.setClipRect(QRectF(left, 0, span, height))
+        for pen_width, alpha in ((6, 0.18), (3, 0.35), (1.8, 1.0)):     # discreet glow, then the line
+            pen = QPen(gradient, pen_width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap); painter.setOpacity(alpha)
+            painter.setPen(pen); painter.drawLine(QPointF(max(left, head - band), y), QPointF(min(right, head), y))
+        painter.restore()
 
     def _beam(self, painter, path, head, color):
         """One light running along the rounded outline (r6: smooth - short ~2 px steps that

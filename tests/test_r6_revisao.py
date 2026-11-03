@@ -121,14 +121,23 @@ class Item3SharedAnimationsInTheQueue(Base):
         q.observe(dict(event='progress', percent=None, downloaded=1, total=0))
         self.assertIsNone(q.activity.kind)                                           # unknown total: no invented fill
         q.observe(dict(event='stage', message='Combinando vídeo e áudio…'))
-        self.assertEqual(q.activity.kind, 'processing'); self.assertTrue(q.activity.running())
-        self.assertEqual(q.activity.tone, 'accent')                                  # download finishing step is green (02/11)
-        from app.theme import C
-        self.assertIn(C('#55E2AB'), q.active_badge.styleSheet()); self.assertEqual(q.active_badge.property('taskState'), 'processing')
+        # r6 (03/11): finishing the file keeps the card still - no light, no moving bar - and says so
+        self.assertIsNone(q.activity.kind); self.assertFalse(q.activity.running())
+        self.assertEqual(q.active_badge.text(), 'Finalizando arquivo…'); self.assertEqual(q.active_badge.property('taskState'), 'processing')
+        self.assertEqual((q.active_bar.maximum(), q.active_bar.value()), (100, 100))
+        self.assertNotIn(identity, getattr(q, 'glows', {}))                          # no green pass before the real end
         q.completion = dict(path=str(self.root / 'v.mp4'), verification=dict(bytes=1, decoded_without_errors=True))
         with patch.object(q, 'schedule'): q.worker_finished(0, False)
         self.assertIsNone(q.activity.kind); self.assertFalse(q.activity.running())
         self.assertIn(identity, q.glows)                                             # the single green pass
+
+    def test_completion_without_post_processing_passes_once_after_the_real_end(self):
+        w = self.window(); w.navigate('download'); q, identity = self.run_to(w, 'downloading')
+        q.observe(dict(event='progress', percent=100.0, downloaded=100, total=100))
+        self.assertNotIn(identity, getattr(q, 'glows', {}))                          # 100 % transferred is not "done" yet
+        q.completion = dict(path=str(self.root / 'v.mp4'), verification=dict(bytes=1, decoded_without_errors=True))
+        with patch.object(q, 'schedule'): q.worker_finished(0, False)
+        self.assertFalse(q.activity.running()); self.assertIn(identity, q.glows)
 
     def test_cancel_stops_without_success_pass(self):
         w = self.window(); w.navigate('download'); q, identity = self.run_to(w, 'downloading')
@@ -136,7 +145,7 @@ class Item3SharedAnimationsInTheQueue(Base):
         with patch.object(q, 'schedule'): q.worker_finished(1, True)
         self.assertFalse(q.activity.running()); self.assertNotIn(identity, getattr(q, 'glows', {}))
 
-    def test_single_light_follows_a_resized_card(self):
+    def test_processing_is_an_orange_light_on_the_bottom_edge_only(self):
         from PySide6.QtCore import QRect
         from PySide6.QtWidgets import QWidget
         from app.completion_glow import ActivityOverlay
@@ -144,11 +153,14 @@ class Item3SharedAnimationsInTheQueue(Base):
         overlay = ActivityOverlay(host, lambda: host.rect(), radius=9); overlay.set_state('processing'); self.app.processEvents()
         host.resize(520, 120); QTest.qWait(120)                                      # e.g. the panel growing on first analysis
         self.assertEqual(overlay.geometry(), host.rect())
-        image = overlay.grab().toImage(); lit = 0
-        for x in range(0, image.width(), 2):
-            for y in (1, 2, image.height() - 2, image.height() - 3):
-                if image.pixelColor(x, y).alpha() > 120: lit += 1
-        self.assertGreater(lit, 0)
+        overlay.orbit.stop(); overlay._turn(0.5); image = overlay.grab().toImage()
+        bottom = [image.pixelColor(x, image.height() - 2) for x in range(0, image.width())]
+        lit = [c for c in bottom if c.alpha() > 120]
+        self.assertTrue(lit)
+        self.assertTrue(all(c.red() > c.green() > c.blue() for c in lit))                        # orange
+        for y in range(0, image.height() - 8):                                                     # top and sides stay dark
+            for x in (0, 2, image.width() // 2, image.width() - 3):
+                self.assertLess(image.pixelColor(x, y).alpha(), 20, (x, y))
         overlay.clear(); self.assertFalse(overlay.running())
 
     def test_overlay_never_runs_hidden_and_follows_theme(self):
@@ -381,10 +393,11 @@ class CompanionAnimations(unittest.TestCase):
     css = (EXT / 'popup.css').read_text(encoding='utf-8'); js = (EXT / 'popup.js').read_text(encoding='utf-8')
 
     def test_three_states_and_reduced_motion(self):
-        for needle in ('#task[data-anim="fill"]', '#task[data-anim="orbit"]', '#task.sweep', 'prefers-reduced-motion', 'var(--fill'):
+        for needle in ('#task[data-anim="fill"]', '#task[data-anim="strip"]', '#task.sweep', 'prefers-reduced-motion', 'var(--fill'):
             self.assertIn(needle, self.css)
+        self.assertNotIn('data-anim="orbit"', self.css)
         self.assertIn("state==='downloading'&&known", self.js)                     # fill only with a real percentage
-        self.assertIn("state==='processing'", self.js)
+        self.assertIn("state==='processing'&&selected==='transcription'", self.js)  # downloads finishing: still card
         self.assertRegex(self.js, r"state==='completed'&&before&&!\['completed','failed','cancelled','interrupted'\]")
 
     @unittest.skipUnless(__import__('shutil').which('node'), 'needs node')
@@ -395,6 +408,98 @@ class CompanionAnimations(unittest.TestCase):
         result = subprocess.run(['node', str(script), str(EXT.resolve())], capture_output=True, text=True, timeout=120)
         if 'Cannot find module' in result.stderr: self.skipTest('playwright not available')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
+def reference_project(speakers=False, words=False, labels=None):
+    """Shape of the real projects: contiguous ASR segments (end == next start), ~3 s each."""
+    import uuid
+    from app import transcription_project as data
+    rows = []; start = 0.0
+    texts = ['Hoje eu vou mostrar o carro novo.', 'Ele chegou ontem, finalmente.', 'Olha só o interior dele!', 'E o motor, pessoal?',
+             'Bom demais.', 'Agora vamos dar uma volta.']
+    for i, text in enumerate(texts):
+        end = start + 3.0
+        tokens = text.split(); step = 3.0 / len(tokens)
+        row = dict(id=str(i), start=start, end=end, text=text, speaker_id=(labels[i] if labels else None), candidates=[],
+                   ambiguous=False, overlap=False, words=[])
+        if words:
+            row['words'] = [dict(word=w, start=round(start + k * step, 3), end=round(start + (k + 1) * step - .05, 3),
+                                 alignment_status='aligned', alignment_score=.9) for k, w in enumerate(tokens)]
+        rows.append(row); start = end
+    document = dict(metadata=dict(duration=start), speakers={k: dict(label=k) for k in sorted(set(filter(None, labels or [])))}, segments=rows, diarization=dict(turns=[], exclusive_turns=[]))
+    return data.create(document, dict(kind='url', url='https://www.youtube.com/watch?v=FU-x4_Zs-MQ', title='t'),
+                       dict(speakers=speakers, timecodes=True), uuid.uuid4().hex)
+
+
+class C3Segmentation(unittest.TestCase):
+    """03/11: simple transcripts (no diarization) showed 30-45 s blocks."""
+    def test_without_diarization_every_segment_keeps_its_block(self):
+        from app import transcription_project as data
+        p = reference_project()
+        groups = data.groups(p); self.assertEqual(len(groups), 6)
+        self.assertEqual([(g['start'], g['end']) for g in groups], [(s['start'], s['end']) for s in p['document']['segments']])
+        for timecodes in (True, False):                                  # showing/hiding times never regroups
+            text, spans, headers, _ = data.render_review(p, False, timecodes)
+            self.assertEqual(len(spans), 6); self.assertEqual(len([h for h in headers if h['kind'] == 'timecode']), 6 if timecodes else 0)
+
+    def test_reliable_speakers_still_form_paragraphs_and_different_people_never_merge(self):
+        from app import transcription_project as data
+        p = reference_project(speakers=True, labels=['SPEAKER_00', 'SPEAKER_00', 'SPEAKER_01', 'SPEAKER_01', 'SPEAKER_00', None])
+        self.assertEqual([g['ids'] for g in data.groups(p)], [['0', '1'], ['2', '3'], ['4'], ['5']])
+
+    def test_exports_keep_every_segment(self):
+        import tempfile
+        from app import transcription_project as data
+        p = reference_project(); folder = Path(tempfile.mkdtemp())
+        data.export(p, folder / 'a.srt', 'srt', False, True); data.export(p, folder / 'a.txt', 'txt', False, True)
+        self.assertEqual((folder / 'a.srt').read_text().count(' --> '), 6); self.assertEqual((folder / 'a.txt').read_text().count(' → '), 6)
+        self.assertIn('00:00:03,000 --> 00:00:06,000', (folder / 'a.srt').read_text())
+
+
+class C4Selection(unittest.TestCase):
+    def pick(self, p, a, b):
+        from app import transcription_project as data, review_selection as rs
+        _, spans, *_ = data.render_review(p, False, True)
+        text = data.render_review(p, False, True)[0]
+        start = text.index(a); end = text.index(b) + len(b)
+        return rs.selection(p, spans, start, end)
+
+    def test_without_word_timing(self):
+        p = reference_project()
+        whole = self.pick(p, 'Ele chegou', 'finalmente.')             # one complete phrase -> exact segment limits
+        self.assertFalse(whole['precise']); self.assertFalse(whole['approximate']); self.assertEqual((whole['start'], whole['end']), (3.0, 6.0))
+        word = self.pick(p, 'chegou', 'chegou')                       # one word -> the phrase's limits, flagged approximate
+        self.assertTrue(word['approximate']); self.assertEqual((word['start'], word['end']), (3.0, 6.0))
+        several = self.pick(p, 'Ele chegou', 'motor, pessoal?')        # several phrases
+        self.assertEqual((several['start'], several['end']), (3.0, 12.0)); self.assertFalse(several['approximate'])
+        across = self.pick(p, 'finalmente', 'Olha')                  # crossing two segments, partially
+        self.assertTrue(across['approximate']); self.assertEqual((across['start'], across['end']), (3.0, 9.0))
+
+    def test_with_word_timing(self):
+        p = reference_project(words=True)
+        word = self.pick(p, 'chegou', 'chegou'); self.assertTrue(word['precise'])
+        self.assertGreater(word['start'], 3.0); self.assertLess(word['end'], 6.0)
+        phrase = self.pick(p, 'Ele chegou', 'finalmente.'); self.assertTrue(phrase['precise'])   # final '.' is not a missing word
+        p['document']['segments'][1]['words'][1]['alignment_score'] = 0.0                       # unreliable word in the middle
+        self.assertTrue(self.pick(p, 'Ele chegou', 'finalmente.')['precise'])
+        p['document']['segments'][1]['words'][0]['start'] = None                               # unreliable first word
+        edge = self.pick(p, 'Ele chegou', 'finalmente.'); self.assertFalse(edge['precise']); self.assertEqual((edge['start'], edge['end']), (3.0, 6.0))
+
+    def test_review_plays_approximate_selection_and_warns(self):
+        from app.ui import Window
+        from app import transcription_project as data
+        import uuid
+        d = tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        with patch.dict(os.environ, DOWNLOADER_DATA=d.name):
+            app = QApplication.instance() or QApplication([])
+            w = Window(); w.download_queue.user_paused = True; self.addCleanup(lambda: (setattr(w, '_closing', True), w.close()))
+            p = w.transcription_page; path = Path(d.name) / 'project.json'; data.save(reference_project(), path); p.load_project(path); QTest.qWait(50)
+            text = p.preview.toPlainText(); s = text.index('chegou')
+            from PySide6.QtGui import QTextCursor
+            c = QTextCursor(p.preview.document()); c.setPosition(s); c.setPosition(s + 6, QTextCursor.MoveMode.KeepAnchor); p.preview.setTextCursor(c); p.review_cursor()
+            self.assertTrue(p.review_player.selection_playable); self.assertIn('Aproximado', p.selection_info.text())
+            self.assertEqual((p.review_player.context['start'], p.review_player.context['end']), (3.0, 6.0))
+            self.assertIn('Aproximado', p.clip_note.text())                                        # a cut from here is flagged too
 
 
 if __name__ == '__main__':

@@ -28,7 +28,7 @@ class Visual092(unittest.TestCase):
             self.assertEqual(badge.property('taskState'),state)
             if q.active_bar:
                 self.assertEqual(q.active_bar.property('taskState'),state)
-                self.assertEqual(q.active_bar.maximum(),100 if state=='downloading' else 0)
+                self.assertEqual(q.active_bar.maximum(),100 if state in ('downloading','processing') else 0)  # r6 (03/11): finishing = still full bar
 
     def test_copy_success_languages_failure_and_restart_fade(self):
         page=self.w.transcription_page;self.w.show();self.w.navigate('transcribe')

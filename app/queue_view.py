@@ -468,7 +468,7 @@ class DownloadQueueView(QFrame):
         titles=dict(pending=tr('Aguardando'),running=tr('Baixando'),completed=tr('Concluído'),failed=tr('Falhou'),cancelled=tr('Cancelado'))
         if item['id']==self.active_id and self.phase=='analyzing':return tr('Analisando…')
         if item['id']==self.active_id and self.phase in ('prepared','starting'):return tr('Preparando download…')
-        if item['id']==self.active_id and self.phase=='processing':return tr('Processando…')
+        if item['id']==self.active_id and self.phase=='processing':return tr('Finalizando arquivo…')
         if item['status']=='failed' and item.get('error_phase')=='analyzing':return tr('Falha na análise')
         return titles[item['status']]
 
@@ -502,9 +502,11 @@ class DownloadQueueView(QFrame):
         if activity is None:
             from .completion_glow import ActivityOverlay
             activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None,tone='accent')
-        if item is None or state not in ('downloading','processing'):activity.clear();return
-        percent=item.get('percent') if state=='downloading' else None
-        activity.set_state('progress' if state=='downloading' else 'processing',None if percent is None else percent/100)
+        # r6 (03/11): after the transfer the card stays still while FFmpeg finishes the file
+        # ("Finalizando arquivo…"); only the real completion gets the green pass.
+        if item is None or state!='downloading':activity.clear();return
+        percent=item.get('percent')
+        activity.set_state('progress',None if percent is None else percent/100)
 
     def update_progress(self):
         item=self.model.get(self.active_id) if self.model and self.active_id else None
@@ -523,8 +525,10 @@ class DownloadQueueView(QFrame):
         if self.active_bar:
             paint(self.active_bar)
             percent=item.get('percent') if state=='downloading' else None
-            self.active_bar.setRange(0,100 if percent is not None or state=='waiting' else 0)
+            # r6 (03/11): finishing the file keeps a full, still bar (no moving indicator)
+            self.active_bar.setRange(0,100 if percent is not None or state in ('waiting','processing') else 0)
             if state=='waiting':self.active_bar.setValue(0)
+            if state=='processing':self.active_bar.setValue(100)
             if percent is not None:self.active_bar.setValue(min(99,int(percent)))
         if getattr(self,'active_metrics',None):
             transfer=self.transfer

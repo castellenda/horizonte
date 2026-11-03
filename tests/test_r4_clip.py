@@ -97,13 +97,14 @@ class ClipTests(unittest.TestCase):
     # 1. Selection by timestamp (clicking a displayed timecode = whole utterance)
     def test_1_select_by_timecode(self):
         self.local(); text = self.p.preview.toPlainText()
-        # Without speakers the utterances form one paragraph with one timecode header.
+        # r6 (03/11): without speakers each utterance has its own timecode header.
         header = data.timestamp(0.5, True); position = text.index(header) + 2
         cursor = QTextCursor(self.p.preview.document()); cursor.setPosition(position); self.p.preview.setTextCursor(cursor)
         self.p.review_cursor()
         # r6: same HH:MM:SS field as Baixar; the precise bounds stay internal
-        self.assertEqual(self.p.clip_start.text(), '00:00:00'); self.assertEqual(self.p.clip_end.text(), '00:00:14')
-        self.assertEqual(interval(self.p), (0.5, 14.0))
+        # r6 (03/11): without diarization each segment keeps its own timecode block
+        self.assertEqual(self.p.clip_start.text(), '00:00:00'); self.assertEqual(self.p.clip_end.text(), '00:00:04')
+        self.assertEqual(interval(self.p), (0.5, 4.0))
         self.assertTrue(self.p.clip_box.isVisibleTo(self.p)); self.assertEqual(self.p.clip_action.text(), 'Gerar corte')
 
     # 2. Free word selection -> word-precise bounds
@@ -124,7 +125,7 @@ class ClipTests(unittest.TestCase):
         self.local(words=False); self.select_text('segunda fala')
         self.assertEqual(self.p.clip_start.text(), '00:00:05'); self.assertEqual(self.p.clip_end.text(), '00:00:09')
         self.assertEqual(interval(self.p), (5.0, 9.0))
-        self.assertFalse(self.p.clip_note.isVisibleTo(self.p))  # r6: no permanent explanation
+        self.assertIn('Aproximado', self.p.clip_note.text())  # r6 (03/11): part of a phrase without word timing -> warned
 
     # 3. YouTube transcript -> Baixar with interval filled; no new analysis when metadata is valid
     def test_3_send_to_download(self):

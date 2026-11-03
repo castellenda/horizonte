@@ -159,11 +159,19 @@ class ReviewControls:
         key=tuple((part['id'],part['start'],part['end']) for part in value['parts'])
         self.revision_text.setPlainText(self.range_drafts.get(key,(None,value['text']))[1])
         self.setting_review=False
-        note=(tr('Limites alinhados; há palavras intermediárias sem alinhamento confiável.') if value.get('partial') else tr('Tempos alinhados das palavras.')) if value['precise'] else tr('Sem alinhamento confiável. Para ouvir o intervalo completo, clique no timecode no texto transcrito.')
+        # r6 fix: a selection without word timings no longer blocks playback - it uses the
+        # touched segments' real limits and says so when that is approximate.
+        if value['precise']:
+            # the first and last words are reliable, so the interval is exact; low-confidence
+            # words in the middle do not change it (that warning confused whole-phrase selections)
+            note=tr('Tempos alinhados das palavras.')
+        elif value.get('approximate'):
+            note=tr('Aproximado: sem tempo por palavra, o trecho usa os limites das frases selecionadas.')
+        else:note=tr('Tempos das frases selecionadas.')
         self.selection_info.setText(note);self.selection_info.show();self.selection_kind.setText(tr('Trecho selecionado'))
-        self.show_selection_time(value['start'],value['end'],value['precise'])
+        self.show_selection_time(value['start'],value['end'],not value.get('approximate'))
         self.review_player.set_context(self.project['source'],value['start'],value['end'])
-        self.review_player.allow_playback(value['precise']);self.update_correction_state()
+        self.review_player.allow_playback(True);self.update_correction_state()
         self.set_review_highlights([]) # Keep the user's native text selection intact.
 
     def review_cursor(self):
@@ -319,8 +327,8 @@ class ReviewControls:
         cursor=QTextCursor(self.preview.document());cursor.setPosition(min(s['start'] for s in spans))
         bar=self.preview.verticalScrollBar();height=self.preview.viewport().height()
         line=max(1,self.preview.fontMetrics().lineSpacing())
-        offset=self.preview.cursorRect(cursor).center().y()-height//2
-        target=max(bar.minimum(),min(bar.maximum(),bar.value()+round(offset/line)))
+        # QPlainTextEdit scrolls by blocks: put the phrase's block about half a page below the top
+        target=max(bar.minimum(),min(bar.maximum(),cursor.blockNumber()-int(height/line/2)))
         if abs(target-bar.value())<1:return
         from PySide6.QtCore import QPropertyAnimation,QEasingCurve
         animation=getattr(self,'_follow_animation',None)

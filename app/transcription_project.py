@@ -153,7 +153,11 @@ def groups(project):
             overlap=bool(segment.get('overlap')),ambiguous=ambiguous,reviewed=reviewed,
             candidates=segment.get('candidates',[]),ids=[segment['id']])
         previous=result[-1] if result else None
-        if (previous and not (reviewed or previous['reviewed']) and (label is not None or not project['options'].get('speakers')) and previous['speaker_id']==label and not (row['overlap'] or row['ambiguous'] or
+        # r6 fix: only a RELIABLE speaker joins consecutive segments into one paragraph.
+        # Without diarization every Whisper segment keeps its own block and timestamps (simple
+        # transcripts used to be glued into 45-second blocks; advanced ones escaped only
+        # because their segments are flagged "ambiguous").
+        if (previous and not (reviewed or previous['reviewed']) and label is not None and project['options'].get('speakers') and previous['speaker_id']==label and not (row['overlap'] or row['ambiguous'] or
                 previous['overlap'] or previous['ambiguous']) and 0<=row['start']-previous['end']<=1.5 and
                 row['end']-previous['start']<=45 and len(previous['text'])+len(row['text'])<1000):
             previous['text']+=' '+row['text'];previous['end']=row['end'];previous['ids']+=row['ids']

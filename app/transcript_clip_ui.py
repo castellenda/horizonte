@@ -108,8 +108,11 @@ def refresh(p):
     guarded = bool(p.clip_enqueue_guard and time.monotonic() < p.clip_enqueue_guard)
     p.clip_enqueue.setEnabled(not error and not running and not guarded)
     if running: return
-    # r6: no permanent explanation - only real errors are shown here.
-    p.clip_note.setText(message(error) if error else ''); p.clip_note.setVisible(bool(error))
+    # r6: no permanent explanation - only real errors, and a warning when the interval is
+    # approximate (selection inside a phrase without word timings), so a cut is never wrong silently.
+    warning = '' if error or getattr(p, 'clip_precise', True) or getattr(p, 'clip_exact', None) is None or getattr(p, 'clip_shown', None) != (p.clip_start.text(), p.clip_end.text()) \
+        else tr('Aproximado: usa os limites das frases selecionadas.')
+    p.clip_note.setText(message(error) if error else warning); p.clip_note.setVisible(bool(error or warning))
     if what == 'local': p.clip_folder.setToolTip(tr('Salvar em') + ' ' + str(destination(p)))
 
 

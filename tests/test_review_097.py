@@ -32,8 +32,12 @@ class UX097(unittest.TestCase):
     def test_uncertain_selection_cannot_silently_play_another_interval(self):
         p=self.load();p.project['document']['segments'][0]['words']=[];p.render_project();span=p.review_spans[0]
         cursor=p.preview.textCursor();cursor.setPosition(span['start']);cursor.setPosition(span['start']+2,QTextCursor.MoveMode.KeepAnchor);p.preview.setTextCursor(cursor)
-        self.assertFalse(p.active_range['precise']);self.assertFalse(p.listen_button.isEnabled());self.assertFalse(p.review_player.selection_playable)
-        p.listen_selected();self.assertFalse(p.review_player.playing)
+        # r6 (03/11): without word timings the selection plays the touched phrase's real limits
+        # and says it is approximate (it used to be blocked) - never an invented interval.
+        self.assertFalse(p.active_range['precise']);self.assertTrue(p.active_range['approximate'])
+        self.assertTrue(p.review_player.selection_playable);self.assertIn('Aproximado',p.selection_info.text())
+        row=p.project['document']['segments'][0]
+        self.assertEqual((p.review_player.context['start'],p.review_player.context['end']),(row['start'],row['end']))
         cursor=p.preview.textCursor();cursor.clearSelection();cursor.setPosition(p.review_headers[0]['start']+1);p.preview.setTextCursor(cursor);self.assertTrue(p.review_player.selection_playable);self.assertTrue(p.listen_button.isEnabled())
         self.assertIsNone(p.active_range)
 
