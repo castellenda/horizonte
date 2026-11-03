@@ -52,18 +52,17 @@ function connection(result){
 }
 async function send(command,url,task_id,options={}){try{return await chrome.runtime.sendMessage({command,...(url?{url}:{}),...(task_id?{task_id}:{}),...options});}catch{return {ok:false,code:'HOST_ERROR'};}}
 // r6: the same visual states as the app, driven only by the task state/percent sent by Horizonte.
-// downloading + real percent -> green fill; after the real transfer (processing) and while the
-// file is checked (finishing) -> the fill stays full, no other animation;
-// a transcription processing -> orange light along the bottom edge; a completion this popup
+// downloading + real percent -> green fill; processing (FFmpeg / transcription) -> orange light
+// along the bottom edge; the file being checked (finishing) -> full green fill, nothing moving; a completion this popup
 // actually watched -> one green pass; failed/cancelled/other -> no animation (r6, 03/11).
 const watched={};
 function animate(task){
   const card=$('task'),state=task.state,known=typeof task.percent==='number'&&Number.isFinite(task.percent);
   let mode='';
   if(state==='downloading'&&known){mode='fill';card.style.setProperty('--fill',String(Math.max(0,Math.min(100,task.percent))/100));}
-  else if(task.filled&&selected==='download'){mode='fill';card.style.setProperty('--fill','1');}
+  else if(task.filled&&selected==='download'&&state==='finishing'){mode='fill';card.style.setProperty('--fill','1');}
   else card.style.removeProperty('--fill');
-  if(state==='processing'&&selected==='transcription')mode='strip';
+  if(state==='processing')mode='strip';  // r6 (03/11): download or transcription processing
   card.dataset.anim=mode;
   const before=watched[task.id];watched[task.id]=state;
   if(state==='completed'&&before&&!['completed','failed','cancelled','interrupted'].includes(before)){

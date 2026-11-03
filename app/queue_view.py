@@ -504,16 +504,17 @@ class DownloadQueueView(QFrame):
 
     def present_activity(self,item=None,state=None):
         """r6: the active row's card - green fill from the REAL transfer percentage while
-        downloading; full (100 %) once the transfer really finished, kept while FFmpeg processes
-        and while the file is checked; cleared at the end (the completion gets the green pass)."""
+        downloading; the orange light running along the bottom edge while FFmpeg processes
+        (cut/merge/convert); full green while the finished file is checked; cleared at the end
+        (the completion gets the green pass)."""
         activity=getattr(self,'activity',None)
         if activity is None:
             from .completion_glow import ActivityOverlay
-            activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None,tone='accent')
-        # r6 (03/11): no extra animation after the transfer; the fill just stays full. A cut
-        # (trecho) is made by FFmpeg before any transfer exists, so it has no fill.
-        if item is not None and (state=='finishing' or (state=='processing' and self.transferred())):
-            activity.set_state('progress',1.0);return
+            activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None,tone='warning')
+        # r6 (03/11): "Processando…" = the orange bottom strip (no invented percentage);
+        # "Finalizando arquivo…" = the card stays 100 % green while the file is checked.
+        if item is not None and state=='processing':activity.set_state('processing');return
+        if item is not None and state=='finishing':activity.set_state('progress',1.0);return
         if item is None or state!='downloading':activity.clear();return
         percent=item.get('percent')
         activity.set_state('progress',None if percent is None else percent/100)

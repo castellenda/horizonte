@@ -19,7 +19,7 @@ const fail=m=>{console.log('FAIL',m);process.exitCode=1;};
   let s=await st();if(s.anim!=='fill'||s.fill!=='0.4'||s.beforeOp!=='1')fail('fill '+JSON.stringify(s));
   await p.evaluate(()=>{window.__task.percent=null;});await p.waitForTimeout(1700);s=await st();if(s.anim!==''||s.beforeOp!=='0')fail('unknown percent must not fill '+JSON.stringify(s));
   await p.evaluate(()=>{window.__task.state='processing';});await p.waitForTimeout(1700);s=await st();
-  if(s.anim!==''||s.afterOp!=='0')fail('a download being cut/processed must have no animation '+JSON.stringify(s));
+  if(s.anim!=='strip'||s.after!==(reduced?'none':'strip'))fail('a download being cut/processed shows the bottom strip '+JSON.stringify(s));
   await p.evaluate(()=>{window.__task.state='finishing';window.__task.filled=true;});await p.waitForTimeout(1700);s=await st();
   if(s.anim!=='fill'||s.fill!=='1'||s.afterOp!=='0')fail('finishing keeps the full green fill, nothing moving '+JSON.stringify(s));
   await p.evaluate(()=>{delete window.__task.filled;window.__task.state='processing';});

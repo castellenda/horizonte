@@ -47,8 +47,8 @@ def task_snapshot(window,item):
         actions=(['reveal','play','retry','task_open'] if file else ['retry','task_open'] if state in ('completed','failed','cancelled') else ['cancel','task_open']))
     if file and file.is_dir():result['actions']=['reveal','retry','task_open']
     if state=='completed':result['percent']=100
-    # r6 (03/11): the card stays full after a real transfer (processing) and while the file is checked
-    if active and (state=='finishing' or (state=='processing' and q.transferred())):result['filled']=True
+    # r6 (03/11): the card stays full while the finished file is checked
+    if active and state=='finishing':result['filled']=True
     if state=='failed':result['error']='DOWNLOAD_FAILED'
     image=window.thumbnails.cached(item.get('thumbnail'))
     if not image.isNull():

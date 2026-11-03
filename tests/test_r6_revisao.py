@@ -126,7 +126,8 @@ class Item3SharedAnimationsInTheQueue(Base):
         # the fill stays full after the real transfer, no other animation, no pass before the end
         q.observe(dict(event='stage', phase='processing', message='Combinando vídeo e áudio…'))
         self.assertEqual(q.active_badge.text(), 'Processando…'); self.assertIn(COLORS['processing'], q.active_badge.styleSheet())
-        self.assertEqual((q.activity.kind, q.activity.fraction), ('progress', 1.0)); self.assertFalse(q.activity.running())
+        self.assertEqual(q.activity.kind, 'processing'); self.assertTrue(q.activity.running())     # the orange bottom strip
+        self.assertEqual(q.activity.tone, 'warning')
         self.assertEqual((q.active_bar.maximum(), q.active_bar.value()), (100, 100))
         q.observe(dict(event='stage', phase='finishing', message='Verificando arquivo…'))
         self.assertEqual(q.active_badge.text(), 'Finalizando arquivo…'); self.assertIn(COLORS['finishing'], q.active_badge.styleSheet())
@@ -405,7 +406,7 @@ class CompanionAnimations(unittest.TestCase):
             self.assertIn(needle, self.css)
         self.assertNotIn('data-anim="orbit"', self.css)
         self.assertIn("state==='downloading'&&known", self.js)                     # fill only with a real percentage
-        self.assertIn("state==='processing'&&selected==='transcription'", self.js)  # downloads: no strip, fill stays full
+        self.assertIn("if(state==='processing')mode='strip';", self.js)  # downloads and transcriptions
         self.assertRegex(self.js, r"state==='completed'&&before&&!\['completed','failed','cancelled','interrupted'\]")
 
     @unittest.skipUnless(__import__('shutil').which('node'), 'needs node')
@@ -559,7 +560,8 @@ class DownloadColors(Base):
         q.active_id = identity; q.phase = 'starting'; q.model.update(identity, status='running'); q.refresh()
         q.observe(dict(event='stage', phase='processing', message='Cortando o trecho…'))
         self.assertEqual(q.active_badge.text(), 'Processando…'); self.assertIn(COLORS['processing'], q.active_badge.styleSheet())
-        self.assertIsNone(q.activity.kind); self.assertEqual(q.active_bar.value(), 0)              # nothing transferred yet
+        self.assertEqual(q.activity.kind, 'processing'); self.assertTrue(q.activity.running())     # the strip while cutting
+        self.assertEqual(q.active_bar.value(), 0)                                                  # nothing transferred yet
         from app.companion_tasks import task_snapshot
         snap = task_snapshot(w, q.model.get(identity)); self.assertEqual(snap['state'], 'processing'); self.assertNotIn('filled', snap)
         q.observe(dict(event='progress', status='finished', percent=None, downloaded=5, total=0))
