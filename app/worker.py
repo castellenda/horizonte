@@ -149,6 +149,8 @@ def _execute(job):
             paths.append(info['filepath'])
             return [], info
 
+    BOOKKEEPING = {cls.pp_key() for cls in (UniqueName, KeepPartsInStaging, CaptureFinal)}  # yt-dlp's own names
+
     def progress(data):
         check_cancelled()
         total = data.get('total_bytes') or data.get('total_bytes_estimate') or 0
@@ -167,7 +169,13 @@ def _execute(job):
     def postprocess(data):
         check_cancelled()
         name = str(data.get('postprocessor', 'FFmpeg'))
-        emit('stage', message='Combinando vídeo e áudio…' if 'Merger' in name else 'Preparando o arquivo final…',
+        # r6 (03/11): our own bookkeeping steps are not media work. The clip guard runs right
+        # before FFmpeg cuts the interval, so it marks the cut ("Processando…"), not the end.
+        if name in BOOKKEEPING:return
+        if name == 'ClipGuard':
+            if data.get('status') == 'started':emit('stage', phase='processing', message='Cortando o trecho…', detail='FFmpeg: corte com recodificação')
+            return
+        emit('stage', phase='processing', message='Combinando vídeo e áudio…' if 'Merger' in name else 'Preparando o arquivo final…',
              detail='Processando mídia: ' + name)
 
     # A conversion must never consume a previously completed file as input.
@@ -230,7 +238,7 @@ def _execute(job):
     path = str(Path(paths[-1]).resolve())
     check_cancelled()
     mode = 'full' if job.get('verify_mode') == 'full' else 'fast'
-    emit('stage', message='Verificando arquivo…', detail=('Inspeção com ffprobe e decodificação completa com FFmpeg.' if mode == 'full'
+    emit('stage', phase='finishing', message='Verificando arquivo…', detail=('Inspeção com ffprobe e decodificação completa com FFmpeg.' if mode == 'full'
          else 'Inspeção com ffprobe, leitura de todos os pacotes e decodificação de início, meio e fim.'))
     try:
         verification = verify(path, ffmpeg, ffprobe, job['plan']['expect_video'], job['plan']['expect_audio'], mode)

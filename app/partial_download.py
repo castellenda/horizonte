@@ -191,7 +191,7 @@ def configure(ydl,job):
     from yt_dlp.downloader import get_suitable_downloader
     from yt_dlp.downloader.external import FFmpegFD
     clip=validate(job['clip'])
-    class Guard(PostProcessor):
+    class ClipGuardPP(PostProcessor):  # yt-dlp names it 'ClipGuard' (worker.py marks the cut with it)
         def run(self,info):
             duration=info.get('duration')
             if str(info.get('id'))!=clip['video_id'] or not duration or duration<clip['end'] or info.get('is_live'):
@@ -212,7 +212,7 @@ def configure(ydl,job):
     ydl.params.update(download_ranges=download_range_func(None,[(clip['start'],clip['end'])]),
                       external_downloader='ffmpeg',force_keyframes_at_cuts=True,
                       external_downloader_args={'ffmpeg_o':output_args})
-    ydl.add_post_processor(Guard(ydl),when='before_dl')
+    ydl.add_post_processor(ClipGuardPP(ydl),when='before_dl')
 
 
 def verify_interval(verification,clip):

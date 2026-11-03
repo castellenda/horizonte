@@ -25,7 +25,7 @@
 #task[data-state="analyzing"] {--task-color:#F3B84C;}
 #task[data-state="downloading"] {--task-color:#3DDC97;}
 #task[data-state="processing"] {--task-color:#F3B84C;}
-#task[data-kind="download"][data-state="processing"] {--task-color:#3DDC97;}
+#task[data-state="finishing"] {--task-color:#3DDC97;}
 #task[data-state="completed"] {--task-color:#3DDC97;}
 #task[data-state="failed"] {--task-color:#FF6B6B;}
 #task[data-state="cancelled"] {--task-color:#5E5E66;}
@@ -35,7 +35,7 @@
   #task[data-state="analyzing"] {--task-color:#B26A00;}
   #task[data-state="downloading"] {--task-color:#0A7F52;}
   #task[data-state="processing"] {--task-color:#B26A00;}
-  #task[data-kind="download"][data-state="processing"] {--task-color:#0A7F52;}
+  #task[data-state="finishing"] {--task-color:#0A7F52;}
   #task[data-state="completed"] {--task-color:#0A7F52;}
   #task[data-state="failed"] {--task-color:#C62828;}
   #task[data-state="cancelled"] {--task-color:#A8A8B0;}

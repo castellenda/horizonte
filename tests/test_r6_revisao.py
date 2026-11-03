@@ -120,10 +120,18 @@ class Item3SharedAnimationsInTheQueue(Base):
         self.assertEqual(q.activity.kind, 'progress'); self.assertAlmostEqual(q.activity.fraction, 0.42)
         q.observe(dict(event='progress', percent=None, downloaded=1, total=0))
         self.assertIsNone(q.activity.kind)                                           # unknown total: no invented fill
-        q.observe(dict(event='stage', message='Combinando vídeo e áudio…'))
-        # r6 (03/11): finishing the file keeps the card still - no light, no moving bar - and says so
-        self.assertIsNone(q.activity.kind); self.assertFalse(q.activity.running())
-        self.assertEqual(q.active_badge.text(), 'Finalizando arquivo…'); self.assertEqual(q.active_badge.property('taskState'), 'processing')
+        q.observe(dict(event='progress', status='finished', percent=100.0, downloaded=100, total=100))
+        from app.status_palette import COLORS
+        # r6 (03/11, tarde): Processando (orange, FFmpeg) -> Finalizando arquivo (green, checking);
+        # the fill stays full after the real transfer, no other animation, no pass before the end
+        q.observe(dict(event='stage', phase='processing', message='Combinando vídeo e áudio…'))
+        self.assertEqual(q.active_badge.text(), 'Processando…'); self.assertIn(COLORS['processing'], q.active_badge.styleSheet())
+        self.assertEqual((q.activity.kind, q.activity.fraction), ('progress', 1.0)); self.assertFalse(q.activity.running())
+        self.assertEqual((q.active_bar.maximum(), q.active_bar.value()), (100, 100))
+        q.observe(dict(event='stage', phase='finishing', message='Verificando arquivo…'))
+        self.assertEqual(q.active_badge.text(), 'Finalizando arquivo…'); self.assertIn(COLORS['finishing'], q.active_badge.styleSheet())
+        self.assertEqual(COLORS['finishing'], COLORS['completed'])
+        self.assertEqual((q.activity.kind, q.activity.fraction), ('progress', 1.0)); self.assertFalse(q.activity.running())
         self.assertEqual((q.active_bar.maximum(), q.active_bar.value()), (100, 100))
         self.assertNotIn(identity, getattr(q, 'glows', {}))                          # no green pass before the real end
         q.completion = dict(path=str(self.root / 'v.mp4'), verification=dict(bytes=1, decoded_without_errors=True))
@@ -397,7 +405,7 @@ class CompanionAnimations(unittest.TestCase):
             self.assertIn(needle, self.css)
         self.assertNotIn('data-anim="orbit"', self.css)
         self.assertIn("state==='downloading'&&known", self.js)                     # fill only with a real percentage
-        self.assertIn("state==='processing'&&selected==='transcription'", self.js)  # downloads finishing: still card
+        self.assertIn("state==='processing'&&selected==='transcription'", self.js)  # downloads: no strip, fill stays full
         self.assertRegex(self.js, r"state==='completed'&&before&&!\['completed','failed','cancelled','interrupted'\]")
 
     @unittest.skipUnless(__import__('shutil').which('node'), 'needs node')
@@ -539,11 +547,34 @@ class DownloadColors(Base):
         q.active_id = identity; q.phase = 'starting'; q.model.update(identity, status='running'); q.refresh()
         q.observe(dict(event='progress', percent=10.0, downloaded=10, total=100))
         self.assertIn(COLORS['downloading'], q.active_bar.styleSheet()); self.assertIn(COLORS['downloading'], q.active_badge.styleSheet())
-        q.observe(dict(event='stage', message='Combinando vídeo e áudio…'))
-        self.assertIn(COLORS['downloading'], q.active_badge.styleSheet()); self.assertEqual(q.active_badge.property('taskState'), 'processing')
-        css = (EXT / 'popup.css').read_text(encoding='utf-8'); js = (EXT / 'popup.js').read_text(encoding='utf-8')
-        self.assertIn('#task[data-kind="download"][data-state="processing"] {--task-color:#3DDC97;}', css)
-        self.assertIn("dataset.kind=transcription?'transcription':'download'", js)
+        css = (EXT / 'popup.css').read_text(encoding='utf-8')
+        self.assertIn('#task[data-state="finishing"] {--task-color:#3DDC97;}', css)
+        self.assertIn('#task[data-state="processing"] {--task-color:#F3B84C;}', css)
+
+    def test_a_cut_is_processing_in_orange_without_an_invented_fill(self):
+        """The Froid clip: FFmpeg cut for 69 s before any transfer event and the card said "Finalizando"."""
+        from app.status_palette import COLORS
+        w = self.window(); w.navigate('download'); q = w.download_queue
+        identity = q.model.add(['https://example.org/v'], q.policy())[0]
+        q.active_id = identity; q.phase = 'starting'; q.model.update(identity, status='running'); q.refresh()
+        q.observe(dict(event='stage', phase='processing', message='Cortando o trecho…'))
+        self.assertEqual(q.active_badge.text(), 'Processando…'); self.assertIn(COLORS['processing'], q.active_badge.styleSheet())
+        self.assertIsNone(q.activity.kind); self.assertEqual(q.active_bar.value(), 0)              # nothing transferred yet
+        from app.companion_tasks import task_snapshot
+        snap = task_snapshot(w, q.model.get(identity)); self.assertEqual(snap['state'], 'processing'); self.assertNotIn('filled', snap)
+        q.observe(dict(event='progress', status='finished', percent=None, downloaded=5, total=0))
+        q.observe(dict(event='stage', phase='finishing', message='Verificando arquivo…'))
+        self.assertEqual(q.active_badge.text(), 'Finalizando arquivo…'); self.assertEqual(q.activity.fraction, 1.0)
+        snap = task_snapshot(w, q.model.get(identity)); self.assertEqual((snap['state'], snap.get('filled')), ('finishing', True))
+
+    def test_worker_marks_the_cut_and_ignores_bookkeeping_steps(self):
+        src = Path('app/worker.py').read_text(encoding='utf-8')
+        self.assertIn("if name in BOOKKEEPING:return", src); self.assertIn("if name == 'ClipGuard':", src)
+        from yt_dlp.postprocessor import PostProcessor
+        class ClipGuardPP(PostProcessor): pass
+        self.assertEqual(ClipGuardPP.pp_key(), 'ClipGuard')                          # the name the hook really receives
+        self.assertIn("emit('stage', phase='processing', message='Cortando o trecho…'", src)
+        self.assertIn("emit('stage', phase='finishing', message='Verificando arquivo…'", src)
 
 
 if __name__ == '__main__':

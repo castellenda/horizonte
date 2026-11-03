@@ -308,7 +308,9 @@ class DownloadQueueView(QFrame):
             except OSError as exc: self.error(str(exc))
             self.refresh()
         elif name == 'progress':
-            if self.phase!='downloading':self.phase='downloading';self.refresh()
+            # a cut's single "finished" report arrives while FFmpeg is still processing: no "Baixando" flash
+            late=event.get('status')=='finished' and self.phase in ('processing','finishing')
+            if self.phase!='downloading' and not late:self.phase='downloading';self.refresh()
             item['percent'] = event.get('percent')
             self.transfer=event
             self.update_progress()
@@ -326,7 +328,11 @@ class DownloadQueueView(QFrame):
         elif name == 'error':
             self.worker_error = event['message']
         elif name=='stage' and self.phase!='analyzing':
-            if self.phase!='processing':self.phase='processing';self.refresh()
+            # r6 (03/11): FFmpeg cutting/combining = "Processando…" (orange); checking the finished
+            # file = "Finalizando arquivo…" (green). Older workers send no phase: infer from the text.
+            phase=event.get('phase') or ('finishing' if str(event.get('message','')).startswith('Verificando') else 'processing')
+            if phase not in ('processing','finishing'):phase='processing'
+            if self.phase!=phase:self.phase=phase;self.refresh()
 
     def start_prepared(self,identity,job):
         if self.active_id!=identity or self.window._closing:return
@@ -468,7 +474,8 @@ class DownloadQueueView(QFrame):
         titles=dict(pending=tr('Aguardando'),running=tr('Baixando'),completed=tr('Concluído'),failed=tr('Falhou'),cancelled=tr('Cancelado'))
         if item['id']==self.active_id and self.phase=='analyzing':return tr('Analisando…')
         if item['id']==self.active_id and self.phase in ('prepared','starting'):return tr('Preparando download…')
-        if item['id']==self.active_id and self.phase=='processing':return tr('Finalizando arquivo…')
+        if item['id']==self.active_id and self.phase=='processing':return tr('Processando…')
+        if item['id']==self.active_id and self.phase=='finishing':return tr('Finalizando arquivo…')
         if item['status']=='failed' and item.get('error_phase')=='analyzing':return tr('Falha na análise')
         return titles[item['status']]
 
@@ -497,37 +504,41 @@ class DownloadQueueView(QFrame):
 
     def present_activity(self,item=None,state=None):
         """r6: the active row's card - green fill from the REAL transfer percentage while
-        downloading, two yellow beams while FFmpeg processes, nothing otherwise."""
+        downloading; full (100 %) once the transfer really finished, kept while FFmpeg processes
+        and while the file is checked; cleared at the end (the completion gets the green pass)."""
         activity=getattr(self,'activity',None)
         if activity is None:
             from .completion_glow import ActivityOverlay
             activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None,tone='accent')
-        # r6 (03/11): after the transfer the card stays still while FFmpeg finishes the file
-        # ("Finalizando arquivo…"); only the real completion gets the green pass.
+        # r6 (03/11): no extra animation after the transfer; the fill just stays full. A cut
+        # (trecho) is made by FFmpeg before any transfer exists, so it has no fill.
+        if item is not None and (state=='finishing' or (state=='processing' and self.transferred())):
+            activity.set_state('progress',1.0);return
         if item is None or state!='downloading':activity.clear();return
         percent=item.get('percent')
         activity.set_state('progress',None if percent is None else percent/100)
+
+    def transferred(self):
+        transfer=self.transfer or {}
+        return transfer.get('status')=='finished' or (transfer.get('percent') or 0)>=100
 
     def update_progress(self):
         item=self.model.get(self.active_id) if self.model and self.active_id else None
         if not item:self.present_activity();return
         state=display_state(item,self.active_id,self.phase)
         self.present_activity(item,state)
-        # r6: a download's short finishing step (merge/verify) uses the same green as the transfer,
-        # so it does not look like a problem; the state itself stays "processing".
-        def paint(widget):
-            colorize(widget,state)
-            if state=='processing':
-                colorize(widget,'downloading');widget.setProperty('taskState','processing')
+        def paint(widget):colorize(widget,state)
         if self.active_badge:
             self.active_badge.setText(self.status_text(item));paint(self.active_badge)
         if self.active_bar:
             paint(self.active_bar)
             percent=item.get('percent') if state=='downloading' else None
-            # r6 (03/11): finishing the file keeps a full, still bar (no moving indicator)
-            self.active_bar.setRange(0,100 if percent is not None or state in ('waiting','processing') else 0)
+            # r6 (03/11): processing/finishing keep a still bar - full only when the transfer really
+            # finished (a cut has no transfer yet: empty, never a moving or invented value)
+            self.active_bar.setRange(0,100 if percent is not None or state in ('waiting','processing','finishing') else 0)
             if state=='waiting':self.active_bar.setValue(0)
-            if state=='processing':self.active_bar.setValue(100)
+            if state=='processing':self.active_bar.setValue(100 if self.transferred() else 0)
+            if state=='finishing':self.active_bar.setValue(100)
             if percent is not None:self.active_bar.setValue(min(99,int(percent)))
         if getattr(self,'active_metrics',None):
             transfer=self.transfer
@@ -608,7 +619,7 @@ class DownloadQueueView(QFrame):
             number=len(all_items) if key=='all' else counts['pending']+counts['running'] if key=='active' else counts['completed']
             self.filter_buttons[key].setText(tr(title)+f' ({number})')
         transfer_counts=dict(counts)
-        if self.active_id and self.phase in ('analyzing','prepared','starting','processing'):
+        if self.active_id and self.phase in ('analyzing','prepared','starting','processing','finishing'):
             transfer_counts['running']=max(0,counts['running']-1)
         summary=tr('{running} baixando · {pending} aguardando · {completed} concluídos').format(**transfer_counts)
         if self.active_id and transfer_counts['running']!=counts['running']:
@@ -676,8 +687,7 @@ class DownloadQueueView(QFrame):
             status_cell=QWidget();status_cell.setObjectName('queueCell');status_cell.setProperty('active',identity==self.active_id)
             status_layout=QVBoxLayout(status_cell);status_layout.setContentsMargins(6,10,10,10);status_layout.setSpacing(4);status_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
             badge=label(self.status_text(item),'queueStatus');badge.setProperty('status',item['status']);badge.setWordWrap(False)
-            state=display_state(item,self.active_id,self.phase);colorize(badge,'downloading' if state=='processing' else state)
-            if state=='processing':badge.setProperty('taskState','processing')
+            colorize(badge,display_state(item,self.active_id,self.phase))
             badge.setToolTip(message(item.get('error') or ''));status_layout.addWidget(badge,0,Qt.AlignmentFlag.AlignLeft)
             if identity==self.active_id:
                 self.active_badge=badge;self.active_metrics=ElideLabel('');self.active_metrics.setObjectName('muted')

@@ -52,7 +52,8 @@ function connection(result){
 }
 async function send(command,url,task_id,options={}){try{return await chrome.runtime.sendMessage({command,...(url?{url}:{}),...(task_id?{task_id}:{}),...options});}catch{return {ok:false,code:'HOST_ERROR'};}}
 // r6: the same visual states as the app, driven only by the task state/percent sent by Horizonte.
-// downloading + real percent -> green fill; a download finishing its file -> still card;
+// downloading + real percent -> green fill; after the real transfer (processing) and while the
+// file is checked (finishing) -> the fill stays full, no other animation;
 // a transcription processing -> orange light along the bottom edge; a completion this popup
 // actually watched -> one green pass; failed/cancelled/other -> no animation (r6, 03/11).
 const watched={};
@@ -60,6 +61,7 @@ function animate(task){
   const card=$('task'),state=task.state,known=typeof task.percent==='number'&&Number.isFinite(task.percent);
   let mode='';
   if(state==='downloading'&&known){mode='fill';card.style.setProperty('--fill',String(Math.max(0,Math.min(100,task.percent))/100));}
+  else if(task.filled&&selected==='download'){mode='fill';card.style.setProperty('--fill','1');}
   else card.style.removeProperty('--fill');
   if(state==='processing'&&selected==='transcription')mode='strip';
   card.dataset.anim=mode;
@@ -77,7 +79,7 @@ function render(task){
   $('state').textContent=t(transcription?(task.state==='completed'?'transcriptionCompleted':task.state==='processing'?task.stage||'transcription':task.state):task.state);$('state').className=task.state==='failed'?'failed':'';$('task').dataset.state=task.state;$('task').dataset.kind=transcription?'transcription':'download';
   const metadata=[task.format,task.resolution?task.resolution+'p':'',task.size_bytes?new Intl.NumberFormat(chrome.i18n.getUILanguage(),{maximumFractionDigits:1}).format(task.size_bytes/1048576)+' MB':''];$('metadata').textContent=metadata.filter(Boolean).join(' · ');
   terminal=['completed','failed','cancelled','interrupted'].includes(task.state);$('progress-row').hidden=terminal||['waiting','pending_analysis'].includes(task.state);
-  if(typeof task.percent==='number'&&Number.isFinite(task.percent)){$('progress').value=task.percent;$('percent').textContent=Math.floor(task.percent)+'%';}else{$('progress').removeAttribute('value');$('percent').textContent='';}
+  if(typeof task.percent==='number'&&Number.isFinite(task.percent)){$('progress').value=task.percent;$('percent').textContent=Math.floor(task.percent)+'%';}else if(task.filled){$('progress').value=100;$('percent').textContent='';}else{$('progress').removeAttribute('value');$('percent').textContent='';}
   $('task-error').textContent=task.missing?t('FILE_UNAVAILABLE'):task.error?t(task.error):'';
   animate(task);
   const allowed=new Set(task.actions||[]);for(const id of taskButtons)$(id).hidden=true;

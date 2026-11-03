@@ -207,7 +207,7 @@ class DownloadWorkspace:
         self.task_options.setEnabled(editable);self.apply.setVisible(editable)
         self.status.setText(queue.status_text(item));self.status.setToolTip(item.get('error',''))
         from .status_palette import colorize,display_state
-        state=display_state(item,queue.active_id,queue.phase);colorize(self.status,'downloading' if state=='processing' else state)  # finishing a download: green
+        colorize(self.status,display_state(item,queue.active_id,queue.phase))
         requested=tr('Até ')+resolution_label(item['job']['height']) if item['job'].get('height') else tr('Melhor disponível')
         actual=resolution_label(item['resolution']) if item.get('resolution') else '—'
         self.info.setText(tr('Solicitado: {requested} · Efetivo: {actual}').format(requested=requested,actual=actual)+('\n'+item['error'] if item.get('error') else ''))
