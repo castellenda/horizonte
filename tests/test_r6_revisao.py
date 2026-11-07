@@ -608,5 +608,52 @@ class PackagedEntryPoints(unittest.TestCase):
             self.assertIn(flag, main); self.assertIn(flag, production); self.assertIn("'" + flag + "'", boot)
 
 
+class VerticalVideos(unittest.TestCase):
+    """v1.0.2 (05/11): Shorts are vertical; "360p" picked 144x256 and "1080p" picked 608x1080."""
+    def short(self):
+        from app.catalog import summarize
+        fmt = lambda i, w, h, tbr: dict(format_id=str(i), url='u', ext='mp4', width=w, height=h, vcodec='avc1.4d401f', acodec='none', tbr=tbr)
+        formats = [fmt(1, 144, 256, 100), fmt(2, 360, 640, 300), fmt(3, 608, 1080, 600), fmt(4, 720, 1280, 900), fmt(5, 1080, 1920, 2000),
+                   dict(format_id='a', url='u', ext='m4a', vcodec='none', acodec='mp4a.40.2', abr=128)]
+        return summarize(dict(id='GR9lNJISviw', title='s', duration=18, formats=formats, extractor_key='Youtube'))
+
+    def test_resolutions_of_a_short_use_the_short_side(self):
+        from app.catalog import available_resolutions, automatic_selection
+        from app.playlists import select_playlist_format
+        c = self.short()
+        self.assertEqual(available_resolutions(c, 'mp4'), [1080, 720, 608, 360, 144])       # 608x1080 is 608p, not "1080p"
+        chosen, plan = automatic_selection(c, 'video', 'mp4', 1080)
+        self.assertEqual((chosen['width'], chosen['frame_height']), (1080, 1920)); self.assertEqual(plan['format'], '5+a')
+        chosen, _ = select_playlist_format(c, 'video', 'mp4', 360)                          # the Companion/queue "up to 360p"
+        self.assertEqual((chosen['width'], chosen['frame_height']), (360, 640))
+
+    def test_landscape_is_unchanged(self):
+        from app.catalog import summarize, available_resolutions
+        c = summarize(dict(id='x', title='t', duration=5, formats=[dict(format_id='1', url='u', ext='mp4', width=1920, height=1080, vcodec='avc1', acodec='mp4a.40.2'),
+                                                                     dict(format_id='2', url='u', ext='mp4', width=None, height=720, vcodec='avc1', acodec='mp4a.40.2')]))
+        self.assertEqual(available_resolutions(c, 'mp4'), [1080, 720])
+
+    @unittest.skipUnless(__import__('shutil').which('ffmpeg'), 'needs ffmpeg')
+    def test_vertical_file_is_verified_and_cut_as_its_p(self):
+        import shutil, subprocess
+        from app.verification import verify
+        from app import transcript_clip
+        d = Path(tempfile.mkdtemp()); src = d / 'short.mp4'
+        subprocess.run([shutil.which('ffmpeg'), '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=360x640:rate=25:duration=3', '-f', 'lavfi', '-i', 'sine=duration=3',
+                        '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest', str(src)], check=True)
+        ff, fp = shutil.which('ffmpeg'), shutil.which('ffprobe')
+        result = verify(src, ff, fp, True, True)
+        self.assertEqual((result['height'], result['frame']), (360, '360x640'))
+        events = []
+        with patch('app.paths.media_tools', return_value=(ff, fp)):
+            out = transcript_clip.cut(dict(id='a' * 32, source=str(src), start=0.5, end=2.0, destination=str(d / 'out')), emit=lambda name, **v: events.append((name, v)))
+        self.assertTrue(Path(out).is_file())
+        self.assertEqual(dict(events)['cut_complete']['height'], 360)                      # was "resolution differs" before
+
+    def test_released_app_has_no_test_badge(self):
+        src = Path('app/interface.py').read_text(encoding='utf-8')
+        self.assertIn("('' if _version.RELEASE else ' · '+tr('TESTE'))", src)
+
+
 if __name__ == '__main__':
     unittest.main()

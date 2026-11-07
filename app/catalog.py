@@ -1,6 +1,15 @@
 from urllib.parse import urlparse
 
 
+def resolution(width, height):
+    """The "p" of a picture is its SHORT side: a vertical Short of 1080x1920 is 1080p, like a
+    1920x1080 video. v1.0.2 (05/11): heights were compared raw, so "360p" on a Short picked 144x256
+    and "1080p" picked 608x1080. Unknown width keeps the reported height."""
+    if width and height:
+        return min(int(width), int(height))
+    return height
+
+
 def unknown_codec(value):
     return value in (None, '', 'unknown')
 
@@ -45,6 +54,7 @@ def summarize(info, audio_language=None):
         if f.get('has_drm') or not f.get('url') or f.get('vcodec') == 'images':
             continue
         item = {key: f.get(key) for key in fields}
+        item['frame_height'] = f.get('height'); item['height'] = resolution(f.get('width'), f.get('height'))
         item['format_id'] = str(f.get('format_id') or info.get('format_id') or '0')
         item['selection_rank'] = rank
         # Missing codec information is kept unknown rather than inventing an audio track.

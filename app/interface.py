@@ -93,7 +93,8 @@ def build_interface(self, Collapsible):
     divider=QFrame(); divider.setObjectName('separator'); divider.setFixedHeight(1); sidebar.addWidget(divider); sidebar.addSpacing(8)
     sidebar.addWidget(nav_item('settings',tr('Configurações'),'settings'))
     about_item=nav_item('about',tr('Sobre'),'info'); about_item.hide(); sidebar.addWidget(about_item)  # About lives in Settings.
-    self.version_label=label('v'+__import__('app.version',fromlist=['VERSION']).VERSION+' · '+tr('TESTE'),'version'); self.version_label.setContentsMargins(10,8,10,0); sidebar.addWidget(self.version_label)
+    _version=__import__('app.version',fromlist=['VERSION','RELEASE'])   # v1.0.2: no "TESTE" badge on a released app
+    self.version_label=label('v'+_version.VERSION+('' if _version.RELEASE else ' · '+tr('TESTE')),'version'); self.version_label.setContentsMargins(10,8,10,0); sidebar.addWidget(self.version_label)
     self.mountain_art=self.sidebar.art
     outer.addWidget(self.sidebar)
 

@@ -40,7 +40,9 @@ def verify(path, ffmpeg, ffprobe, expect_video, expect_audio, mode='full'):
             raise RuntimeError('O arquivo foi salvo, mas apresentou erro de decodificação: ' + decoded.stderr[-2000:])
     starts = [float(s.get('start_time', 0)) for s in (videos[:1] + audios[:1])]
     return {'bytes': file.stat().st_size, 'duration': result.get('format', {}).get('duration'),
-            'height': videos[0].get('height') if videos else None,
+            # v1.0.2: the "p" (short side), so a vertical 1080x1920 file is reported as 1080p
+            'height': (min(videos[0]['width'], videos[0]['height']) if videos[0].get('width') and videos[0].get('height') else videos[0].get('height')) if videos else None,
+            'frame': f"{videos[0].get('width')}x{videos[0].get('height')}" if videos and videos[0].get('width') else None,
             'video': [s.get('codec_name') for s in videos], 'audio': [s.get('codec_name') for s in audios],
             'start_delta_seconds': abs(starts[0] - starts[1]) if len(starts) == 2 else None,
             'decoded_without_errors': True, 'verification_mode': 'fast' if mode == 'fast' else 'full',

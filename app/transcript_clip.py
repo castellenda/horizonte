@@ -119,8 +119,10 @@ def cut(job, emit=emit, should_stop=lambda: False):
     suffix = '.mp4' if info['video'] else '.m4a'
     final = output_path(destination, source.stem, start, end, suffix)
     temporary = destination / f'.horizonte-corte-{job["id"]}.part{suffix}'
+    from .catalog import resolution
+    source_p = resolution((info['video'] or {}).get('width'), (info['video'] or {}).get('height'))
     emit('cut_started', output=str(final), temporary=str(temporary),
-         height=(info['video'] or {}).get('height'), width=(info['video'] or {}).get('width'))
+         height=source_p, width=(info['video'] or {}).get('width'))
     duration = end - start
     # Input seeking + re-encode: frame-accurate in current FFmpeg; resolution unchanged (no scaling).
     args = [ffmpeg, '-nostdin', '-hide_banner', '-v', 'error', '-progress', 'pipe:1', '-nostats', '-y',
@@ -146,7 +148,7 @@ def cut(job, emit=emit, should_stop=lambda: False):
         measured = float(result.get('duration') or 0)
         if abs(measured - duration) > TOLERANCE or (result.get('start_delta_seconds') or 0) > TOLERANCE:
             raise RuntimeError(f'O corte não respeitou a duração/sincronismo (esperado {duration:.3f}s, medido {measured:.3f}s).')
-        if info['video'] and result.get('height') != info['video'].get('height'):
+        if info['video'] and result.get('height') != source_p:   # both in "p" (short side)
             raise RuntimeError('A resolução do corte difere da original.')
         if final.exists(): final = output_path(destination, source.stem, start, end, suffix)
         final = publish(temporary, final, lambda: output_path(destination, source.stem, start, end, suffix))
