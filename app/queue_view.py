@@ -31,7 +31,7 @@ class DownloadQueueView(QFrame):
         self.active_id = None
         self.completion = None
         self.worker_error = ''
-        self.phase = None
+        self.phase = None; self.download_started = False; self.tail = False
         self.transfer={}
         self.analysis = None
         self.active_bar = None
@@ -236,7 +236,7 @@ class DownloadQueueView(QFrame):
         else:title=(self.window.catalog or {}).get('title') or job['url']
         identity=self.model.add([settings['url']],settings,title)[0]
         self.model.update(identity,status='running')
-        self.active_id=identity;self.phase='starting';self.completion=None;self.analysis=None;self.worker_error=''
+        self.active_id=identity;self.phase='starting';self.completion=None;self.analysis=None;self.worker_error='';self.download_started=False;self.tail=False
         self.refresh()
 
     def schedule(self):
@@ -261,7 +261,7 @@ class DownloadQueueView(QFrame):
                 self.auto_run = False; self.refresh(); return
             self.active_id = item['id']; self.completion = None; self.worker_error = ''
             self.phase='analyzing' if item['job']['action']=='queued_download' and not item.get('manifest') else 'starting'
-            self.transfer={}
+            self.transfer={};self.download_started=False;self.tail=False
             self.analysis=None
             self.window.queue_directory = None
             self.window.queue_label.hide(); self.window.queue_progress.hide()
@@ -308,10 +308,15 @@ class DownloadQueueView(QFrame):
             except OSError as exc: self.error(str(exc))
             self.refresh()
         elif name == 'progress':
-            # a cut's single "finished" report arrives while FFmpeg is still processing: no "Baixando" flash
-            late=event.get('status')=='finished' and self.phase in ('processing','finishing')
-            if self.phase!='downloading' and not late:self.phase='downloading';self.refresh()
-            item['percent'] = event.get('percent')
+            # v1.0.3: once the transfer has started, the row only shows the download: the work after it
+            # (merge/convert/cut/verification) runs underneath a full green card, then the green pass.
+            # A cut's first FFmpeg step may still show "Processando…" until its transfer report arrives.
+            self.download_started=True
+            value=event.get('percent')   # whole download (all streams), not the current part
+            done=event.get('status')=='finished' and (value is None or value>=99.5)
+            if self.phase!='downloading':self.phase='downloading';self.refresh()
+            item['percent']=100 if done or self.tail else value
+            if done:self.tail=True
             self.transfer=event
             self.update_progress()
         elif name == 'complete':
@@ -327,6 +332,10 @@ class DownloadQueueView(QFrame):
             else:self.completion=dict(event,path=event['directory'])
         elif name == 'error':
             self.worker_error = event['message']
+        elif name=='stage' and self.phase!='analyzing' and getattr(self,'download_started',False):
+            # v1.0.3: after the transfer, processing/finishing stay hidden under the full green card
+            if self.phase!='downloading':self.phase='downloading';self.refresh()
+            self.tail=True;item['percent']=100;self.update_progress()
         elif name=='stage' and self.phase!='analyzing':
             # r6 (03/11): FFmpeg cutting/combining = "Processando…" (orange); checking the finished
             # file = "Finalizando arquivo…" (green). Older workers send no phase: infer from the text.
@@ -540,10 +549,11 @@ class DownloadQueueView(QFrame):
             if state=='waiting':self.active_bar.setValue(0)
             if state=='processing':self.active_bar.setValue(100 if self.transferred() else 0)
             if state=='finishing':self.active_bar.setValue(100)
-            if percent is not None:self.active_bar.setValue(min(99,int(percent)))
+            if percent is not None:self.active_bar.setValue(100 if getattr(self,'tail',False) else min(99,int(percent)))
         if getattr(self,'active_metrics',None):
             transfer=self.transfer
-            percent=item.get('percent') if state=='downloading' else None;parts=[f'{min(99,int(percent))}%' ] if percent is not None else []
+            percent=item.get('percent') if state=='downloading' else None;tail=getattr(self,'tail',False)
+            parts=[('100%' if tail else f'{min(99,int(percent))}%')] if percent is not None else []
             total=transfer.get('overall_total') or transfer.get('total')
             downloaded=transfer.get('overall_downloaded') or transfer.get('downloaded')
             if total:parts.append(human_bytes(downloaded or 0)+' / '+human_bytes(total))

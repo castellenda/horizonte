@@ -42,13 +42,40 @@ def polygon(painter, points, color):
     painter.drawPolygon(QPolygonF([QPointF(x, y) for x, y in points]))
 
 
+_LOGO = {}
+
+
+def _logo_renderer():
+    """v1.0.3: the approved mark (gradients, rounded corners, aligned X) drawn from assets/horizonte-logo.svg."""
+    if 'svg' not in _LOGO:
+        renderer = None
+        try:
+            import sys
+            from pathlib import Path
+            from PySide6.QtCore import QByteArray
+            from PySide6.QtSvg import QSvgRenderer
+            from .paths import root
+            path = Path(getattr(sys, '_MEIPASS', root())) / 'assets' / 'horizonte-logo.svg'
+            renderer = QSvgRenderer(QByteArray(path.read_bytes()))
+            if not renderer.isValid(): renderer = None
+        except Exception:
+            renderer = None
+        _LOGO['svg'] = renderer
+    return _LOGO['svg']
+
+
 def paint_logo(painter, rectangle):
+    renderer = _logo_renderer()
+    if renderer is not None:
+        painter.save(); painter.setRenderHint(QPainter.RenderHint.Antialiasing); painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        renderer.render(painter, rectangle); painter.restore(); return
+    # fallback (the SVG could not be read): flat shapes in the mark's colours
     painter.save(); painter.translate(rectangle.x(), rectangle.y())
     painter.scale(rectangle.width()/52, rectangle.height()/52)
-    polygon(painter, [(2,45),(16,21),(24,33),(17,46),(4,46)], hue('#42dd9d'))
-    polygon(painter, [(17,18),(24,6),(28,5),(35,17),(26,30)], hue('#73f1b7'))
-    polygon(painter, [(28,33),(37,20),(50,43),(49,46),(35,46)], hue('#67eeb1'))
-    polygon(painter, [(26,38),(31,46),(21,46)], hue('#227461'))
+    polygon(painter, [(3,45),(16,21),(24,33),(17,46),(4,46)], '#3fcf95')
+    polygon(painter, [(18,17),(24,6),(28,6),(34,17),(26,30)], '#8ef0c4')
+    polygon(painter, [(28,33),(36,21),(49,44),(48,46),(35,46)], '#62dcaa')
+    polygon(painter, [(26,35),(32,46),(20,46)], '#2a7a60')
     painter.restore()
 
 

@@ -36,6 +36,8 @@ def task_snapshot(window,item):
         state={'analyzing':'analyzing','prepared':'waiting','starting':'waiting','downloading':'downloading','processing':'processing','finishing':'finishing'}.get(q.phase,'waiting')
         value=item.get('percent')
         if active and state=='downloading' and isinstance(value,(int,float)) and math.isfinite(value):percent=max(0,min(99,float(value)))
+        # v1.0.3: the work after the transfer is hidden; the card stays full until the green pass
+        if active and state=='downloading' and getattr(q,'tail',False):percent=100.0
     file=available_file(window,item)
     # No paths, signed URLs, raw extractor messages or credentials leave the GUI.
     title=item.get('title') or ''

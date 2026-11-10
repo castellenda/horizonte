@@ -25,9 +25,9 @@ class Base(unittest.TestCase):
 
 class Version(unittest.TestCase):
     def test_version_is_r6(self):
-        self.assertEqual(MACOS_VERSION, '1.0.1-r6')
+        self.assertEqual(MACOS_VERSION, '1.0.3')
         manifest = json.loads((EXT / 'manifest.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['version'], '1.0.1.6')
+        self.assertEqual(manifest['version'], '1.0.3')
 
 
 @unittest.skipUnless(FFMPEG and FFPROBE, 'needs ffmpeg/ffprobe')

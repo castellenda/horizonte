@@ -352,7 +352,7 @@ class Window(QMainWindow):
             except ValueError: pass
         self.file_size.setText(message(human_bytes(size) if size is not None else '—'))
         if hasattr(self,'card_summary'):
-            parts=[self.container.currentText()]
+            parts=[tr('Original (sem recodificar)') if self.container.currentData()=='original' else self.container.currentText()]
             if self.kind.currentData()=='video' and self.quality.currentText():parts.append(self.quality.currentText())
             if size is not None:parts.append('≈ '+human_bytes(size))
             clip=self.partial_controls.duration.text() if self.partial_controls.mode.currentIndex()==1 else ''
@@ -393,12 +393,14 @@ class Window(QMainWindow):
     def apply_layout_size(self):
         if not hasattr(self, 'other_cards_layout'): return
         compact = self.width() < 1180
-        if self.quality.count():self.quality.setItemText(0, tr('Melhor' if compact else 'Melhor disponível'))
+        short = compact or (self.kind.currentData()=='audio' and getattr(self,'_audio_short_width',None)==self.width())
+        if self.quality.count():self.quality.setItemText(0, tr('Melhor' if short else 'Melhor disponível'))
         self.kind.setItemText(1,tr('Áudio' if compact else 'Somente áudio'))
         if self.kind.currentData()=='audio' and self.container.count() and self.container.itemData(0)=='original':
-            self.container.setItemText(0,tr('Original' if compact else 'Original (sem recodificar)'))
+            self.container.setItemText(0,tr('Original' if short else 'Original (sem recodificar)'))
+            self.container.setItemData(0,tr('Original (sem recodificar)'),Qt.ItemDataRole.ToolTipRole)
         mode = (self.width(),self.kind.currentData(),self.container.currentData(),self.quality.currentText(),self.partial_controls.mode.currentText(),self.width()<950, self.width()<1000, self.width()<1050, compact,
-                self.height()>=820, self.height()>=700,self.width()>=1550,len(QApplication.instance().styleSheet() if QApplication.instance() else ''))
+                self.height()>=820, self.height()>=700,self.width()>=1550,short,len(QApplication.instance().styleSheet() if QApplication.instance() else ''))
         if getattr(self, '_layout_mode', None) == mode: return
         self._layout_mode = mode
         small = self.width() < 1000
@@ -418,15 +420,24 @@ class Window(QMainWindow):
         self.thumbnail_actions.setFixedWidth(thumb_width)
         from PySide6.QtWidgets import QStyleOptionComboBox,QStyle
         from PySide6.QtCore import QRect
-        for widget in (self.kind,self.quality,self.container,self.partial_controls.mode):
-            widget.ensurePolished();option=QStyleOptionComboBox();widget.initStyleOption(option);option.rect=QRect(0,0,1000,28)
-            edit=widget.style().subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,widget)
-            text=widget.currentText()
-            if widget is self.partial_controls.mode:text=max(('Selecionar trecho','Vídeo completo'),key=widget.fontMetrics().horizontalAdvance)
-            icon_width=option.iconSize.width()+4 if not option.currentIcon.isNull() else 0
-            widget.setMinimumWidth(widget.fontMetrics().horizontalAdvance(text)+1000-edit.width()+icon_width+2)
-        required=sum(x.minimumWidth() for x in (self.kind,self.quality,self.container,self.partial_controls.mode))+120+40+20
+        def measure():
+            for widget in (self.kind,self.quality,self.container,self.partial_controls.mode):
+                widget.ensurePolished();option=QStyleOptionComboBox();widget.initStyleOption(option);option.rect=QRect(0,0,1000,28)
+                edit=widget.style().subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,widget)
+                text=widget.currentText()
+                if widget is self.partial_controls.mode:text=max(('Selecionar trecho','Vídeo completo'),key=widget.fontMetrics().horizontalAdvance)
+                icon_width=option.iconSize.width()+4 if not option.currentIcon.isNull() else 0
+                widget.setMinimumWidth(widget.fontMetrics().horizontalAdvance(text)+1000-edit.width()+icon_width+2)
+            return sum(x.minimumWidth() for x in (self.kind,self.quality,self.container,self.partial_controls.mode))+120+40+20
+        required=measure()
         side_space=self.width()-self.sidebar.width()-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-thumb_width-52
+        if required>side_space and not short and self.kind.currentData()=='audio':
+            # v1.0.3: audio choices keep the same place as video ones (beside the thumbnail); shorter labels first
+            self._audio_short_width=self.width()
+            if self.quality.count():self.quality.setItemText(0,tr('Melhor'))
+            if self.container.count() and self.container.itemData(0)=='original':self.container.setItemText(0,tr('Original'))
+            required=measure()
+            self._layout_mode=mode[:-2]+(True,mode[-1])
         if required>side_space:self.preview_layout.insertWidget(1,self.quick_preferences)
         else:self.preview_info_layout.insertWidget(1,self.quick_preferences)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)

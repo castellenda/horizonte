@@ -1,7 +1,7 @@
 # step: python
 # python.org 3.12.10 framework (macOS 10.13+) + the three runtimes from wheels for macosx_14_0_arm64.
 set -euo pipefail
-B=$PWD/builds/dist14; W=$B/work; T=$PWD/candidates/macos-v1-0-1-r6/source/tools/macos/dist14
+B=$PWD/builds/dist14; W=$B/work; T=$PWD/candidates/macos-v1-0-3/source/tools/macos/dist14
 SRC=$PWD/source/RC6-macos; HB=/opt/homebrew/opt/python@3.12/bin/python3.12
 echo "== python.org framework"; rm -rf $W/pypkg $B/python; pkgutil --expand-full $B/downloads/python-3.12.10-macos11.pkg $W/pypkg
 ls $W/pypkg; F=$(find $W/pypkg -maxdepth 3 -path '*Python_Framework.pkg/Payload' -type d | head -1); echo "payload $F"; ls $F | head

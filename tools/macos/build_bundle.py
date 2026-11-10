@@ -64,7 +64,7 @@ def code():
   (release/'version.py').write_text(text.replace('RELEASE = None',"RELEASE = '"+RELEASE+"'"))
   py_compile.compile(str(release/'version.py'),cfile=str(PAYLOAD/'app/version.pyc'),dfile='app/version.py',doraise=True)
   text=boot.read_text()
-  for old,new in [('Horizonte Downloader Candidates/v1.0.1-r6','Horizonte Downloader'),('Horizon Downloader macOS v1.0.1-r6 experimental start','Horizon Downloader macOS v'+RELEASE+' start')]:
+  for old,new in [('Horizonte Downloader Candidates/v1.0.3','Horizonte Downloader'),('Horizon Downloader macOS v1.0.3 experimental start','Horizon Downloader macOS v'+RELEASE+' start')]:
    assert old in text,old;text=text.replace(old,new)
   (release/'bootstrap.py').write_text(text);boot=release/'bootstrap.py'
  py_compile.compile(str(boot),cfile=str(RES/'bootstrap.pyc'),dfile='bootstrap.py',doraise=True)
@@ -223,7 +223,8 @@ def build():
  for name in ['Horizon-MLX','Horizon-Advanced','Horizon-NativeHost']:copy(main,C/'MacOS'/name);MACHOS[C/'MacOS'/name]=main
  iconset=ROOT/'builds/Horizon-v1.0-icon.iconset';iconset.mkdir(exist_ok=True)
  for size in [16,32,128,256,512]:
-  for scale in [1,2]:run(['/usr/bin/sips','-z',size*scale,size*scale,SOURCE/'assets/horizonte.png','--out',iconset/('icon_'+str(size)+'x'+str(size)+('@2x' if scale==2 else '')+'.png')])
+  # v1.0.3: from the 1024 px icon on Apple's grid (was the 256 px PNG upscaled, drawn edge to edge)
+  for scale in [1,2]:run(['/usr/bin/sips','-z',size*scale,size*scale,SOURCE/'assets/horizonte-macos.png','--out',iconset/('icon_'+str(size)+'x'+str(size)+('@2x' if scale==2 else '')+'.png')])
  run(['/usr/bin/iconutil','-c','icns',iconset,'-o',RES/'Horizon.icns'])
  info=dict(CFBundleName='Horizon Downloader',CFBundleDisplayName='Horizon Downloader',CFBundleIdentifier='com.horizonte.downloader',CFBundleExecutable='Horizon Downloader',CFBundlePackageType='APPL',CFBundleShortVersionString=RELEASE or '1.0.0',CFBundleVersion=RELEASE or '1.0.0',CFBundleIconFile='Horizon',LSMinimumSystemVersion=MIN_OS,NSHighResolutionCapable=True,NSPrincipalClass='NSApplication',LSApplicationCategoryType='public.app-category.utilities',NSSupportsAutomaticGraphicsSwitching=True)
  (C/'Info.plist').write_bytes(plistlib.dumps(info));(C/'PkgInfo').write_bytes(b'APPL????')

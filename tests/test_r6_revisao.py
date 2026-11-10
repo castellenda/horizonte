@@ -122,23 +122,27 @@ class Item3SharedAnimationsInTheQueue(Base):
         self.assertIsNone(q.activity.kind)                                           # unknown total: no invented fill
         q.observe(dict(event='progress', status='finished', percent=100.0, downloaded=100, total=100))
         from app.status_palette import COLORS
-        # r6 (03/11, tarde): Processando (orange, FFmpeg) -> Finalizando arquivo (green, checking);
-        # the fill stays full after the real transfer, no other animation, no pass before the end
-        q.observe(dict(event='stage', phase='processing', message='Combinando vídeo e áudio…'))
-        self.assertEqual(q.active_badge.text(), 'Processando…'); self.assertIn(COLORS['processing'], q.active_badge.styleSheet())
-        self.assertEqual(q.activity.kind, 'processing'); self.assertTrue(q.activity.running())     # the orange bottom strip
-        self.assertEqual(q.activity.tone, 'warning')
-        self.assertEqual((q.active_bar.maximum(), q.active_bar.value()), (100, 100))
-        q.observe(dict(event='stage', phase='finishing', message='Verificando arquivo…'))
-        self.assertEqual(q.active_badge.text(), 'Finalizando arquivo…'); self.assertIn(COLORS['finishing'], q.active_badge.styleSheet())
-        self.assertEqual(COLORS['finishing'], COLORS['completed'])
-        self.assertEqual((q.activity.kind, q.activity.fraction), ('progress', 1.0)); self.assertFalse(q.activity.running())
-        self.assertEqual((q.active_bar.maximum(), q.active_bar.value()), (100, 100))
+        # v1.0.3 (10/11): after the transfer, merge/convert/verification run hidden under the full
+        # green card - no orange, no "Processando…"/"Finalizando arquivo…"; then the single green pass
+        for phase, msg in (('processing', 'Combinando vídeo e áudio…'), ('finishing', 'Verificando arquivo…')):
+            q.observe(dict(event='stage', phase=phase, message=msg))
+            self.assertEqual(q.active_badge.text(), 'Baixando'); self.assertIn(COLORS['downloading'], q.active_badge.styleSheet())
+            self.assertNotIn(COLORS['processing'], q.active_badge.styleSheet())
+            self.assertEqual((q.activity.kind, q.activity.fraction), ('progress', 1.0)); self.assertFalse(q.activity.running())
+            self.assertEqual((q.active_bar.maximum(), q.active_bar.value()), (100, 100)); self.assertEqual(q.active_metrics.text().split(' · ')[0], '100%')
+            from app.companion_tasks import task_snapshot
+            snap = task_snapshot(w, q.model.get(identity)); self.assertEqual((snap['state'], snap['percent']), ('downloading', 100.0))
         self.assertNotIn(identity, getattr(q, 'glows', {}))                          # no green pass before the real end
         q.completion = dict(path=str(self.root / 'v.mp4'), verification=dict(bytes=1, decoded_without_errors=True))
         with patch.object(q, 'schedule'): q.worker_finished(0, False)
         self.assertIsNone(q.activity.kind); self.assertFalse(q.activity.running())
         self.assertIn(identity, q.glows)                                             # the single green pass
+
+    def test_first_stream_finishing_does_not_fill_the_card(self):
+        w = self.window(); w.navigate('download'); q, identity = self.run_to(w, 'downloading')
+        q.observe(dict(event='progress', status='finished', percent=55.0, downloaded=55, total=100))   # video part done
+        q.observe(dict(event='progress', status='downloading', percent=70.0, downloaded=70, total=100))  # audio part
+        self.assertAlmostEqual(q.activity.fraction, 0.70); self.assertEqual(q.active_bar.value(), 70)
 
     def test_completion_without_post_processing_passes_once_after_the_real_end(self):
         w = self.window(); w.navigate('download'); q, identity = self.run_to(w, 'downloading')
@@ -581,10 +585,11 @@ class DownloadColors(Base):
         self.assertEqual(q.active_bar.value(), 0)                                                  # nothing transferred yet
         from app.companion_tasks import task_snapshot
         snap = task_snapshot(w, q.model.get(identity)); self.assertEqual(snap['state'], 'processing'); self.assertNotIn('filled', snap)
+        # v1.0.3: once the cut's transfer report arrives it behaves like a normal download (hidden tail)
         q.observe(dict(event='progress', status='finished', percent=None, downloaded=5, total=0))
         q.observe(dict(event='stage', phase='finishing', message='Verificando arquivo…'))
-        self.assertEqual(q.active_badge.text(), 'Finalizando arquivo…'); self.assertEqual(q.activity.fraction, 1.0)
-        snap = task_snapshot(w, q.model.get(identity)); self.assertEqual((snap['state'], snap.get('filled')), ('finishing', True))
+        self.assertEqual(q.active_badge.text(), 'Baixando'); self.assertEqual((q.activity.kind, q.activity.fraction), ('progress', 1.0))
+        snap = task_snapshot(w, q.model.get(identity)); self.assertEqual((snap['state'], snap['percent']), ('downloading', 100.0))
 
     def test_worker_marks_the_cut_and_ignores_bookkeeping_steps(self):
         src = Path('app/worker.py').read_text(encoding='utf-8')
@@ -653,6 +658,63 @@ class VerticalVideos(unittest.TestCase):
     def test_released_app_has_no_test_badge(self):
         src = Path('app/interface.py').read_text(encoding='utf-8')
         self.assertIn("('' if _version.RELEASE else ' · '+tr('TESTE'))", src)
+
+
+class MacIcon(unittest.TestCase):
+    """v1.0.3: the macOS icon was a 256 px PNG upscaled and drawn edge to edge (bigger than other apps)."""
+    def test_icon_is_1024_on_apples_grid(self):
+        from PIL import Image
+        im = Image.open('assets/horizonte-macos.png'); self.assertEqual(im.size, (1024, 1024))
+        alpha = im.getchannel('A')
+        for corner in ((0, 0), (1023, 0), (0, 1023), (1023, 1023), (512, 40), (40, 512)): self.assertEqual(alpha.getpixel(corner), 0)  # transparent margin
+        self.assertGreater(im.getpixel((512, 120))[3], 250); self.assertLess(max(im.getpixel((512, 120))[:3]), 60)  # graphite body starts at 100 px (824 grid)
+        self.assertEqual(im.getpixel((512, 90))[3] < 128, True)
+        self.assertIn("SOURCE/'assets/horizonte-macos.png'", Path('tools/macos/build_bundle.py').read_text(encoding='utf-8'))
+
+    def test_dock_icon_on_macos_uses_it(self):
+        import sys
+        from app import paths
+        with patch.object(sys, 'platform', 'darwin'): self.assertEqual(paths.app_icon().name, 'horizonte-macos.png')
+        with patch.object(sys, 'platform', 'win32'): self.assertEqual(paths.app_icon().name, 'horizonte.ico')
+
+
+class Release103(unittest.TestCase):
+    """v1.0.3 (10/11): new approved logo; audio choices keep the video layout; Shorts/Reels cut."""
+    LOGO_SHA = '92bb533d5d54cdc30a74a091794f9bd67f26d4e7e07d279065dffd6e194d78d4'
+
+    def test_logo_files_are_the_approved_svg(self):
+        import hashlib
+        for f in ('assets/horizonte-logo.svg', 'companion/extension/logo.svg'):
+            self.assertEqual(hashlib.sha256(Path(f).read_bytes()).hexdigest(), self.LOGO_SHA, f)
+        from PIL import Image
+        for s in (16, 32, 48, 128):
+            self.assertEqual(Image.open(f'companion/extension/icon{s}.png').size, (s, s))
+        self.assertEqual(Image.open('assets/horizonte.png').size, (256, 256))
+        self.assertEqual({s for s in Image.open('assets/horizonte.ico').info['sizes']} >= {(16, 16), (32, 32), (48, 48), (256, 256)}, True)
+
+    def test_brand_mark_is_drawn_from_the_svg(self):
+        from PySide6.QtGui import QImage, QPainter
+        from PySide6.QtCore import QRectF, Qt
+        from app import visuals
+        self.assertIsNotNone(visuals._logo_renderer())
+        img = QImage(104, 104, QImage.Format.Format_ARGB32); img.fill(Qt.GlobalColor.transparent)
+        p = QPainter(img); visuals.paint_logo(p, QRectF(0, 0, 104, 104)); p.end()
+        top, bottom = img.pixelColor(52, 22), img.pixelColor(30, 86)                 # light tip of the top shape, darker base of the left one
+        self.assertGreater(top.alpha(), 200); self.assertGreater(bottom.alpha(), 200)
+        self.assertGreater(top.lightness(), bottom.lightness())                      # the gradient survives (not flat polygons)
+
+    def test_audio_choices_stay_beside_the_thumbnail(self):
+        src = Path('app/ui.py').read_text(encoding='utf-8')
+        self.assertIn("if required>side_space and not short and self.kind.currentData()=='audio':", src)
+        self.assertIn("tr('Original (sem recodificar)') if self.container.currentData()=='original'", src)
+
+    def test_reels_are_vertical_like_shorts(self):
+        from app.catalog import summarize, available_resolutions, automatic_selection
+        fmt = lambda i, w, h: dict(format_id=str(i), url='u', ext='mp4', width=w, height=h, vcodec='avc1', acodec='mp4a.40.2', tbr=w)
+        c = summarize(dict(id='C0reel', title='r', duration=30, extractor_key='Instagram', formats=[fmt(1, 360, 640), fmt(2, 720, 1280), fmt(3, 1080, 1920)]))
+        self.assertEqual(available_resolutions(c, 'mp4'), [1080, 720, 360])
+        chosen, _ = automatic_selection(c, 'video', 'mp4', 720)
+        self.assertEqual((chosen['width'], chosen['frame_height']), (720, 1280))
 
 
 if __name__ == '__main__':
