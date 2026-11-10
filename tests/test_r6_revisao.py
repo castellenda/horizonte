@@ -119,7 +119,7 @@ class Item3SharedAnimationsInTheQueue(Base):
         q.observe(dict(event='progress', percent=42.0, downloaded=42, total=100))
         self.assertEqual(q.activity.kind, 'progress'); self.assertAlmostEqual(q.activity.fraction, 0.42)
         q.observe(dict(event='progress', percent=None, downloaded=1, total=0))
-        self.assertIsNone(q.activity.kind)                                           # unknown total: no invented fill
+        self.assertEqual((q.activity.kind, q.activity.fraction), ('processing', None))  # unknown total: the gliding light, no invented fill
         q.observe(dict(event='progress', status='finished', percent=100.0, downloaded=100, total=100))
         from app.status_palette import COLORS
         # v1.0.3 (10/11): after the transfer, merge/convert/verification run hidden under the full
@@ -158,7 +158,7 @@ class Item3SharedAnimationsInTheQueue(Base):
         with patch.object(q, 'schedule'): q.worker_finished(1, True)
         self.assertFalse(q.activity.running()); self.assertNotIn(identity, getattr(q, 'glows', {}))
 
-    def test_processing_is_an_orange_light_on_the_bottom_edge_only(self):
+    def test_processing_is_a_green_light_on_the_bottom_line_only(self):
         from PySide6.QtCore import QRect
         from PySide6.QtWidgets import QWidget
         from app.completion_glow import ActivityOverlay
@@ -170,7 +170,7 @@ class Item3SharedAnimationsInTheQueue(Base):
         bottom = [image.pixelColor(x, image.height() - 2) for x in range(0, image.width())]
         lit = [c for c in bottom if c.alpha() > 120]
         self.assertTrue(lit)
-        self.assertTrue(all(c.red() > c.green() > c.blue() for c in lit))                        # orange
+        self.assertTrue(all(c.green() > c.red() and c.green() > c.blue() for c in lit))          # v1.0.3: green
         for y in range(0, image.height() - 8):                                                     # top and sides stay dark
             for x in (0, 2, image.width() // 2, image.width() - 3):
                 self.assertLess(image.pixelColor(x, y).alpha(), 20, (x, y))
@@ -185,12 +185,12 @@ class Item3SharedAnimationsInTheQueue(Base):
         def lit(phase):
             overlay._turn(phase); image = overlay.grab().toImage()
             return [x for x in range(image.width()) if image.pixelColor(x, image.height() - 2).alpha() > 150]
-        start, end, wrap = lit(0.0), lit(0.999), lit(0.05)
-        self.assertTrue(start); self.assertLessEqual(abs(len(start) - len(end)), 2)        # end of the loop == its start
-        self.assertLess(min(wrap), 40); self.assertGreater(max(wrap), 560)                 # head on the left, tail still on the right
+        # v1.0.3 (Opcao A): the light enters from the left, glides at constant speed and leaves on the right
+        start, middle, end = lit(0.15), lit(0.5), lit(0.85)
+        self.assertTrue(start and middle and end); self.assertLess(max(start), 150); self.assertGreater(min(end), 450)
+        self.assertLess(abs((min(middle) + max(middle)) / 2 - 300), 40)
         css = (EXT / 'popup.css').read_text(encoding='utf-8')
-        self.assertIn('animation:strip 1.9s linear infinite', css)
-        self.assertIn('@keyframes strip{from{background-position-x:0}to{background-position-x:100cqw}}', css)
+        self.assertIn('@keyframes glide', css); self.assertIn('animation:glide 1.4s linear infinite', css)
         overlay.clear()
 
     def test_overlay_never_runs_hidden_and_follows_theme(self):
@@ -423,11 +423,11 @@ class CompanionAnimations(unittest.TestCase):
     css = (EXT / 'popup.css').read_text(encoding='utf-8'); js = (EXT / 'popup.js').read_text(encoding='utf-8')
 
     def test_three_states_and_reduced_motion(self):
-        for needle in ('#task[data-anim="fill"]', '#task[data-anim="strip"]', '#task.sweep', 'prefers-reduced-motion', 'var(--fill'):
+        for needle in ('#task[data-anim="strip"]', '#task[data-state="failed"]:after', '#task.sweep', 'prefers-reduced-motion', 'var(--fill'):
             self.assertIn(needle, self.css)
         self.assertNotIn('data-anim="orbit"', self.css)
-        self.assertIn("state==='downloading'&&known", self.js)                     # fill only with a real percentage
-        self.assertIn("if(state==='processing')mode='strip';", self.js)  # downloads and transcriptions
+        self.assertIn("if(working&&known){mode='fill';", self.js)                     # fill only with a real percentage
+        self.assertIn("else if(working){mode='strip';", self.js)                      # downloads and transcriptions
         self.assertRegex(self.js, r"state==='completed'&&before&&!\['completed','failed','cancelled','interrupted'\]")
 
     @unittest.skipUnless(__import__('shutil').which('node'), 'needs node')
@@ -563,7 +563,7 @@ class DownloadColors(Base):
     def test_queue_and_companion_palettes(self):
         import app.theme as theme
         from app.status_palette import COLORS
-        self.assertEqual(COLORS['downloading'], COLORS['completed']); self.assertEqual(COLORS['analyzing'], theme.T('warning'))
+        self.assertEqual(COLORS['downloading'], COLORS['completed']); self.assertEqual(COLORS['analyzing'], '#A1A1A8')   # v1.0.3: neutral label
         w = self.window(); w.navigate('download'); q = w.download_queue
         identity = q.model.add(['https://example.org/v'], q.policy())[0]
         q.active_id = identity; q.phase = 'starting'; q.model.update(identity, status='running'); q.refresh()
@@ -571,7 +571,7 @@ class DownloadColors(Base):
         self.assertIn(COLORS['downloading'], q.active_bar.styleSheet()); self.assertIn(COLORS['downloading'], q.active_badge.styleSheet())
         css = (EXT / 'popup.css').read_text(encoding='utf-8')
         self.assertIn('#task[data-state="finishing"] {--task-color:#3DDC97;}', css)
-        self.assertIn('#task[data-state="processing"] {--task-color:#F3B84C;}', css)
+        self.assertIn('#task[data-state="processing"] {--task-color:#A1A1A8;}', css)          # v1.0.3: neutral label, green light
 
     def test_a_cut_is_processing_in_orange_without_an_invented_fill(self):
         """The Froid clip: FFmpeg cut for 69 s before any transfer event and the card said "Finalizando"."""

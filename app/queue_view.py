@@ -480,7 +480,7 @@ class DownloadQueueView(QFrame):
             self.window.clear_operation_feedback();self.refresh()
 
     def status_text(self, item):
-        titles=dict(pending=tr('Aguardando'),running=tr('Baixando'),completed=tr('Concluído'),failed=tr('Falhou'),cancelled=tr('Cancelado'))
+        titles=dict(pending=tr('Aguardando'),running=tr('Baixando'),completed='✓ '+tr('Concluído'),failed=tr('Falhou'),cancelled=tr('Cancelado'))
         if item['id']==self.active_id and self.phase=='analyzing':return tr('Analisando…')
         if item['id']==self.active_id and self.phase in ('prepared','starting'):return tr('Preparando download…')
         if item['id']==self.active_id and self.phase=='processing':return tr('Processando…')
@@ -512,17 +512,15 @@ class DownloadQueueView(QFrame):
         return rect if rect.intersects(table.viewport().rect()) else None
 
     def present_activity(self,item=None,state=None):
-        """r6: the active row's card - green fill from the REAL transfer percentage while
-        downloading; the orange light running along the bottom edge while FFmpeg processes
-        (cut/merge/convert); full green while the finished file is checked; cleared at the end
-        (the completion gets the green pass)."""
+        """v1.0.3 (option A): the active row's bottom line - a green light glides while analysing,
+        preparing or cutting (no percentage); it fills with the REAL transfer percentage while
+        downloading and stays full under the hidden post-download work; cleared at the end (the
+        completion flashes the line)."""
         activity=getattr(self,'activity',None)
         if activity is None:
             from .completion_glow import ActivityOverlay
-            activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None,tone='warning')
-        # r6 (03/11): "Processando…" = the orange bottom strip (no invented percentage);
-        # "Finalizando arquivo…" = the card stays 100 % green while the file is checked.
-        if item is not None and state=='processing':activity.set_state('processing');return
+            activity=self.activity=ActivityOverlay(self.table.viewport(),lambda:self.row_rect(self.active_id) if self.active_id else None)
+        if item is not None and state in ('analyzing','processing','waiting') and item['id']==self.active_id:activity.set_state('processing');return
         if item is not None and state=='finishing':activity.set_state('progress',1.0);return
         if item is None or state!='downloading':activity.clear();return
         percent=item.get('percent')
@@ -704,6 +702,9 @@ class DownloadQueueView(QFrame):
                 self.active_badge=badge;self.active_metrics=ElideLabel('');self.active_metrics.setObjectName('muted')
                 status_layout.addWidget(self.active_metrics)
                 self.active_bar=QProgressBar();self.active_bar.setTextVisible(False);status_layout.addWidget(self.active_bar)
+                # v1.0.3 (option A): the card's bottom line is the only progress element; the bar keeps
+                # its values (accessibility, tests) but is not drawn, and keeps its space (no layout jump)
+                policy=self.active_bar.sizePolicy();policy.setRetainSizeWhenHidden(True);self.active_bar.setSizePolicy(policy);self.active_bar.setVisible(False)
             elif item['status']=='pending':
                 status_layout.addWidget(label(tr('Posição na fila: {position}').format(position=pending.index(identity)+1),'muted'))
             elif item.get('size_bytes'):status_layout.addWidget(label(human_bytes(item['size_bytes']),'muted'))

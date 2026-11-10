@@ -118,7 +118,11 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         activity=getattr(self,'activity',None)
         if activity is None:return
         active=self.busy() and not getattr(self,'terminal',None) and self.operation.isVisible()
-        activity.set_state('processing' if active else None)
+        # v1.0.3: the panel's line fills with the real percentage; without one, the green light glides
+        value=getattr(self,'ring_value',None)
+        if not active:activity.set_state(None)
+        elif self.progress_stage is self.transcription and isinstance(value,(int,float)) and 0<value<100 and self.transcription.maximum():activity.set_state('progress',value/100)
+        else:activity.set_state('processing',1.0 if self.progress_stage is self.transcription and isinstance(value,(int,float)) and value>=100 else None)
         if celebrate and self.operation.isVisible():
             from .completion_glow import CompletionGlow
             glow=getattr(self,'operation_glow',None)

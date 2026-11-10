@@ -1,5 +1,12 @@
-"""Luminous outline that crosses a queue row once when its download really completes
-(and, in red, when it fails - the failed row then stays marked until it is removed).
+"""v1.0.3 (option A, 10/11): ONE visual element for every task state - a thin line along the
+bottom edge of the card (queue rows, transcription panel; the Companion popup mirrors it):
+  analysing / preparing / cutting / no percentage -> a short green light glides along the line
+  downloading (real percentage)                    -> the line fills with the real value
+  completed                                        -> the full line flashes once and fades (CompletionGlow)
+  failed                                           -> the line turns red and stays (static)
+One colour for activity (the brand green), red only for failures; no orange, no outlines.
+
+(History: until v1.0.3 a luminous outline crossed the row and an orange strip ran while processing.)
 
 A transparent, mouse-transparent overlay is laid over the row inside the table's
 viewport, so the row's widgets, sizes and layout are untouched. One QPropertyAnimation
@@ -16,8 +23,10 @@ from PySide6.QtCore import Property, QEasingCurve, QPointF, QPropertyAnimation, 
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QWidget
 
-DURATION_MS = 1200
+DURATION_MS = 600     # completion flash
 STATIC_MS = 900
+LINE = 3              # height of the task line (px)
+TRACK_ALPHA = 0.18    # neutral track under the line
 RADIUS = 8
 BAND = 0.32          # band width, as a fraction of the row width
 SAMPLES = 32
@@ -86,7 +95,7 @@ class CompletionGlow(QWidget):
         else:
             self.animation = QPropertyAnimation(self, b'progress', self)
             self.animation.setDuration(DURATION_MS); self.animation.setStartValue(0.0); self.animation.setEndValue(1.0)
-            self.animation.setEasingCurve(QEasingCurve.Type.InOutSine)
+            self.animation.setEasingCurve(QEasingCurve.Type.OutCubic)
             self.animation.finished.connect(self.done)
         if not self.follow():
             if self.persistent:
@@ -142,45 +151,24 @@ class CompletionGlow(QWidget):
         color = glow_color(self.kind)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        path = QPainterPath(); path.addRoundedRect(QRectF(1.5, 1.5, width - 3, height - 3), RADIUS, RADIUS)
-        if self.resting or self.still:
-            self._paint_static(painter, path, color, 1.0 if self.resting else 0.55)
-            painter.end(); return
-        p = self._progress
-        appear = min(1.0, p / 0.12)                                  # emerges at the left end
-        center = -BAND + p * (1 + 2 * BAND)                          # band travels across the whole row
-        if self.persistent:                                          # failure: the red stays behind the band
-            self._paint_static(painter, path, color, appear * min(1.0, max(0.0, center)), clip_to=center * width)
-            strength = appear * (1.0 if p < 0.8 else max(0.35, (1.0 - p) / 0.2))
-        else:
-            fade = 1.0 if p < 0.72 else max(0.0, (1.0 - p) / 0.28)   # vanishes on reaching the right end
-            strength = fade * appear
-        gradient = QLinearGradient(0, 0, width, 0)
-        for step in range(SAMPLES + 1):                              # soft tail behind, short fade ahead
-            x = step / SAMPLES; d = x - center
-            alpha = max(0.0, 1 - (-d / BAND if d < 0 else d / (BAND / 2)))
-            c = QColor(color); c.setAlphaF(alpha * alpha * strength); gradient.setColorAt(x, c)
-        # Inner glow: the same band lights the inside of the row, over the thumbnail and text.
-        painter.save(); painter.setClipPath(path)
-        from .theme import mode
-        soft = 1.0 if mode() == 'dark' else 0.6                      # lighter wash on a white background
-        painter.setOpacity(INNER_FILL * soft); painter.fillPath(path, gradient)
-        painter.setOpacity(INNER_EDGE * soft); painter.setPen(QPen(gradient, 14)); painter.drawPath(path)
-        painter.restore()
-        for pen_width, alpha in ((6, 0.18), (3.5, 0.32), (1.5, 1.0)):   # soft outer glow, then the crisp line
-            pen = QPen(gradient, pen_width); painter.setOpacity(alpha)
-            painter.setPen(pen); painter.drawPath(path)
+        path = QPainterPath(); path.addRoundedRect(QRectF(0.5, 0.5, width - 1, height - 1), RADIUS, RADIUS)
+        painter.setClipPath(path)
+        line = QRectF(0, height - LINE, width, LINE)
+        if self.persistent:                                   # failure: the red line grows in, then stays
+            reach = 1.0 if (self.resting or self.still) else min(1.0, self._progress / 0.5)
+            painter.fillRect(QRectF(0, height - LINE, width * reach, LINE), color)
+        elif self.still:                                       # reduced motion: the full line, briefly
+            painter.fillRect(line, color)
+        else:                                                  # completion: full line flashes, then fades
+            p = self._progress
+            level = 1.0 - max(0.0, min(1.0, (p - 0.4) / 0.6))
+            c = QColor(color); c.setAlphaF(level); painter.fillRect(line, c)
+            flash = max(0.0, 1.0 - p / 0.6)
+            if flash > 0:
+                halo = QLinearGradient(0, height - 10, 0, height)
+                h0 = QColor(color); h0.setAlphaF(0.0); h1 = QColor(color); h1.setAlphaF(0.22 * flash)
+                halo.setColorAt(0, h0); halo.setColorAt(1, h1); painter.fillRect(QRectF(0, height - 10, width, 10 - LINE), halo)
         painter.end()
-
-    def _paint_static(self, painter, path, color, level, clip_to=None):
-        if level <= 0:
-            return
-        painter.save()
-        if clip_to is not None:
-            painter.setClipRect(QRectF(0, 0, max(0.0, clip_to), self.height()))
-        tint = QColor(color); tint.setAlphaF(STATIC_TINT * level); painter.fillPath(path, tint)
-        line = QColor(color); line.setAlphaF(0.9 * level); painter.setPen(QPen(line, 1.5)); painter.drawPath(path)
-        painter.restore()
 
 
 # ---------------------------------------------------------------------------
@@ -191,19 +179,18 @@ class CompletionGlow(QWidget):
 # ---------------------------------------------------------------------------
 from PySide6.QtCore import QVariantAnimation
 
-ORBIT_MS = 1900          # one pass of the bottom strip
+ORBIT_MS = 1400          # one pass of the gliding light (v1.0.3)
 BEAM = 0.11              # beam length, as a fraction of the perimeter
 FILL_ALPHA = 0.16
 
 
 ORANGE = {'dark': '#FF9F43', 'light': '#C25E00'}
-STRIP = 0.32             # strip length, as a fraction of the bottom edge
+STRIP = 0.28             # gliding light length, as a fraction of the line
 
 
-def beam_color(tone='warning'):
-    """Processing light: orange (r6, 03/11); 'accent' = green."""
-    from .theme import mode
-    return glow_color() if tone == 'accent' else QColor(ORANGE['light' if mode() == 'light' else 'dark'])
+def beam_color(tone='accent'):
+    """v1.0.3: the working light is the brand green in every state (orange retired)."""
+    return glow_color()
 
 
 class ActivityOverlay(QWidget):
@@ -218,7 +205,7 @@ class ActivityOverlay(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.locate = locate; self.radius = radius
-        self.kind = None; self.fraction = None; self.shown_fraction = 0.0; self.phase = 0.0
+        self.kind = None; self.fraction = None; self.shown_fraction = 0.0; self.phase = 0.0; self.base = None
         self.still = reduce_motion()
         self.orbit = QVariantAnimation(self); self.orbit.setStartValue(0.0); self.orbit.setEndValue(1.0)
         self.orbit.setDuration(ORBIT_MS); self.orbit.setLoopCount(-1)
@@ -235,9 +222,10 @@ class ActivityOverlay(QWidget):
 
     # -- state -------------------------------------------------------------
     def set_state(self, kind, fraction=None):
-        """kind: 'progress' (needs a real fraction 0..1), 'processing' or None."""
+        """kind: 'progress' (needs a real fraction 0..1), 'processing' or None.
+        'processing' may carry the real fraction already reached (kept filled under the light)."""
         if kind == 'progress' and fraction is None:
-            kind = None  # never invent a percentage
+            kind = 'processing'  # v1.0.3: no percentage = the gliding light (never an invented value)
         if kind == 'progress':
             fraction = max(0.0, min(1.0, float(fraction)))
             if self.kind != 'progress': self.shown_fraction = fraction
@@ -245,6 +233,7 @@ class ActivityOverlay(QWidget):
                 self.ease.stop(); self.ease.setStartValue(self.shown_fraction); self.ease.setEndValue(fraction); self.ease.start()
             else: self.shown_fraction = fraction
         self.kind = kind; self.fraction = fraction if kind == 'progress' else None
+        self.base = None if kind != 'processing' or fraction is None else max(0.0, min(1.0, float(fraction)))
         if kind != 'processing': self.orbit.stop()
         if kind is None:
             self.ease.stop(); self.hide(); return
@@ -288,39 +277,30 @@ class ActivityOverlay(QWidget):
         width, height = self.width(), self.height()
         if width < 6 or height < 6 or self.kind is None: return
         painter = QPainter(self); painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        path = QPainterPath(); path.addRoundedRect(QRectF(1.5, 1.5, width - 3, height - 3), self.radius, self.radius)
+        path = QPainterPath(); path.addRoundedRect(QRectF(0.5, 0.5, width - 1, height - 1), self.radius, self.radius)
+        painter.setClipPath(path)
+        green = glow_color(); y = height - LINE
+        from .theme import T
+        track = QColor(T('text_ter')); track.setAlphaF(TRACK_ALPHA)
+        painter.fillRect(QRectF(0, y, width, LINE), track)
         if self.kind == 'progress':
-            from .theme import mode
-            green = glow_color(); edge = width * self.shown_fraction
-            gradient = QLinearGradient(0, 0, max(1.0, edge), 0)
-            base = QColor(green); base.setAlphaF(FILL_ALPHA * (1.0 if mode() == 'dark' else 0.8))
-            front = QColor(green); front.setAlphaF(min(1.0, base.alphaF() * 1.8))
-            gradient.setColorAt(0, base); gradient.setColorAt(max(0.0, 1 - 10 / max(10.0, edge)), base); gradient.setColorAt(1, front)
-            painter.setClipPath(path); painter.fillRect(QRectF(0, 0, edge, height), gradient)
+            painter.fillRect(QRectF(0, y, width * self.shown_fraction, LINE), green)
         else:
-            self._bottom_strip(painter, width, height, beam_color(self.tone))
+            if self.base: painter.fillRect(QRectF(0, y, width * self.base, LINE), green)
+            self._glide(painter, width, y, green)
         painter.end()
 
-    def _bottom_strip(self, painter, width, height, color):
-        """r6 (03/11): processing = an orange light running along the BOTTOM edge only, left
-        to right, wrapping around like a conveyor: what leaves on the right comes back in on the
-        left (no fade, no bounce). Sides/top untouched; size unchanged."""
-        left = self.radius; right = width - self.radius; span = max(1.0, right - left)
-        y = height - 1.5
-        if self.still:  # reduced motion: a quiet static line
-            c = QColor(color); c.setAlphaF(0.55); painter.setPen(QPen(c, 1.5)); painter.drawLine(QPointF(left, y), QPointF(right, y)); return
-        band = span * STRIP
-        head = left + self.phase * span                                   # linear: constant speed
+    def _glide(self, painter, width, y, color):
+        """v1.0.3: a short green light gliding left to right along the line (enters from the left,
+        leaves on the right, constant speed). Reduced motion: a quiet static line instead."""
+        if self.still:
+            c = QColor(color); c.setAlphaF(0.45); painter.fillRect(QRectF(0, y, width, LINE), c); return
+        band = width * STRIP
+        x = self.phase * (width + band) - band
         clear = QColor(color); clear.setAlphaF(0)
-        mid = QColor(color); mid.setAlphaF(0.55); full = QColor(color)
-        painter.save(); painter.setClipRect(QRectF(left, 0, span, height))
-        for tip in (head, head + span):                                   # the part past the right edge re-enters on the left
-            gradient = QLinearGradient(tip - band, 0, tip, 0)
-            gradient.setColorAt(0, clear); gradient.setColorAt(0.7, mid); gradient.setColorAt(1, full)
-            for pen_width, alpha in ((6, 0.18), (3, 0.35), (1.8, 1.0)):     # discreet glow, then the line
-                pen = QPen(gradient, pen_width, Qt.PenStyle.SolidLine, Qt.PenCapStyle.FlatCap); painter.setOpacity(alpha)
-                painter.setPen(pen); painter.drawLine(QPointF(tip - band, y), QPointF(tip, y))
-        painter.restore()
+        gradient = QLinearGradient(x, 0, x + band, 0)
+        gradient.setColorAt(0, clear); gradient.setColorAt(0.5, color); gradient.setColorAt(1, clear)
+        painter.fillRect(QRectF(x, y, band, LINE), gradient)
 
     def _beam(self, painter, path, head, color):
         """One light running along the rounded outline (r6: smooth - short ~2 px steps that

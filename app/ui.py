@@ -420,10 +420,11 @@ class Window(QMainWindow):
         self.thumbnail_actions.setFixedWidth(thumb_width)
         from PySide6.QtWidgets import QStyleOptionComboBox,QStyle
         from PySide6.QtCore import QRect
+        from .theme import style_of
         def measure():
             for widget in (self.kind,self.quality,self.container,self.partial_controls.mode):
                 widget.ensurePolished();option=QStyleOptionComboBox();widget.initStyleOption(option);option.rect=QRect(0,0,1000,28)
-                edit=widget.style().subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,widget)
+                edit=style_of(widget).subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,widget)
                 text=widget.currentText()
                 if widget is self.partial_controls.mode:text=max(('Selecionar trecho','Vídeo completo'),key=widget.fontMetrics().horizontalAdvance)
                 icon_width=option.iconSize.width()+4 if not option.currentIcon.isNull() else 0

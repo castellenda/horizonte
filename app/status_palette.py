@@ -1,9 +1,10 @@
 from .theme import C, qss
 """Presentation-only task colors; mirrored and checked against Companion CSS."""
-# r6 (03/11): downloading is green (it is going well); orange is analysing and processing (FFmpeg
-# cutting/combining, a transcription working); finishing (verifying the finished file) is green.
-_RAW = dict(waiting='#8999AD', analyzing='#E6B65E', downloading='#55E2AB',
-              processing='#E6B65E', finishing='#55E2AB', completed='#55E2AB', failed='#ED707A', cancelled='#667382')
+# v1.0.3 (option A): one colour for activity. Analysing/processing are neutral text (the green light
+# on the task line shows the work); downloading/finishing/completed are green; red only for failures.
+_RAW = dict(waiting='#8999AD', analyzing='#A1A1A8', downloading='#55E2AB',
+              processing='#A1A1A8', finishing='#55E2AB', completed='#55E2AB', failed='#ED707A', cancelled='#667382')
+_WORKING = ('analyzing', 'processing')
 
 class _ThemedColors(dict):
     """Raw values for comparisons/export; themed values when read for painting."""
@@ -23,6 +24,6 @@ def display_state(item, active_id=None, phase=None):
     return 'waiting' if status=='pending' else status
 
 def colorize(widget,state):
-    color=COLORS[state]
+    color=COLORS[state];bar=COLORS['downloading'] if state in _WORKING else color   # bars: the activity green
     widget.setProperty('taskState',state)
-    widget.setStyleSheet(qss(f'QLabel#queueStatus {{color:{color};background:transparent;}} QProgressBar::chunk {{background:{color};}}'))
+    widget.setStyleSheet(qss(f'QLabel#queueStatus {{color:{color};background:transparent;}} QProgressBar::chunk {{background:{bar};}}'))

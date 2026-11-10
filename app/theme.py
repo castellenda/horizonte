@@ -374,3 +374,11 @@ def apply(app, store=None):
 
 def system_mode():
     return _system_mode()
+
+def style_of(widget):
+    """v1.0.3: widget.style() guarded - PySide6 may hand back a stale wrapper of another type (seen as
+    QWidgetItem in the macOS bundle after layout items were removed); fall back to the app style."""
+    from PySide6.QtWidgets import QApplication, QStyle
+    try: style = widget.style()
+    except RuntimeError: style = None
+    return style if isinstance(style, QStyle) else QApplication.style()

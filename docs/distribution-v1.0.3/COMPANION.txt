@@ -1,0 +1,18 @@
+Companion — baixar e transcrever direto do navegador (Brave, Chrome ou Edge)
+
+1. Instale o Horizon Downloader em Aplicativos e abra-o (veja o LEIA-ME).
+2. No Horizon: Configurações > Instalar Companion. O assistente prepara tudo e mostra a pasta da extensão:
+   ~/Library/Application Support/Horizonte Downloader/companion/extension
+3. No navegador, abra a página de extensões (brave://extensions, chrome://extensions ou edge://extensions),
+   ligue o "Modo do desenvolvedor" e clique em "Carregar sem compactação" (Load unpacked).
+4. Escolha a pasta mostrada no passo 2.
+5. Fixe o Companion na barra do navegador. Em uma página de vídeo ele mostra "Conectado".
+
+Já usava o Companion com uma versão anterior (v1.0 a v1.0.2)? Não precisa fazer nada: depois de substituir o aplicativo, clique em
+"Recarregar" na extensão (página de extensões) para receber a versão nova.
+
+Nenhuma senha, token ou edição de arquivo é necessária. O navegador exige que a extensão seja carregada
+por você; o aplicativo não instala nada no navegador sozinho.
+
+Se mover o aplicativo de lugar, abra-o no novo local e repita Configurações > Instalar Companion.
+Brave foi validado de ponta a ponta; Chrome e Edge usam o mesmo assistente.

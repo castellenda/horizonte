@@ -18,7 +18,8 @@ class ContentCombo(ComboBox):
     def paintEvent(self,event):
         option=QStyleOptionComboBox();self.initStyleOption(option)
         text=tr(self.display[self.currentData()]) if self.currentData() in self.display else self.currentText()
-        rect=self.style().subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,self)
+        from .theme import style_of
+        rect=style_of(self).subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,self)
         option.currentText=self.fontMetrics().elidedText(text,Qt.TextElideMode.ElideRight,max(20,rect.width()-4))
         painter=QStylePainter(self);painter.drawComplexControl(QStyle.ComplexControl.CC_ComboBox,option);painter.drawControl(QStyle.ControlElement.CE_ComboBoxLabel,option)
 
@@ -49,7 +50,7 @@ class ProgressRing(QWidget):
         rect=QRectF((self.width()-side)/2,(self.height()-side)/2,side,side)
         pen=QPen(QColor(C('#283c49')),8);pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         painter.setPen(pen);painter.drawEllipse(rect)
-        pen.setColor(QColor(COLORS[self.state] if self.state in ('completed','failed','cancelled','analyzing') else COLORS['processing']))
+        pen.setColor(QColor(COLORS[self.state] if self.state in ('completed','failed','cancelled') else COLORS['downloading']))  # v1.0.3: activity green
         painter.setPen(pen)
         if self.value is None:painter.drawArc(rect,int((90-self.angle)*16),-65*16)
         elif self.value>=100:painter.drawEllipse(rect)

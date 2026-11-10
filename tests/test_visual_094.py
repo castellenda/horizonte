@@ -34,7 +34,7 @@ class Visual094(unittest.TestCase):
             self.assertEqual(p.audio.property('taskState'),'completed')
             self.assertEqual(p.ring.state,'processing')
         p.ring.setFixedSize(100,100);p.ring.present(25,'processing');image=p.ring.grab().toImage()
-        self.assertEqual(image.pixelColor(79,21).name().upper(),_C('#E6B65E'))
+        self.assertEqual(image.pixelColor(79,21).name().upper(),_C('#55E2AB'))   # v1.0.3: the working ring is the activity green
         self.assertEqual(image.pixelColor(21,79).name().upper(),_C('#283C49'))
         p.handle_event(dict(event='transcription_progress',percent=None));self.assertIsNone(p.ring.value)
         self.assertEqual(p.transcription_percent.text(),'—')

@@ -473,10 +473,12 @@ class RepeatAnalyzedCard(Base):
         from app.completion_glow import CompletionGlow
         os.environ['HORIZON_REDUCE_MOTION'] = '0'; self.addCleanup(os.environ.pop, 'HORIZON_REDUCE_MOTION', None)
         host = QWidget(); host.resize(600, 80); host.show(); self.addCleanup(host.deleteLater)
-        glow = CompletionGlow(host, lambda: QRect(0, 10, 600, 60)); glow.animation.stop(); glow.set_progress(0.45)
+        glow = CompletionGlow(host, lambda: QRect(0, 10, 600, 60)); glow.animation.stop(); glow.set_progress(0.2)
         image = glow.grab().toImage()
-        center = image.pixelColor(int(600 * (-0.32 + 0.45 * 1.64)), 30)
-        self.assertGreater(center.alpha() + center.green(), 0)            # the band lights the inside, not only the border
+        # v1.0.3 (Opcao A): completion = the bottom line flashes full width with a soft halo just above it
+        for x in (5, 300, 594): self.assertGreater(image.pixelColor(x, 58).alpha(), 200, x)
+        self.assertGreater(image.pixelColor(300, 53).alpha(), 0)          # halo
+        self.assertEqual(image.pixelColor(300, 20).alpha(), 0)            # the row itself is untouched
         glow.finish()
 
 

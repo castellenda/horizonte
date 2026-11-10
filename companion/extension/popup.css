@@ -22,9 +22,9 @@
 
 /* Same task palette as app/status_palette.py (checked by tests/test_visual_092.py). */
 #task[data-state="waiting"] {--task-color:#A1A1A8;}
-#task[data-state="analyzing"] {--task-color:#F3B84C;}
+#task[data-state="analyzing"] {--task-color:#A1A1A8;}
 #task[data-state="downloading"] {--task-color:#3DDC97;}
-#task[data-state="processing"] {--task-color:#F3B84C;}
+#task[data-state="processing"] {--task-color:#A1A1A8;}
 #task[data-state="finishing"] {--task-color:#3DDC97;}
 #task[data-state="completed"] {--task-color:#3DDC97;}
 #task[data-state="failed"] {--task-color:#FF6B6B;}
@@ -32,9 +32,9 @@
 #task[data-state="pending_analysis"],#task[data-state="starting"],#task[data-state="interrupted"] {--task-color:#A1A1A8;}
 @media (prefers-color-scheme:light){
   #task[data-state="waiting"] {--task-color:#5E5E66;}
-  #task[data-state="analyzing"] {--task-color:#B26A00;}
+  #task[data-state="analyzing"] {--task-color:#5E5E66;}
   #task[data-state="downloading"] {--task-color:#0A7F52;}
-  #task[data-state="processing"] {--task-color:#B26A00;}
+  #task[data-state="processing"] {--task-color:#5E5E66;}
   #task[data-state="finishing"] {--task-color:#0A7F52;}
   #task[data-state="completed"] {--task-color:#0A7F52;}
   #task[data-state="failed"] {--task-color:#C62828;}
@@ -136,8 +136,7 @@ select{min-width:0;max-width:100%;min-height:28px;padding:4px 7px;font:12px -app
 .switch-row input:focus-visible+.switch{outline:2px solid var(--focus);outline-offset:2px}
 
 /* Activity card: compact, colored by task state. */
-#task{--task-color:var(--muted);margin-top:10px;padding:9px 10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;
-  border-left:3px solid var(--task-color)}
+#task{--task-color:var(--muted);margin-top:10px;padding:9px 10px 11px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 #task-heading{display:block;text-transform:uppercase;letter-spacing:.04em;font-size:10px;font-weight:600}
 .task-line{display:flex;gap:9px;align-items:center;margin-top:6px}
 #thumbnail{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--raised);border:1px solid var(--line);flex-shrink:0}
@@ -184,31 +183,27 @@ body[data-compact="mix"] .download-selectors{gap:6px}
 body[data-compact="mix"] #resolution-trigger{width:70px;gap:4px}
 body[data-compact="mix"] #resolution-trigger>svg:first-child{display:none}
 
-/* r6: the same animation system as the app, fed only by Horizonte's real state.
-   fill  - downloading with a real percentage: green fill inside the card (--fill = 0..1)
-   strip - a transcription processing: orange light along the bottom edge (downloads finishing: still)
-   sweep - a completion watched by this popup: one green pass, left to right, then gone */
-#task{position:relative;isolation:isolate;container-type:inline-size;--beam:#FF9F43}
-@media (prefers-color-scheme:light){#task{--beam:#C25E00}}
-#task:before,#task:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0}
-#task[data-anim="fill"]:before{opacity:1;inset:0 auto 0 0;width:calc(var(--fill,0) * 100%);border-radius:12px 0 0 12px;
-  background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 16%,transparent) 0 calc(100% - 10px),color-mix(in srgb,var(--accent) 28%,transparent));
-  transition:width .3s ease-out}
-/* r6 (03/11): processing = an orange light running along the bottom edge only, wrapping
-   around like a conveyor (leaves on the right, comes back on the left; no fade, no bounce).
-   One image as wide as the track, repeated, slid by exactly one track width. The track sits on
-   the card's content box (inset = #task's 10px side padding), so 100cqw IS its width. */
-#task[data-anim="strip"]:after{opacity:1;z-index:1;inset:auto 10px 0 10px;height:2px;border-radius:2px;
-  background:linear-gradient(90deg,transparent 68%,color-mix(in srgb,var(--beam) 55%,transparent) 90%,var(--beam)) 0 0/100cqw 100% repeat-x;
-  filter:drop-shadow(0 0 3px var(--beam));animation:strip 1.9s linear infinite}
-@keyframes strip{from{background-position-x:0}to{background-position-x:100cqw}}
-#task.sweep:after{z-index:1;padding:1.5px;opacity:0;
-  background:linear-gradient(90deg,transparent 0 35%,var(--accent) 50%,transparent 65%) 0 0/300% 100% no-repeat;
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
-  animation:sweep 1.2s ease-in-out 1 forwards}
-@keyframes sweep{0%{opacity:0;background-position:100% 0}12%{opacity:1}75%{opacity:1}100%{opacity:0;background-position:0 0}}
+/* v1.0.3 (option A): the same single element as the app - a thin line on the card's bottom edge,
+   fed only by Horizonte's real state.
+   fill   - real percentage: the line fills (--fill = 0..1)
+   strip  - working without a percentage (analysing, preparing, cutting, transcribing a stage
+            without a number): a short green light glides left to right over the line
+   sweep  - a completion this popup watched: the full line flashes once and fades
+   failed - the line turns red and stays */
+#task{position:relative;isolation:isolate;overflow:hidden}
+#task progress{display:none}
+#progress-row{margin-top:6px}
+#task:before,#task:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;pointer-events:none;opacity:0}
+#task[data-anim]:not([data-anim=""]):after,#task[data-state="failed"]:after{opacity:1}
+#task:after{background:linear-gradient(var(--accent),var(--accent)) 0 0/calc(var(--fill,0) * 100%) 100% no-repeat,color-mix(in srgb,var(--muted) 22%,transparent);
+  transition:background-size .24s cubic-bezier(.33,1,.68,1)}
+#task[data-state="failed"]:after{background:var(--danger);transition:none}
+#task[data-anim="strip"]:before{opacity:1;z-index:1;background:linear-gradient(90deg,transparent,var(--accent),transparent) 0 0/28% 100% no-repeat;animation:glide 1.4s linear infinite}
+@keyframes glide{from{background-position:-39% 0}to{background-position:139% 0}}
+#task.sweep:after{opacity:1;--fill:1;animation:flash .6s cubic-bezier(.33,1,.68,1) 1 forwards}
+@keyframes flash{0%{opacity:1;box-shadow:0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}40%{opacity:1}100%{opacity:0;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){
-  #task[data-anim="strip"]:after{animation:none;background:var(--beam);opacity:.55}
-  #task[data-anim="fill"]:before{transition:none}
+  #task[data-anim="strip"]:before{animation:none;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+  #task:after{transition:none}
   #task.sweep:after{animation:none;opacity:0}
 }

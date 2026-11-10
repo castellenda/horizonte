@@ -10,7 +10,8 @@ class SeekSlider(QSlider):
         super().__init__(Qt.Orientation.Horizontal);self.setTracking(False);self._grip=0
     def handle_rect(self):
         option=QStyleOptionSlider();self.initStyleOption(option)
-        return self.style().subControlRect(QStyle.ComplexControl.CC_Slider,option,QStyle.SubControl.SC_SliderHandle,self)
+        from .theme import style_of
+        return style_of(self).subControlRect(QStyle.ComplexControl.CC_Slider,option,QStyle.SubControl.SC_SliderHandle,self)
     def value_at(self,x):
         option=QStyleOptionSlider();self.initStyleOption(option);handle=self.handle_rect()
         return QStyle.sliderValueFromPosition(self.minimum(),self.maximum(),round(x-self._grip-handle.width()/2),max(1,self.width()-handle.width()),option.upsideDown)
