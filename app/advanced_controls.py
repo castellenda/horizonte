@@ -3,7 +3,7 @@ from .theme import C, qss
 from pathlib import Path
 from PySide6.QtCore import Qt,QSize,QRect,QSignalBlocker
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QGridLayout,QCheckBox,
-    QLineEdit,QScrollArea,QFileDialog,QInputDialog,QSizePolicy,QStyledItemDelegate,QToolButton)
+    QLineEdit,QScrollArea,QFileDialog,QInputDialog,QSizePolicy,QStyledItemDelegate,QToolButton,QFrame)
 from .interface import button,compact,label
 from .selectors import ComboBox
 from .i18n import tr,message
@@ -65,6 +65,8 @@ def build_options(p,form):
     # r3: always visible (no fold); the fold object stays for compatibility.
     p.advanced_fold.blockSignals(True);p.advanced_fold.setChecked(True);p.advanced_fold.blockSignals(False);p.advanced_fold.hide()
     p.advanced_heading=label(tr('Locutores e timecodes'),'sectionLabel');outer.addSpacing(6);outer.addWidget(p.advanced_heading)
+    # v1.0.4: a thin divider replaces the extra heading inside the Ajustes card (object kept for compatibility).
+    p.advanced_heading.hide();p.advanced_divider=QFrame();p.advanced_divider.setObjectName('separator');p.advanced_divider.setFixedHeight(1);outer.addWidget(p.advanced_divider)
     p.advanced_group=QWidget();p.advanced_group.setMinimumWidth(0);form=QVBoxLayout(p.advanced_group);form.setContentsMargins(0,0,0,0);form.setSpacing(5);form.setAlignment(Qt.AlignmentFlag.AlignTop)
     outer.addWidget(p.advanced_group)
     p.advanced_fold.toggled.connect(p.advanced_group.setVisible)
@@ -271,20 +273,27 @@ class AdvancedControls(ReviewControls):
         self.update_layout_size()
 
     def layout_participants(self):
-        columns=2 if len(self.participant_fields)>1 and self.participant_scroll.viewport().width()>=260 else 1
+        columns=1  # v1.0.4 (redesign): one speaker per row - color, name (editable), number of speeches
+        for field in self.participant_fields.values():field.setFixedHeight(34)
         if getattr(self,'participant_columns',None)==columns:return
         self.participant_columns=columns
+        counts=getattr(self,'participant_counts',{})
         for field in self.participant_fields.values():self.participant_grid.removeWidget(field)
-        for n,field in enumerate(self.participant_fields.values()):self.participant_grid.addWidget(field,n//columns,n%columns)
-        for n in range(2):self.participant_grid.setColumnStretch(n,1 if n<columns else 0)
-        rows=(len(self.participant_fields)+columns-1)//columns
-        self.participant_scroll.setFixedHeight(min(4,rows)*40+2)
+        for widget in counts.values():self.participant_grid.removeWidget(widget)
+        for n,(key,field) in enumerate(self.participant_fields.items()):
+            field.setFixedHeight(34);self.participant_grid.addWidget(field,n,0)
+            if key in counts:self.participant_grid.addWidget(counts[key],n,1)
+        self.participant_grid.setColumnStretch(0,1);self.participant_grid.setColumnStretch(1,0)
+        rows=len(self.participant_fields)
+        self.participant_scroll.setFixedHeight(min(5,rows)*40+2)
 
     def refresh_participants(self):
         identifiers=project_data.active_speakers(self.project)
         for identifier in list(self.participant_fields):
             if identifier not in identifiers:
                 field=self.participant_fields.pop(identifier);self.participant_grid.removeWidget(field);field.hide();field.deleteLater()
+                count=getattr(self,'participant_counts',{}).pop(identifier,None)
+                if count is not None:self.participant_grid.removeWidget(count);count.hide();count.deleteLater()
         for identifier in identifiers:
             name=project_data.name(self.project,identifier,tr)
             if identifier not in self.participant_fields:
@@ -297,7 +306,20 @@ class AdvancedControls(ReviewControls):
             if not field.isModified():
                 with QSignalBlocker(field):field.setText(name);field.setProperty('confirmed_name',name)
             field.setToolTip(name);field.setAccessibleName(name);field.setEnabled(not self.busy())
+            self.style_participant(identifier,field)
         self.participant_columns=None;self.layout_participants()
+
+    def style_participant(self,identifier,field):
+        """v1.0.4: speaker row - colored marker, flat editable name, count of speeches on the right."""
+        from .transcription_review import COLORS
+        try:color=COLORS[(int(identifier.rsplit('_',1)[1])-1)%len(COLORS)]
+        except (ValueError,IndexError):color=C('#A8BDD0')
+        field.setFixedHeight(34);field.setStyleSheet(qss('QLineEdit{padding:4px 8px 4px 10px;font-size:13px;font-weight:600;border:1px solid transparent;border-left:3px solid '+color+';border-radius:6px;background:transparent;}QLineEdit:hover{border-color:#304B5B;border-left:3px solid '+color+';}QLineEdit:focus{border-color:#55E2AB;border-left:3px solid '+color+';}'))
+        counts=self.__dict__.setdefault('participant_counts',{})
+        if identifier not in counts:
+            counts[identifier]=label('','muted');counts[identifier].setWordWrap(False);counts[identifier].setProperty('i18n_verbatim',True)
+        total=sum(1 for row in self.project['document']['segments'] if project_data.effective(self.project,row)==identifier)
+        counts[identifier].setText(f"{total} {tr('fala') if total==1 else tr('falas')}")
 
     def confirm_participant(self,identifier):
         field=self.participant_fields.get(identifier)

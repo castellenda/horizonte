@@ -1,12 +1,16 @@
 import {t,validUrl} from './messages.js';
 import {describeSource,downloadURL} from './source.js';
 import {readActivePage,restoreDraft} from './tab-source.js';
-import {initFormatPicker,initResolutionPicker} from './format-picker.js';
+import {initFormatPicker,initResolutionPicker,setBestResolution} from './format-picker.js';
+// v1.0.4: the popup follows the app's look (dark / light / the hidden pink); last known look first,
+// so it never flashes the wrong colours while Horizonte answers.
+const THEMES=['dark','light','pink'];
+{const {theme}=await chrome.storage.local.get('theme');if(THEMES.includes(theme))document.documentElement.dataset.theme=theme;}
 document.documentElement.lang=chrome.i18n.getUILanguage();
 for(const node of document.querySelectorAll('[data-i18n]'))node.textContent=t(node.dataset.i18n);
 for(const node of document.querySelectorAll('[data-label]'))node.setAttribute('aria-label',t(node.dataset.label));
 const $=id=>document.getElementById(id);$('url').placeholder=t('urlLabel');const life=chrome.runtime.connect({name:'companion-popup'});
-let tabRead=0,sourceEdit=0,restoredPage='';
+let tabRead=0,sourceEdit=0,restoredPage='',resolutionPicker=null;
 let current='',pageURL='',scope='video',manual=false,activeTab=null,tracked=null,polling=false,timer=null,terminal=false,feedbackUntil=0,actionError=false;
 const taskButtons=['play','reveal','task-open','copy-transcript','transcript-open','transcript-reveal','cancel'];
 const busy=new Set(),references={},snapshots={},feedback={download:{},transcription:{}};let selected='download';
@@ -16,7 +20,7 @@ function setFeedback(kind,text,error=false){
   if(selected===kind){$('result').textContent=text;$('result').className=error?'error':'';actionError=error;}
 }
 function buttons(){
-  $('enqueue').disabled=busy.has('download')||!validUrl(current)||!downloadURL(current,scope);
+  $('enqueue').disabled=busy.has('download')||!validUrl(current)||!downloadURL(current,scope)||(clipMode==='part'&&!clipReady());
   // Navigation remains available even when the current page has no usable URL.
   $('start-transcription').disabled=busy.has('transcription')||!validUrl(current)||!describeSource(current).video||['starting','processing'].includes(snapshots.transcription?.state);
   for(const id of taskButtons)$(id).disabled=busy.has('result');
@@ -42,11 +46,13 @@ function sourceChanged(){
   $('source-hint').hidden=!download||scope!=='mix';$('source-hint').textContent='ⓘ '+t('mixLimitShort');$('source-details').textContent=t('mixMaximum');$('source-details').hidden=true;document.body.dataset.compact=download&&['mix','playlist'].includes(scope)?scope:'';
   $('mix-count-row').querySelector('span').textContent=t('mixCountShort');$('mix-count').setAttribute('aria-label',t('mixCount'));
   $('enqueue').textContent=scope==='mix'?t('startMix').replace('{count}',$('mix-count').value):scope==='playlist'?t('startPlaylist'):t('startDownload');
+  renderClip();
   buttons();
 }
 function connection(result){
   const yes=result?.connected===true;$('connection').textContent=t(yes?'connected':result?.code==='APP_CLOSED'?'closed':'missing');
   $('connection').className=yes?'connected':'';
+  if(yes&&THEMES.includes(result.theme))applyTheme(result.theme,true);
   $('pending').textContent=yes&&Number.isInteger(result.pending)?t('pending')+result.pending:'';
   return yes;
 }
@@ -99,7 +105,7 @@ async function syncTab(force=false){
   if(manual&&!force)return true;
   if(!force&&document.activeElement===$('url'))return true;
   // Missing/restricted metadata must not leave an old automatic URL sendable.
-  if(current!==pageURL){current=pageURL;scope=pageURL&&pageURL===restoredPage?scope:'video';$('url').value=current;setFeedback(selected,'');}
+  if(current!==pageURL){current=pageURL;scope=pageURL&&pageURL===restoredPage?scope:'video';$('url').value=current;setFeedback(selected,'');resetClip();void readBestResolution();}
   restoredPage='';
   sourceChanged();await saveDraft();return true;
 }
@@ -186,15 +192,96 @@ async function copyTranscript(){
   }catch(error){setFeedback('transcription',t(['COPY_EXPIRED','RESULT_NOT_FOUND','RESULT_NOT_READY'].includes(error.message)?error.message:'COPY_FAILED'),true);}
   finally{feedbackUntil=Date.now()+3500;busy.delete('result');buttons();}
 }
+// ---- v1.0.4: theme switch on the logo (click: light/dark; hold 3 s: pink), synced with the app ----
+function systemTheme(){return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+function applyTheme(mode,animate=false){
+  if(!THEMES.includes(mode)||document.documentElement.dataset.theme===mode)return;
+  const go=()=>{document.documentElement.dataset.theme=mode;};
+  const r=$('brand').getBoundingClientRect();
+  document.documentElement.style.setProperty('--reveal-x',Math.round(r.left+r.width/2)+'px');
+  document.documentElement.style.setProperty('--reveal-y',Math.round(r.top+r.height/2)+'px');
+  if(animate&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(go);else go();
+  void chrome.storage.local.set({theme:mode});
+}
+let holdTimer=null,held=false;
+function themeChosen(mode){applyTheme(mode,true);void send('set_theme',undefined,undefined,{theme:mode});}
+$('brand').addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;$('brand').classList.add('holding');holdTimer=setTimeout(()=>{held=true;holdTimer=null;$('brand').classList.remove('holding');themeChosen('pink');},3000);});
+const cancelHold=()=>{clearTimeout(holdTimer);holdTimer=null;$('brand').classList.remove('holding');};
+$('brand').addEventListener('pointerleave',cancelHold);$('brand').addEventListener('pointercancel',cancelHold);
+$('brand').addEventListener('click',()=>{cancelHold();if(held){held=false;return;}const now=document.documentElement.dataset.theme||systemTheme();themeChosen(now==='light'?'dark':now==='dark'?'light':'dark');});
+$('brand').title=t('themeToggle');
+
+// ---- v1.0.4: format first, then resolution (hidden for audio); "best" names the video's top resolution ----
+function audioFormat(){const audio=['mp3','m4a'].includes($('file-format').value);resolutionPicker?.setDisabled(audio);$('resolution-trigger').parentElement.hidden=audio;}
+const QUALITY={highres:4320,hd2160:2160,hd1440:1440,hd1080:1080,hd720:720,large:480,medium:360,small:240,tiny:144};
+async function readBestResolution(){
+  let top=null;
+  if(activeTab!=null&&pageURL&&youtube(pageURL)){
+    try{const [r]=await chrome.scripting.executeScript({target:{tabId:activeTab},world:'MAIN',func:()=>{const p=document.getElementById('movie_player');try{return p&&p.getAvailableQualityLevels?p.getAvailableQualityLevels():[];}catch{return [];}}});
+      const heights=(r?.result||[]).map(q=>QUALITY[q]).filter(Boolean);if(heights.length)top=Math.min(2160,Math.max(...heights));}catch{}
+  }
+  setBestResolution(top);resolutionPicker?.refresh();
+}
+
+// ---- v1.0.4: download a clip straight from the Companion ----
+let clipMode='full',clip={start:null,end:null,duration:null,now:null},clipSpace=0;
+const youtube=url=>{try{return ['www.youtube.com','youtube.com','m.youtube.com','music.youtube.com','youtu.be'].includes(new URL(url).hostname);}catch{return false;}};
+function clock(sec){sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec/60)%60,s=sec%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;}
+function parseClock(text){const m=String(text).trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{2})$/);if(!m||+m[3]>59||m[1]!==undefined&&+m[2]>59)return null;return (+(m[1]||0))*3600+(+m[2])*60+(+m[3]);}
+function clipReady(){return clip.start!=null&&clip.end!=null&&clip.end>clip.start&&(!clip.duration||clip.end<=clip.duration);}
+function resetClip(){clip={start:null,end:null,duration:null,now:null};$('clip-start').value='';$('clip-end').value='';}
+function measureClip(){const box=$('clip-box'),was=box.hidden;box.hidden=false;const style=getComputedStyle(box);clipSpace=box.offsetHeight+parseFloat(style.marginTop)+parseFloat(style.marginBottom);box.hidden=was;renderClip();}
+function renderClip(){
+  const download=selected==='download',allowed=scope==='video'&&youtube(current)&&!!describeSource(current).video;
+  if(!allowed&&clipMode==='part')clipMode='full';
+  $('clip-part').disabled=!allowed;$('clip-part').title=allowed?'':t('clipYouTubeOnly');
+  $('clip-full').setAttribute('aria-checked',String(clipMode==='full'));$('clip-part').setAttribute('aria-checked',String(clipMode==='part'));
+  const part=clipMode==='part'&&download;$('clip-box').hidden=!part;
+  // Same popup height with Completo or Trecho: the clip's room stays below the button.
+  $('clip-space').style.height=(download&&!part&&clipSpace?clipSpace:0)+'px';
+  for(const [key,id] of [['start','clip-start'],['end','clip-end']])if(document.activeElement!==$(id))$(id).value=clip[key]==null?'':clock(clip[key]);
+  $('clip-start-now').setAttribute('aria-pressed',String(clip.start!=null));$('clip-end-now').setAttribute('aria-pressed',String(clip.end!=null));
+  const invalid=clip.start!=null&&clip.end!=null&&!clipReady();
+  $('clip-note').textContent=invalid?t('clipNoteInvalid'):clipReady()?t('clipNoteDone').replace('{length}',clock(clip.end-clip.start)).replace('{start}',clock(clip.start)).replace('{end}',clock(clip.end)):clip.start!=null?t('clipNoteEnd'):t('clipNoteStart');
+  $('clip-note').className=invalid?'error':'';
+  const total=clip.duration||Math.max(clip.end||0,clip.now||0,1),pct=v=>Math.max(0,Math.min(100,v/total*100))+'%';
+  const fill=$('clip-fill');fill.className=clipReady()?'done':'';
+  fill.style.left=clip.start!=null?pct(clip.start):'0%';
+  fill.style.width=clip.start==null?'0%':clipReady()?`calc(${pct(clip.end)} - ${pct(clip.start)})`:`calc(${pct(Math.max(clip.start,clip.now||clip.start))} - ${pct(clip.start)})`;
+  $('clip-head').hidden=clip.now==null;$('clip-head').style.left=pct(clip.now||0);
+  if(part&&scope==='video')$('enqueue').textContent=t('startClip');
+}
+async function pageTime(){
+  if(activeTab==null||!pageURL||current!==pageURL)return null;
+  try{const [r]=await chrome.scripting.executeScript({target:{tabId:activeTab},world:'MAIN',func:()=>{const all=[...document.querySelectorAll('video')];const v=all.find(x=>x.duration>0&&!x.paused)||all.find(x=>x.duration>0)||all[0];return v?{time:v.currentTime,duration:Number.isFinite(v.duration)?v.duration:null}:null;}});return r?.result||null;}catch{return null;}
+}
+async function markNow(which){
+  const r=await pageTime();
+  if(!r){$('clip-note').textContent=t('clipNoVideo');$('clip-note').className='error';return;}
+  clip.now=r.time;if(r.duration)clip.duration=Math.floor(r.duration);
+  if(which==='start'){clip.start=Math.floor(r.time);if(clip.end!=null&&clip.end<=clip.start)clip.end=null;}
+  else clip.end=Math.min(Math.ceil(r.time),clip.duration||Infinity);
+  renderClip();buttons();
+}
+async function clipFields(){
+  if(clipMode!=='part'||scope!=='video'||!clipReady())return {};
+  if(!clip.duration){const r=await pageTime();if(r?.duration)clip.duration=Math.floor(r.duration);}
+  return {clip_start:clip.start,clip_end:clip.end,clip_duration:Math.max(clip.duration||0,clip.end)};
+}
+$('clip-full').onclick=()=>{clipMode='full';renderClip();buttons();};
+$('clip-part').onclick=()=>{if($('clip-part').disabled)return;clipMode='part';renderClip();buttons();};
+$('clip-start-now').onclick=()=>markNow('start');$('clip-end-now').onclick=()=>markNow('end');
+for(const [key,id] of [['start','clip-start'],['end','clip-end']])$(id).addEventListener('change',()=>{const v=parseClock($(id).value);clip[key]=v;if(v!=null&&clip.duration&&v>clip.duration)clip[key]=clip.duration;renderClip();buttons();});
+
 $('url').addEventListener('input',()=>{
-  sourceEdit++;manual=true;current=$('url').value.trim();scope='video';actionError=false;$('result').textContent='';$('result').className='';
+  sourceEdit++;manual=true;current=$('url').value.trim();scope='video';actionError=false;$('result').textContent='';$('result').className='';resetClip();
   sourceChanged();void saveDraft();
 });
 $('use-page').onclick=async()=>{sourceEdit++;manual=false;$('url').blur();await syncTab(true);};
 $('scope-video').onclick=()=>{scope='video';sourceChanged();void saveDraft();};
 $('scope-playlist').onclick=()=>{scope=describeSource(current).mixURL?'mix':'playlist';sourceChanged();void saveDraft();};
-$('enqueue').onclick=async()=>{if(!await syncTab())return;const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url,undefined,{format:$('file-format').value,height:['mp3','m4a'].includes($('file-format').value)?null:Number($('download-resolution').value)||null,download_type:scope,...(scope==='mix'?{mix_limit:Number($('mix-count').value)}:{})});};
-$('file-format').onchange=()=>{resolutionPicker.setDisabled(['mp3','m4a'].includes($('file-format').value));void saveDraft();};
+$('enqueue').onclick=async()=>{if(!await syncTab())return;const url=downloadURL(current,scope);if(url&&validUrl(current))return action('enqueue',url,undefined,{format:$('file-format').value,height:['mp3','m4a'].includes($('file-format').value)?null:Number($('download-resolution').value)||null,download_type:scope,...(scope==='mix'?{mix_limit:Number($('mix-count').value)}:{}),...(await clipFields())});};
+$('file-format').onchange=()=>{audioFormat();void saveDraft();};
 $('download-resolution').onchange=()=>void saveDraft();
 $('mix-count').onchange=()=>{sourceChanged();void saveDraft();};
 async function selectScreen(kind){selected=kind;showActivity();await chrome.storage.local.set({selectedActivity:kind});}
@@ -222,7 +309,7 @@ for(const option of $('file-format').options)option.textContent=option.value.toU
 for(const option of $('mix-count').options)option.textContent=t('itemCount').replace('{count}',option.value);
 for(const option of $('download-resolution').options)option.textContent=option.value?option.value+'p':t('bestResolution');
 initFormatPicker();
-const resolutionPicker=initResolutionPicker();resolutionPicker.setDisabled(['mp3','m4a'].includes($('file-format').value));
+resolutionPicker=initResolutionPicker();audioFormat();measureClip();
 $('source-hint').onclick=()=>{$('source-details').hidden=!$('source-details').hidden;};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('source-details').hidden=true;});
 showActivity();await syncTab();await refresh();

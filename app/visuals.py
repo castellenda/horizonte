@@ -80,15 +80,42 @@ def paint_logo(painter, rectangle):
 
 
 class BrandMark(QWidget):
-    """The Horizonte mark. r6: optionally clickable (light/dark switch) and able to turn."""
-    def __init__(self, size=52, on_click=None):
-        super().__init__(); self.setFixedSize(size, size); self.angle=0.0; self.on_click=on_click
+    """The Horizonte mark. r6: optionally clickable (light/dark switch) and able to turn.
+    v1.0.4: `on_hold` runs after the mark is held down for HOLD_MS (the hidden pink mode), with no
+    visible countdown; letting go earlier is an ordinary click."""
+    HOLD_MS = 3000
+
+    def __init__(self, size=52, on_click=None, on_hold=None):
+        super().__init__(); self.setFixedSize(size, size); self.angle=0.0; self.on_click=on_click; self.on_hold=on_hold
+        self.hold_progress=0.0; self._held=False; self._hold_timer=None; self._hold_anim=None
         if on_click:
             self.setCursor(Qt.CursorShape.PointingHandCursor); self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
             from .i18n import tr
             self.setToolTip(tr('Alternar tema claro/escuro')); self.setAccessibleName(tr('Alternar tema claro/escuro'))
 
+    def mousePressEvent(self, event):
+        if self.on_hold and event.button()==Qt.MouseButton.LeftButton:
+            from PySide6.QtCore import QTimer, QVariantAnimation
+            self._held=False
+            self._hold_timer=QTimer(self); self._hold_timer.setSingleShot(True); self._hold_timer.timeout.connect(self._hold_fired)
+            self._hold_timer.start(self.HOLD_MS)
+            event.accept(); return   # v1.0.4: no visible countdown - it is a secret
+        super().mousePressEvent(event)
+
+    def _stop_hold(self):
+        for item in (self._hold_timer,self._hold_anim):
+            if item is not None:item.stop()
+        self._hold_timer=None; self._hold_anim=None
+        if self.hold_progress:self.hold_progress=0.0; self.update()
+
+    def _hold_fired(self):
+        self._held=True; self._stop_hold()
+        if self.on_hold:self.on_hold()
+
     def mouseReleaseEvent(self, event):
+        if event.button()==Qt.MouseButton.LeftButton and (self._held or self._hold_timer is not None):
+            held=self._held; self._held=False; self._stop_hold()
+            if held: return   # the hold already did its thing; no click on release
         if self.on_click and event.button()==Qt.MouseButton.LeftButton and self.rect().contains(event.position().toPoint()):
             self.on_click(); return
         super().mouseReleaseEvent(event)
@@ -100,9 +127,10 @@ class BrandMark(QWidget):
 
     def paintEvent(self, event):
         painter=QPainter(self); painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect=QRectF(self.rect())
         if self.angle:
-            c=QRectF(self.rect()).center(); painter.translate(c); painter.rotate(self.angle); painter.translate(-c)
-        paint_logo(painter, QRectF(self.rect()))
+            c=rect.center(); painter.translate(c); painter.rotate(self.angle); painter.translate(-c)
+        paint_logo(painter, rect)
 
 
 def icon(name, color=None, size=24, template=None):
@@ -157,6 +185,8 @@ def _draw_icon(name, color, size):
     elif name in ('previous','next'):
         if name=='previous':line(12,19,12,5);line(7,10,12,5);line(12,5,17,10)
         else:line(12,5,12,19);line(7,14,12,19);line(12,19,17,14)
+    elif name=='continue':  # v1.0.4: continuar após o intervalo (arrow to a bar)
+        line(4,12,16,12);line(12,7,17,12);line(17,12,12,17);line(20,6,20,18)
     elif name=='repeat':
         p.drawArc(QRectF(4,4,16,16),-45*16,285*16); line(3,4,3,10); line(3,10,9,10)
     elif name=='redownload':

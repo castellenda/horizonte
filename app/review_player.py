@@ -2,7 +2,7 @@
 from .theme import C, qss
 import array,os,uuid,wave
 from pathlib import Path
-from PySide6.QtCore import QProcess,QTimer,Qt,Signal,QPointF,QSignalBlocker,QEvent
+from PySide6.QtCore import QProcess,QTimer,Qt,Signal,QPointF,QRectF,QSignalBlocker,QEvent
 from PySide6.QtGui import QPainter,QColor,QPen
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QSlider,QCheckBox,QSizePolicy,QFrame,QPushButton,QButtonGroup,QMenu,QToolButton
 from .interface import label,button,compact
@@ -67,15 +67,25 @@ class Waveform(QWidget):
                 peaks.append(max(map(abs,samples),default=0)/32768)
         self.peaks=peaks;self.position=0;self.region=region;self.update()
     def paintEvent(self,event):
-        painter=QPainter(self);painter.fillRect(self.rect(),QColor(C('#0B1721')))
-        if not self.peaks:return
-        h=self.height();a,b=self.region;left,span=self.span()
-        painter.fillRect(int(self.x_of(a)),0,max(1,int((b-a)*span)),h,QColor(C('#213A46')))
-        cursor=self.x_of(self.position)
-        for i,peak in enumerate(self.peaks):
-            x=left+(i+.5)*span/len(self.peaks);painter.setPen(QColor(C('#55E2AB') if x<=cursor else C('#869AA9')))
-            painter.drawLine(QPointF(x,h*(1-peak)/2),QPointF(x,h*(1+peak)/2))
-        painter.setPen(QPen(QColor(C('#E6B65E')),2));painter.drawLine(QPointF(cursor,0),QPointF(cursor,h))
+        # v1.0.4 (redesign A): the waveform is the timeline - rounded bars, played part in the
+        # accent color, the +2 s context dimmed, a light playhead. No background box.
+        from .theme import T
+        painter=QPainter(self);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        h=self.height();left,span=self.span()
+        if not self.peaks:
+            painter.setPen(QPen(QColor(T('border')),2));painter.drawLine(QPointF(left,h/2),QPointF(left+span,h/2));return
+        a,b=self.region;cursor=self.x_of(self.position)
+        count=len(self.peaks);bars=max(1,min(count,int(span/3)))
+        width=max(1.0,span/bars-1.2)
+        accent=QColor(T('accent'));rest=QColor(T('text_ter'));faint=QColor(T('border_strong'));soft=QColor(accent);soft.setAlpha(110)
+        painter.setPen(Qt.PenStyle.NoPen)
+        for n in range(bars):
+            chunk=self.peaks[n*count//bars:max(n*count//bars+1,(n+1)*count//bars)]
+            peak=max(chunk);x=left+(n+.5)*span/bars;ratio=(n+.5)/bars
+            inside=a<=ratio<=b;played=x<=cursor
+            painter.setBrush(soft if played and not inside else accent if played else rest if inside else faint)
+            bar=max(2.0,peak*(h-4));painter.drawRoundedRect(QRectF(x-width/2,(h-bar)/2,width,bar),1,1)
+        painter.setPen(QPen(QColor(T('text')),2));painter.drawLine(QPointF(cursor,1),QPointF(cursor,h-1))
     # Click = jump; press-and-drag = scrub through the audio (released = seek there).
     def mousePressEvent(self,event):
         if not self.peaks or event.button()!=Qt.MouseButton.LeftButton:return
@@ -158,6 +168,7 @@ class ReviewPlayer(QWidget):
         self.caption.setStyleSheet(qss('font-size:11px;'));self.clock.setStyleSheet(qss('font-size:12px;'));self.context_note.setStyleSheet(qss('font-size:11px;'))
         self.continuous.setToolTip(tr('A reprodução contínua vai até o fim da mídia disponível.'))
         box.setSpacing(5)
+        self.arrange_strip(box,header,actions)
         self.context_options.currentIndexChanged.connect(self.refresh_interval);self.continuous.toggled.connect(self.refresh_interval)
         self.timer=QTimer(self);self.timer.setInterval(80);self.timer.timeout.connect(self.tick)
         self.preview_delay=QTimer(self);self.preview_delay.setSingleShot(True);self.preview_delay.setInterval(220);self.preview_delay.timeout.connect(self.prepare_selection)
@@ -166,6 +177,90 @@ class ReviewPlayer(QWidget):
         self.timeline.sliderReleased.connect(self.finish_scrub)
         self.timeline.keyboardSeek.connect(self.seek)
         self.play_button.setEnabled(False);self.speed_button.setEnabled(False);self.play_control('Ouvir trecho')
+
+    def arrange_strip(self,box,header,actions):
+        """v1.0.4 (redesign, option A): one line - round play · waveform (the timeline) · clock ·
+        speed · +2 s · continuar · abrir na origem · recolher. Same widgets, signals and behavior;
+        the old two-button context switch and the slider stay as hidden, synchronized models."""
+        from .visuals import icon
+        for layout,widgets in ((header,(self.title_label,self.clock,self.fold_button)),(actions,(self.play_button,self.speed_button))):
+            for widget in widgets:layout.removeWidget(widget)
+            box.removeItem(layout);layout.setParent(None)
+        for widget in (self.caption,self.waveform,self.timeline,self.context_options,self.continuous,self.browser_button,self.context_note):box.removeWidget(widget)
+        row=QHBoxLayout();row.setSpacing(10)
+        side=36  # play, speed and the (hidden) context buttons share one height, as before
+        self.play_button.setFixedSize(side,side);self.speed_button.setFixedHeight(side)
+        # macOS: push buttons have native layout margins, so the widget rect grew past its cell and the
+        # round button was drawn over the waveform. Lay the strip out by the real widget rects.
+        for control in (self.play_button,self.speed_button,self.browser_button,self.fold_button,self.continuous):
+            control.setAttribute(Qt.WidgetAttribute.WA_LayoutUsesWidgetRect,True)
+        self.play_button.setStyleSheet(qss('padding:0px;font-size:12px;font-weight:500;'));self.play_button.setFixedSize(side,side)
+        self.play_button.setSizePolicy(QSizePolicy.Policy.Fixed,QSizePolicy.Policy.Fixed)  # was Ignored: the layout gave it 0 px and the waveform slid under it
+        for control in self.context_options.buttons:control.setFixedHeight(side);self.play_button.round=True;self.play_button.setAttribute(Qt.WidgetAttribute.WA_Hover,True)
+        self.play_button.installEventFilter(self)
+        row.addWidget(self.play_button,0,Qt.AlignmentFlag.AlignVCenter)
+        self.waveform.setFocusPolicy(Qt.FocusPolicy.StrongFocus);self.waveform.installEventFilter(self)
+        self.waveform.setToolTip(tr('Clique ou arraste para ir a um ponto'))
+        row.addWidget(self.waveform,1)
+        self.timeline.setParent(self);self.timeline.hide()  # the waveform is the timeline (keys are forwarded)
+        self.clock.setWordWrap(False);self.clock.setObjectName('strip_clock')
+        row.addWidget(self.clock,0,Qt.AlignmentFlag.AlignVCenter)
+        line=QFrame();line.setObjectName('separator');line.setFixedSize(1,22);row.addWidget(line,0,Qt.AlignmentFlag.AlignVCenter)
+        self.speed_button.setObjectName('flatStrip')
+        row.addWidget(self.speed_button,0,Qt.AlignmentFlag.AlignVCenter)
+        self.context_chip=QPushButton('+2 s');self.context_chip.setObjectName('stripChip');self.context_chip.setCheckable(True)
+        self.context_chip.setCursor(Qt.CursorShape.PointingHandCursor);self.context_chip.setFixedHeight(28)
+        self.context_chip.setToolTip(tr('Contexto +2s'));self.context_chip.setAccessibleName(tr('Contexto +2s'))
+        self.context_chip.toggled.connect(lambda on:self.context_options.setCurrentIndex(1 if on else 0))
+        self.context_options.currentIndexChanged.connect(lambda index:self.context_chip.setChecked(index==1))
+        self.context_options.setParent(self);self.context_options.hide()
+        row.addWidget(self.context_chip,0,Qt.AlignmentFlag.AlignVCenter)
+        self.continuous.setText('');self.continuous.setObjectName('stripToggle');self.continuous.setIcon(icon('continue'))
+        self.continuous.setAccessibleName(tr('Continuar após o intervalo'))
+        self.continuous.setToolTip(tr('Continuar após o intervalo')+' — '+tr('A reprodução contínua vai até o fim da mídia disponível.'))
+        self.continuous.setCursor(Qt.CursorShape.PointingHandCursor);self.continuous.setFixedSize(32,28)
+        row.addWidget(self.continuous,0,Qt.AlignmentFlag.AlignVCenter)
+        self.browser_button.setText('');self.browser_button.setObjectName('flatStrip');self.browser_button.setFixedSize(32,28)
+        self.browser_button.setAccessibleName(tr('Abrir na origem'))
+        self.browser_button.setToolTip(tr('Abrir na origem')+' — '+tr('O navegador controla a reprodução; não há parada automática no fim da seleção.'))
+        row.addWidget(self.browser_button,0,Qt.AlignmentFlag.AlignVCenter)
+        row.addWidget(self.fold_button,0,Qt.AlignmentFlag.AlignVCenter)
+        self.title_label.setParent(self);self.title_label.hide()
+        box.addLayout(row);box.addWidget(self.caption);box.addWidget(self.context_note)
+        self.details=(self.waveform,self.clock,self.context_chip,self.continuous)
+        self.strip_rows=(row,);self.strip_wrapped=False
+
+    def reflow_strip(self):
+        """Narrow strip: the clock steps aside so the waveform keeps room (never under 0 px)."""
+        if not hasattr(self,'strip_rows'):return
+        narrow=self.width()<620
+        if narrow!=getattr(self,'strip_narrow',False):
+            self.strip_narrow=narrow
+            self.clock.setVisible(not narrow and self.fold_button.isChecked())
+
+    def eventFilter(self,watched,event):
+        if watched is getattr(self,'waveform',None) and event.type()==QEvent.Type.KeyPress and self.timeline.isEnabled():
+            from PySide6.QtWidgets import QApplication
+            QApplication.sendEvent(self.timeline,event);return True
+        if watched is getattr(self,'play_button',None) and event.type()==QEvent.Type.Paint and getattr(watched,'round',False):
+            self.paint_round(watched);return True
+        return super().eventFilter(watched,event)
+
+    def paint_round(self,control):
+        """Round play/pause: accent disc + glyph (the text stays for accessibility and tests)."""
+        from .theme import T
+        painter=QPainter(control);painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        side=min(control.width(),control.height(),36);rect=QRectF(1,(control.height()-side)/2+1,side-2,side-2)  # left-aligned: never over the waveform
+        enabled=control.isEnabled();fill=QColor(T('accent') if enabled else T('raised'))
+        if enabled and control.underMouse():fill=QColor(T('accent_hover'))
+        painter.setPen(Qt.PenStyle.NoPen);painter.setBrush(fill);painter.drawEllipse(rect)
+        painter.setBrush(QColor(T('on_accent') if enabled else T('text_disabled')))
+        c=rect.center();g=side*.17
+        if control.property('playback_icon')=='pause':
+            painter.drawRoundedRect(QRectF(c.x()-g*.95,c.y()-g,g*.7,g*2),1,1);painter.drawRoundedRect(QRectF(c.x()+g*.25,c.y()-g,g*.7,g*2),1,1)
+        else:
+            from PySide6.QtGui import QPolygonF
+            painter.drawPolygon(QPolygonF([QPointF(c.x()-g*.7,c.y()-g*1.05),QPointF(c.x()-g*.7,c.y()+g*1.05),QPointF(c.x()+g*1.1,c.y())]))
 
     def set_context(self,source,start,end):
         self.project_source=dict(source)
@@ -181,7 +276,7 @@ class ReviewPlayer(QWidget):
         self.caption.setText(tr('Forma de onda do intervalo selecionado.') if audio.is_file() else tr('Áudio de origem indisponível para ouvir.'))
         self.caption.setVisible(not audio.is_file())
         self.context_note.hide();self.waveform.setToolTip(tr('Clique ou arraste na forma de onda para navegar.'));self.timeline.setToolTip(tr('Clique ou arraste para navegar no intervalo disponível.'))
-        self.browser_button.setVisible(browser_url(source,start) is not None)
+        self.browser_button.setVisible(browser_url(source,start) is not None);self.reflow_strip()
         self.preview_delay.start()
 
     def prepare_selection(self):
@@ -315,14 +410,14 @@ class ReviewPlayer(QWidget):
     def play_control(self,text):
         from .visuals import icon
         self.play_caption=text;self.fit_controls();self.play_button.setIcon(icon('pause' if self.playing else 'play',template='#E8F1FA'))
-        self.play_button.setProperty('playback_icon','pause' if self.playing else 'play')
+        self.play_button.setProperty('playback_icon','pause' if self.playing else 'play');self.play_button.update()
 
     def fit_controls(self):
         if not hasattr(self,'play_caption'):return
         self.speed_button.setText(self.rate_label(self.rate));self.speed_button.setToolTip(tr('Velocidade de reprodução'))
         text=tr(self.play_caption);self.play_button.setToolTip(text);self.play_button.setAccessibleName(text)
         width=max(40,self.play_button.width())
-        if not self.playing and self.play_button.fontMetrics().horizontalAdvance(text)+self.play_button.iconSize().width()+16>width:text=tr('Reproduzir')
+        if not getattr(self.play_button,'round',False) and not self.playing and self.play_button.fontMetrics().horizontalAdvance(text)+self.play_button.iconSize().width()+16>width:text=tr('Reproduzir')
         self.play_button.setText(text)
 
     def changeEvent(self,event):
@@ -330,7 +425,7 @@ class ReviewPlayer(QWidget):
         if event.type()==QEvent.Type.LanguageChange and hasattr(self,'play_caption'):self.fit_controls()
 
     def resizeEvent(self,event):
-        super().resizeEvent(event);self.fit_controls()
+        super().resizeEvent(event);self.fit_controls();self.reflow_strip()
 
     def display_position(self,position):
         position=max(0,min(self.timeline.maximum(),round(position)))
@@ -403,6 +498,7 @@ class ReviewPlayer(QWidget):
         """r6: fold the waveform, timeline and context options away; play/speed stay."""
         self.fold_button.setArrowType(Qt.ArrowType.DownArrow if shown else Qt.ArrowType.RightArrow)
         for widget in self.details:widget.setVisible(shown)
+        if shown and getattr(self,'strip_narrow',False):self.clock.hide()
 
     def close_player(self):
         self.stop();self.tempo.reset();self.rate_ready=None;self.play_clip=None;self.generation+=1;self.preview_delay.stop()

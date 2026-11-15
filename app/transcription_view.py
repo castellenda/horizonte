@@ -239,7 +239,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             if not external:self.window.store.set('transcription_destination',job['destination'])
         except (OSError,ValueError) as exc:self.status.setText(message(str(exc)));return
         self.buffer='';self.result=False;self.cancelled=False;self.paths=[];self.started=time.monotonic();self.eta=None;self.terminal=None
-        self.reset_project();self.current_advanced=bool(job.get('advanced'))
+        self.reset_project();self.current_advanced=bool(job.get('advanced'));self.current_action=job.get('action','transcribe')
         self.reset_stage_colors();self.audio.setRange(0,100);self.transcription.setRange(0,100)
         self.preview.clear();self.copy_button.setEnabled(False);self.log.clear();self.audio.setValue(0);self.transcription.setValue(0);self.audio_label.setText(message(self.audio_prefix()+'0%'));self.transcription_label.setText(message('Transcrição: 0%'));self.folder_button.setEnabled(False)
         self.process=QProcess(self);self.process.readyReadStandardOutput.connect(self.read)
@@ -422,6 +422,13 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         if self.cancelled:self.status.setText(tr('Transcrição cancelada. Use Retomar para continuar os blocos salvos.'));self.color_stage_failure('cancelled');self.terminal='cancelled'
         elif not self.result:self.status.setText(tr('O motor foi interrompido. Consulte os detalhes ou retome usando CPU.'));self.color_stage_failure('failed');self.terminal='failed'
         self.terminal=self.terminal or 'finished';self.stop_stage_animation();self.present_activity()
+        try:   # v1.0.4: confirmation sound (Settings › Sons)
+            from . import sounds
+            # only a requested transcription sounds; analysing the link (or resuming a preview) is silent
+            if getattr(self,'current_action','transcribe')!='analyze':
+                if self.terminal=='finished' and self.result and code==0:sounds.play('transcription',self.window.store)
+                elif self.terminal=='failed':sounds.play('error',self.window.store)
+        except Exception:pass
         meter=getattr(self,'perf_meter',None);self.perf_meter=None
         if meter:meter.finish(self.window.store,'cancelled' if self.cancelled else 'completed' if self.result and code==0 else 'failed')
         self.job_path.unlink(missing_ok=True);process.deleteLater();self.lock(False);self.refresh_resume();self.update_progress_values()

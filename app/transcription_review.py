@@ -2,7 +2,7 @@
 from .theme import C, qss
 from pathlib import Path
 from PySide6.QtCore import Qt,QSignalBlocker
-from PySide6.QtGui import QColor,QTextCursor,QTextCharFormat,QSyntaxHighlighter
+from PySide6.QtGui import QFont,QColor,QTextCursor,QTextCharFormat,QSyntaxHighlighter
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QPlainTextEdit,QTextEdit,QLineEdit,QSizePolicy,QBoxLayout
 from .interface import label,button,compact
 from .selectors import ComboBox
@@ -16,10 +16,17 @@ COLORS=(C('#E98ACF'),C('#E6B65E'),C('#70D2B4'),C('#B9A1E8'),C('#F49B80'))
 
 
 class SpeakerHighlighter(QSyntaxHighlighter):
-    def __init__(self,document):super().__init__(document);self.headers={}
+    def __init__(self,document):super().__init__(document);self.headers={};self.gutter=False
     def highlightBlock(self,text):
         for start,length,color,kind in self.headers.get(self.currentBlock().blockNumber(),[]):
-            style=QTextCharFormat();style.setForeground(QColor(color));style.setFontWeight(500 if kind=='timecode' else 600);style.setFontItalic(kind=='timecode');self.setFormat(start,length,style)
+            style=QTextCharFormat();style.setFontWeight(500 if kind=='timecode' else 600);style.setFontItalic(kind=='timecode')
+            if self.gutter:
+                # v1.0.4 (redesign): time and speaker are drawn in the gutter; the inline header stays
+                # in the text (copy/export/offsets unchanged) but is rendered tiny and transparent.
+                style.setForeground(QColor(0,0,0,0));style.setFontPointSize(7 if kind=='timecode' else 1)
+                if kind!='timecode':style.setFontLetterSpacingType(QFont.SpacingType.AbsoluteSpacing);style.setFontLetterSpacing(-0.6)  # the hidden time line doubles as spacing
+            else:style.setForeground(QColor(color))
+            self.setFormat(start,length,style)
 
 
 def build_review(p,box):
@@ -91,7 +98,9 @@ class ReviewControls:
             block=self.preview.document().findBlock(item['start']);number=block.blockNumber();color=C('#62C5E8') if item['kind']=='timecode' else C('#A8BDD0')
             if item['speaker_id']:color=COLORS[(int(item['speaker_id'].rsplit('_',1)[1])-1)%len(COLORS)]
             headers.setdefault(number,[]).append((item['start']-block.position(),item['end']-item['start'],color,item['kind']))
+        self.highlighter.gutter=hasattr(self.preview,'set_rows')
         self.highlighter.headers=headers;self.highlighter.rehighlight();self.setting_review=False
+        if self.highlighter.gutter:self.preview.set_rows(self.gutter_rows())
         self.active_range=None
         if selected:self.focus_identifiers(selected,scroll=False)
         elif self.review_spans:self.focus_identifiers(self.review_spans[0]['group_ids'],scroll=False)
@@ -99,9 +108,46 @@ class ReviewControls:
         rebuild(self)
         self.preview.setToolTip(tr('Clique em uma fala para revisar e ouvir o trecho correspondente.'))
 
+    def gutter_rows(self):
+        """v1.0.4: one gutter entry per displayed speech - start time and speaker (if identified)."""
+        from .theme import T
+        rows=[];seen=set();speakers=bool(self.project['document'].get('speakers'))
+        starts={}
+        for span in self.review_spans:
+            key=tuple(span['group_ids'])
+            if key not in starts:starts[key]=span['start']
+        for group in data.groups(self.project):
+            key=tuple(group['ids'])
+            if key not in starts or key in seen:continue
+            seen.add(key);seconds=max(0,group['start'])
+            hours,rest=divmod(int(seconds),3600);minutes,secs=divmod(rest,60)
+            time=(f'{hours}:{minutes:02}:{secs:02}' if hours else f'{minutes:02}:{secs:02}')+f'.{int(seconds*10)%10}'
+            name=color=None
+            if speakers:
+                speaker=None if group['ambiguous'] else group['speaker_id']
+                name=data.name(self.project,speaker,tr)
+                color=COLORS[(int(speaker.rsplit('_',1)[1])-1)%len(COLORS)] if speaker else T('text_sec')
+                if group['overlap']:name+=' ·  '+tr('Sobreposição')
+            rows.append(dict(position=starts[key],time=time,name=name,color=color,group_ids=list(group['ids'])))
+        return rows
+
+    def copy_prefix(self,cursor):
+        """Header text (per the toggles) for a selection that starts inside a speech, after its header."""
+        if not cursor.hasSelection():return ''
+        start=cursor.selectionStart()
+        span=next((s for s in self.review_spans if s['start']<=start<=s['end']),None)
+        if span is None:return ''
+        heads=[h for h in self.review_headers if h['group_ids']==span['group_ids']]
+        if not heads or start<=heads[0]['start']:return ''
+        def text(h):
+            c=QTextCursor(self.preview.document());c.setPosition(h['start']);c.setPosition(h['end'],QTextCursor.MoveMode.KeepAnchor);return c.selectedText()
+        parts=[text(h)+('\n' if h['kind']=='timecode' else ' ') for h in heads]
+        return ''.join(parts)
+
     def reset_review(self):
         self.review_player.close_player();self.review_spans=[];self.review_headers=[];self.review_ids=[];self.review_group=[];self.review_drafts={};self.active_range=None;self.full_edit_range=None;self.range_drafts={}
         self.setting_review=True;self.utterance_select.clear();self.revision_text.clear();self.setting_review=False
+        if hasattr(self.preview,'set_rows'):self.preview.set_rows([])
         self.highlighter.headers={};self.search_hits=[];self.search_active=-1;self.review_highlights=[];self.preview.setExtraSelections([]);self.selection_info.setText(tr('Clique no texto para localizar uma fala.'))
         from .transcript_search import present
         present(self)

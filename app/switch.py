@@ -1,5 +1,5 @@
 """Compact accessible checkable button; no native checkbox indicator."""
-from .theme import C, qss
+from .theme import C, T, qss
 from PySide6.QtCore import Qt,QRect,QRectF,QSize
 from PySide6.QtGui import QPainter,QColor,QPen
 from PySide6.QtWidgets import QAbstractButton,QSizePolicy
@@ -19,10 +19,10 @@ class Switch(QAbstractButton):
     def minimumSizeHint(self):return QSize(80,34)
     def paintEvent(self,event):
         p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing)
-        p.setPen(QColor(C('#B6C9DF') if self.isEnabled() else C('#74879A')))
+        p.setPen(QColor(T('text') if self.isEnabled() else T('text_disabled')))
         p.drawText(QRect(0,2,max(0,self.width()-52),self.height()-4),Qt.AlignmentFlag.AlignLeft|Qt.AlignmentFlag.AlignVCenter|Qt.TextFlag.TextWordWrap,self.text())
         track=QRectF(self.width()-40,(self.height()-22)/2,38,22)
-        p.setPen(Qt.PenStyle.NoPen);p.setBrush(QColor((C('#55E2AB') if self.isChecked() else C('#2A3C4D')) if self.isEnabled() else C('#263442')));p.drawRoundedRect(track,11,11)
-        p.setBrush(QColor(C('#FFFFFF') if self.isEnabled() else C('#96A4AE')));p.drawEllipse(QRectF(track.x()+(18 if self.isChecked() else 2),track.y()+2,18,18))
+        p.setPen(Qt.PenStyle.NoPen);p.setBrush(QColor((T('accent') if self.isChecked() else T('border_strong')) if self.isEnabled() else T('raised')));p.drawRoundedRect(track,11,11)  # v1.0.4: theme tokens (light mode had a black knob on an invisible track)
+        p.setBrush(QColor('#FFFFFF' if self.isEnabled() else T('text_disabled')));p.drawEllipse(QRectF(track.x()+(18 if self.isChecked() else 2),track.y()+2,18,18))
         if self.hasFocus():
             p.setBrush(Qt.BrushStyle.NoBrush);p.setPen(QPen(QColor(C('#62C5E8')),1,Qt.PenStyle.DotLine));p.drawRoundedRect(track.adjusted(-1,-1,1,1),12,12)

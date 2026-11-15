@@ -207,3 +207,74 @@ body[data-compact="mix"] #resolution-trigger>svg:first-child{display:none}
   #task:after{transition:none}
   #task.sweep:after{animation:none;opacity:0}
 }
+
+/* v1.0.4: the look follows the app (data-theme set from Horizonte's answer, or the logo here).
+   Without data-theme the browser's appearance still decides (the rules above). */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#141416;--surface:#1A1A1D;--raised:#232327;--line:#2E2E33;--line-strong:#3A3A40;
+  --ink:#F2F2F4;--muted:#A1A1A8;--faint:#7A7A82;
+  --accent:#5FE6AB;--accent-ink:#06261A;--accent-soft:#173B2C;--focus:#5FE6AB;
+  --danger:#FF6B6B;--shadow:0 8px 24px #0009;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F7F7F9;--surface:#FFFFFF;--raised:#FFFFFF;--line:#E3E3E8;--line-strong:#D0D0D6;
+  --ink:#1D1D1F;--muted:#5E5E66;--faint:#8A8A92;
+  --accent:#086B45;--accent-ink:#FFFFFF;--accent-soft:#E3F4EC;--focus:#086B45;
+  --danger:#C62828;--shadow:0 8px 24px #0002;
+}
+:root[data-theme="pink"]{
+  color-scheme:light;
+  --bg:#FFE6F1;--surface:#FFF3F9;--raised:#FFFFFF;--line:#F6B9D5;--line-strong:#EE9EC4;
+  --ink:#45102C;--muted:#7A2F57;--faint:#9A5A7C;
+  --accent:#C2287A;--accent-ink:#FFFFFF;--accent-soft:#FBD3E6;--focus:#C2287A;
+  --danger:#B3261E;--shadow:0 8px 24px #7A2F5733;
+}
+:root[data-theme="dark"] #task[data-state="waiting"],:root[data-theme="dark"] #task[data-state="analyzing"],:root[data-theme="dark"] #task[data-state="processing"],
+:root[data-theme="dark"] #task[data-state="pending_analysis"],:root[data-theme="dark"] #task[data-state="starting"],:root[data-theme="dark"] #task[data-state="interrupted"]{--task-color:#A1A1A8}
+:root[data-theme="dark"] #task[data-state="downloading"],:root[data-theme="dark"] #task[data-state="finishing"],:root[data-theme="dark"] #task[data-state="completed"]{--task-color:#3DDC97}
+:root[data-theme="dark"] #task[data-state="failed"]{--task-color:#FF6B6B}
+:root[data-theme="dark"] #task[data-state="cancelled"]{--task-color:#5E5E66}
+:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="waiting"],:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="analyzing"],
+:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="processing"],:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="pending_analysis"],
+:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="starting"],:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="interrupted"]{--task-color:var(--muted)}
+:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="downloading"],:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="finishing"],
+:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="completed"]{--task-color:var(--accent)}
+:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="failed"]{--task-color:var(--danger)}
+:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="cancelled"]{--task-color:var(--faint)}
+/* The change spreads out of the logo like in the app (0.7 s). */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:reveal .7s cubic-bezier(.65,0,.35,1)}
+@keyframes reveal{from{clip-path:circle(0 at var(--reveal-x,24px) var(--reveal-y,24px))}to{clip-path:circle(150% at var(--reveal-x,24px) var(--reveal-y,24px))}}
+
+/* Logo = theme switch. Holding it 3 s = the hidden pink mode (no visible countdown: a secret). */
+#brand{position:relative;width:32px;height:32px;min-height:0;padding:0;margin:0;border:0;border-radius:9px;background:none;flex-shrink:0;display:grid;place-items:center}
+#brand img{width:28px;height:28px;transition:transform .2s}
+#brand:hover{filter:none;background:var(--surface)}
+
+/* v1.0.4: one row - Completo/Trecho, format, resolution (no labels; resolution hides for audio). */
+.select-row{gap:6px}
+#clip-mode{display:flex;flex:1;min-width:0;padding:2px;gap:2px;background:var(--surface);border:1px solid var(--line);border-radius:9px}
+#clip-mode button{flex:1;min-height:26px;padding:2px 6px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-weight:550;font-size:12px}
+#clip-mode button[aria-checked="true"]{background:var(--raised);color:var(--ink);box-shadow:0 1px 3px #0003,inset 0 0 0 1px var(--line-strong)}
+#clip-mode button:disabled{opacity:.45}
+#format-trigger,#resolution-trigger{width:auto;min-width:64px;padding:4px 8px}
+#format-trigger>svg:first-child,#resolution-trigger>svg:first-child{display:none}
+#clip-box{margin:6px 0 2px;padding:8px 10px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.clip-row{display:flex;align-items:center;gap:5px}
+.clip-row label{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
+.clip-row label:nth-of-type(2){margin-left:auto}
+.clip-row input{width:54px;height:28px;padding:0 4px;text-align:center;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;
+  background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px}
+.clip-row input:focus{outline:2px solid var(--focus);outline-offset:1px}
+button.now{width:auto;min-height:28px;padding:3px 9px;font-size:11px;font-weight:650;background:var(--raised);color:var(--ink);border:1px solid var(--line-strong);border-radius:7px}
+button.now[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+button.now[aria-pressed="true"]:before{content:"✓ "}
+#clip-bar{position:relative;height:4px;margin:9px 2px 6px;border-radius:2px;background:color-mix(in srgb,var(--muted) 22%,transparent)}
+#clip-fill{position:absolute;top:0;bottom:0;border-radius:2px;background:color-mix(in srgb,var(--accent) 40%,transparent)}
+#clip-fill.done{background:var(--accent)}
+#clip-head{position:absolute;top:-2px;width:2px;height:8px;margin-left:-1px;border-radius:1px;background:var(--ink);opacity:.8}
+#clip-note{display:block;font-size:11px;line-height:1.35;min-height:2.7em}
+#clip-note.error{color:var(--danger)}
+#clip-space{height:0}

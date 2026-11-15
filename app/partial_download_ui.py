@@ -110,7 +110,8 @@ class PartialControls(QWidget):
         row=QHBoxLayout();outer.addLayout(row)
         row.addWidget(QLabel('Tipo de download'))
         from .selectors import ComboBox
-        self.mode=ComboBox();self.mode.addItems(['Vídeo completo','Selecionar trecho']);row.addWidget(self.mode)
+        self.mode=ComboBox();self.mode.addItems(['Completo','Trecho'])  # v1.0.4 (card v2)
+        self.mode.setItemData(0,'Vídeo completo',Qt.ItemDataRole.ToolTipRole);self.mode.setItemData(1,'Selecionar trecho do vídeo',Qt.ItemDataRole.ToolTipRole);row.addWidget(self.mode)
         self.fields=QWidget();fields=QHBoxLayout(self.fields);fields.setContentsMargins(0,0,0,0);fields.setSpacing(8)
         self.start=TimecodeEdit('00:00');self.end=TimecodeEdit('00:10');self.duration=QLabel();self.duration.setObjectName('muted')
         for title,control in [('Início',self.start),('Fim',self.end)]:

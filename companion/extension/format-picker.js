@@ -16,7 +16,11 @@ function initPicker(selectId,triggerId,menuId,label,values,text,icon){
  trigger.parentElement.addEventListener('focusout',e=>{if(!trigger.parentElement.contains(e.relatedTarget))close();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!menu.hidden){e.preventDefault();close(true);}});
  document.addEventListener('download-picker-open',e=>{if(e.detail!==triggerId)close();});
- render();return {close,setDisabled(disabled){select.disabled=disabled;trigger.disabled=disabled;if(disabled)close();}};
+ render();return {close,refresh(){for(const b of items)b.lastChild.textContent=text(b.dataset.value);render();},setDisabled(disabled){select.disabled=disabled;trigger.disabled=disabled;if(disabled)close();}};
 }
 export function initFormatPicker(){return initPicker('file-format','format-trigger','format-menu','fileFormat',['mp4','mkv','mp3','m4a'],value=>value.toUpperCase()+' · '+t(['mp3','m4a'].includes(value)?'audioKind':'videoKind'),value=>['mp3','m4a'].includes(value)?'audio':'video');}
-export function initResolutionPicker(){return initPicker('download-resolution','resolution-trigger','resolution-menu','resolution',['','2160','1440','1080','720','480','360'],value=>value?value+'p':t('bestResolution'),()=> 'monitor');}
+// v1.0.4: "best" shows the video's own top resolution when the page tells it (4K, 1080p...).
+let best='';
+export const resolutionName=value=>value==='2160'?'4K':value+'p';
+export function setBestResolution(height){best=height?resolutionName(String(height)):'';}
+export function initResolutionPicker(){return initPicker('download-resolution','resolution-trigger','resolution-menu','resolution',['','2160','1440','1080','720','480','360'],value=>value?resolutionName(value):(best||t('bestResolution')),()=> 'monitor');}

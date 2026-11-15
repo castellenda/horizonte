@@ -64,7 +64,7 @@ def code():
   (release/'version.py').write_text(text.replace('RELEASE = None',"RELEASE = '"+RELEASE+"'"))
   py_compile.compile(str(release/'version.py'),cfile=str(PAYLOAD/'app/version.pyc'),dfile='app/version.py',doraise=True)
   text=boot.read_text()
-  for old,new in [('Horizonte Downloader Candidates/v1.0.3','Horizonte Downloader'),('Horizon Downloader macOS v1.0.3 experimental start','Horizon Downloader macOS v'+RELEASE+' start')]:
+  for old,new in [('Horizonte Downloader Candidates/v1.0.4','Horizonte Downloader'),('Horizon Downloader macOS v1.0.4 experimental start','Horizon Downloader macOS v'+RELEASE+' start')]:
    assert old in text,old;text=text.replace(old,new)
   (release/'bootstrap.py').write_text(text);boot=release/'bootstrap.py'
  py_compile.compile(str(boot),cfile=str(RES/'bootstrap.pyc'),dfile='bootstrap.py',doraise=True)

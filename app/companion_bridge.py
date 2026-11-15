@@ -70,9 +70,9 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version=__import__('app.version',fromlist=['APP_ID_VERSION']).APP_ID_VERSION,protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
+        common=dict(connected=True,pending=pending,app_version=__import__('app.version',fromlist=['APP_ID_VERSION']).APP_ID_VERSION,protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks','theme','clip'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
-                    main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
+                    main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible(),theme=__import__('app.theme',fromlist=['mode']).mode())
         if sys.platform == 'darwin' and not getattr(sys, 'frozen', False):
             entry = Path(sys.argv[0]).resolve()
             if entry == (root()/'main.py').resolve():
@@ -82,6 +82,14 @@ class CompanionServer(QObject):
             if hasattr(window,'companion_assistant'):window.companion_assistant.confirm_connection()
             return response(request,True,'CONNECTED',**common)
         if getattr(getattr(window,'lifecycle',None),'exiting',False):return response(request,False,'APP_EXITING',**common)
+        if command=='set_theme':
+            # v1.0.4: the Companion's logo changes the app too (same reveal; pink = the hidden mode)
+            from . import theme
+            if theme.mode()!=request['theme']:
+                if request['theme']=='pink' and hasattr(window,'hold_theme'):window.hold_theme()
+                elif hasattr(window,'toggle_theme'):window.toggle_theme(request['theme'])
+            common['theme']=theme.mode()
+            return response(request,True,'THEME_SET',**common)
         if command=='transcribe' or command.startswith('transcript_'):
             if not getattr(window,'companion_transcriptions',None):
                 from .companion_transcription import CompanionTranscriptions
@@ -111,6 +119,16 @@ class CompanionServer(QObject):
                 job.update(scope='mix',mix_limit=request['mix_limit'])
             elif request.get('download_type')=='playlist':job['scope']='playlist'
             elif request.get('download_type')=='video':job['scope']='video'
+            if 'clip_start' in request:
+                # v1.0.4: interval marked in the Companion ("Agora" on the playing video); same clip
+                # record as a clip chosen in the app, so the worker cuts exactly the same way
+                from .transcript_clip_ui import youtube_id
+                from .partial_download import create,timestamp
+                video=youtube_id(request['url'])
+                if not video:return response(request,False,'CLIP_YOUTUBE_ONLY',**common)
+                try:job['clip']=create(request['url'],video,request['clip_duration'],timestamp(request['clip_start']),timestamp(request['clip_end']))
+                except ValueError:return response(request,False,'INVALID_MESSAGE',**common)
+                job['scope']='video'
             ids=q.add([request['url']],job,external_request=(request['id'],digest),start=None,hold=False)  # r6: the queue always starts by itself
             if auto:q.auto_run=True;q.refresh();q.schedule()
             common['pending']=sum(item['status']=='pending' for item in q.model.items)

@@ -98,6 +98,8 @@ class Window(QMainWindow):
         from .transcription_view import TranscriptionPage
         self.transcription_page = TranscriptionPage(self)
         self.pages.addWidget(self.transcription_page)
+        from PySide6.QtCore import QTimer as _QTimer
+        _QTimer.singleShot(1500, lambda: __import__('app.sounds', fromlist=['warm']).warm())  # v1.0.4
         self.kind.currentIndexChanged.connect(self.change_kind)
         self.container.currentIndexChanged.connect(self.rebuild_qualities)
         self.quality.currentIndexChanged.connect(self.render_formats)
@@ -168,16 +170,37 @@ class Window(QMainWindow):
     def busy(self):
         return self.process is not None
 
-    def toggle_theme(self):
-        """r6: the Horizonte logo switches light/dark live, with the reveal animation."""
+    def toggle_theme(self, mode=None):
+        """r6: the Horizonte logo switches light/dark live, with the reveal animation.
+        v1.0.4: from pink, a click goes back to dark; `mode` is used by the Companion."""
         from .theme_toggle import toggle
         from . import theme
-        target = toggle(self)
+        target = toggle(self, mode)
         try: theme.save_appearance(target)
         except OSError: pass
         if hasattr(self, 'appearance'):
             from PySide6.QtCore import QSignalBlocker
             with QSignalBlocker(self.appearance): self.appearance.setCurrentIndex(max(0, self.appearance.findData(target)))
+        self.sync_companion_theme()
+
+    def hold_theme(self):
+        """v1.0.4 easter egg: holding the logo for 3 s turns the whole app pink (and its sounds)."""
+        from .theme_toggle import toggle
+        from . import theme, sounds
+        if theme.mode() == 'pink': return
+        toggle(self, 'pink')
+        try: theme.save_appearance('pink')
+        except OSError: pass
+        sounds.play('pink_on', self.store, force=True)
+        self.sync_companion_theme()
+
+    def sync_companion_theme(self):
+        """v1.0.4: the Companion follows the app's look (it reads it with every status poll)."""
+        try:
+            from . import theme
+            self.store.set('companion_theme', theme.mode())
+        except Exception:
+            pass
 
     def navigate(self, page):
         if getattr(self, '_navigating', False): return  # r3: setChecked below re-enters via 'toggled'
@@ -394,8 +417,8 @@ class Window(QMainWindow):
         if not hasattr(self, 'other_cards_layout'): return
         compact = self.width() < 1180
         short = compact or (self.kind.currentData()=='audio' and getattr(self,'_audio_short_width',None)==self.width())
-        if self.quality.count():self.quality.setItemText(0, tr('Melhor' if short else 'Melhor disponível'))
-        self.kind.setItemText(1,tr('Áudio' if compact else 'Somente áudio'))
+        if self.quality.count():self.quality.setItemText(0, getattr(self,'_best_quality_label',None) or tr('Melhor' if short else 'Melhor disponível'))
+        self.kind.setItemText(1,tr('Áudio'))  # v1.0.4: Vídeo / Áudio
         if self.kind.currentData()=='audio' and self.container.count() and self.container.itemData(0)=='original':
             self.container.setItemText(0,tr('Original' if short else 'Original (sem recodificar)'))
             self.container.setItemData(0,tr('Original (sem recodificar)'),Qt.ItemDataRole.ToolTipRole)
@@ -416,7 +439,9 @@ class Window(QMainWindow):
         for widget in self.preference_fields:self.controls_layout.removeWidget(widget)
         columns=5
         for index,widget in enumerate(self.preference_fields):self.controls_layout.addWidget(widget,index//columns,index%columns)
-        for index,stretch in enumerate((113,104,82,137,90)):self.controls_layout.setColumnStretch(index,stretch)
+        # v1.0.4 (card v2): Vídeo/Áudio, Completo/Trecho, resolução, formato, destino, then the action
+        for index,stretch in enumerate((113,137,104,82,90)):self.controls_layout.setColumnStretch(index,stretch)
+        self.controls_layout.setColumnStretch(columns,0)
         self.thumbnail_actions.setFixedWidth(thumb_width)
         from PySide6.QtWidgets import QStyleOptionComboBox,QStyle
         from PySide6.QtCore import QRect
@@ -426,21 +451,33 @@ class Window(QMainWindow):
                 widget.ensurePolished();option=QStyleOptionComboBox();widget.initStyleOption(option);option.rect=QRect(0,0,1000,28)
                 edit=style_of(widget).subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,widget)
                 text=widget.currentText()
-                if widget is self.partial_controls.mode:text=max(('Selecionar trecho','Vídeo completo'),key=widget.fontMetrics().horizontalAdvance)
+                if widget is self.partial_controls.mode:text=max(('Completo','Trecho'),key=widget.fontMetrics().horizontalAdvance)
                 icon_width=option.iconSize.width()+4 if not option.currentIcon.isNull() else 0
                 widget.setMinimumWidth(widget.fontMetrics().horizontalAdvance(text)+1000-edit.width()+icon_width+2)
-            return sum(x.minimumWidth() for x in (self.kind,self.quality,self.container,self.partial_controls.mode))+120+40+20
+            segments=[x for x in (getattr(self,'kind_segments',None),getattr(self,'partial_segments',None)) if x is not None]
+            for x in segments:x.setMinimumWidth(x.minimum_width())
+            combos=(self.quality,self.container) if segments else (self.kind,self.quality,self.container,self.partial_controls.mode)
+            folder=max(120,self.destination_button.sizeHint().width()) if segments else 120
+            return sum(x.minimumWidth() for x in (*segments,*combos))+folder+40+20+self.enqueue_button.sizeHint().width()+10
         required=measure()
         side_space=self.width()-self.sidebar.width()-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-thumb_width-52
         if required>side_space and not short and self.kind.currentData()=='audio':
             # v1.0.3: audio choices keep the same place as video ones (beside the thumbnail); shorter labels first
             self._audio_short_width=self.width()
-            if self.quality.count():self.quality.setItemText(0,tr('Melhor'))
+            if self.quality.count():self.quality.setItemText(0,getattr(self,'_best_quality_label',None) or tr('Melhor'))
             if self.container.count() and self.container.itemData(0)=='original':self.container.setItemText(0,tr('Original'))
             required=measure()
             self._layout_mode=mode[:-2]+(True,mode[-1])
         if required>side_space:self.preview_layout.insertWidget(1,self.quick_preferences)
         else:self.preview_info_layout.insertWidget(1,self.quick_preferences)
+        # v1.0.4 (card v2): "Adicionar à fila" closes the options row; on a window too narrow for the
+        # whole row it goes back to the card footer (never past the window edge)
+        full_space=self.width()-self.sidebar.width()-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-34
+        self.controls_layout.removeWidget(self.enqueue_button);self.card_footer.removeWidget(self.enqueue_button)
+        if required<=(side_space if required<=side_space else full_space):
+            self.controls_layout.addWidget(self.enqueue_button,0,columns,Qt.AlignmentFlag.AlignVCenter)
+        else:
+            self.card_footer.addWidget(self.enqueue_button)
         self.other_cards_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.width() < 1050 else QBoxLayout.Direction.LeftToRight)
         self.actions_layout.setDirection(QBoxLayout.Direction.TopToBottom if self.download_scroll.viewport().width() < 900 else QBoxLayout.Direction.LeftToRight)
         self.metadata_row.setSpacing(10)
@@ -613,8 +650,15 @@ class Window(QMainWindow):
             for height in (4320, 2160, 1440, 1080, 720, 480, 360, 240, 144):
                 self.quality.addItem(tr('Até ') + resolution_label(height), height)
         elif self.catalog and self.kind.currentData() == 'video':
-            for height in available_resolutions(self.catalog, self.container.currentData()):
+            heights = list(available_resolutions(self.catalog, self.container.currentData()))
+            for height in heights:
                 self.quality.addItem(resolution_label(height), height)
+        # v1.0.4: "best" shows the video's own top resolution (4K, 1080p...), the choice stays automatic
+        top = max(heights) if self.catalog and not self.playlist and self.kind.currentData() == 'video' and locals().get('heights') else None
+        self._best_quality_label = ({4320: '8K', 2160: '4K'}.get(top) or f'{top}p') if top else None
+        if self._best_quality_label:
+            self.quality.setItemText(0, self._best_quality_label)
+            self.quality.setItemData(0, tr('Melhor disponível'), Qt.ItemDataRole.ToolTipRole)
         index = self.quality.findData(previous)
         if index >= 0: self.quality.setCurrentIndex(index)
         self.quality.setEnabled(self.kind.currentData() == 'video' and (not self.busy() or bool(self.download_queue.active_id)))

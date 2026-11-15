@@ -33,6 +33,20 @@ LIGHT = dict(
     selection='#BFE6D3', warning='#B26A00', danger='#C62828', info='#1565C0',
     thumb='#E2E2E7', scrollbar='#C2C2CA', tooltip='#FFFFFF')
 
+# v1.0.4: hidden "pink" mode (hold the logo for 3 s). Light-based: everything that branches on
+# dark/light treats it as light; only the tokens differ.
+PINK = dict(
+    window='#FFE6F1', sidebar='#FFD6E8', surface='#FFF3F9', raised='#FFE0EE',
+    control='#FFF3F9', control_hover='#FFE0EE', control_pressed='#FFCFE4', field='#FFFFFF',
+    border='#F6B9D5', border_strong='#EE9EC4', separator='#F8C9DE',
+    text='#45102C', text_sec='#7A2F57', text_ter='#8E3D67', text_disabled='#C48AA8',
+    accent='#D12F80', accent_hover='#B8256F', accent_pressed='#9E1F60', on_accent='#FFFFFF',
+    accent_text='#A81C64', accent_soft='#FBD3E6', nav_active='#FFC2DD',
+    selection='#F9BFDA', warning='#9A5A00', danger='#B3261E', info='#1565C0',
+    thumb='#FFD6E8', scrollbar='#EBA6C7', tooltip='#FFFFFF')
+PALETTES = {'dark': DARK, 'light': LIGHT, 'pink': PINK}
+
+
 def _system_mode():
     """OS appearance without Qt, so module-level colors are right from import."""
     try:
@@ -58,15 +72,15 @@ def appearance_file():
 
 
 def stored_appearance():
-    """'system' (default), 'light' or 'dark' — read before any widget exists."""
+    """'system' (default), 'light', 'dark' or 'pink' — read before any widget exists."""
     import os
     forced = os.environ.get('HORIZONTE_APPEARANCE')
-    if forced in ('light', 'dark', 'system'):
+    if forced in ('light', 'dark', 'system', 'pink'):
         return forced
     try:
         import json
         value = json.loads(appearance_file().read_text(encoding='utf-8')).get('appearance')
-        return value if value in ('light', 'dark', 'system') else 'system'
+        return value if value in ('light', 'dark', 'system', 'pink') else 'system'
     except Exception:
         return 'system'
 
@@ -79,7 +93,7 @@ def save_appearance(value):
 
 def _initial_mode():
     choice = stored_appearance()
-    return choice if choice in ('light', 'dark') else _system_mode()
+    return choice if choice in ('light', 'dark', 'pink') else _system_mode()
 
 
 _mode = _initial_mode()
@@ -87,7 +101,7 @@ _mode = _initial_mode()
 
 def set_mode(mode):
     global _mode, STYLE
-    _mode = 'light' if mode == 'light' else 'dark'
+    _mode = mode if mode in ('light', 'pink') else 'dark'
     STYLE = build_style()
 
 
@@ -95,8 +109,12 @@ def mode():
     return _mode
 
 
+def is_dark():
+    return _mode == 'dark'
+
+
 def T(role):
-    return (LIGHT if _mode == 'light' else DARK)[role]
+    return PALETTES.get(_mode, DARK)[role]
 
 
 # Legacy palette: explicit roles for the colors that carry meaning.
@@ -224,7 +242,7 @@ def ui_font_family():
 
 
 def build_style():
-    t = LIGHT if _mode == 'light' else DARK
+    t = PALETTES.get(_mode, DARK)
     family = ui_font_family()
     family_rule = f'font-family: {family};' if family else ''
     return f'''
@@ -240,6 +258,8 @@ QLabel#pageTitle, QLabel#headerTitle {{ font-size: 15px; font-weight: 600; }}
 QLabel#pageSubtitle {{ color: {t['text_sec']}; font-size: 12px; }}
 QLabel#title {{ font-size: 15px; font-weight: 600; }}
 QLabel#sectionLabel {{ color: {t['text_sec']}; font-size: 11px; font-weight: 600; }}
+QLabel#settingTitle {{ font-size: 13px; font-weight: 600; }}
+QWidget#settingRow {{ background: transparent; }}
 QLabel#author {{ color: {t['text_sec']}; font-size: 12px; }}
 QLabel#muted {{ color: {t['text_sec']}; font-size: 12px; }}
 QLabel#fieldLabel {{ color: {t['text_sec']}; font-size: 11px; }}
@@ -311,6 +331,26 @@ QCheckBox {{ color: {t['text']}; spacing: 7px; padding: 2px; font-size: 13px; }}
 QCheckBox::indicator {{ width: 14px; height: 14px; border-radius: 4px; border: 1px solid {t['border_strong']}; background: {t['control']}; }}
 QCheckBox::indicator:checked {{ background: {t['accent']}; border-color: {t['accent']}; }}
 QCheckBox::indicator:disabled {{ background: {t['raised']}; border-color: {t['border']}; }}
+/* v1.0.4: transcription redesign (chips, strip, caps headings, transcript surface) */
+QLabel#capsLabel {{ color: {t['text_ter']}; font-size: 11px; font-weight: 600; letter-spacing: 0.6px; }}
+QCheckBox#chip {{ color: {t['text_sec']}; background: transparent; border: 1px solid {t['border']}; border-radius: 13px; padding: 4px 12px; font-size: 12px; font-weight: 600; spacing: 0; }}
+QCheckBox#chip::indicator {{ width: 0; height: 0; border: none; background: transparent; }}
+QCheckBox#chip:checked {{ color: {t['accent_text']}; background: {t['accent_soft']}; border-color: {t['accent']}; }}
+QCheckBox#chip:disabled {{ color: {t['text_disabled']}; }}
+QFrame#reviewStrip {{ background: {t['surface']}; border: 1px solid {t['border']}; border-radius: 12px; }}
+QFrame#reviewStrip QLabel {{ background: transparent; border: none; }}
+QPlainTextEdit#transcript {{ background: {t['surface']}; border: 1px solid {t['border']}; border-radius: 12px; padding: 12px 16px 12px 6px; font-size: 14px; }}
+QLabel#strip_clock {{ color: {t['text_sec']}; font-size: 12px; font-family: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace; }}
+QPushButton#flatStrip {{ background: transparent; border: none; border-radius: 8px; color: {t['text_sec']}; font-weight: 650; padding: 0 6px; }}
+QPushButton#flatStrip:hover {{ background: {t['raised']}; color: {t['text']}; }}
+QPushButton#flatStrip::menu-indicator {{ image: none; width: 0; }}
+QPushButton#stripChip {{ background: transparent; border: 1px solid {t['border']}; border-radius: 13px; padding: 0 11px; color: {t['text_sec']}; font-size: 12px; font-weight: 650; }}
+QPushButton#stripChip:checked {{ background: {t['accent_soft']}; border-color: {t['accent']}; color: {t['accent_text']}; }}
+QCheckBox#stripToggle {{ background: transparent; border: none; border-radius: 8px; padding: 0 0 0 8px; spacing: 0; }}
+QCheckBox#stripToggle:hover {{ background: {t['raised']}; }}
+QCheckBox#stripToggle:checked {{ background: {t['accent_soft']}; }}
+QCheckBox#stripToggle::indicator {{ width: 0; height: 0; border: none; background: transparent; }}
+QLabel#rowLabel {{ color: {t['text_sec']}; font-size: 12px; }}
 QTableWidget {{ background: {t['surface']}; alternate-background-color: {t['raised']}; border: 1px solid {t['border']};
  border-radius: 8px; gridline-color: {t['separator']}; selection-background-color: {t['selection']}; selection-color: {t['text']}; font-size: 12px; }}
 QHeaderView::section {{ background: {t['raised']}; color: {t['text_sec']}; border: none; padding: 6px; font-size: 11px; }}

@@ -12,7 +12,7 @@ MAX_AGE=7*86400
 HOST_NAME='com.horizonte.downloader'
 
 def validate(message,now=None):
-    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url','task_id','speakers','timecodes','speakers_expected','cursor','copy_token','format','height','download_type','mix_limit'}:
+    if not isinstance(message,dict) or set(message)-{'v','id','created','command','url','task_id','speakers','timecodes','speakers_expected','cursor','copy_token','format','height','download_type','mix_limit','clip_start','clip_end','clip_duration','theme'}:
         raise ValueError('INVALID_MESSAGE')
     if type(message.get('v')) is not int or message['v']!=VERSION:raise ValueError('PROTOCOL_VERSION')
     if not isinstance(message.get('id'),str) or not re.fullmatch(r'[a-f0-9]{32}',message['id']):raise ValueError('INVALID_ID')
@@ -20,7 +20,7 @@ def validate(message,now=None):
     created=message.get('created')
     if type(created) is not int or not current-MAX_AGE<=created<=current+300:raise ValueError('EXPIRED_REQUEST')
     task_commands=('status','cancel','retry','reveal','play','task_open','transcript_status','transcript_open','transcript_reveal','transcript_text')
-    if message.get('command') not in ('ping','enqueue','open','activate','assistant','transcribe',*task_commands):raise ValueError('INVALID_COMMAND')
+    if message.get('command') not in ('ping','enqueue','open','activate','assistant','transcribe','set_theme',*task_commands):raise ValueError('INVALID_COMMAND')
     command=message['command']
     if command=='enqueue':
         if 'height' in message and message['height'] is not None and (type(message['height']) is not int or message['height'] not in (2160,1440,1080,720,480,360)):raise ValueError('INVALID_MESSAGE')
@@ -29,7 +29,16 @@ def validate(message,now=None):
         if message.get('download_type')=='mix':
             if type(message.get('mix_limit')) is not int or message['mix_limit'] not in (10,20,50,100):raise ValueError('INVALID_MESSAGE')
         elif 'mix_limit' in message:raise ValueError('INVALID_MESSAGE')
-    elif {'format','height','download_type','mix_limit'}&message.keys():raise ValueError('INVALID_MESSAGE')
+        # v1.0.4: optional clip (whole seconds) chosen in the Companion; all three or none
+        clip={k:message.get(k) for k in ('clip_start','clip_end','clip_duration') if k in message}
+        if clip:
+            if len(clip)!=3 or any(type(v) is not int for v in clip.values()):raise ValueError('INVALID_MESSAGE')
+            if not 0<=clip['clip_start']<clip['clip_end']<=clip['clip_duration']<=172800:raise ValueError('INVALID_MESSAGE')
+            if message.get('download_type') not in (None,'video'):raise ValueError('INVALID_MESSAGE')
+    elif {'format','height','download_type','mix_limit','clip_start','clip_end','clip_duration'}&message.keys():raise ValueError('INVALID_MESSAGE')
+    if command=='set_theme':
+        if message.get('theme') not in ('light','dark','pink'):raise ValueError('INVALID_MESSAGE')
+    elif 'theme' in message:raise ValueError('INVALID_MESSAGE')
     if command=='transcribe':
         if any(type(message.get(key)) is not bool for key in ('speakers','timecodes')):raise ValueError('INVALID_MESSAGE')
         # r6: optional speaker count (0 = automatic, 1-4); older extensions simply omit it

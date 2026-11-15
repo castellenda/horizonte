@@ -43,7 +43,7 @@ def usability_checks(w,p,base,report,settle):
         assert len(p.participant_fields)==count and p.expected_speakers.value()==1
         assert p.rename_button.isHidden() and p.merge_button.isHidden()
         fields=list(p.participant_fields.values());assert all(f.width()>70 and f.height()==34 for f in fields)
-        if count in (2,3,4):assert p.participant_columns==2
+        assert p.participant_columns==1  # v1.0.4 redesign: one speaker per row (color, name, count)
         w.grab().save(str(base/f'participants-{count}.png'))
     p.project=copy.deepcopy(full);p.render_project();original=copy.deepcopy(p.project['document'])
     ids=list(p.participant_fields)

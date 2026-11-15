@@ -70,7 +70,7 @@ def build_interface(self, Collapsible):
     self.sidebar=SidebarFrame(); self.sidebar.setObjectName('sidebar'); self.sidebar.setFixedWidth(216)
     sidebar=QVBoxLayout(self.sidebar); sidebar.setContentsMargins(10,16,10,12); sidebar.setSpacing(0)
     self.brand_layout=brand=QHBoxLayout(); brand.setContentsMargins(10,0,10,0); brand.setSpacing(8)
-    self.brand_mark=BrandMark(20,on_click=lambda:self.toggle_theme()); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignVCenter)
+    self.brand_mark=BrandMark(20,on_click=lambda:self.toggle_theme(),on_hold=lambda:self.hold_theme()); brand.addWidget(self.brand_mark,0,Qt.AlignmentFlag.AlignVCenter)
     names=QVBoxLayout(); names.setSpacing(0)
     names.addWidget(label('Horizonte','brandName')); brand_sub=label('Downloader','brandSub'); brand_sub.hide(); names.addWidget(brand_sub)
     brand.addLayout(names,1)
@@ -156,7 +156,7 @@ def build_interface(self, Collapsible):
     layout.addWidget(self.analysis_options);self.analysis_options.hide()
 
     self.controls_layout=controls=QGridLayout(); controls.setHorizontalSpacing(10); controls.setVerticalSpacing(10);self.preference_fields=[]
-    self.kind=QComboBox(); self.kind.addItem(icon('video'), tr('Vídeo'),'video'); self.kind.addItem(icon('audio'),tr('Somente áudio'),'audio')
+    self.kind=QComboBox(); self.kind.addItem(icon('video'), tr('Vídeo'),'video'); self.kind.addItem(icon('audio'),tr('Áudio'),'audio')
     self.container=QComboBox(); self.quality=QComboBox()
     for widget in (self.kind,): widget.setIconSize(QSize(14,14))
     for title,widget,stretch in ((tr('Conteúdo'),self.kind,113),(tr('Resolução'),self.quality,104),(tr('Formato'),self.container,82)):
@@ -181,6 +181,21 @@ def build_interface(self, Collapsible):
     folder_field=QWidget();folder_column=QVBoxLayout(folder_field);folder_column.setContentsMargins(0,0,0,0);folder_column.setSpacing(4)
     folder_column.addWidget(label(tr('Destino'),'fieldLabel'));folder_column.addWidget(self.destination_button)
     self.preference_fields.append(folder_field);controls.addWidget(folder_field,0,4)
+    # v1.0.4 (card v2): one row without captions - Vídeo/Áudio, Completo/Trecho, resolution, format,
+    # destination and "Adicionar à fila" at the end; each control keeps its name as tooltip/accessible name
+    kind_field,quality_field,container_field,partial_field,folder_field=self.preference_fields
+    self.preference_fields=[kind_field,partial_field,quality_field,container_field,folder_field]
+    from .segmented import ComboSegments
+    self.kind_segments=ComboSegments(self.kind,[tr('Vídeo'),tr('Áudio')])
+    self.partial_segments=ComboSegments(self.partial_controls.mode,[tr('Completo'),tr('Trecho')])
+    for field,combo,segments in ((kind_field,self.kind,self.kind_segments),(partial_field,self.partial_controls.mode,self.partial_segments)):
+        field.layout().addWidget(segments);combo.hide()   # v1.0.4: side-by-side buttons, as in the mockup
+    for field,widget,title in ((kind_field,self.kind,tr('Conteúdo')),(partial_field,self.partial_controls.mode,tr('Tipo de download')),
+                               (quality_field,self.quality,tr('Resolução')),(container_field,self.container,tr('Formato')),(folder_field,self.destination_button,tr('Destino'))):
+        caption=field.layout().itemAt(0).widget()
+        if isinstance(caption,QLabel):caption.hide()
+        widget.setAccessibleName(title)
+        if widget is not self.destination_button:widget.setToolTip(title)
     self.destination.textChanged.connect(lambda text:self.destination_button.setToolTip(text))
     self.destination.textChanged.connect(lambda text:elided_folder(self.destination_button,text))
     self.enqueue_button=button(tr('Adicionar à fila'),'download',lambda:self.download_queue.add_analyzed(),True)
@@ -192,7 +207,8 @@ def build_interface(self, Collapsible):
     self.card_summary=label('','muted'); self.card_summary.setWordWrap(False); self.card_summary.setProperty('i18n_verbatim',True)
     import sys as _sys
     self.shortcut_hint=label('⌘↩' if _sys.platform=='darwin' else 'Ctrl+Enter','version')
-    self.card_footer.addWidget(self.card_summary,1); self.card_footer.addWidget(self.shortcut_hint); self.card_footer.addWidget(self.enqueue_button)
+    self.card_footer.addWidget(self.card_summary,1); self.card_footer.addWidget(self.shortcut_hint)
+    controls.addWidget(self.enqueue_button,0,5,Qt.AlignmentFlag.AlignVCenter)
     preview.addLayout(self.card_footer)
     from PySide6.QtGui import QShortcut, QKeySequence
     for sequence in ('Ctrl+Return','Ctrl+Enter'):
@@ -285,6 +301,7 @@ def build_interface(self, Collapsible):
     from .queue_view import DownloadQueueView
     self.download_queue=DownloadQueueView(self,Collapsible)
     layout.addWidget(self.download_queue)
+    self.download_scroll.viewport().installEventFilter(self.download_queue); body.installEventFilter(self.download_queue)  # v1.0.4: full-height list
 
     self.other_options=options=QFrame(); options.setObjectName('otherOptions')
     option_box=QVBoxLayout(options); option_box.setContentsMargins(22,14,22,16); option_box.setSpacing(12)
@@ -306,39 +323,65 @@ def build_interface(self, Collapsible):
     self.history_page=HistoryPage(self); self.pages.addWidget(self.history_page)
     self.settings_page=QWidget(); self.settings_page.setObjectName('mainPage')
     settings=QVBoxLayout(self.settings_page); settings.setContentsMargins(24,20,24,24); settings.setSpacing(8)
-    def section(title):
-        if settings.count(): settings.addSpacing(10)
-        settings.addWidget(label(title,'sectionLabel'))
-        card=QFrame(); card.setObjectName('panel'); card.setMaximumWidth(720)
-        box=QVBoxLayout(card); box.setContentsMargins(16,14,16,14); box.setSpacing(8)
-        settings.addWidget(card); return card,box
-    self.settings_card,settings_fields=section(tr('Downloads'))
-    settings_fields.addWidget(label(tr('Pasta de destino'),'fieldLabel'))
+    # v1.0.4: grouped list (like macOS Settings): each row = title + explanation on the left, the
+    # control on the right; every on/off is the same switch. Rows never overlap (word-wrapped text
+    # lives in its own column with height-for-width).
+    from .switch import Switch
+    from PySide6.QtWidgets import QLayout
+    def group(title):
+        if settings.count(): settings.addSpacing(14)
+        heading=label(title,'sectionLabel'); heading.setMaximumWidth(760); settings.addWidget(heading)
+        card=QFrame(); card.setObjectName('panel'); card.setMaximumWidth(760)
+        box=QVBoxLayout(card); box.setContentsMargins(0,0,0,0); box.setSpacing(0)
+        settings.addWidget(card); card.rows=box; return card,box
+    def row(card,title,description=None,*controls,below=None):
+        if card.rows.count():
+            line=QFrame(); line.setObjectName('separator'); line.setFixedHeight(1); card.rows.addWidget(line)
+        holder=QWidget(); holder.setObjectName('settingRow')
+        outer=QVBoxLayout(holder); outer.setContentsMargins(16,12,16,12); outer.setSpacing(8)
+        top=QHBoxLayout(); top.setSpacing(16)
+        text=QVBoxLayout(); text.setSpacing(3)
+        heading=label(title,'settingTitle'); heading.setWordWrap(True); heading.setMinimumHeight(heading.fontMetrics().height()+3); text.addWidget(heading)
+        for item in (description if isinstance(description,(list,tuple)) else [description]):
+            if item is None: continue
+            widget=label(item,'muted') if isinstance(item,str) else item
+            if isinstance(widget,QLabel): widget.setWordWrap(True); widget.setMinimumHeight(widget.fontMetrics().height()+3)
+            text.addWidget(widget)
+        top.addLayout(text,1)
+        for control in controls:
+            if control is not None: top.addWidget(control,0,Qt.AlignmentFlag.AlignVCenter)
+        outer.addLayout(top)
+        if isinstance(below,QLayout): outer.addLayout(below)
+        elif below is not None: outer.addWidget(below)
+        card.rows.addWidget(holder); holder.heading=heading
+        return holder
+    def switch(title,key,default):
+        control=Switch(''); control.setFixedSize(46,30); control.setAccessibleName(title)
+        control.setChecked(self.store.get(key,default)=='1')
+        control.toggled.connect(lambda checked,key=key:self.store.set(key,'1' if checked else '0'))
+        return control
+
+    self.settings_card,settings_fields=group(tr('Downloads'))
     self.settings_destination_row=setting_row=QHBoxLayout(); setting_row.setSpacing(8)
     self.settings_destination=QLineEdit(self.destination.text());self.settings_destination.setMinimumWidth(0)
     self.settings_destination.setProperty('compact',True); self.settings_destination.setFixedHeight(28)
     self.settings_destination.editingFinished.connect(self.save_settings_destination)
     self.settings_folder_button=compact(button(tr('Escolher pasta'),'folder',self.choose_destination),28)
     setting_row.addWidget(self.settings_destination,1); setting_row.addWidget(self.settings_folder_button)
-    settings_fields.addLayout(setting_row)
-    settings_fields.addWidget(label(tr('O destino escolhido é preservado entre execuções.'),'muted'))
+    row(self.settings_card,tr('Pasta de destino'),tr('O destino escolhido é preservado entre execuções.'),below=setting_row)
     # r6: quick verification is the default; the old full decoding stays available.
-    self.full_verification=QCheckBox(tr('Verificação completa de cada arquivo (mais lenta)'))
-    self.full_verification.setChecked(self.store.get('full_verification','0')=='1')
-    self.full_verification.toggled.connect(lambda checked:self.store.set('full_verification','1' if checked else '0'))
-    settings_fields.addWidget(self.full_verification)
-    settings_fields.addWidget(label(tr('Sem esta opção, o arquivo é lido por inteiro e decodificado no início, no meio e no fim: detecta arquivos incompletos ou corrompidos em segundos.'),'muted'))
-    interface_card,interface_fields=section(tr('Interface'))
-    grid=QGridLayout(); grid.setHorizontalSpacing(12); grid.setVerticalSpacing(8); grid.setColumnStretch(2,1)
-    grid.addWidget(label(tr('Idioma da interface'),'muted'),0,0)
+    self.full_verification=switch(tr('Verificação completa de cada arquivo (mais lenta)'),'full_verification','0')
+    row(self.settings_card,tr('Verificação completa de cada arquivo (mais lenta)'),
+        tr('Sem esta opção, o arquivo é lido por inteiro e decodificado no início, no meio e no fim: detecta arquivos incompletos ou corrompidos em segundos.'),self.full_verification)
+
+    interface_card,interface_fields=group(tr('Aparência'))
     self.interface_language=QComboBox(); self.interface_language.setProperty('compact',True); self.interface_language.setFixedHeight(28); self.interface_language.setFixedWidth(220)
     from .i18n import LANGUAGES,locale
     self.interface_language.setProperty('i18n_native_names',True)
     for code,title in LANGUAGES:self.interface_language.addItem(title,code)
     self.interface_language.setCurrentIndex(self.interface_language.findData(locale()))
     self.interface_language.currentIndexChanged.connect(self.change_interface_language)
-    grid.addWidget(self.interface_language,0,1)
-    grid.addWidget(label(tr('Aparência'),'muted'),1,0)
+    row(interface_card,tr('Idioma da interface'),tr('A alteração de idioma é aplicada imediatamente.'),self.interface_language)
     from . import theme as _theme
     self.appearance=QComboBox(); self.appearance.setProperty('compact',True); self.appearance.setFixedHeight(28); self.appearance.setFixedWidth(220)
     for title,value in ((tr('Automática (sistema)'),'system'),(tr('Clara'),'light'),(tr('Escura'),'dark')): self.appearance.addItem(title,value)
@@ -352,54 +395,64 @@ def build_interface(self, Collapsible):
         from .theme_toggle import toggle
         toggle(self,_theme.system_mode() if choice=='system' else choice)
         self.appearance_note.show()
+        if hasattr(self,'sync_companion_theme'):self.sync_companion_theme()
     self.appearance.currentIndexChanged.connect(change_appearance)
-    grid.addWidget(self.appearance,1,1)
-    interface_fields.addLayout(grid)
-    interface_fields.addWidget(label(tr('A alteração de idioma é aplicada imediatamente.'),'muted'))
-    interface_fields.addWidget(self.appearance_note)
-    companion_card,companion_fields=section(tr('Extensão para navegador'))
+    row(interface_card,tr('Tema'),[tr('Clique no logo do Horizonte, em qualquer tela, para alternar entre claro e escuro.'),self.appearance_note],self.appearance)
+
+    # v1.0.4: confirmation sounds (app/sounds.py). "Ouvir" always plays, even with the switch off.
+    sounds_card,_=group(tr('Sons'))
+    from . import sounds as _sounds
+    self.sound_switches={}
+    for key,name,title,description in (
+            ('sound_download','download',tr('Download concluído'),tr('Um "plim" curto quando um vídeo ou áudio termina de baixar.')),
+            ('sound_transcription','transcription',tr('Transcrição concluída'),tr('Um acorde suave, diferente do download, quando o texto fica pronto.')),
+            ('sound_error','error',tr('Algo deu errado'),tr('Duas notas descendo quando um download ou uma transcrição falha.'))):
+        control=switch(title,key,'1'); self.sound_switches[key]=control
+        listen=compact(button(tr('Ouvir'),'play',lambda checked=False,name=name:_sounds.play(name,force=True)),28)
+        listen.setAccessibleName(tr('Ouvir')+': '+title)
+        row(sounds_card,title,description,listen,control)
+    self.sound_queue_end=switch(tr('Na fila, tocar só quando tudo terminar'),'sound_queue_end','0')
+    row(sounds_card,tr('Na fila, tocar só quando tudo terminar'),tr('Com vários itens, um som só no fim da fila, em vez de um por item.'),self.sound_queue_end)
+
+    companion_card,companion_fields=group(tr('Extensão para navegador'))
     self.companion_button=compact(button(tr('Instalar Companion'),'link',self.open_companion_assistant),28)
-    companion_fields.addWidget(self.companion_button,0,Qt.AlignmentFlag.AlignLeft)
+    row(companion_card,tr('Companion'),tr('Baixe e transcreva direto da página do vídeo no Brave, Chrome ou Edge.'),self.companion_button)
     self.companion_auto=QCheckBox(tr('Iniciar automaticamente downloads enviados pela extensão'))
     self.companion_auto.setChecked(self.store.get('companion_auto_start','1')=='1')
     self.companion_auto.toggled.connect(lambda checked:self.store.set('companion_auto_start','1' if checked else '0'))
-    companion_fields.addWidget(self.companion_auto);self.companion_auto.hide()  # r6: downloads always start by themselves
-    self.background_close=QCheckBox(tr('Manter Horizonte em segundo plano ao fechar'))
-    self.background_close.setChecked(self.store.get('background_on_close','1')=='1')
-    self.background_close.toggled.connect(lambda checked:self.store.set('background_on_close','1' if checked else '0'))
-    companion_fields.addWidget(self.background_close)
+    self.companion_auto.hide()  # r6: downloads always start by themselves
+    self.background_close=switch(tr('Manter Horizonte em segundo plano ao fechar'),'background_on_close','1')
+    row(companion_card,tr('Manter Horizonte em segundo plano ao fechar'),tr('O ícone fica na barra de menus e o Companion continua funcionando.'),self.background_close)
+
     # r5: local performance log (app/perf_log.py) — on by default, can be turned off.
-    diagnostics_card,diagnostics_fields=section(tr('Diagnóstico'))
-    self.performance_log=QCheckBox(tr('Registrar o desempenho de downloads e transcrições'))
-    self.performance_log.setChecked(self.store.get('performance_log','1')=='1')
-    self.performance_log.toggled.connect(lambda checked:self.store.set('performance_log','1' if checked else '0'))
-    diagnostics_fields.addWidget(self.performance_log)
-    diagnostics_fields.addWidget(label(tr('Uma linha por tarefa concluída, só neste computador, sem links, títulos ou nomes de arquivo. Um resumo é gerado a cada 20 downloads ou 10 transcrições.'),'muted'))
+    diagnostics_card,diagnostics_fields=group(tr('Diagnóstico e armazenamento'))
+    self.performance_log=switch(tr('Registrar o desempenho de downloads e transcrições'),'performance_log','1')
+    row(diagnostics_card,tr('Registrar o desempenho de downloads e transcrições'),
+        tr('Uma linha por tarefa concluída, só neste computador, sem links, títulos ou nomes de arquivo. Um resumo é gerado a cada 20 downloads ou 10 transcrições.'),self.performance_log)
     def open_diagnostics():
         from .perf_log import directory
         from PySide6.QtGui import QDesktopServices
         from PySide6.QtCore import QUrl
         QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory())))
     self.diagnostics_button=compact(button(tr('Abrir pasta de diagnóstico'),'folder',open_diagnostics),28)
-    diagnostics_fields.addWidget(self.diagnostics_button,0,Qt.AlignmentFlag.AlignLeft)
+    row(diagnostics_card,tr('Pasta de diagnóstico'),tr('Registros e resumos de desempenho.'),self.diagnostics_button)
     # r6: temporary data (failed/cancelled download parts, finished playlist manifests, previews).
-    diagnostics_fields.addWidget(label(tr('Dados temporários'),'fieldLabel'))
-    storage_row=QHBoxLayout();storage_row.setSpacing(8)
     self.storage_label=label('—','muted');self.storage_label.setWordWrap(True)
     self.storage_button=compact(button(tr('Limpar agora'),'trash',self.clean_storage),28)
-    storage_row.addWidget(self.storage_label,1);storage_row.addWidget(self.storage_button,0,Qt.AlignmentFlag.AlignTop)
-    diagnostics_fields.addLayout(storage_row)
-    diagnostics_fields.addWidget(label(tr('Itens com mais de 14 dias são limpos automaticamente. Arquivos baixados, histórico e transcrições salvas nunca são apagados.'),'muted'))
-    about_card,about_fields=section(tr('Sobre'))
-    about_row=QHBoxLayout(); about_row.setSpacing(12); about_row.addWidget(BrandMark(32),0,Qt.AlignmentFlag.AlignTop)
+    row(diagnostics_card,tr('Dados temporários'),[self.storage_label,tr('Itens com mais de 14 dias são limpos automaticamente. Arquivos baixados, histórico e transcrições salvas nunca são apagados.')],self.storage_button)
+
+    about_card,about_fields=group(tr('Sobre'))
+    about_holder=QWidget(); about_row=QHBoxLayout(about_holder); about_row.setContentsMargins(16,14,16,14); about_row.setSpacing(12)
+    about_row.addWidget(BrandMark(36),0,Qt.AlignmentFlag.AlignTop)
     about_text=QVBoxLayout(); about_text.setSpacing(4)
     about_text.addWidget(label(__import__('app.version',fromlist=['product_label']).product_label(),'operationTitle'))
-    about_text.addWidget(label('Downloads de vídeo e áudio, playlists e histórico local.\n'
+    about_description=label('Downloads de vídeo e áudio, playlists e histórico local.\n'
         'Motor yt-dlp · FFmpeg / FFprobe · Interface PySide6.\n'
         'MP4 prioriza compatibilidade; MKV aceita mais codecs. '
         'A conversão de áudio não aumenta a qualidade da fonte. '
-        'Use conteúdos cujo download seja permitido.','muted'))
-    about_row.addLayout(about_text,1); about_fields.addLayout(about_row)
+        'Use conteúdos cujo download seja permitido.','muted'); about_description.setWordWrap(True)
+    about_text.addWidget(about_description)
+    about_row.addLayout(about_text,1); about_card.rows.addWidget(about_holder)
     settings.addStretch(1)
     self.settings_scroll=QScrollArea();self.settings_scroll.setWidgetResizable(True);self.settings_scroll.setWidget(self.settings_page)
     self.pages.addWidget(framed_page(page_header(tr('Configurações')),self.settings_scroll))

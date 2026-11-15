@@ -68,15 +68,16 @@ class CardRevision(unittest.TestCase):
  def test_fingerprint_ignores_uuid_but_captures_interval(self):
   self.partial();job=self.w.card_controller.job();other=copy.deepcopy(job);other['clip']['task_id']='f'*32;self.assertEqual(configuration(job),configuration(other));other['clip']['end']=11;self.assertNotEqual(configuration(job),configuration(other))
  def test_advanced_hidden_and_buttons_not_duplicated(self):
-  w=self.w;w.sync_operation_view();self.assertTrue(w.advanced.toggle.isHidden());self.assertEqual(w.add_url_button.text(),'Analisar novamente');self.assertTrue(w.analyze_button.isHidden());self.assertIs(w.enqueue_button.parent(),w.preview_card)  # r3: primary action at the card footer
+  w=self.w;w.sync_operation_view();self.assertTrue(w.advanced.toggle.isHidden());self.assertEqual(w.add_url_button.text(),'Analisar novamente');self.assertTrue(w.analyze_button.isHidden());self.assertTrue(w.preview_card.isAncestorOf(w.enqueue_button))  # v1.0.4 (card v2): primary action at the end of the options row
  def test_all_four_controls_same_height_and_order(self):
   w=self.w;self.app.setStyleSheet(STYLE);w.show();self.app.processEvents()
-  controls=(w.kind,w.quality,w.container,w.partial_controls.mode,w.destination_button)
+  controls=(w.kind_segments,w.partial_segments,w.quality,w.container,w.destination_button)  # v1.0.4 order (Vídeo/Áudio and Completo/Trecho are side-by-side buttons): Vídeo/Áudio, Completo/Trecho, resolução, formato, destino
   for size in ((850,700),(1180,850),(1550,950)):
    w.resize(*size);QTest.qWait(80);self.app.processEvents();ys=[x.mapTo(w,x.rect().topLeft()).y() for x in controls];xs=[x.mapTo(w,x.rect().topLeft()).x() for x in controls]
    self.assertLessEqual(max(ys)-min(ys),2);self.assertEqual(xs,sorted(xs));self.assertEqual({x.height() for x in controls},{28})  # r3 control height
    self.assertLessEqual(w.destination_button.mapTo(w,w.destination_button.rect().topRight()).x(),w.width())
-   for combo in controls[:-1]:
+   self.assertLessEqual(w.enqueue_button.mapTo(w,w.enqueue_button.rect().topRight()).x(),w.width())
+   for combo in (w.quality,w.container):
     option=QStyleOptionComboBox();combo.initStyleOption(option)
     rect=combo.style().subControlRect(QStyle.ComplexControl.CC_ComboBox,option,QStyle.SubControl.SC_ComboBoxEditField,combo)
     available=rect.width()-(option.iconSize.width()+4 if not option.currentIcon.isNull() else 0)

@@ -32,11 +32,29 @@ class Logger:
         emit('log', message=mapped)
 
 
+CLIP_ATTEMPTS = 3
+
+
 def execute(job):
     if job.get('clip') and job.get('action') in ('download','queued_download'):
         from .partial_download import Workspace
         with Workspace(job,data_dir()) as workspace:
-            return _execute(dict(job,_partial_workspace=workspace))
+            # v1.0.4: YouTube sometimes refuses one of FFmpeg's range requests mid-cut ("ffmpeg exited
+            # with code 8", about 1 in 4 tries on the same interval). Each new attempt extracts fresh
+            # stream URLs; nothing else changes (still the exact interval, never a full download).
+            for attempt in range(1, CLIP_ATTEMPTS + 1):
+                try:
+                    return _execute(dict(job,_partial_workspace=workspace))
+                except Exception as exc:
+                    transient = 'ffmpeg exited with code' in str(exc)
+                    cancelled = bool(job.get('_cancel_path') and Path(job['_cancel_path']).exists())
+                    if not transient or cancelled:
+                        raise
+                    if attempt == CLIP_ATTEMPTS:
+                        raise RuntimeError('O YouTube interrompeu o corte do trecho ' + str(CLIP_ATTEMPTS)
+                                           + ' vezes seguidas (FFmpeg). Tente de novo em instantes.') from exc
+                    emit('log', message=f'FFmpeg interrompido pelo servidor; nova tentativa {attempt + 1}/{CLIP_ATTEMPTS} com endereços novos.')
+                    emit('stage', phase='processing', message='Cortando o trecho…', detail=f'Nova tentativa {attempt + 1} de {CLIP_ATTEMPTS}')
     return _execute(job)
 
 

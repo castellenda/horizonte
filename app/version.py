@@ -1,6 +1,6 @@
 """Single source of the product identity shown in the window, tray, About and IPC (r5).
 
-Windows keeps its own numbering (RC6 line); macOS uses plain versions (1.0.3) from here on.
+Windows keeps its own numbering (RC6 line); macOS uses plain versions (1.0.4) from here on.
 """
 import sys
 
@@ -8,7 +8,7 @@ import sys
 # released app keeps the v1.0 data folder, so history, settings and the Companion link carry over.
 RELEASE = None
 
-MACOS_VERSION = RELEASE or '1.0.3'
+MACOS_VERSION = RELEASE or '1.0.4'
 WINDOWS_VERSION = '1.0.0 RC6'
 VERSION = MACOS_VERSION if sys.platform == 'darwin' else WINDOWS_VERSION
 # Protocol-facing identifier (no spaces), e.g. 1.0.1-r5 or 1.0.0-rc6.

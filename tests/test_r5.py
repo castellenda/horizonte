@@ -155,10 +155,10 @@ class M2QueueDoesNotJumpToTop(Base):
 class M3M4IdentityAndMessages(unittest.TestCase):
     def test_single_version_source(self):
         from app import version
-        self.assertEqual(version.MACOS_VERSION, '1.0.3')
+        self.assertEqual(version.MACOS_VERSION, '1.0.4')
         with patch.object(sys, 'platform', 'darwin'):
             import importlib; v = importlib.reload(version)
-            self.assertIn('1.0.3', v.window_title()); self.assertEqual(v.APP_ID_VERSION, '1.0.3')
+            self.assertIn('1.0.4', v.window_title()); self.assertEqual(v.APP_ID_VERSION, '1.0.4')
         importlib.reload(version)
 
     def test_macos_messages_are_translated(self):

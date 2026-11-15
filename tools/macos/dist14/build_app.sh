@@ -1,7 +1,7 @@
 # step: app
 # Assemble Horizon Downloader v1.0.1 for macOS 14+ from builds/dist14 and audit every native file.
 set -euo pipefail
-R=$PWD; C=$R/candidates/macos-v1-0-3/source; NAME=${HORIZONTE_BUILD_CANDIDATE:-Horizon-v1.0.1-candidate-001}
+R=$PWD; C=$R/candidates/macos-v1-0-4/source; NAME=${HORIZONTE_BUILD_CANDIDATE:-Horizon-v1.0.1-candidate-001}
 export HORIZONTE_PROJECT_ROOT=$R HORIZONTE_DIST=$R/builds/dist14 HORIZONTE_RELEASE=${HORIZONTE_RELEASE:-1.0.1} HORIZONTE_BUILD_CANDIDATE=$NAME
 APP="$R/builds/$NAME/Horizon Downloader.app"; HB=/opt/homebrew/opt/python@3.12/bin/python3.12
 [ -e "$APP" ] && { echo "exists: $APP (choose a new candidate name)"; exit 3; }

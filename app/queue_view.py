@@ -396,7 +396,25 @@ class DownloadQueueView(QFrame):
         self.present_activity()  # every running animation of the row stops before the result shows
         self.refresh(); self.schedule()
         self._fresh_failure = None
-        if celebrate: self.celebrate(*celebrate)
+        if celebrate:
+            self.celebrate(*celebrate)
+            self.play_sound(celebrate[1])
+
+    def play_sound(self, status):
+        """v1.0.4: confirmation sound. With "only when the queue ends" a batch plays once, when
+        nothing is left waiting or running; failures always sound (if their sound is on)."""
+        try:
+            from . import sounds
+            store = self.window.store
+            if status == 'failed':
+                sounds.play('error', store); return
+            if status != 'completed': return
+            if store.get('sound_queue_end', '0') == '1' and self.model and any(
+                    item['status'] in ('pending', 'running') for item in self.model.items):
+                return
+            sounds.play('download', store)
+        except Exception:
+            pass
 
     def celebrate(self, identity, kind='completed', animate=True):
         """Row glow. 'completed': mint sweep, only on the real transition to completed
@@ -722,7 +740,8 @@ class DownloadQueueView(QFrame):
                                      active=(self.active_badge,self.active_metrics,self.active_bar) if identity==self.active_id else None)
         self._row_cache=new_cache;self._row_ids=new_ids
         self.empty.setVisible(not bool(items));self.empty.setText(tr('Nenhum item neste filtro.') if all_items else tr('Adicione um vídeo ou uma playlist para começar.'))
-        self.table.setVisible(bool(items));self.table.setFixedHeight(sum(self.table.rowHeight(row) for row in range(min(4,len(items))))+2)
+        self.table.setVisible(bool(items));self._rows_min=sum(self.table.rowHeight(row) for row in range(min(4,len(items))))+2
+        self.fit_height()
         self.toggle_button.setText(tr('Pausar fila') if self.auto_run else tr('Iniciar fila'));self.toggle_button.setObjectName('primary' if not self.auto_run else '')
         self.toggle_button.setEnabled(any(item['status']=='pending' for item in all_items) or self.active_id is not None)
         self.clear_button.setEnabled(counts['completed']+counts['failed']>0)
@@ -742,6 +761,34 @@ class DownloadQueueView(QFrame):
 
     def resizeEvent(self,event):
         super().resizeEvent(event);self.update_layout()
+
+    def fit_height(self):
+        """v1.0.4: the list uses the rest of the window (it was 4 rows tall with an empty half
+        window below it). Never shorter than 4 rows; the page still scrolls on small windows."""
+        if not self.table.isVisible() and self.table.rowCount()==0:
+            return
+        minimum=getattr(self,'_rows_min',0) or 2
+        try:
+            scroll=self.window.download_scroll;body=self.window.download_body
+            top=self.mapTo(body,self.rect().topLeft()).y()
+            margin=self.window.main_layout.contentsMargins().bottom()
+            other=self.height()-self.table.height() if self.table.isVisible() else self.sizeHint().height()
+            room=scroll.viewport().height()-top-other-margin
+        except (AttributeError,RuntimeError):
+            room=minimum
+        height=max(minimum,room)
+        if self.table.height()!=height or self.table.minimumHeight()!=height:self.table.setFixedHeight(height)
+
+    def eventFilter(self,watched,event):
+        from PySide6.QtCore import QEvent
+        if event.type() in (QEvent.Type.Resize,QEvent.Type.LayoutRequest) and not getattr(self,'_fit_pending',False):
+            self._fit_pending=True
+            def run():
+                self._fit_pending=False
+                try:self.fit_height()
+                except RuntimeError:pass
+            QTimer.singleShot(0,run)
+        return False
         if hasattr(self,'glows'):QTimer.singleShot(0,self.sync_marks)
 
     def update_layout(self):

@@ -37,4 +37,4 @@ class PartialInterface(unittest.TestCase):
   with patch.dict(os.environ):
    os.environ.pop('DOWNLOADER_DATA',None)
    with patch('pathlib.Path.mkdir'):
-    self.assertIn('Horizonte Downloader Candidates/v1.0.3',str(data_dir()))
+    self.assertIn('Horizonte Downloader Candidates/v1.0.4',str(data_dir()))
