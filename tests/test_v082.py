@@ -112,6 +112,9 @@ class Management(unittest.TestCase):
         from PySide6.QtTest import QTest
         self.w.resize(1366,768);self.w.show();self.app.processEvents()
         p=self.w.transcription_page
+        # v1.0.5: the options sit under the start screen until something is analysed
+        self.w.leave_download_hero()
+        from app.transcription_hero import leave;leave(p,animate=False)
         for combo,page in ((self.w.kind,'download'),(self.w.quality,'download'),(self.w.container,'download'),
                            (p.language,'transcribe'),(p.device,'transcribe'),(p.output,'transcribe'),(self.w.interface_language,'settings')):
             self.w.navigate(page);self.app.processEvents()

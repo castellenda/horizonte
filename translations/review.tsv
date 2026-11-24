@@ -86,3 +86,104 @@ Abrir Horizonte¦Open Horizonte¦Abrir Horizonte¦Horizonte öffnen
 Sair completamente¦Exit completely¦Salir completamente¦Vollständig beenden
 Sair cancela as operações em andamento e preserva a fila pendente. Deseja continuar?¦Exiting cancels current operations and preserves pending tasks. Continue?¦Salir cancela las operaciones actuales y conserva la cola pendiente. ¿Continuar?¦Beim Beenden werden laufende Vorgänge abgebrochen und wartende Aufgaben gespeichert. Fortfahren?
 Não foi possível encerrar todos os processos. Aguarde a operação terminar e tente sair novamente.¦Some processes could not stop. Wait for the operation to finish and try exiting again.¦No se pudieron detener todos los procesos. Espera a que termine la operación e intenta salir de nuevo.¦Nicht alle Prozesse konnten beendet werden. Warten Sie auf das Ende des Vorgangs und versuchen Sie es erneut.
+Imagens¦Images¦Imágenes¦Bilder
+Vídeos¦Videos¦Vídeos¦Videos
+Áudios¦Audio¦Audios¦Audios
+Imagem¦Image¦Imagen¦Bild
+1 imagem salva em “Imagens”.¦1 image saved in “Imagens”.¦1 imagen guardada en “Imagens”.¦1 Bild in „Imagens“ gespeichert.
+{n} imagens salvas em “Imagens”.¦{n} images saved in “Imagens”.¦{n} imágenes guardadas en “Imagens”.¦{n} Bilder in „Imagens“ gespeichert.
+{n} não puderam ser salvas.¦{n} could not be saved.¦{n} no se pudieron guardar.¦{n} konnten nicht gespeichert werden.
+A conexão demorou demais. Tente de novo.¦The connection took too long. Try again.¦La conexión tardó demasiado. Inténtalo de nuevo.¦Die Verbindung hat zu lange gedauert. Versuchen Sie es erneut.
+A imagem salva não pôde ser verificada.¦The saved image could not be verified.¦No se pudo verificar la imagen guardada.¦Das gespeicherte Bild konnte nicht geprüft werden.
+A imagem é grande demais.¦The image is too large.¦La imagen es demasiado grande.¦Das Bild ist zu groß.
+Abrir a pasta ao terminar¦Open the folder when finished¦Abrir la carpeta al terminar¦Ordner nach Abschluss öffnen
+As fotos deste post não puderam ser baixadas.¦The photos of this post could not be downloaded.¦No se pudieron descargar las fotos de esta publicación.¦Die Fotos dieses Beitrags konnten nicht geladen werden.
+BAIXADAS RECENTEMENTE¦RECENTLY DOWNLOADED¦DESCARGADAS RECIENTEMENTE¦ZULETZT GELADEN
+Baixar 1 imagem¦Download 1 image¦Descargar 1 imagen¦1 Bild laden
+Baixar {n} imagens¦Download {n} images¦Descargar {n} imágenes¦{n} Bilder laden
+Baixar imagens¦Download images¦Descargar imágenes¦Bilder laden
+Baixar thumbnail¦Download thumbnail¦Descargar miniatura¦Vorschaubild laden
+Baixe apenas fotos suas ou que você tem permissão para usar. Posts privados ou que pedem login: abra o post no navegador e use “Baixar imagens” no Horizonte Companion.¦Only download photos that are yours or that you may use. Private posts or posts that ask for login: open the post in the browser and use “Download images” in Horizonte Companion.¦Descarga solo fotos tuyas o que tengas permiso para usar. Publicaciones privadas o que piden iniciar sesión: abre la publicación en el navegador y usa “Descargar imágenes” en Horizonte Companion.¦Lade nur eigene Fotos oder solche, die du verwenden darfst. Private Beiträge oder Beiträge mit Anmeldung: öffne den Beitrag im Browser und nutze „Bilder laden“ im Horizonte Companion.
+Colar¦Paste¦Pegar¦Einfügen
+Cole o link de um vídeo do YouTube ou de um post do Instagram¦Paste a YouTube video or Instagram post link¦Pega el enlace de un vídeo de YouTube o de una publicación de Instagram¦Link zu einem YouTube-Video oder Instagram-Beitrag einfügen
+Cole um link de vídeo do YouTube ou de um post do Instagram.¦Paste a YouTube video or Instagram post link.¦Pega un enlace de vídeo de YouTube o de una publicación de Instagram.¦Füge einen Link zu einem YouTube-Video oder Instagram-Beitrag ein.
+Cole um link e clique em Analisar¦Paste a link and click Analyze¦Pega un enlace y haz clic en Analizar¦Link einfügen und auf Analysieren klicken
+Converte para JPG — arquivo menor, ideal para compartilhar.¦Converts to JPG — smaller file, ideal for sharing.¦Convierte a JPG — archivo más pequeño, ideal para compartir.¦Wandelt in JPG um — kleinere Datei, ideal zum Teilen.
+Converte para PNG — sem perdas, arquivo maior.¦Converts to PNG — lossless, larger file.¦Convierte a PNG — sin pérdidas, archivo más grande.¦Wandelt in PNG um — verlustfrei, größere Datei.
+Copiar imagem¦Copy image¦Copiar imagen¦Bild kopieren
+Endereço de imagem não permitido.¦Image address not allowed.¦Dirección de imagen no permitida.¦Bildadresse nicht erlaubt.
+Este vídeo não tem thumbnail disponível.¦This video has no thumbnail available.¦Este vídeo no tiene miniatura disponible.¦Für dieses Video ist kein Vorschaubild verfügbar.
+Foto {n}¦Photo {n}¦Foto {n}¦Foto {n}
+Funciona com a thumbnail de vídeos do YouTube e com as fotos de posts públicos do Instagram.¦Works with YouTube video thumbnails and photos from public Instagram posts.¦Funciona con miniaturas de vídeos de YouTube y fotos de publicaciones públicas de Instagram.¦Funktioniert mit Vorschaubildern von YouTube-Videos und Fotos aus öffentlichen Instagram-Beiträgen.
+Imagem copiada. Cole onde quiser (⌘V).¦Image copied. Paste it anywhere (⌘V).¦Imagen copiada. Pégala donde quieras (⌘V).¦Bild kopiert. Überall einfügen (⌘V).
+Imagem não encontrada.¦Image not found.¦Imagen no encontrada.¦Bild nicht gefunden.
+Limpar seleção¦Clear selection¦Borrar selección¦Auswahl aufheben
+Link do Instagram não reconhecido.¦Instagram link not recognized.¦Enlace de Instagram no reconocido.¦Instagram-Link nicht erkannt.
+Link do YouTube não reconhecido.¦YouTube link not recognized.¦Enlace de YouTube no reconocido.¦YouTube-Link nicht erkannt.
+Mantém o arquivo exatamente como o site entrega (geralmente JPG).¦Keeps the file exactly as the site delivers it (usually JPG).¦Mantiene el archivo tal como lo entrega el sitio (normalmente JPG).¦Behält die Datei genau so, wie die Website sie liefert (meist JPG).
+Máxima¦Maximum¦Máxima¦Maximal
+Alta¦High¦Alta¦Hoch
+Média¦Medium¦Media¦Mittel
+Pequena¦Small¦Pequeña¦Klein
+Nenhum item deste tipo no histórico.¦No items of this type in the history.¦No hay elementos de este tipo en el historial.¦Keine Einträge dieses Typs im Verlauf.
+Nenhuma imagem baixada ainda.¦No images downloaded yet.¦Aún no se descargaron imágenes.¦Noch keine Bilder geladen.
+Nenhuma imagem pôde ser salva. Verifique a pasta de downloads e tente de novo.¦No image could be saved. Check the downloads folder and try again.¦No se pudo guardar ninguna imagen. Revisa la carpeta de descargas e inténtalo de nuevo.¦Kein Bild konnte gespeichert werden. Prüfe den Download-Ordner und versuche es erneut.
+Nenhuma imagem salva ainda.\nAs imagens baixadas na tela Imagens aparecerão aqui.¦No images saved yet.\nImages downloaded on the Images page will appear here.¦Aún no hay imágenes guardadas.\nLas imágenes descargadas en la pantalla Imágenes aparecerán aquí.¦Noch keine Bilder gespeichert.\nAuf der Seite Bilder geladene Bilder erscheinen hier.
+Não foi possível salvar a imagem.¦The image could not be saved.¦No se pudo guardar la imagen.¦Das Bild konnte nicht gespeichert werden.
+O arquivo recebido não é uma imagem válida.¦The received file is not a valid image.¦El archivo recibido no es una imagen válida.¦Die empfangene Datei ist kein gültiges Bild.
+Sem conexão com o site. Verifique a internet e tente de novo.¦Could not reach the site. Check your internet connection and try again.¦Sin conexión con el sitio. Revisa internet e inténtalo de nuevo.¦Keine Verbindung zur Website. Prüfe das Internet und versuche es erneut.
+Não foi possível ler as fotos deste post pelo link. Se o post for privado ou pedir login, abra-o no navegador e use “Baixar imagens” no Horizonte Companion.¦The photos of this post could not be read from the link. If the post is private or asks for login, open it in the browser and use “Download images” in Horizonte Companion.¦No se pudieron leer las fotos de esta publicación desde el enlace. Si es privada o pide iniciar sesión, ábrela en el navegador y usa “Descargar imágenes” en Horizonte Companion.¦Die Fotos dieses Beitrags konnten über den Link nicht gelesen werden. Ist er privat oder verlangt eine Anmeldung, öffne ihn im Browser und nutze „Bilder laden“ im Horizonte Companion.
+Original¦Original¦Original¦Original
+PASTA¦FOLDER¦CARPETA¦ORDNER
+Post analisado.¦Post analyzed.¦Publicación analizada.¦Beitrag analysiert.
+SALVAR COMO¦SAVE AS¦GUARDAR COMO¦SPEICHERN ALS
+Salvando…¦Saving…¦Guardando…¦Wird gespeichert…
+Selecionar todas¦Select all¦Seleccionar todas¦Alle auswählen
+Selecione uma única foto para copiar.¦Select a single photo to copy.¦Selecciona una sola foto para copiar.¦Wähle ein einzelnes Foto zum Kopieren.
+Subpasta “Imagens” dentro da pasta de downloads.¦“Imagens” subfolder inside the downloads folder.¦Subcarpeta “Imagens” dentro de la carpeta de descargas.¦Unterordner „Imagens“ im Download-Ordner.
+TAMANHO¦SIZE¦TAMAÑO¦GRÖSSE
+Thumbnail encontrada em {n} tamanhos.¦Thumbnail found in {n} sizes.¦Miniatura encontrada en {n} tamaños.¦Vorschaubild in {n} Größen gefunden.
+Thumbnail encontrada.¦Thumbnail found.¦Miniatura encontrada.¦Vorschaubild gefunden.
+Ver no histórico¦View in history¦Ver en el historial¦Im Verlauf anzeigen
+YouTube: a thumbnail do vídeo em todos os tamanhos disponíveis.\nInstagram: todas as fotos do post, inclusive carrossel — escolha quais baixar.¦YouTube: the video thumbnail in every available size.\nInstagram: every photo in the post, carousels included — choose which to download.¦YouTube: la miniatura del vídeo en todos los tamaños disponibles.\nInstagram: todas las fotos de la publicación, incluso carrusel — elige cuáles descargar.¦YouTube: das Vorschaubild in allen verfügbaren Größen.\nInstagram: alle Fotos des Beitrags, auch Karussells — wähle, welche geladen werden.
+{n} foto neste post¦{n} photo in this post¦{n} foto en esta publicación¦{n} Foto in diesem Beitrag
+{n} fotos neste post — clique para escolher quais baixar.¦{n} photos in this post — click to choose which to download.¦{n} fotos en esta publicación — haz clic para elegir cuáles descargar.¦{n} Fotos in diesem Beitrag — klicke, um auszuwählen.
+{count} imagem salva · Apenas arquivos verificados.¦{count} image saved · Verified files only.¦{count} imagen guardada · Solo archivos verificados.¦{count} Bild gespeichert · Nur geprüfte Dateien.
+{count} imagens salvas · Apenas arquivos verificados.¦{count} images saved · Verified files only.¦{count} imágenes guardadas · Solo archivos verificados.¦{count} Bilder gespeichert · Nur geprüfte Dateien.
+1 foto¦1 photo¦1 foto¦1 Foto
+{n} fotos¦{n} photos¦{n} fotos¦{n} Fotos
+1 vídeo¦1 video¦1 vídeo¦1 Video
+{n} vídeos¦{n} videos¦{n} vídeos¦{n} Videos
+1 imagem salva em “Imagens”¦1 image saved in “Imagens”¦1 imagen guardada en “Imagens”¦1 Bild in „Imagens“ gespeichert
+{n} imagens salvas em “Imagens”¦{n} images saved in “Imagens”¦{n} imágenes guardadas en “Imagens”¦{n} Bilder in „Imagens“ gespeichert
+1 vídeo salvo na pasta de downloads¦1 video saved in the downloads folder¦1 vídeo guardado en la carpeta de descargas¦1 Video im Download-Ordner gespeichert
+{n} vídeos salvos na pasta de downloads¦{n} videos saved in the downloads folder¦{n} vídeos guardados en la carpeta de descargas¦{n} Videos im Download-Ordner gespeichert
+Abrir pasta “Imagens”¦Open “Imagens” folder¦Abrir carpeta “Imagens”¦Ordner „Imagens“ öffnen
+Baixar 1 vídeo¦Download 1 video¦Descargar 1 vídeo¦1 Video laden
+Baixar {n} itens¦Download {n} items¦Descargar {n} elementos¦{n} Elemente laden
+Baixar {n} vídeos¦Download {n} videos¦Descargar {n} vídeos¦{n} Videos laden
+Baixe só o que você tem permissão para usar. Fotos vão para “Imagens”; vídeos, para a pasta de downloads.¦Only download what you may use. Photos go to “Imagens”; videos, to the downloads folder.¦Descarga solo lo que puedes usar. Las fotos van a “Imagens”; los vídeos, a la carpeta de descargas.¦Lade nur, was du verwenden darfst. Fotos kommen in „Imagens“, Videos in den Download-Ordner.
+Nenhum¦None¦Ninguno¦Keine
+Não foi possível baixar o vídeo (erro {}).¦The video could not be downloaded (error {}).¦No se pudo descargar el vídeo (error {}).¦Das Video konnte nicht geladen werden (Fehler {}).
+O vídeo recebido não pôde ser verificado.¦The received video could not be verified.¦No se pudo verificar el vídeo recibido.¦Das empfangene Video konnte nicht geprüft werden.
+O vídeo é grande demais.¦The video is too large.¦El vídeo es demasiado grande.¦Das Video ist zu groß.
+Opções de salvamento¦Saving options¦Opciones de guardado¦Speicheroptionen
+Original (como o site entrega)¦Original (as the site delivers it)¦Original (como lo entrega el sitio)¦Original (wie die Website liefert)
+Posts privados ou que pedem login: abra o post no navegador e use “Baixar imagens” no Horizonte Companion.¦Private posts or posts that ask for login: open the post in the browser and use “Download images” in Horizonte Companion.¦Publicaciones privadas o que piden iniciar sesión: ábrela en el navegador y usa “Descargar imágenes” en Horizonte Companion.¦Private Beiträge oder Beiträge mit Anmeldung: im Browser öffnen und „Bilder laden“ im Horizonte Companion nutzen.
+Salvar imagens como¦Save images as¦Guardar imágenes como¦Bilder speichern als
+Só fotos¦Photos only¦Solo fotos¦Nur Fotos
+Só vídeos¦Videos only¦Solo vídeos¦Nur Videos
+Thumbnails do YouTube e fotos ou vídeos de posts do Instagram.¦YouTube thumbnails and photos or videos from Instagram posts.¦Miniaturas de YouTube y fotos o vídeos de publicaciones de Instagram.¦YouTube-Vorschaubilder und Fotos oder Videos aus Instagram-Beiträgen.
+Ver imagens no histórico¦View images in history¦Ver imágenes en el historial¦Bilder im Verlauf anzeigen
+Vídeo {n}¦Video {n}¦Vídeo {n}¦Video {n}
+Qual imagem você quer hoje?¦Which image do you want today?¦¿Qué imagen quieres hoy?¦Welches Bild möchtest du heute?
+Limpar tudo¦Clear all¦Limpiar todo¦Alles entfernen
+Remove da lista tudo o que já terminou (concluídos, com erro e cancelados). O que está baixando ou aguardando continua. Os arquivos baixados não são apagados.¦Removes everything that has finished (completed, failed and cancelled) from the list. Items downloading or waiting stay. Downloaded files are not deleted.¦Quita de la lista todo lo que ya terminó (completados, con error y cancelados). Lo que se descarga o espera continúa. Los archivos descargados no se borran.¦Entfernt alles Abgeschlossene (fertig, fehlgeschlagen, abgebrochen) aus der Liste. Laufende und wartende Einträge bleiben. Heruntergeladene Dateien werden nicht gelöscht.
+O que você quer baixar?¦What do you want to download?¦¿Qué quieres descargar?¦Was möchtest du herunterladen?
+Vídeos, playlists e músicas do YouTube, Instagram, Vimeo e outros sites.¦Videos, playlists and music from YouTube, Instagram, Vimeo and other sites.¦Vídeos, listas y música de YouTube, Instagram, Vimeo y otros sitios.¦Videos, Wiedergabelisten und Musik von YouTube, Instagram, Vimeo und anderen Seiten.
+Ver a lista de downloads ({count})¦View the download list ({count})¦Ver la lista de descargas ({count})¦Download-Liste anzeigen ({count})
+Novo download¦New download¦Nueva descarga¦Neuer Download
+O que você quer transcrever?¦What do you want to transcribe?¦¿Qué quieres transcribir?¦Was möchtest du transkribieren?
+Vídeos do YouTube e de outros sites, ou um arquivo de áudio ou vídeo do computador.¦Videos from YouTube and other sites, or an audio or video file from your computer.¦Vídeos de YouTube y otros sitios, o un archivo de audio o vídeo del ordenador.¦Videos von YouTube und anderen Seiten oder eine Audio- oder Videodatei vom Computer.
+Nova transcrição¦New transcription¦Nueva transcripción¦Neue Transkription
+Cole o link do vídeo¦Paste the video link¦Pega el enlace del vídeo¦Videolink einfügen

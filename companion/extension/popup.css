@@ -278,3 +278,6 @@ button.now[aria-pressed="true"]:before{content:"✓ "}
 #clip-note{display:block;font-size:11px;line-height:1.35;min-height:2.7em}
 #clip-note.error{color:var(--danger)}
 #clip-space{height:0}
+
+/* v1.0.5: Baixar imagens (Instagram) */
+#images-box{display:flex;flex-direction:column;gap:6px;margin-top:8px}#images-box[hidden]{display:none}#images-actions{display:flex;gap:6px}#images-actions button{flex:1}#images-reveal{width:100%}#images-count{color:var(--muted)}#images-count:empty{display:none}#images-note{margin:0;font-size:12px;color:var(--muted)}#images-note.error{color:var(--danger,#d36b6b)}#images-note:empty{display:none}

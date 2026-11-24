@@ -119,7 +119,7 @@ class TranscriptionInterface(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,DOWNLOADER_DATA=folder):
             window=Window()
             try:
-                self.assertEqual(list(window.nav_buttons),['download','transcribe','history','settings','about'])
+                self.assertEqual(list(window.nav_buttons),['download','images','transcribe','history','settings','about'])
                 for page,index in [('download',0),('history',1),('settings',2),('about',3),('transcribe',4)]:
                     window.navigate(page);self.assertEqual(window.pages.currentIndex(),index)
                 self.assertFalse(window.subtitle_option.isEnabled())

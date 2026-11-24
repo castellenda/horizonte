@@ -61,13 +61,18 @@ class Store:
         row = self.db.execute('SELECT id FROM history WHERE event_key=?', (str(event_key),)).fetchone()
         return row[0] if row else None
 
-    def history(self, limit=100, offset=0):
-        cursor = self.db.execute('SELECT * FROM history ORDER BY completed_at DESC,id DESC LIMIT ? OFFSET ?',
-                                 (max(1, int(limit)), max(0, int(offset))))
+    KINDS = ('video', 'audio', 'image')  # v1.0.5: history filter (Vídeos / Áudios / Imagens)
+
+    def history(self, limit=100, offset=0, kind=None):
+        where, values = ('WHERE content_type=? ', (kind,)) if kind in self.KINDS else ('', ())
+        cursor = self.db.execute('SELECT * FROM history ' + where + 'ORDER BY completed_at DESC,id DESC LIMIT ? OFFSET ?',
+                                 (*values, max(1, int(limit)), max(0, int(offset))))
         names = [column[0] for column in cursor.description]
         return [dict(zip(names, row)) for row in cursor.fetchall()]
 
-    def history_count(self):
+    def history_count(self, kind=None):
+        if kind in self.KINDS:
+            return self.db.execute('SELECT COUNT(*) FROM history WHERE content_type=?', (kind,)).fetchone()[0]
         return self.db.execute('SELECT COUNT(*) FROM history').fetchone()[0]
 
     def history_item(self, record_id):

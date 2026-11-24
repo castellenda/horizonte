@@ -90,11 +90,13 @@ class DownloadQueueView(QFrame):
         self.actions = QHBoxLayout()
         self.toggle_button = button(tr('Iniciar fila'), 'play', self.toggle)
         self.remove_button = button(tr('Remover aguardando'), 'trash', self.remove_selected)
-        self.clear_button = button(tr('Limpar concluídos'), 'trash', self.clear_finished)
+        # v1.0.5: one "Limpar tudo"; "Remover selecionados" appears beside it only while boxes are checked
+        self.clear_button = button(tr('Limpar tudo'), 'trash', self.clear_all)
         compact(self.toggle_button);self.toggle_button.hide()  # r6: removed from the interface (automatic start)
-        for widget in (self.remove_button, self.clear_button):
+        for widget in (self.clear_button, self.remove_button):
             compact(widget); self.actions.addWidget(widget)
-        self.clear_button.setToolTip(tr('Remove da lista os downloads concluídos e os que terminaram com erro. Os arquivos baixados não são apagados.'))
+        self.remove_button.hide()
+        self.clear_button.setToolTip(tr('Remove da lista tudo o que já terminou (concluídos, com erro e cancelados). O que está baixando ou aguardando continua. Os arquivos baixados não são apagados.'))
         self.actions.addStretch()
         self.selection_count=label('','muted');self.selection_count.setProperty('i18n_verbatim',True);self.selection_count.setParent(self);self.selection_count.hide()  # r6: not shown (duplicate counters)
         box.addLayout(self.actions)
@@ -128,6 +130,7 @@ class DownloadQueueView(QFrame):
                     destination=str(Path(destination).expanduser().resolve()))
 
     def show_batch(self):
+        if hasattr(self.window,'leave_download_hero'):self.window.leave_download_hero()  # v1.0.5
         self.batch.show();self.batch.set_open(True);self.input.setFocus()
 
     def scope(self,url):
@@ -196,6 +199,7 @@ class DownloadQueueView(QFrame):
         if hasattr(self.window,'card_controller'):self.window.card_controller.submit()
 
     def add(self, urls, job, title=None, scopes=None, metadata=None, external_request=None, start=True, hold=False):
+        if hasattr(self.window,'leave_download_hero'):self.window.leave_download_hero()  # v1.0.5
         identities=self.model.add(urls, job, title, scopes=scopes,external_request=external_request,hold=hold)
         if metadata:
             for identity in identities:self.save_metadata(identity,metadata)
@@ -497,6 +501,14 @@ class DownloadQueueView(QFrame):
             except OSError as exc:self.error(str(exc));return
             self.window.clear_operation_feedback();self.refresh()
 
+    def clear_all(self):
+        """v1.0.5: every finished record (completed, failed, cancelled) leaves the list; running and
+        waiting items stay; files are untouched."""
+        if self.model:
+            try:self.model.remove_records([item['id'] for item in self.model.items if item['status'] in ('completed','failed','cancelled')])
+            except OSError as exc:self.error(str(exc));return
+            self.selected_ids.clear();self.window.clear_operation_feedback();self.refresh()
+
     def status_text(self, item):
         titles=dict(pending=tr('Aguardando'),running=tr('Baixando'),completed='✓ '+tr('Concluído'),failed=tr('Falhou'),cancelled=tr('Cancelado'))
         if item['id']==self.active_id and self.phase=='analyzing':return tr('Analisando…')
@@ -632,7 +644,7 @@ class DownloadQueueView(QFrame):
         self.selected_ids.intersection_update(allowed)
         count=len(self.selected_ids)
         self.remove_button.setText(tr('Remover selecionados ({count})').format(count=count))
-        self.remove_button.setEnabled(count>0)
+        self.remove_button.setEnabled(count>0);self.remove_button.setVisible(count>0)
         self.selection_count.setText(tr('{selected} selecionados · {total} itens no total').format(selected=count,total=len(self.model.items)))
 
     def refresh(self):
@@ -744,12 +756,13 @@ class DownloadQueueView(QFrame):
         self.fit_height()
         self.toggle_button.setText(tr('Pausar fila') if self.auto_run else tr('Iniciar fila'));self.toggle_button.setObjectName('primary' if not self.auto_run else '')
         self.toggle_button.setEnabled(any(item['status']=='pending' for item in all_items) or self.active_id is not None)
-        self.clear_button.setEnabled(counts['completed']+counts['failed']>0)
+        self.clear_button.setEnabled(any(item['status'] in ('completed','failed','cancelled') for item in all_items))
         self.ensure_running(all_items)
-        self.remove_button.show();self.add_button.setEnabled(self.model is not None)
+        self.add_button.setEnabled(self.model is not None)
         self.cancel_button.setVisible(bool(self.active_id));self.cancel_button.setEnabled(self.window.busy())
         self.window.add_url_button.setEnabled(self.model is not None)
         self.update_actions()
+        if hasattr(self.window,'sync_download_hero'):self.window.sync_download_hero()
         if self.model:self.update_progress()
         # r5: jump to the active row only when a new download becomes active, not on
         # every refresh (it used to yank the list back while the user was scrolling).

@@ -1,6 +1,6 @@
 # step: release
 # Build, validate, package and install a macOS release from builds/dist14 (version from $V).
-set -u; R=$PWD; V=${V:-1.0.4}; C=$R/candidates/macos-v1-0-4/source; T=$C/tools/macos; HB=/opt/homebrew/opt/python@3.12/bin/python3.12
+set -u; R=$PWD; V=${V:-1.0.5}; C=$R/candidates/macos-v1-0-5/source; T=$C/tools/macos; HB=/opt/homebrew/opt/python@3.12/bin/python3.12
 NAME=Horizon-v$V-candidate-001; APP="$R/builds/$NAME/Horizon Downloader.app"; REL=$R/releases/Horizon-Downloader-macOS-v$V; L=$R/logs/dist14/v$V; mkdir -p $L
 fail(){ echo "STOP: $1"; exit 1; }
 echo "$(date '+%H:%M:%S') == ffmpeg (rebuilds the compile trees the license step needs)"; zsh $T/dist14/build_ffmpeg.sh > $L/ffmpeg.log 2>&1 || fail ffmpeg

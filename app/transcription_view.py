@@ -38,6 +38,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
         for combo in (self.language,self.device,self.output):combo.currentIndexChanged.connect(self.update_layout_size)
         self.url.textChanged.connect(self.clear_metadata)
         self.change_source()
+        from .transcription_hero import attach
+        attach(self)  # v1.0.5: AI-assistant style start screen
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
@@ -201,6 +203,8 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
 
     def start(self,action='transcribe',job=None,external=False):
         if self.busy():return  # repeated clicks never start a second transcription
+        from .transcription_hero import leave
+        leave(self)  # v1.0.5: the start screen rises out of the way
         clicked=time.monotonic()
         try:
             if sys.platform=='darwin' and ((job and job.get('advanced') and job.get('device')=='mlx') or (job is None and self.device.currentData()=='mlx' and self.advanced_requested())):

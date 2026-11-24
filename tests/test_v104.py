@@ -281,7 +281,7 @@ class CompanionFiles(unittest.TestCase):
             self.assertRegex(html, rf'id="{name}"')
         self.assertLess(html.index('id="format-trigger"'), html.index('id="resolution-trigger"'))
         manifest = json.loads((EXT / 'manifest.json').read_text(encoding='utf-8'))
-        self.assertIn('scripting', manifest['permissions']); self.assertEqual(manifest['version'], '1.0.4')
+        self.assertIn('scripting', manifest['permissions']); self.assertEqual(manifest['version'], '1.0.5')
         css = (EXT / 'popup.css').read_text(encoding='utf-8')
         for selector in (':root[data-theme="pink"]', ':root[data-theme="dark"]', '::view-transition-new(root)', '#brand'):
             self.assertIn(selector, css)

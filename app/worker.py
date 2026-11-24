@@ -44,7 +44,7 @@ def execute(job):
             # stream URLs; nothing else changes (still the exact interval, never a full download).
             for attempt in range(1, CLIP_ATTEMPTS + 1):
                 try:
-                    return _execute(dict(job,_partial_workspace=workspace))
+                    return _replan_once(dict(job,_partial_workspace=workspace), _execute)
                 except Exception as exc:
                     transient = 'ffmpeg exited with code' in str(exc)
                     cancelled = bool(job.get('_cancel_path') and Path(job['_cancel_path']).exists())
@@ -55,7 +55,38 @@ def execute(job):
                                            + ' vezes seguidas (FFmpeg). Tente de novo em instantes.') from exc
                     emit('log', message=f'FFmpeg interrompido pelo servidor; nova tentativa {attempt + 1}/{CLIP_ATTEMPTS} com endereços novos.')
                     emit('stage', phase='processing', message='Cortando o trecho…', detail=f'Nova tentativa {attempt + 1} de {CLIP_ATTEMPTS}')
-    return _execute(job)
+    return _replan_once(job, _execute)
+
+
+FORMAT_GONE = 'Requested format is not available'
+
+
+def _replan_once(job, run):
+    """v1.0.5: the plan (format ids) comes from an earlier extraction. When YouTube serves a
+    different format list at download time (player changes, challenge solving partly failing),
+    yt-dlp stops with "Requested format is not available". Re-read the formats once and pick
+    again with the same rules and the same ceiling; never a silent change of kind or container."""
+    try:
+        return run(job)
+    except Exception as exc:
+        cancelled = bool(job.get('_cancel_path') and Path(job['_cancel_path']).exists())
+        if (FORMAT_GONE not in str(exc) or cancelled or job.get('_replanned')
+                or job.get('action') not in ('download', 'queued_download') or is_vimeo(job.get('url', ''))):
+            raise
+        from yt_dlp import YoutubeDL
+        from .playlists import select_playlist_format
+        emit('log', message='Formato escolhido não está mais disponível; lendo os formatos de novo (1 tentativa).')
+        emit('stage', phase='starting', message='Atualizando os formatos do vídeo…', detail='O site mudou a lista de formatos; escolhendo de novo com as mesmas opções.')
+        options = {'quiet': True, 'no_warnings': True, 'logger': Logger(), 'noplaylist': True, 'socket_timeout': 30,
+                   'retries': 3, 'cachedir': False, 'format_sort': ['res', 'quality', 'fps', 'hdr:12', 'vcodec', 'channels', 'acodec', 'br', 'asr']}
+        options.update(extraction_options())
+        with YoutubeDL(options) as ydl:
+            info = select_entry(ydl.extract_info(validate_url(job['url']), download=False), job.get('entry_index'), job.get('entry_id'))
+        ceiling = job.get('height') if job.get('action') == 'queued_download' else (job.get('selected_height') or job.get('height'))
+        selected, plan = select_playlist_format(summarize(info, job.get('audio_language')), job['kind'], job['container'], ceiling)
+        retry = dict(job, action='download', plan=plan, selected_has_video=selected['has_video'], _replanned=True)
+        if selected.get('height'): retry['selected_height'] = selected['height']
+        return run(retry)
 
 
 def _execute(job):

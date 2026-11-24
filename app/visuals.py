@@ -204,7 +204,12 @@ def _draw_icon(name, color, size):
     elif name=='subtitles':
         rect(2,4,20,15,2); line(6,9,9,9); line(13,9,18,9)
         line(6,14,13,14); line(16,14,18,14); line(8,19,8,22)
-    elif name=='thumbnail':
+    elif name=='plus':  # v1.0.5: Novo download / Nova transcrição
+        line(12,5,12,19); line(5,12,19,12)
+    elif name=='copy':  # v1.0.5: Copiar imagem
+        rect(8,8,13,13,2); path=QPainterPath(); path.moveTo(16,5); path.lineTo(16,4.5); path.cubicTo(16,3.5,15.5,3,14.5,3)
+        path.lineTo(4.5,3); path.cubicTo(3.5,3,3,3.5,3,4.5); path.lineTo(3,14.5); path.cubicTo(3,15.5,3.5,16,4.5,16); path.lineTo(5,16); p.drawPath(path)
+    elif name in ('thumbnail','image'):
         rect(3,3,18,18,2); p.drawEllipse(QRectF(6,6,3,3))
         line(4,17,9,12); line(9,12,13,16); line(13,16,17,11); line(17,11,21,16)
     elif name=='video':

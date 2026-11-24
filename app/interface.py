@@ -86,7 +86,7 @@ def build_interface(self, Collapsible):
         item.toggled.connect(lambda checked, name=key: checked and getattr(self,'pages',None) is not None and hasattr(self,'transcription_page') and self.navigate(name))
         self.nav_group.addButton(item); self.nav_buttons[key]=item
         return item
-    for key,title,glyph in (('download',tr('Baixar'),'download'),('transcribe',tr('Transcrever'),'waveform'),('history',tr('Histórico'),'history')):
+    for key,title,glyph in (('download',tr('Baixar'),'download'),('images',tr('Imagens'),'image'),('transcribe',tr('Transcrever'),'waveform'),('history',tr('Histórico'),'history')):
         navigation.addWidget(nav_item(key,title,glyph))
     self.nav_buttons['download'].setChecked(True); sidebar.addLayout(navigation)
     sidebar.addStretch(1)

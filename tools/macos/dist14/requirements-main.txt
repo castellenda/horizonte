@@ -29,5 +29,5 @@ tqdm==4.70.1
 typing_extensions==4.16.0
 urllib3==2.5.0
 websockets==17.3
-yt_dlp==2026.10.26
+yt_dlp==2026.11.23
 yt_dlp_ejs==0.8.0

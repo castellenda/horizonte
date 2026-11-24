@@ -70,7 +70,7 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version=__import__('app.version',fromlist=['APP_ID_VERSION']).APP_ID_VERSION,protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks','theme','clip'],
+        common=dict(connected=True,pending=pending,app_version=__import__('app.version',fromlist=['APP_ID_VERSION']).APP_ID_VERSION,protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks','theme','clip','images'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
                     main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible(),theme=__import__('app.theme',fromlist=['mode']).mode())
         if sys.platform == 'darwin' and not getattr(sys, 'frozen', False):
@@ -133,6 +133,8 @@ class CompanionServer(QObject):
             if auto:q.auto_run=True;q.refresh();q.schedule()
             common['pending']=sum(item['status']=='pending' for item in q.model.items)
             return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,persisted=True,queue_state='paused' if q.user_paused else 'waiting',**common)
+        if command in ('save_images','images_status','images_reveal'):
+            return companion_images(window,request,common)
         if command in ('status','cancel','retry','reveal','play','task_open'):
             from .companion_tasks import handle_task
             return handle_task(window,request,common)
@@ -144,6 +146,37 @@ class CompanionServer(QObject):
             window.download_scroll.ensureWidgetVisible(window.url,0,20)
             window.url.setFocus()
         return response(request,True,'OPENED',**common)
+
+
+def companion_images(window,request,common):
+    """v1.0.5: 'Baixar imagens' in the Companion. The app fetches only allow-listed CDN addresses
+    in the background and answers at once; the popup follows the batch with images_status."""
+    page=getattr(window,'images_page',None)
+    if page is None:return response(request,False,'IMAGES_UNAVAILABLE',**common)
+    command=request['command']
+    if command=='save_images':
+        from .images import instagram_code
+        code=instagram_code(request['url'])
+        if not code:return response(request,False,'INSTAGRAM_POST_REQUIRED',**common)
+        receipts=page.__dict__.setdefault('companion_receipts',{})
+        batch=receipts.get(request['id'])
+        if batch is None:
+            batch=receipts[request['id']]=page.companion_save(request['images'],request.get('author') or '','https://www.instagram.com/p/%s/'%code,code,request.get('video_indexes') or [])
+        return response(request,True,'ACCEPTED',task_id=batch,total=len(request['images']),persisted=True,**common)
+    state=page.batches.get(request['task_id'])
+    if not state:return response(request,False,'TASK_NOT_FOUND',**common)
+    if command=='images_status':
+        return response(request,True,'IMAGES_STATUS',done=state['done'],saved=state['saved'],failed=state['failed'],total=state['total'],**common)
+    paths=[p for p in state.get('paths',[]) if Path(p).is_file()]
+    try:
+        if paths:
+            from .desktop import reveal_file
+            result=reveal_file(paths[0])
+        else:
+            from .explorer import reveal
+            Path(state['folder']).mkdir(parents=True,exist_ok=True);result=reveal(Path(state['folder']))
+    except OSError:return response(request,False,'FILE_UNAVAILABLE',**common)
+    return response(request,True,'FILE_OPENED',focused=isinstance(result,dict) and result.get('focused',False),**common)
 
 
 def launch_single(app,window_factory):

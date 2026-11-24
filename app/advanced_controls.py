@@ -240,6 +240,9 @@ class AdvancedControls(ReviewControls):
         self.lock_advanced(self.busy())
 
     def load_project(self,path):
+        if hasattr(self,'hero'):
+            from .transcription_hero import leave
+            leave(self,animate=False)  # a project opens straight on its text
         value=project_data.load(path)
         if not self.project or self.project['id']!=value['id']:
             self.reset_review()

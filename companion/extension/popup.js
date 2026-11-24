@@ -46,13 +46,14 @@ function sourceChanged(){
   $('source-hint').hidden=!download||scope!=='mix';$('source-hint').textContent='ⓘ '+t('mixLimitShort');$('source-details').textContent=t('mixMaximum');$('source-details').hidden=true;document.body.dataset.compact=download&&['mix','playlist'].includes(scope)?scope:'';
   $('mix-count-row').querySelector('span').textContent=t('mixCountShort');$('mix-count').setAttribute('aria-label',t('mixCount'));
   $('enqueue').textContent=scope==='mix'?t('startMix').replace('{count}',$('mix-count').value):scope==='playlist'?t('startPlaylist'):t('startDownload');
-  renderClip();
+  renderClip();renderImages();
   buttons();
 }
 function connection(result){
   const yes=result?.connected===true;$('connection').textContent=t(yes?'connected':result?.code==='APP_CLOSED'?'closed':'missing');
   $('connection').className=yes?'connected':'';
   if(yes&&THEMES.includes(result.theme))applyTheme(result.theme,true);
+  if(yes&&Array.isArray(result.capabilities))appImages=result.capabilities.includes('images');
   $('pending').textContent=yes&&Number.isInteger(result.pending)?t('pending')+result.pending:'';
   return yes;
 }
@@ -295,6 +296,94 @@ chrome.storage.local.get('transcriptionOptions').then(({transcriptionOptions:o})
 $('start-transcription').onclick=async()=>{if(!await syncTab())return;const url=describeSource(current).video;if(url&&validUrl(current))return action('transcribe',url,undefined,{speakers:$('speakers').checked,timecodes:false,...($('speakers').checked?{speakers_expected:Number($('speakers-count').value)}:{})});};
 for(const [id,command] of [['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']])$(id).onclick=()=>tracked&&action(command,undefined,tracked.id);
 $('copy-transcript').onclick=copyTranscript;
+
+// ---- v1.0.5: "Baixar imagens" — photos and videos of the Instagram post open in this tab ----
+// The post is read here, in the user's own logged-in browser; only the media addresses go to Horizonte,
+// which saves photos in "Imagens" and videos in the downloads folder. No password or cookie leaves the browser.
+let appImages=true,imagesBatch=null,postItems=null,postAuthor='',postRead='';
+const instagramCode=url=>{try{const u=new URL(url);if(!['www.instagram.com','instagram.com'].includes(u.hostname))return null;const m=u.pathname.match(/^\/(?:[A-Za-z0-9._]+\/)?p\/([A-Za-z0-9_-]{5,64})\/?/);return m?m[1]:null;}catch{return null;}};
+function imagesNote(text,error=false,reveal=false){$('images-note').textContent=text;$('images-note').className=error?'error':'';$('images-reveal').hidden=!reveal;}
+function renderImages(){
+  const code=instagramCode(current),show=selected==='download'&&!!code;
+  $('images-box').hidden=!show;
+  if(!show)return;
+  if(code!==postRead&&current===pageURL&&activeTab!=null){postRead=code;postItems=null;void readPost(code);}
+  const photos=(postItems||[]).filter(i=>!i.video).length,videos=(postItems||[]).length-photos,working=busy.has('images')||!appImages;
+  $('images-count').textContent=postItems?[photos?t(photos===1?'onePhoto':'manyPhotos').replace('{n}',photos):'',videos?t(videos===1?'oneVideo':'manyVideos').replace('{n}',videos):''].filter(Boolean).join(' · '):'';
+  $('save-all').hidden=!postItems||!(photos&&videos);$('save-all').textContent=t('saveAll').replace('{n}',photos+videos);
+  $('save-photos').hidden=!postItems||!photos;$('save-photos').textContent=photos&&videos?t('savePhotosOnly'):t(photos===1?'saveOnePhoto':'savePhotos').replace('{n}',photos);
+  $('save-videos').hidden=!postItems||!videos;$('save-videos').textContent=photos&&videos?t('saveVideosOnly'):t(videos===1?'saveOneVideo':'saveVideos').replace('{n}',videos);
+  for(const id of ['save-all','save-photos','save-videos'])$(id).disabled=working;
+  if(!appImages)imagesNote(t('imagesUpdateApp'),true);
+}
+function collectPostMedia(code){
+  // Runs in the page (MAIN world) with the user's own session.
+  const best=img=>{let url=img.currentSrc||img.src,width=img.naturalWidth||0;for(const part of (img.srcset||'').split(',')){const [u,w]=part.trim().split(/\s+/);const n=parseInt(w,10);if(u&&n>width){url=u;width=n;}}return url;};
+  const allowed=u=>{try{const h=new URL(u).hostname;return h.endsWith('.cdninstagram.com')||h.endsWith('.fbcdn.net');}catch{return false;}};
+  const top=list=>[...(list||[])].sort((a,b)=>b.width*b.height-a.width*a.height)[0]?.url;
+  return (async()=>{
+    const out={author:'',items:[]};
+    try{
+      const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';let id=0n;
+      for(const c of code.slice(0,11))id=id*64n+BigInt(alphabet.indexOf(c));
+      const r=await fetch('/api/v1/media/'+id+'/info/',{credentials:'include',headers:{'X-IG-App-ID':'936619743392459'}});
+      if(r.ok){const j=await r.json();const item=j?.items?.[0];out.author=item?.user?.username||'';
+        for(const n of (item?.carousel_media||(item?[item]:[]))){
+          const video=n.media_type===2||n.video_versions?top(n.video_versions):null,photo=top(n.image_versions2?.candidates);
+          if(video&&allowed(video))out.items.push({url:video,video:true});else if(!video&&photo&&allowed(photo))out.items.push({url:photo,video:false});
+        }}
+    }catch{}
+    if(!out.items.length){
+      const root=document.querySelector('main article')||document.querySelector('article')||document.querySelector('main')||document;
+      for(const img of root.querySelectorAll('img')){
+        const url=best(img);if(!allowed(url)||(img.naturalWidth&&img.naturalWidth<300)||/profile|perfil/i.test(img.alt||''))continue;
+        if(!out.items.some(i=>i.url===url))out.items.push({url,video:false});
+      }
+      if(!out.author){const a=document.querySelector('header a[href^="/"][role="link"]')||document.querySelector('article header a[href^="/"]');const m=a?.getAttribute('href')?.match(/^\/([A-Za-z0-9._]{1,64})\/?$/);if(m)out.author=m[1];}
+    }
+    out.items=out.items.slice(0,20);return out;
+  })();
+}
+async function readPost(code){
+  imagesNote(t('imagesReading'));
+  let found=null;
+  try{const [r]=await chrome.scripting.executeScript({target:{tabId:activeTab},world:'MAIN',func:collectPostMedia,args:[code]});found=r?.result||null;}catch{}
+  if(postRead!==code)return;
+  postItems=found?.items||[];postAuthor=/^[A-Za-z0-9._]{1,64}$/.test(found?.author||'')?found.author:'';
+  imagesNote(postItems.length?'':t('imagesNone'),!postItems.length);renderImages();
+}
+async function followImages(batch){
+  for(let i=0;i<1200&&imagesBatch===batch;i++){
+    await new Promise(r=>setTimeout(r,500));
+    const result=await send('images_status',undefined,batch);
+    if(!result.ok){imagesNote(t(result.code),true);return;}
+    if(result.done){
+      if(result.saved)imagesNote((result.saved===1?t('mediaSavedOne'):t('mediaSaved').replace('{n}',result.saved))+(result.failed?' '+t('imagesFailed').replace('{n}',result.failed):''),false,true);
+      else imagesNote(t('imagesNoneSaved'),true);
+      return;
+    }
+    imagesNote(t('imagesSaving').replace('{n}',result.total));
+  }
+}
+async function saveMedia(kind){
+  if(busy.has('images')||!postItems?.length)return;
+  if(!await syncTab())return;
+  const code=instagramCode(current);
+  if(!code||code!==postRead||current!==pageURL){imagesNote(t('imagesOpenPost'),true);return;}
+  const chosen=postItems.filter(i=>kind==='all'||(kind==='video')===i.video);
+  if(!chosen.length)return;
+  busy.add('images');renderImages();imagesNote(t('connecting'));
+  try{
+    const videoIndexes=chosen.map((i,n)=>i.video?n+1:0).filter(Boolean);
+    const result=await send('save_images',current,undefined,{images:chosen.map(i=>i.url),...(videoIndexes.length?{video_indexes:videoIndexes}:{}),...(postAuthor?{author:postAuthor}:{})});
+    connection(result);
+    if(!result.ok){imagesNote(t(result.code),true);return;}
+    imagesBatch=result.task_id;imagesNote(t('imagesSaving').replace('{n}',result.total));
+    void followImages(result.task_id);
+  }finally{busy.delete('images');renderImages();}
+}
+$('save-all').onclick=()=>saveMedia('all');$('save-photos').onclick=()=>saveMedia('image');$('save-videos').onclick=()=>saveMedia('video');
+$('images-reveal').onclick=async()=>{if(!imagesBatch)return;const result=await send('images_reveal',undefined,imagesBatch);if(!result.ok)imagesNote(t(result.code),true);};
 
 chrome.tabs.onActivated.addListener(()=>void syncTab());
 chrome.windows.onFocusChanged.addListener(()=>void syncTab());

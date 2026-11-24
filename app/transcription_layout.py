@@ -115,7 +115,9 @@ def build(page,window):
     p.header_meta.setMinimumWidth(0);p.header_meta.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Preferred)
     p.heading.extra.addWidget(p.header_meta,1)
     p.header_meta.hide()  # r6 revisão: the header shows only "Transcrever" (the media stays in the Fonte card)
-    p.columns=QSplitter(Qt.Orientation.Horizontal);p.columns.setHandleWidth(1);p.columns.setChildrenCollapsible(False);box.addWidget(p.columns,1)
+    # v1.0.5: columns and compact tabs live in one work area (hidden while the start screen is up)
+    p.work_area=QWidget();p.work_box=QVBoxLayout(p.work_area);p.work_box.setContentsMargins(0,0,0,0);p.work_box.setSpacing(0);box.addWidget(p.work_area,1)
+    p.columns=QSplitter(Qt.Orientation.Horizontal);p.columns.setHandleWidth(1);p.columns.setChildrenCollapsible(False);p.work_box.addWidget(p.columns,1)
 
     # ---- center: progress strip, waveform/player, transcript
     p.result_panel=QWidget();p.result_panel.setMinimumWidth(0);p.columns.addWidget(p.result_panel)
@@ -365,7 +367,7 @@ def build(page,window):
     p.log=QPlainTextEdit();p.log.setReadOnly(True);p.log.setMinimumHeight(90);p.log.setMaximumHeight(150);p.operation_details.body.addWidget(p.log)
     p.details_button.toggled.connect(p.operation_details.setVisible);p.operation_details.hide();inspector.addWidget(p.operation_details)
     p.reset_stage_colors();p.audio.valueChanged.connect(p.update_progress_values);p.transcription.valueChanged.connect(p.update_progress_values)
-    p.compact_tabs=QTabWidget();p.compact_tabs.setMinimumWidth(0);p.compact_tabs.hide();p.page_box.addWidget(p.compact_tabs,1)
+    p.compact_tabs=QTabWidget();p.compact_tabs.setMinimumWidth(0);p.compact_tabs.hide();p.work_box.addWidget(p.compact_tabs,1)
     p.tabbed=False
     p.compact_tabs.currentChanged.connect(lambda *_:QTimer.singleShot(0,p.update_layout_size))
 
@@ -388,14 +390,14 @@ def resize(page):
             for control,title in ((p.input_scroller,'Configurações'),(p.result_panel,'Texto')):p.compact_tabs.addTab(control,tr(title))
             p.compact_tabs.setCurrentIndex(1 if getattr(p,'project',None) else 0)
             p.columns.hide();p.compact_tabs.show()
-            p.page_box.setStretch(p.page_box.indexOf(p.columns),0);p.page_box.setStretch(p.page_box.indexOf(p.compact_tabs),1)
+            p.work_box.setStretch(p.work_box.indexOf(p.columns),0);p.work_box.setStretch(p.work_box.indexOf(p.compact_tabs),1)
         else:
             while p.compact_tabs.count():p.compact_tabs.removeTab(0)
             p.columns.insertWidget(0,p.input_scroller);p.columns.insertWidget(1,p.result_panel)
             for control in (p.input_scroller,p.result_panel,p.columns):control.show()
             p.side_scroller.setVisible(p.three_columns)
             p.compact_tabs.hide()
-            p.page_box.setStretch(p.page_box.indexOf(p.columns),1);p.page_box.setStretch(p.page_box.indexOf(p.compact_tabs),0)
+            p.work_box.setStretch(p.work_box.indexOf(p.columns),1);p.work_box.setStretch(p.work_box.indexOf(p.compact_tabs),0)
         p.tabbed=compact_mode
     if compact_mode:
         for index,title in enumerate(('Configurações','Texto')):p.compact_tabs.setTabText(index,tr(title))

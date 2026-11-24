@@ -98,6 +98,10 @@ class Window(QMainWindow):
         from .transcription_view import TranscriptionPage
         self.transcription_page = TranscriptionPage(self)
         self.pages.addWidget(self.transcription_page)
+        from .images_view import ImagesPage  # v1.0.5: Imagens (index 5)
+        self.images_page = ImagesPage(self)
+        self.pages.addWidget(self.images_page)
+        self.build_download_hero()
         from PySide6.QtCore import QTimer as _QTimer
         _QTimer.singleShot(1500, lambda: __import__('app.sounds', fromlist=['warm']).warm())  # v1.0.4
         self.kind.currentIndexChanged.connect(self.change_kind)
@@ -209,15 +213,16 @@ class Window(QMainWindow):
         finally: self._navigating = False
 
     def _navigate(self, page):
-        index = {'download': 0, 'history': 1, 'settings': 2, 'about': 3, 'transcribe': 4}[page]
+        index = {'download': 0, 'history': 1, 'settings': 2, 'about': 3, 'transcribe': 4, 'images': 5}[page]
         changed = self.pages.currentIndex() != index
         self.pages.setCurrentIndex(index)
         for name, button in self.nav_buttons.items():
             button.setChecked(name == page)
             from .visuals import icon
-            button.setIcon(icon({'download':'download','history':'history','settings':'settings','about':'info','transcribe':'waveform'}[name],
+            button.setIcon(icon({'download':'download','history':'history','settings':'settings','about':'info','transcribe':'waveform','images':'image'}[name],
                                 template='#62e9ad' if name == page else '#a4b6ca'))
         if page == 'history': self.history_page.refresh()
+        if page == 'images' and hasattr(self, 'images_page'): self.images_page.refresh()
         if page == 'settings' and hasattr(self, 'storage_label'): self.refresh_storage()
         if changed: self.fade_in_page(self.pages.currentWidget())
 
@@ -259,6 +264,53 @@ class Window(QMainWindow):
         if self.busy(): return
         self.navigate('download'); self.url.setText(url); self.auto_timer.stop()
         self.analyze()  # Re-analyze expired URLs and allow options before any download.
+
+    def build_download_hero(self):
+        """v1.0.5: AI-assistant style start of Baixar — only the headline and the link bar until
+        something is analysed or added; the analysis card and the list then fade in."""
+        from .hero_flow import HeroFlow
+        from .interface import compact
+        from PySide6.QtWidgets import QPushButton
+        self.hero_list_button = compact(QPushButton(), 26); self.hero_list_button.setObjectName('ghost')
+        self.hero_list_button.clicked.connect(lambda: self.leave_download_hero())
+        self.download_hero = HeroFlow(self.download_scroll.viewport(), self.main_layout, self.entry_panel,
+                                      tr('O que você quer baixar?'),
+                                      tr('Vídeos, playlists e músicas do YouTube, Instagram, Vimeo e outros sites.'),
+                                      [self.preview_card, self.download_queue], width=720, extra=self.hero_list_button,
+                                      margin=self.main_layout.contentsMargins().left() + self.main_layout.contentsMargins().right())
+        self.download_hero.on_reveal = lambda: (self.download_queue.fit_height(), self.download_queue.update_layout())
+        self.new_download_button = compact(QPushButton(tr('Novo download')), 28); self.new_download_button.setObjectName('ghost')
+        self.new_download_button.setIcon(icon('plus')); self.new_download_button.clicked.connect(self.new_download)
+        self.download_header.extra.addStretch(1); self.download_header.extra.addWidget(self.new_download_button)
+        items = self.download_queue.model.items if self.download_queue.model else []
+        if not items: self.download_hero.enter(animate=False)
+        self.sync_download_hero()
+
+    def sync_download_hero(self):
+        hero = getattr(self, 'download_hero', None)
+        if hero is None: return
+        count = len(self.download_queue.model.items) if self.download_queue.model else 0
+        if hero.hero and count and not getattr(self, '_hero_by_user', False) and hero._anim is None:
+            hero.leave(animate=False)  # items arrived on their own (restored, external): show the list
+        self.new_download_button.setVisible(not hero.hero)
+        self.hero_list_button.setText(tr('Ver a lista de downloads ({count})').format(count=count))
+        self.hero_list_button.setVisible(hero.hero and count > 0)
+
+    def leave_download_hero(self):
+        hero = getattr(self, 'download_hero', None)
+        self._hero_by_user = False
+        if hero is not None and hero.hero:
+            hero.leave(animate=self.isVisible()); self.sync_download_hero()
+
+    def new_download(self):
+        """Back to the start screen: the link is cleared; the queue keeps running underneath."""
+        if self.busy() and not self.download_queue.active_id: return
+        self.auto_timer.stop(); self.url.clear(); self._hero_by_user = True
+        self.download_hero.enter(); self.sync_download_hero(); self.url.setFocus()
+
+    def redownload_image(self, record):
+        """v1.0.5: an image in the history is re-analyzed on the Imagens page (never auto-saved)."""
+        if hasattr(self, 'images_page') and record.get('source_url'): self.images_page.open_link(record['source_url'])
 
     def open_history_file(self, record):
         try:
@@ -751,6 +803,7 @@ class Window(QMainWindow):
         try: url = validate_url(self.url.text())
         except ValueError as exc:
             QMessageBox.warning(self, tr('Link inválido'), translate_dialog_message(str(exc))); return
+        self.leave_download_hero()  # v1.0.5: the bar rises once the link is valid
         scope = 'auto'
         if mixed_video_playlist(url):
             choice = QMessageBox(self)
@@ -1068,6 +1121,7 @@ class Window(QMainWindow):
         self.save_settings_destination()
         self.transcription_page.review_player.close_player()
         self._closing = True
+        if hasattr(self, 'images_page'): self.images_page.jobs.close()
         self.thumbnails.close(); self.store.db.close(); event.accept()
 
 

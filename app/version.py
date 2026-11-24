@@ -8,7 +8,7 @@ import sys
 # released app keeps the v1.0 data folder, so history, settings and the Companion link carry over.
 RELEASE = None
 
-MACOS_VERSION = RELEASE or '1.0.4'
+MACOS_VERSION = RELEASE or '1.0.5'
 WINDOWS_VERSION = '1.0.0 RC6'
 VERSION = MACOS_VERSION if sys.platform == 'darwin' else WINDOWS_VERSION
 # Protocol-facing identifier (no spaces), e.g. 1.0.1-r5 or 1.0.0-rc6.
