@@ -144,7 +144,7 @@ class Window(unittest.TestCase):
         self.assertEqual(w.quality.itemText(0), '4K'); self.assertIsNone(w.quality.itemData(0))
 
     def test_queue_fills_the_window(self):
-        w = self.w; q = w.download_queue
+        w = self.w; q = w.download_queue; w.navigate('classic')  # v1.0.6: the list on the previous screen
         with patch.object(q, 'schedule'):
             q.model.add(['https://example.org/a', 'https://example.org/b'], q.policy())
             q.refresh()
@@ -281,7 +281,7 @@ class CompanionFiles(unittest.TestCase):
             self.assertRegex(html, rf'id="{name}"')
         self.assertLess(html.index('id="format-trigger"'), html.index('id="resolution-trigger"'))
         manifest = json.loads((EXT / 'manifest.json').read_text(encoding='utf-8'))
-        self.assertIn('scripting', manifest['permissions']); self.assertEqual(manifest['version'], '1.0.5')
+        self.assertIn('scripting', manifest['permissions']); self.assertEqual(manifest['version'], '1.0.6')
         css = (EXT / 'popup.css').read_text(encoding='utf-8')
         for selector in (':root[data-theme="pink"]', ':root[data-theme="dark"]', '::view-transition-new(root)', '#brand'):
             self.assertIn(selector, css)

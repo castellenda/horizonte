@@ -54,7 +54,7 @@ async function execute(command,url,task_id,options={}){
   if(result.ok&&mutations.has(command)&&(!result.connected||!Number.isInteger(result.pending)))return {ok:false,code:'PROTOCOL_VERSION'};
   if(result.ok&&['enqueue','retry'].includes(command)){
     if(!Array.isArray(result.task_ids)||!result.task_ids.length||!result.task_ids.every(x=>/^[a-f0-9]{32}$/.test(x)))return {ok:false,code:'PROTOCOL_VERSION'};
-    await chrome.storage.local.set({lastTask:{id:result.task_ids[0],source:isUrl?new URL(url).origin:stored.lastTask?.source||'',at:Date.now()}});
+    await chrome.storage.local.set({lastTask:{id:result.task_ids[0],source:isUrl?new URL(url).origin:stored.lastTask?.source||'',url:isUrl?url:stored.lastTask?.url||'',at:Date.now()}});  // v1.0.6: url = the page whose button shows the progress
   }
   if(result.ok&&command==='transcribe'){
     if(!/^[a-f0-9]{32}$/.test(result.task_id||'')||result.persisted!==true)return {ok:false,code:'PROTOCOL_VERSION'};

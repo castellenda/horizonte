@@ -61,7 +61,23 @@ class Store:
         row = self.db.execute('SELECT id FROM history WHERE event_key=?', (str(event_key),)).fetchone()
         return row[0] if row else None
 
-    KINDS = ('video', 'audio', 'image')  # v1.0.5: history filter (Vídeos / Áudios / Imagens)
+    def record_transcription(self, event_key, title, path, source_url='', platform=''):
+        """v1.0.6: a finished transcription also appears in the Histórico (filter Transcrições).
+        Only the record is written; the text files stay where the transcription saved them."""
+        file = Path(path).resolve()
+        if not file.is_file(): return None
+        completed = datetime.now(timezone.utc).isoformat(timespec='microseconds')
+        with self.db:
+            self.db.execute('''INSERT OR IGNORE INTO history
+                (id,event_key,title,platform,source_url,completed_at,filename,path,format,resolution,
+                 size_bytes,content_type,thumbnail_url,author,partial_json) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)''',
+                (uuid.uuid4().hex, str(event_key), str(title or file.stem), platform or (platform_name(source_url) if source_url else 'Arquivo local'),
+                 str(source_url or ''), completed, file.name, str(file), file.suffix.lstrip('.').lower(), None, file.stat().st_size,
+                 'transcription', None, None, None))
+        row = self.db.execute('SELECT id FROM history WHERE event_key=?', (str(event_key),)).fetchone()
+        return row[0] if row else None
+
+    KINDS = ('video', 'audio', 'image', 'transcription')  # v1.0.5 filter; v1.0.6 + Transcrições
 
     def history(self, limit=100, offset=0, kind=None):
         where, values = ('WHERE content_type=? ', (kind,)) if kind in self.KINDS else ('', ())

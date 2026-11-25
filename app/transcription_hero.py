@@ -49,6 +49,9 @@ def attach(page):
 
 def sync_header(p):
     p.new_button.setVisible(not p.hero.hero)
+    # v1.0.6: the section name is on the tab at the top; the header row only shows the project
+    # details (and "Nova transcrição") once there is work on the page
+    p.page_title.hide(); p.heading.setVisible(not p.hero.hero)
 
 
 def hero_go(p):

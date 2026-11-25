@@ -34,6 +34,12 @@ INNER_FILL = 0.16     # inner glow following the band (over thumbnail and text)
 INNER_EDGE = 0.22
 STATIC_TINT = 0.09    # light red tint kept on a failed row
 _reduce_motion = None
+_user_reduce = False   # v1.0.6: Configurações › Geral › Reduzir animações
+
+
+def set_user_reduce(value):
+    global _user_reduce
+    _user_reduce = bool(value)
 
 
 def reduce_motion():
@@ -43,6 +49,8 @@ def reduce_motion():
     forced = os.environ.get('HORIZON_REDUCE_MOTION')
     if forced in ('0', '1'):
         return forced == '1'
+    if _user_reduce:
+        return True
     if _reduce_motion is None:
         _reduce_motion = False
         try:

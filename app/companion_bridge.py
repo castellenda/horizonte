@@ -145,6 +145,7 @@ class CompanionServer(QObject):
             window.navigate('download');window.url.setText(request['url']);window.auto_timer.stop()
             window.download_scroll.ensureWidgetVisible(window.url,0,20)
             window.url.setFocus()
+            if hasattr(window,'chat_download'):window.chat_download.offer(request['url'])  # v1.0.6: the link waits in the box
         return response(request,True,'OPENED',**common)
 
 

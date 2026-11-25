@@ -115,7 +115,8 @@ class Management(unittest.TestCase):
         # v1.0.5: the options sit under the start screen until something is analysed
         self.w.leave_download_hero()
         from app.transcription_hero import leave;leave(p,animate=False)
-        for combo,page in ((self.w.kind,'download'),(self.w.quality,'download'),(self.w.container,'download'),
+        # v1.0.6: these combos live on the previous Baixar screen (kept as 'classic'); the chat page mirrors them
+        for combo,page in ((self.w.kind,'classic'),(self.w.quality,'classic'),(self.w.container,'classic'),
                            (p.language,'transcribe'),(p.device,'transcribe'),(p.output,'transcribe'),(self.w.interface_language,'settings')):
             self.w.navigate(page);self.app.processEvents()
             scroll=p if page=='transcribe' else self.w.settings_scroll if page=='settings' else self.w.download_scroll

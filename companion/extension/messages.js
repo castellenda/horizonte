@@ -78,3 +78,11 @@ for(const [lang,values] of Object.entries({
  es:{onePhoto:'1 foto',manyPhotos:'{n} fotos',oneVideo:'1 vídeo',manyVideos:'{n} vídeos',saveAll:'Descargar todo ({n})',savePhotosOnly:'Solo fotos',saveVideosOnly:'Solo vídeos',savePhotos:'Descargar {n} fotos',saveOnePhoto:'Descargar la foto',saveVideos:'Descargar {n} vídeos',saveOneVideo:'Descargar el vídeo',mediaSaved:'{n} elementos guardados (fotos en “Imagens”, vídeos en descargas).',mediaSavedOne:'1 elemento guardado (fotos en “Imagens”, vídeos en descargas).'},
  de:{onePhoto:'1 Foto',manyPhotos:'{n} Fotos',oneVideo:'1 Video',manyVideos:'{n} Videos',saveAll:'Alles laden ({n})',savePhotosOnly:'Nur Fotos',saveVideosOnly:'Nur Videos',savePhotos:'{n} Fotos laden',saveOnePhoto:'Foto laden',saveVideos:'{n} Videos laden',saveOneVideo:'Video laden',mediaSaved:'{n} Elemente gespeichert (Fotos in „Imagens“, Videos in Downloads).',mediaSavedOne:'1 Element gespeichert (Fotos in „Imagens“, Videos in Downloads).'}
 }))Object.assign(strings[lang],values);
+
+// v1.0.6: Companion v2 — the Imagens section
+for(const [lang,values] of Object.entries({
+ pt_BR:{imagesTab:'Imagens',imagesHere:'Abra um post do Instagram nesta aba para salvar as fotos e os vídeos dele. Para thumbnails do YouTube, use a aba Imagens do Horizonte.'},
+ en:{imagesTab:'Images',imagesHere:'Open an Instagram post in this tab to save its photos and videos. For YouTube thumbnails, use the Images tab in Horizonte.'},
+ es:{imagesTab:'Imágenes',imagesHere:'Abre una publicación de Instagram en esta pestaña para guardar sus fotos y vídeos. Para miniaturas de YouTube, usa la pestaña Imágenes de Horizonte.'},
+ de:{imagesTab:'Bilder',imagesHere:'Öffne einen Instagram-Beitrag in diesem Tab, um seine Fotos und Videos zu speichern. Für YouTube-Thumbnails nutze den Tab Bilder in Horizonte.'}
+}))Object.assign(strings[lang],values);

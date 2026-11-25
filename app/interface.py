@@ -66,7 +66,10 @@ def elided_folder(widget, path, width=150):
 
 def build_interface(self, Collapsible):
     shell=QWidget(); shell.setObjectName('shell'); self.setCentralWidget(shell)
-    outer=QHBoxLayout(shell); outer.setContentsMargins(0,0,0,0); outer.setSpacing(0)
+    column=QVBoxLayout(shell); column.setContentsMargins(0,0,0,0); column.setSpacing(0)
+    from .topbar import TopBar   # v1.0.6: sections as tabs at the top (the sidebar stays built, hidden)
+    self.topbar=TopBar(self); column.addWidget(self.topbar)
+    outer=QHBoxLayout(); outer.setContentsMargins(0,0,0,0); outer.setSpacing(0); column.addLayout(outer,1)
     self.sidebar=SidebarFrame(); self.sidebar.setObjectName('sidebar'); self.sidebar.setFixedWidth(216)
     sidebar=QVBoxLayout(self.sidebar); sidebar.setContentsMargins(10,16,10,12); sidebar.setSpacing(0)
     self.brand_layout=brand=QHBoxLayout(); brand.setContentsMargins(10,0,10,0); brand.setSpacing(8)
@@ -96,7 +99,7 @@ def build_interface(self, Collapsible):
     _version=__import__('app.version',fromlist=['VERSION','RELEASE'])   # v1.0.2: no "TESTE" badge on a released app
     self.version_label=label('v'+_version.VERSION+('' if _version.RELEASE else ' · '+tr('TESTE')),'version'); self.version_label.setContentsMargins(10,8,10,0); sidebar.addWidget(self.version_label)
     self.mountain_art=self.sidebar.art
-    outer.addWidget(self.sidebar)
+    outer.addWidget(self.sidebar); self.sidebar.hide()
 
     self.pages=QStackedWidget(); outer.addWidget(self.pages,1)
     self.download_scroll=QScrollArea(); self.download_scroll.setWidgetResizable(True)
@@ -328,12 +331,13 @@ def build_interface(self, Collapsible):
     # lives in its own column with height-for-width).
     from .switch import Switch
     from PySide6.QtWidgets import QLayout
+    self.settings_rows={}; self.settings_groups={}   # v1.0.6: the categories of Configurações reuse these rows
     def group(title):
         if settings.count(): settings.addSpacing(14)
         heading=label(title,'sectionLabel'); heading.setMaximumWidth(760); settings.addWidget(heading)
         card=QFrame(); card.setObjectName('panel'); card.setMaximumWidth(760)
         box=QVBoxLayout(card); box.setContentsMargins(0,0,0,0); box.setSpacing(0)
-        settings.addWidget(card); card.rows=box; return card,box
+        settings.addWidget(card); card.rows=box; self.settings_groups[title]=card; return card,box
     def row(card,title,description=None,*controls,below=None):
         if card.rows.count():
             line=QFrame(); line.setObjectName('separator'); line.setFixedHeight(1); card.rows.addWidget(line)
@@ -353,7 +357,7 @@ def build_interface(self, Collapsible):
         outer.addLayout(top)
         if isinstance(below,QLayout): outer.addLayout(below)
         elif below is not None: outer.addWidget(below)
-        card.rows.addWidget(holder); holder.heading=heading
+        card.rows.addWidget(holder); holder.heading=heading; self.settings_rows[title]=holder
         return holder
     def switch(title,key,default):
         control=Switch(''); control.setFixedSize(46,30); control.setAccessibleName(title)
@@ -452,7 +456,7 @@ def build_interface(self, Collapsible):
         'A conversão de áudio não aumenta a qualidade da fonte. '
         'Use conteúdos cujo download seja permitido.','muted'); about_description.setWordWrap(True)
     about_text.addWidget(about_description)
-    about_row.addLayout(about_text,1); about_card.rows.addWidget(about_holder)
+    about_row.addLayout(about_text,1); about_card.rows.addWidget(about_holder); self.settings_about=about_holder
     settings.addStretch(1)
     self.settings_scroll=QScrollArea();self.settings_scroll.setWidgetResizable(True);self.settings_scroll.setWidget(self.settings_page)
     self.pages.addWidget(framed_page(page_header(tr('Configurações')),self.settings_scroll))

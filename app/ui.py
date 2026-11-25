@@ -101,6 +101,16 @@ class Window(QMainWindow):
         from .images_view import ImagesPage  # v1.0.5: Imagens (index 5)
         self.images_page = ImagesPage(self)
         self.pages.addWidget(self.images_page)
+        from .chat_download import ChatDownloadPage  # v1.0.6: Baixar as a conversation (index 6)
+        self.chat_download = ChatDownloadPage(self)
+        self.pages.addWidget(self.chat_download)
+        self.pages.setCurrentWidget(self.chat_download)
+        from . import settings_panel, completion_glow   # v1.0.6: Configurações v2
+        completion_glow.set_user_reduce(self.store.get('reduce_motion', '0') == '1')
+        settings_panel.install(self)
+        self._last_section = 'download'
+        if self.store.get('open_section', 'download') == 'last' and self.store.get('last_section', '') in ('images', 'transcribe', 'history'):
+            QTimer.singleShot(0, lambda: self.navigate(self.store.get('last_section')))
         self.build_download_hero()
         from PySide6.QtCore import QTimer as _QTimer
         _QTimer.singleShot(1500, lambda: __import__('app.sounds', fromlist=['warm']).warm())  # v1.0.4
@@ -174,6 +184,28 @@ class Window(QMainWindow):
     def busy(self):
         return self.process is not None
 
+    # v1.0.6: top bar actions
+    def new_conversation(self):
+        page = self.pages.currentWidget()
+        if page is getattr(self, 'chat_download', None): page.new_conversation()
+        elif page is getattr(self, 'images_page', None) and hasattr(page, 'new_conversation'): page.new_conversation()
+        elif page is getattr(self, 'transcription_page', None):
+            from . import transcription_hero
+            try: transcription_hero.new_transcription(page)
+            except Exception: pass
+        else:
+            self.navigate('download'); self.chat_download.new_conversation()
+
+    def show_queue_sheet(self):
+        from .queue_sheet import QueueSheet
+        sheet = getattr(self, '_queue_sheet', None)
+        if sheet is None: sheet = self._queue_sheet = QueueSheet(self)
+        sheet.toggle()
+
+    def mark_history_new(self):
+        if hasattr(self, 'topbar') and self.pages.currentWidget() is not self.history_page:
+            self.topbar.switcher.tabs['history'].set_dot(True)
+
     def toggle_theme(self, mode=None):
         """r6: the Horizonte logo switches light/dark live, with the reveal animation.
         v1.0.4: from pink, a click goes back to dark; `mode` is used by the Companion."""
@@ -213,7 +245,13 @@ class Window(QMainWindow):
         finally: self._navigating = False
 
     def _navigate(self, page):
-        index = {'download': 0, 'history': 1, 'settings': 2, 'about': 3, 'transcribe': 4, 'images': 5}[page]
+        index = {'download': 6, 'classic': 0, 'history': 1, 'settings': 2, 'about': 3, 'transcribe': 4, 'images': 5}[page]
+        if hasattr(self, 'topbar') and page != 'classic': self.topbar.set_section(page)
+        if page in ('download', 'images', 'transcribe', 'history'):
+            self._last_section = page
+            if hasattr(self, 'store'): self.store.set('last_section', page)
+        if page == 'history' and hasattr(self, 'topbar'): self.topbar.switcher.tabs['history'].set_dot(False)
+        page = 'download' if page == 'classic' else page
         changed = self.pages.currentIndex() != index
         self.pages.setCurrentIndex(index)
         for name, button in self.nav_buttons.items():
@@ -221,7 +259,9 @@ class Window(QMainWindow):
             from .visuals import icon
             button.setIcon(icon({'download':'download','history':'history','settings':'settings','about':'info','transcribe':'waveform','images':'image'}[name],
                                 template='#62e9ad' if name == page else '#a4b6ca'))
-        if page == 'history': self.history_page.refresh()
+        if page == 'history':
+            if changed: self.history_page.mark_seen()  # v1.0.6: "novo" = since the last visit
+            self.history_page.refresh()
         if page == 'images' and hasattr(self, 'images_page'): self.images_page.refresh()
         if page == 'settings' and hasattr(self, 'storage_label'): self.refresh_storage()
         if changed: self.fade_in_page(self.pages.currentWidget())
@@ -352,6 +392,7 @@ class Window(QMainWindow):
             self.current_history_id = self.store.record_verified(key, item.get('title'), item['path'], item['verification'], metadata)
             self.completed_history_ids[os.path.normcase(str(Path(item['path']).resolve()))] = self.current_history_id
             if self.pages.currentIndex() == 1: self.history_page.refresh()
+            elif self.current_history_id: self.mark_history_new()  # v1.0.6: green dot on Histórico
         except (OSError, ValueError, sqlite3.Error) as exc:
             self.history_error = str(exc)
             self.log.appendPlainText(message(tr('O arquivo foi salvo, mas não foi possível atualizar o histórico: ') + str(exc)))
@@ -512,7 +553,7 @@ class Window(QMainWindow):
             folder=max(120,self.destination_button.sizeHint().width()) if segments else 120
             return sum(x.minimumWidth() for x in (*segments,*combos))+folder+40+20+self.enqueue_button.sizeHint().width()+10
         required=measure()
-        side_space=self.width()-self.sidebar.width()-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-thumb_width-52
+        side_space=self.width()-(0 if self.sidebar.isHidden() else self.sidebar.width())-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-thumb_width-52
         if required>side_space and not short and self.kind.currentData()=='audio':
             # v1.0.3: audio choices keep the same place as video ones (beside the thumbnail); shorter labels first
             self._audio_short_width=self.width()
@@ -524,7 +565,7 @@ class Window(QMainWindow):
         else:self.preview_info_layout.insertWidget(1,self.quick_preferences)
         # v1.0.4 (card v2): "Adicionar à fila" closes the options row; on a window too narrow for the
         # whole row it goes back to the card footer (never past the window edge)
-        full_space=self.width()-self.sidebar.width()-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-34
+        full_space=self.width()-(0 if self.sidebar.isHidden() else self.sidebar.width())-self.main_layout.contentsMargins().left()-self.main_layout.contentsMargins().right()-34
         self.controls_layout.removeWidget(self.enqueue_button);self.card_footer.removeWidget(self.enqueue_button)
         if required<=(side_space if required<=side_space else full_space):
             self.controls_layout.addWidget(self.enqueue_button,0,columns,Qt.AlignmentFlag.AlignVCenter)
@@ -825,6 +866,7 @@ class Window(QMainWindow):
         job={'action': 'analyze', 'url': url, 'scope': scope}
         if self.store.get('audio_language'):job['audio_language']=self.store.get('audio_language')
         self.start_job(job)
+        if hasattr(self, 'chat_download') and self.busy(): self.chat_download.analysis_started(url)  # v1.0.6
 
     def download(self):
         if self.busy(): return
@@ -1010,6 +1052,7 @@ class Window(QMainWindow):
         if event in states: self.operation_state = states[event]
         elif event == 'queue_complete': self.operation_state = 'error' if item['failed'] else 'success'
         if event in ('catalog', 'playlist'): self.update_preview()
+        if event in ('catalog', 'playlist', 'error') and hasattr(self, 'chat_download'): self.chat_download.on_event(item)
         self.stage.setProperty('i18n_verbatim',bool(self.current_item and self.stage.text().startswith(self.current_item)))
         # r6: progress already updated its own labels above; the whole-window sync
         # (cards, layout, queue fingerprints) only runs when the state really changes.
@@ -1050,6 +1093,7 @@ class Window(QMainWindow):
             try:cleanup_cancelled(self.active_job,data_dir())
             except (OSError,ValueError) as exc:self.log.appendPlainText(str(exc))
         self.download_queue.worker_finished(code,self.cancelled)
+        if hasattr(self, 'chat_download'): self.chat_download.on_finished()
 
     def cancel(self):
         if not self.process: return

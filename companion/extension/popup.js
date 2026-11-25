@@ -13,7 +13,7 @@ const $=id=>document.getElementById(id);$('url').placeholder=t('urlLabel');const
 let tabRead=0,sourceEdit=0,restoredPage='',resolutionPicker=null;
 let current='',pageURL='',scope='video',manual=false,activeTab=null,tracked=null,polling=false,timer=null,terminal=false,feedbackUntil=0,actionError=false;
 const taskButtons=['play','reveal','task-open','copy-transcript','transcript-open','transcript-reveal','cancel'];
-const busy=new Set(),references={},snapshots={},feedback={download:{},transcription:{}};let selected='download';
+const busy=new Set(),references={},snapshots={},feedback={download:{},transcription:{},images:{}};let selected='download';
 const kindFor=command=>command==='transcribe'||command.startsWith('transcript_')?'transcription':'download';
 function setFeedback(kind,text,error=false){
   feedback[kind]={text,error};
@@ -87,13 +87,23 @@ function render(task){
   terminal=['completed','failed','cancelled','interrupted'].includes(task.state);$('progress-row').hidden=terminal||['waiting','pending_analysis'].includes(task.state);
   if(typeof task.percent==='number'&&Number.isFinite(task.percent)){$('progress').value=task.percent;$('percent').textContent=Math.floor(task.percent)+'%';}else if(task.filled){$('progress').value=100;$('percent').textContent='';}else{$('progress').removeAttribute('value');$('percent').textContent='';}
   $('task-error').textContent=task.missing?t('FILE_UNAVAILABLE'):task.error?t(task.error):'';
-  animate(task);
+  animate(task);progressButton(task);
   const allowed=new Set(task.actions||[]);for(const id of taskButtons)$(id).hidden=true;
   const actions=transcription?[['copy-transcript','transcript_text'],['transcript-open','transcript_open'],['transcript-reveal','transcript_reveal']]:[['play','play'],['reveal','reveal'],['task-open','task_open'],['cancel','cancel']];
   for(const [id,command] of actions)$(id).hidden=!allowed.has(command)||(id==='task-open'&&!terminal);
   buttons();
   if([t('accepted'),t('transcriptionAccepted')].includes(feedback[selected].text))setFeedback(selected,'');
   if(task.state==='completed'&&!actionError&&Date.now()>feedbackUntil)setFeedback(selected,'');
+}
+// v1.0.6 (Companion v2): while the download sent from this page runs, the Baixar button itself is the
+// progress (a fill from the real percent, the state as its text); it goes back to "Baixar" at the end.
+function progressButton(task){
+  const button=$('enqueue'),working=selected==='download'&&['analyzing','starting','pending_analysis','processing','downloading','finishing','waiting'].includes(task.state)&&!!tracked?.url&&tracked.url===current;
+  button.classList.toggle('running',working);
+  if(working){const known=typeof task.percent==='number'&&Number.isFinite(task.percent);
+    button.style.setProperty('--fill',String(known?Math.max(0,Math.min(100,task.percent))/100:0));
+    button.dataset.label=t(task.state)+(known?' · '+Math.floor(task.percent)+'%':'');button.textContent=button.dataset.label;button.disabled=true;}
+  else if(button.dataset.label){delete button.dataset.label;button.style.removeProperty('--fill');sourceChanged();}
 }
 async function syncTab(force=false){
   const read=++tabRead,edit=sourceEdit;
@@ -113,11 +123,11 @@ async function syncTab(force=false){
 function showActivity(){
   tracked=references[selected]||null;
   const transcription=selected==='transcription';
-  $('tab-download').className=transcription?'secondary':'';
-  $('transcribe').className=transcription?'':'secondary';
-  $('tab-download').setAttribute('aria-pressed',String(!transcription));
-  $('transcribe').setAttribute('aria-pressed',String(transcription));
-  $('enqueue').hidden=transcription;
+  // v1.0.6: three sections (Baixar · Imagens · Transcrever) with a sliding pill, like the app's top bar
+  for(const [id,kind] of [['tab-download','download'],['tab-images','images'],['transcribe','transcription']]){
+    $(id).className=selected===kind?'':'secondary';$(id).setAttribute('aria-pressed',String(selected===kind));}
+  document.querySelector('.main-actions').dataset.selected=selected;
+  $('enqueue').hidden=selected!=='download';
   $('transcription-options').hidden=!transcription;
   $('pending').hidden=transcription;
   $('result').textContent=feedback[selected].text||'';
@@ -288,6 +298,7 @@ $('mix-count').onchange=()=>{sourceChanged();void saveDraft();};
 async function selectScreen(kind){selected=kind;showActivity();await chrome.storage.local.set({selectedActivity:kind});}
 $('tab-download').onclick=()=>selectScreen('download');
 $('transcribe').onclick=()=>selectScreen('transcription');
+$('tab-images').onclick=()=>selectScreen('images');
 // r6: timestamps are always kept by Horizonte; the extension chooses only the speaker count.
 const speakersCount=()=>{$('speakers-count').disabled=!$('speakers').checked;};
 $('speakers').addEventListener('change',()=>{speakersCount();chrome.storage.local.set({transcriptionOptions:{speakers:$('speakers').checked,count:Number($('speakers-count').value)}});});
@@ -304,9 +315,13 @@ let appImages=true,imagesBatch=null,postItems=null,postAuthor='',postRead='';
 const instagramCode=url=>{try{const u=new URL(url);if(!['www.instagram.com','instagram.com'].includes(u.hostname))return null;const m=u.pathname.match(/^\/(?:[A-Za-z0-9._]+\/)?p\/([A-Za-z0-9_-]{5,64})\/?/);return m?m[1]:null;}catch{return null;}};
 function imagesNote(text,error=false,reveal=false){$('images-note').textContent=text;$('images-note').className=error?'error':'';$('images-reveal').hidden=!reveal;}
 function renderImages(){
-  const code=instagramCode(current),show=selected==='download'&&!!code;
+  const code=instagramCode(current),show=selected==='images';
   $('images-box').hidden=!show;
   if(!show)return;
+  // v1.0.6: the Imagens section; outside an Instagram post it says where the photos come from
+  $('images-actions').hidden=!code;$('images-count').hidden=!code;
+  if(!code){imagesNote(t('imagesHere'));return;}
+  if($('images-note').textContent===t('imagesHere'))imagesNote('');
   if(code!==postRead&&current===pageURL&&activeTab!=null){postRead=code;postItems=null;void readPost(code);}
   const photos=(postItems||[]).filter(i=>!i.video).length,videos=(postItems||[]).length-photos,working=busy.has('images')||!appImages;
   $('images-count').textContent=postItems?[photos?t(photos===1?'onePhoto':'manyPhotos').replace('{n}',photos):'',videos?t(videos===1?'oneVideo':'manyVideos').replace('{n}',videos):''].filter(Boolean).join(' · '):'';

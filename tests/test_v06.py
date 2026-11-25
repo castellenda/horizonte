@@ -120,7 +120,7 @@ class TranscriptionInterface(unittest.TestCase):
             window=Window()
             try:
                 self.assertEqual(list(window.nav_buttons),['download','images','transcribe','history','settings','about'])
-                for page,index in [('download',0),('history',1),('settings',2),('about',3),('transcribe',4)]:
+                for page,index in [('download',6),('classic',0),('history',1),('settings',2),('about',3),('transcribe',4)]:
                     window.navigate(page);self.assertEqual(window.pages.currentIndex(),index)
                 self.assertFalse(window.subtitle_option.isEnabled())
                 window.transcription_page.url.setText('invalid url');window.transcription_page.start()

@@ -44,6 +44,9 @@ def retheme(window, mode):
     queue = getattr(window, 'download_queue', None)
     if queue is not None and hasattr(queue, 'refresh'):
         queue._row_cache = {}; queue.refresh()
+    for name in ('chat_download', 'history_page'):   # v1.0.6: pages that paint with the theme colours
+        target = getattr(window, name, None)
+        if target is not None and hasattr(target, 'retheme'): target.retheme()
     page = {0: 'download', 1: 'history', 2: 'settings', 3: 'about', 4: 'transcribe'}.get(window.pages.currentIndex()) if hasattr(window, 'pages') else None
     if page and hasattr(window, '_navigate'):
         window._navigate(page)

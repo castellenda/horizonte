@@ -317,7 +317,7 @@ class Protocol(unittest.TestCase):
         self.assertIn("world:'MAIN',func:collectPostMedia", popup); self.assertIn("credentials:'include'", popup)
         self.assertNotIn('document.cookie', popup)
         manifest = json.loads((ROOT / 'companion/extension/manifest.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['version'], '1.0.5'); self.assertNotIn('host_permissions', manifest)
+        self.assertEqual(manifest['version'], '1.0.6'); self.assertNotIn('host_permissions', manifest)
         bridge = (ROOT / 'app/companion_bridge.py').read_text(encoding='utf-8'); self.assertIn("'images']", bridge)
 
 

@@ -115,7 +115,7 @@ class Item3SharedAnimationsInTheQueue(Base):
         return q, identity
 
     def test_fill_follows_the_real_percent_then_beams_then_nothing(self):
-        w = self.window(); w.navigate('download'); q, identity = self.run_to(w, 'downloading')
+        w = self.window(); w.navigate('classic'); q, identity = self.run_to(w, 'downloading')
         q.observe(dict(event='progress', percent=42.0, downloaded=42, total=100))
         self.assertEqual(q.activity.kind, 'progress'); self.assertAlmostEqual(q.activity.fraction, 0.42)
         q.observe(dict(event='progress', percent=None, downloaded=1, total=0))
@@ -139,13 +139,13 @@ class Item3SharedAnimationsInTheQueue(Base):
         self.assertIn(identity, q.glows)                                             # the single green pass
 
     def test_first_stream_finishing_does_not_fill_the_card(self):
-        w = self.window(); w.navigate('download'); q, identity = self.run_to(w, 'downloading')
+        w = self.window(); w.navigate('classic'); q, identity = self.run_to(w, 'downloading')
         q.observe(dict(event='progress', status='finished', percent=55.0, downloaded=55, total=100))   # video part done
         q.observe(dict(event='progress', status='downloading', percent=70.0, downloaded=70, total=100))  # audio part
         self.assertAlmostEqual(q.activity.fraction, 0.70); self.assertEqual(q.active_bar.value(), 70)
 
     def test_completion_without_post_processing_passes_once_after_the_real_end(self):
-        w = self.window(); w.navigate('download'); q, identity = self.run_to(w, 'downloading')
+        w = self.window(); w.navigate('classic'); q, identity = self.run_to(w, 'downloading')
         q.observe(dict(event='progress', percent=100.0, downloaded=100, total=100))
         self.assertNotIn(identity, getattr(q, 'glows', {}))                          # 100 % transferred is not "done" yet
         q.completion = dict(path=str(self.root / 'v.mp4'), verification=dict(bytes=1, decoded_without_errors=True))
@@ -153,7 +153,7 @@ class Item3SharedAnimationsInTheQueue(Base):
         self.assertFalse(q.activity.running()); self.assertIn(identity, q.glows)
 
     def test_cancel_stops_without_success_pass(self):
-        w = self.window(); w.navigate('download'); q, identity = self.run_to(w, 'downloading')
+        w = self.window(); w.navigate('classic'); q, identity = self.run_to(w, 'downloading')
         q.observe(dict(event='stage', message='Combinando vídeo e áudio…'))
         with patch.object(q, 'schedule'): q.worker_finished(1, True)
         self.assertFalse(q.activity.running()); self.assertNotIn(identity, getattr(q, 'glows', {}))
@@ -563,20 +563,20 @@ class DownloadColors(Base):
     def test_queue_and_companion_palettes(self):
         import app.theme as theme
         from app.status_palette import COLORS
-        self.assertEqual(COLORS['downloading'], COLORS['completed']); self.assertEqual(COLORS['analyzing'], '#A1A1A8')   # v1.0.3: neutral label
-        w = self.window(); w.navigate('download'); q = w.download_queue
+        self.assertEqual(COLORS['downloading'], COLORS['completed']); self.assertEqual(COLORS['analyzing'], theme.T('text_sec'))   # v1.0.3: neutral label (v1.0.6 palette)
+        w = self.window(); w.navigate('classic'); q = w.download_queue
         identity = q.model.add(['https://example.org/v'], q.policy())[0]
         q.active_id = identity; q.phase = 'starting'; q.model.update(identity, status='running'); q.refresh()
         q.observe(dict(event='progress', percent=10.0, downloaded=10, total=100))
         self.assertIn(COLORS['downloading'], q.active_bar.styleSheet()); self.assertIn(COLORS['downloading'], q.active_badge.styleSheet())
         css = (EXT / 'popup.css').read_text(encoding='utf-8')
         self.assertIn('#task[data-state="finishing"] {--task-color:#3DDC97;}', css)
-        self.assertIn('#task[data-state="processing"] {--task-color:#A1A1A8;}', css)          # v1.0.3: neutral label, green light
+        self.assertIn('#task[data-state="processing"] {--task-color:#A9AAB1;}', css)          # v1.0.3: neutral label, green light
 
     def test_a_cut_is_processing_in_orange_without_an_invented_fill(self):
         """The Froid clip: FFmpeg cut for 69 s before any transfer event and the card said "Finalizando"."""
         from app.status_palette import COLORS
-        w = self.window(); w.navigate('download'); q = w.download_queue
+        w = self.window(); w.navigate('classic'); q = w.download_queue
         identity = q.model.add(['https://example.org/v'], q.policy())[0]
         q.active_id = identity; q.phase = 'starting'; q.model.update(identity, status='running'); q.refresh()
         q.observe(dict(event='stage', phase='processing', message='Cortando o trecho…'))

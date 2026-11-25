@@ -187,3 +187,135 @@ O que você quer transcrever?¦What do you want to transcribe?¦¿Qué quieres t
 Vídeos do YouTube e de outros sites, ou um arquivo de áudio ou vídeo do computador.¦Videos from YouTube and other sites, or an audio or video file from your computer.¦Vídeos de YouTube y otros sitios, o un archivo de audio o vídeo del ordenador.¦Videos von YouTube und anderen Seiten oder eine Audio- oder Videodatei vom Computer.
 Nova transcrição¦New transcription¦Nueva transcripción¦Neue Transkription
 Cole o link do vídeo¦Paste the video link¦Pega el enlace del vídeo¦Videolink einfügen
+Faixa do trecho: arraste para mudar o início e o fim¦Clip strip: drag to change the start and the end¦Franja del fragmento: arrastra para cambiar el inicio y el final¦Ausschnittleiste: ziehen, um Anfang und Ende zu ändern
+{t} 5 segundos antes¦{t} 5 seconds earlier¦{t} 5 segundos antes¦{t} 5 Sekunden früher
+{t} 5 segundos depois¦{t} 5 seconds later¦{t} 5 segundos después¦{t} 5 Sekunden später
+Hoje¦Today¦Hoy¦Heute
+Colar vários links¦Paste several links¦Pegar varios enlaces¦Mehrere Links einfügen
+Baixados recentemente¦Recently downloaded¦Descargados recientemente¦Kürzlich heruntergeladen
+Ver todos →¦See all →¦Ver todos →¦Alle ansehen →
+Achei o vídeo. Como você quer baixar?¦Found the video. How do you want to download it?¦Encontré el vídeo. ¿Cómo quieres descargarlo?¦Video gefunden. Wie möchtest du es herunterladen?
+Baixar como¦Download as¦Descargar como¦Herunterladen als
+Qualidade¦Quality¦Calidad¦Qualität
+Parte do vídeo¦Part of the video¦Parte del vídeo¦Teil des Videos
+Inteiro¦Whole¦Completo¦Ganz
+Só um trecho¦Just a clip¦Solo un fragmento¦Nur ein Ausschnitt
+Início¦Start¦Inicio¦Anfang
+Fim¦End¦Final¦Ende
+Assistir trecho¦Watch clip¦Ver fragmento¦Ausschnitt ansehen
+Formato manual¦Manual format¦Formato manual¦Manuelles Format
+Escolher um formato manualmente (opções avançadas)¦Choose a format manually (advanced options)¦Elegir un formato manualmente (opciones avanzadas)¦Format manuell wählen (erweiterte Optionen)
+Baixar os selecionados¦Download the selected ones¦Descargar los seleccionados¦Ausgewählte herunterladen
+Mostrar na pasta¦Show in folder¦Mostrar en la carpeta¦Im Ordner zeigen
+Ver todos os downloads¦See all downloads¦Ver todas las descargas¦Alle Downloads ansehen
+Tentar de novo¦Try again¦Intentar de nuevo¦Erneut versuchen
+Colocar na fila¦Add to queue¦Poner en la cola¦In die Warteschlange
+Ver a fila¦See the queue¦Ver la cola¦Warteschlange ansehen
+Estou baixando outro item agora. Quer colocar este link na fila com as opções de sempre ({k}, {q}, {f})? Ele começa assim que o atual terminar.¦I'm downloading something else right now. Add this link to the queue with the usual options ({k}, {q}, {f})? It starts as soon as the current one finishes.¦Ahora estoy descargando otro elemento. ¿Pongo este enlace en la cola con las opciones de siempre ({k}, {q}, {f})? Empieza en cuanto termine el actual.¦Ich lade gerade etwas anderes herunter. Diesen Link mit den üblichen Optionen ({k}, {q}, {f}) in die Warteschlange stellen? Er startet, sobald der aktuelle fertig ist.
+Até {h}p¦Up to {h}p¦Hasta {h}p¦Bis {h}p
+Áudio: {l}¦Audio: {l}¦Audio: {l}¦Audio: {l}
+É uma playlist com {n} vídeos. Marque quais baixar.¦It's a playlist with {n} videos. Check the ones to download.¦Es una lista con {n} vídeos. Marca cuáles descargar.¦Eine Playlist mit {n} Videos. Wähle aus, welche heruntergeladen werden.
+É uma playlist. Marque quais baixar.¦It's a playlist. Check the ones to download.¦Es una lista. Marca cuáles descargar.¦Eine Playlist. Wähle aus, welche heruntergeladen werden.
+Não consegui analisar este link.¦I couldn't analyse this link.¦No pude analizar este enlace.¦Ich konnte diesen Link nicht analysieren.
+Parte do áudio¦Part of the audio¦Parte del audio¦Teil des Audios
+Tudo · {t}¦All · {t}¦Todo · {t}¦Alles · {t}
+{d} de trecho¦{d} clip¦{d} de fragmento¦{d} Ausschnitt
+Intervalo inválido¦Invalid range¦Intervalo no válido¦Ungültiger Bereich
+Baixar trecho¦Download clip¦Descargar fragmento¦Ausschnitt herunterladen
+trecho de {d} (de {t})¦{d} clip (of {t})¦fragmento de {d} (de {t})¦Ausschnitt von {d} (von {t})
+Salva em {p}¦Saves to {p}¦Se guarda en {p}¦Speichert in {p}
+Não foi possível adicionar.¦Couldn't add it.¦No se pudo añadir.¦Konnte nicht hinzugefügt werden.
+Adicionado à fila · {n} na fila agora. Pode mudar as opções e adicionar de novo.¦Added to the queue · {n} in the queue now. You can change the options and add it again.¦Añadido a la cola · {n} en la cola ahora. Puedes cambiar las opciones y añadirlo de nuevo.¦Zur Warteschlange hinzugefügt · jetzt {n} in der Warteschlange. Du kannst die Optionen ändern und erneut hinzufügen.
+Preparando…¦Preparing…¦Preparando…¦Wird vorbereitet…
+Juntando e conferindo o arquivo…¦Joining and checking the file…¦Uniendo y comprobando el archivo…¦Datei wird zusammengefügt und geprüft…
+Baixando o áudio¦Downloading the audio¦Descargando el audio¦Audio wird heruntergeladen
+Baixando o vídeo¦Downloading the video¦Descargando el vídeo¦Video wird heruntergeladen
+faltam {t}¦{t} left¦faltan {t}¦noch {t}
+Na fila · aguardando a vez¦In the queue · waiting its turn¦En la cola · esperando su turno¦In der Warteschlange · wartet
+Na fila · {n} antes deste¦In the queue · {n} before this one¦En la cola · {n} antes de este¦In der Warteschlange · {n} davor
+Ficou salvo no <a href="h" style="color:{c};text-decoration:none;font-weight:600">Histórico</a>, junto com tudo que você já baixou. Quer baixar mais alguma coisa? É só colar outro link aqui embaixo.¦It's saved in <a href="h" style="color:{c};text-decoration:none;font-weight:600">History</a>, with everything you've downloaded. Want to download something else? Just paste another link below.¦Quedó guardado en el <a href="h" style="color:{c};text-decoration:none;font-weight:600">Historial</a>, junto con todo lo que ya descargaste. ¿Quieres descargar algo más? Pega otro enlace aquí abajo.¦Es ist im <a href="h" style="color:{c};text-decoration:none;font-weight:600">Verlauf</a> gespeichert, zusammen mit allem, was du heruntergeladen hast. Noch etwas herunterladen? Füge einfach unten einen weiteren Link ein.
+Cancelado.¦Cancelled.¦Cancelado.¦Abgebrochen.
+Não deu certo¦It didn't work¦No funcionó¦Hat nicht geklappt
+Itens na fila de downloads¦Items in the download queue¦Elementos en la cola de descargas¦Einträge in der Download-Warteschlange
+Fila · {n}¦Queue · {n}¦Cola · {n}¦Warteschlange · {n}
+Nova conversa¦New conversation¦Nueva conversación¦Neue Unterhaltung
+Fechar a fila¦Close the queue¦Cerrar la cola¦Warteschlange schließen
+Fechar¦Close¦Cerrar¦Schließen
+Vídeo em 4K¦Video in 4K¦Vídeo en 4K¦Video in 4K
+Só o áudio em MP3¦Just the audio as MP3¦Solo el audio en MP3¦Nur das Audio als MP3
+Cortar um trecho¦Cut a clip¦Cortar un fragmento¦Einen Ausschnitt schneiden
+Sem data¦No date¦Sin fecha¦Ohne Datum
+Ontem¦Yesterday¦Ayer¦Gestern
+{w}, {d} de {m}¦{w}, {m} {d}¦{w}, {d} de {m}¦{w}, {d}. {m}
+novo¦new¦nuevo¦neu
+Buscar por título ou canal¦Search by title or channel¦Buscar por título o canal¦Nach Titel oder Kanal suchen
+Buscar no histórico¦Search the history¦Buscar en el historial¦Verlauf durchsuchen
+Nada encontrado para “{q}”.¦Nothing found for “{q}”.¦No se encontró nada para «{q}».¦Nichts gefunden für „{q}“.
+Mais opções¦More options¦Más opciones¦Weitere Optionen
+Fechar configurações¦Close settings¦Cerrar ajustes¦Einstellungen schließen
+Ao abrir, mostrar¦On opening, show¦Al abrir, mostrar¦Beim Öffnen zeigen
+A aba que aparece quando você abre o Horizonte.¦The tab you see when you open Horizonte.¦La pestaña que aparece al abrir Horizonte.¦Der Tab, der beim Öffnen von Horizonte erscheint.
+Reduzir animações¦Reduce animations¦Reducir animaciones¦Animationen reduzieren
+Troca os deslizes e brilhos por transições simples.¦Replaces slides and glows with simple transitions.¦Cambia los deslizamientos y brillos por transiciones simples.¦Ersetzt Gleiten und Leuchten durch einfache Übergänge.
+Qualidade padrão¦Default quality¦Calidad predeterminada¦Standardqualität
+Se o vídeo não tiver essa qualidade, baixa a maior abaixo dela.¦If the video doesn't have this quality, the highest one below it is downloaded.¦Si el vídeo no tiene esa calidad, se descarga la mayor por debajo.¦Hat das Video diese Qualität nicht, wird die höchste darunter geladen.
+Formato de vídeo¦Video format¦Formato de vídeo¦Videoformat
+MP4 abre em qualquer lugar. MKV guarda mais faixas de áudio e legenda.¦MP4 opens anywhere. MKV keeps more audio and subtitle tracks.¦MP4 se abre en cualquier lugar. MKV guarda más pistas de audio y subtítulos.¦MP4 lässt sich überall öffnen. MKV behält mehr Audio- und Untertitelspuren.
+Formato de áudio¦Audio format¦Formato de audio¦Audioformat
+Usado quando você escolhe "Áudio". Original guarda o áudio como o site entrega, sem converter.¦Used when you choose "Audio". Original keeps the audio as the site delivers it, without converting.¦Se usa cuando eliges "Audio". Original guarda el audio como lo entrega el sitio, sin convertir.¦Wird verwendet, wenn du „Audio“ wählst. Original behält das Audio wie von der Seite geliefert, ohne Umwandlung.
+Baixar direto com os padrões¦Download right away with the defaults¦Descargar directamente con los valores predeterminados¦Direkt mit den Standards herunterladen
+Pula a escolha de opções e começa assim que o link é analisado. Playlists e trechos continuam pedindo a escolha.¦Skips choosing options and starts as soon as the link is analysed. Playlists and clips still ask.¦Omite la elección de opciones y empieza en cuanto se analiza el enlace. Las listas y los fragmentos siguen preguntando.¦Überspringt die Auswahl und startet, sobald der Link analysiert ist. Playlists und Ausschnitte fragen weiterhin.
+Salvar como¦Save as¦Guardar como¦Speichern als
+Original mantém o arquivo como veio do site, sem perder qualidade.¦Original keeps the file as it came from the site, without losing quality.¦Original mantiene el archivo como vino del sitio, sin perder calidad.¦Original behält die Datei, wie sie von der Seite kam, ohne Qualitätsverlust.
+Tamanho da thumbnail¦Thumbnail size¦Tamaño de la miniatura¦Thumbnail-Größe
+O tamanho que já vem marcado para thumbnails do YouTube (se o vídeo tiver).¦The size already selected for YouTube thumbnails (if the video has it).¦El tamaño que viene marcado para miniaturas de YouTube (si el vídeo lo tiene).¦Die vorausgewählte Größe für YouTube-Thumbnails (falls vorhanden).
+Marcar todas as fotos de um post¦Select every photo of a post¦Marcar todas las fotos de una publicación¦Alle Fotos eines Beitrags auswählen
+Em carrosséis do Instagram, todas vêm selecionadas.¦In Instagram carousels, they all come selected.¦En los carruseles de Instagram, todas vienen seleccionadas.¦In Instagram-Karussells sind alle ausgewählt.
+Mostra as imagens na pasta assim que baixam.¦Shows the images in the folder as soon as they download.¦Muestra las imágenes en la carpeta en cuanto se descargan.¦Zeigt die Bilder im Ordner, sobald sie geladen sind.
+Pasta das imagens¦Images folder¦Carpeta de imágenes¦Bilderordner
+Uma pasta "Imagens" dentro da pasta de destino dos downloads.¦An "Imagens" folder inside the downloads destination folder.¦Una carpeta "Imagens" dentro de la carpeta de destino de las descargas.¦Ein Ordner „Imagens“ im Zielordner der Downloads.
+Pasta das transcrições¦Transcriptions folder¦Carpeta de transcripciones¦Transkriptionsordner
+Idioma padrão¦Default language¦Idioma predeterminado¦Standardsprache
+Automático reconhece o idioma pelo áudio.¦Automatic recognises the language from the audio.¦Automático reconoce el idioma por el audio.¦Automatisch erkennt die Sprache am Audio.
+As outras opções da transcrição ficam na própria aba Transcrever.¦The other transcription options are on the Transcribe tab itself.¦Las demás opciones de transcripción están en la propia pestaña Transcribir.¦Die übrigen Transkriptionsoptionen sind im Tab Transkribieren.
+Limpar o Histórico¦Clear the history¦Borrar el historial¦Verlauf leeren
+Tira os itens da lista. Os arquivos continuam nas pastas.¦Removes the items from the list. The files stay in their folders.¦Quita los elementos de la lista. Los archivos siguen en las carpetas.¦Entfernt die Einträge aus der Liste. Die Dateien bleiben in den Ordnern.
+Salva em Imagens › Horizonte Downloader¦Saves to Imagens › Horizonte Downloader¦Se guarda en Imagens › Horizonte Downloader¦Speichert in Imagens › Horizonte Downloader
+Opções¦Options¦Opciones¦Optionen
+Achei a thumbnail. Escolha o tamanho e baixe.¦Found the thumbnail. Pick the size and download it.¦Encontré la miniatura. Elige el tamaño y descárgala.¦Thumbnail gefunden. Wähle die Größe und lade es herunter.
+Achei 1 item neste post.¦Found 1 item in this post.¦Encontré 1 elemento en esta publicación.¦1 Element in diesem Beitrag gefunden.
+Achei {n} itens neste post. Marque quais salvar.¦Found {n} items in this post. Check the ones to save.¦Encontré {n} elementos en esta publicación. Marca cuáles guardar.¦{n} Elemente in diesem Beitrag gefunden. Wähle aus, welche gespeichert werden.
+Geral¦General¦General¦Allgemein
+Como o Horizonte abre, aparece e fala com você.¦How Horizonte opens, looks and talks to you.¦Cómo Horizonte se abre, se ve y te habla.¦Wie Horizonte startet, aussieht und mit dir spricht.
+Os padrões que aparecem marcados quando você cola um link na aba Baixar.¦The defaults already selected when you paste a link in the Download tab.¦Los valores que vienen marcados al pegar un enlace en la pestaña Descargar.¦Die Standards, die beim Einfügen eines Links im Tab Herunterladen ausgewählt sind.
+Para thumbnails do YouTube e fotos do Instagram.¦For YouTube thumbnails and Instagram photos.¦Para miniaturas de YouTube y fotos de Instagram.¦Für YouTube-Thumbnails und Instagram-Fotos.
+A transcrição roda neste computador. Nada sai dele.¦Transcription runs on this computer. Nothing leaves it.¦La transcripción se ejecuta en este ordenador. Nada sale de él.¦Die Transkription läuft auf diesem Computer. Nichts verlässt ihn.
+Sons¦Sounds¦Sonidos¦Töne
+Avisos curtos quando algo termina ou dá errado.¦Short cues when something finishes or goes wrong.¦Avisos cortos cuando algo termina o falla.¦Kurze Signale, wenn etwas fertig ist oder schiefgeht.
+Navegador e Companion¦Browser and Companion¦Navegador y Companion¦Browser und Companion
+O Companion leva o Horizonte para a página do vídeo no navegador.¦The Companion brings Horizonte to the video page in your browser.¦El Companion lleva Horizonte a la página del vídeo en el navegador.¦Der Companion bringt Horizonte auf die Videoseite im Browser.
+Armazenamento¦Storage¦Almacenamiento¦Speicher
+Onde ficam os registros e os dados temporários.¦Where logs and temporary data are kept.¦Dónde se guardan los registros y los datos temporales.¦Wo Protokolle und temporäre Daten liegen.
+Versão, motores e licenças.¦Version, engines and licences.¦Versión, motores y licencias.¦Version, Engines und Lizenzen.
+Última aba usada¦Last tab used¦Última pestaña usada¦Zuletzt genutzter Tab
+Tudo¦All¦Todo¦Alles
+Transcrições¦Transcriptions¦Transcripciones¦Transkriptionen
+janeiro¦January¦enero¦Januar
+fevereiro¦February¦febrero¦Februar
+março¦March¦marzo¦März
+abril¦April¦abril¦April
+maio¦May¦mayo¦Mai
+junho¦June¦junio¦Juni
+julho¦July¦julio¦Juli
+agosto¦August¦agosto¦August
+setembro¦September¦septiembre¦September
+outubro¦October¦octubre¦Oktober
+novembro¦November¦noviembre¦November
+dezembro¦December¦diciembre¦Dezember
+segunda¦Monday¦lunes¦Montag
+terça¦Tuesday¦martes¦Dienstag
+quarta¦Wednesday¦miércoles¦Mittwoch
+quinta¦Thursday¦jueves¦Donnerstag
+sexta¦Friday¦viernes¦Freitag
+sábado¦Saturday¦sábado¦Samstag
+domingo¦Sunday¦domingo¦Sonntag

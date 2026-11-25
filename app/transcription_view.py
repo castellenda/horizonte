@@ -237,6 +237,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
                     self.range_enabled.setChecked(True)
                 else:self.range_enabled.setChecked(False)
             if job.get('action')=='transcribe' and not job.get('advanced'):job['review_audio']=True
+            self.current_job=dict(job)  # v1.0.6: for the Histórico record
             self.task_id=job['id'];task=task_directory(self.task_id);task.mkdir(exist_ok=True)
             (task/'cancel').unlink(missing_ok=True)
             jobs=data_dir()/'jobs';jobs.mkdir(exist_ok=True);self.job_path=jobs/('transcription-'+uuid.uuid4().hex+'.json');atomic_json(self.job_path,job)
@@ -361,6 +362,7 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             self.audio.setRange(0,100);self.audio.setValue(100);self.result=True;self.paths=event['paths'];self.status.setText(tr('Transcrição concluída com sucesso.'))
             self.transcription_label.setText(message('Transcrição: 100%'));self.preview.show();self.copy_button.show();self.preview.setPlainText(event['preview']);self.transcription.setValue(100);self.folder_button.setEnabled(True)
             self.log.appendPlainText(message('\n'.join(self.paths)))
+            self.record_history(event)
             if event.get('project_path'):
                 self.load_project(event['project_path']);self.paths=list(event['paths'])+[event['project_path']]
                 if event.get('paths'):
@@ -417,6 +419,17 @@ class TranscriptionPage(AdvancedControls,QScrollArea):
             process.kill()
         # If the engine never reports its exit, release the page anyway.
         QTimer.singleShot(3000,lambda:self.process is process and self.finished(-1))
+
+    def record_history(self,event):
+        """v1.0.6: the transcription also goes to the Histórico (Transcrições)."""
+        job=getattr(self,'current_job',None) or {}
+        texts=[p for p in event.get('paths') or [] if str(p).lower().endswith(('.txt','.srt'))]
+        if not texts:return
+        try:
+            identity=self.window.store.record_transcription('transcription:'+str(job.get('id') or self.task_id),event.get('title') or Path(texts[0]).stem,
+                                                           texts[0],job.get('url','') if job.get('source')=='url' else '')
+        except Exception:return
+        if identity and hasattr(self.window,'mark_history_new'):self.window.mark_history_new()
 
     def finished(self,code,status=None):
         if not self.process:return

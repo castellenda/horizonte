@@ -5,41 +5,41 @@
 
 :root{
   color-scheme:dark;
-  --bg:#141416;--surface:#1A1A1D;--raised:#232327;--line:#2E2E33;--line-strong:#3A3A40;
-  --ink:#F2F2F4;--muted:#A1A1A8;--faint:#7A7A82;
-  --accent:#5FE6AB;--accent-ink:#06261A;--accent-soft:#173B2C;--focus:#5FE6AB;
+  --bg:#111214;--surface:#18191C;--raised:#26282D;--line:#2A2C31;--line-strong:#3A3D44;
+  --ink:#ECEDEF;--muted:#A9AAB1;--faint:#8E9098;
+  --accent:#3DDC97;--accent-ink:#05261A;--accent-soft:#1A3329;--focus:#3DDC97;
   --danger:#FF6B6B;--shadow:0 8px 24px #0009;
 }
 @media (prefers-color-scheme:light){
   :root{
     color-scheme:light;
-    --bg:#F7F7F9;--surface:#FFFFFF;--raised:#FFFFFF;--line:#E3E3E8;--line-strong:#D0D0D6;
-    --ink:#1D1D1F;--muted:#5E5E66;--faint:#8A8A92;
-    --accent:#086B45;--accent-ink:#FFFFFF;--accent-soft:#E3F4EC;--focus:#086B45;
+    --bg:#F5F5F6;--surface:#FFFFFF;--raised:#FFFFFF;--line:#E1E1E5;--line-strong:#C9C9D0;
+    --ink:#16171A;--muted:#55565E;--faint:#686A72;
+    --accent:#0B7D55;--accent-ink:#FFFFFF;--accent-soft:#DDF1E8;--focus:#0B7D55;
     --danger:#C62828;--shadow:0 8px 24px #0002;
   }
 }
 
 /* Same task palette as app/status_palette.py (checked by tests/test_visual_092.py). */
-#task[data-state="waiting"] {--task-color:#A1A1A8;}
-#task[data-state="analyzing"] {--task-color:#A1A1A8;}
+#task[data-state="waiting"] {--task-color:#A9AAB1;}
+#task[data-state="analyzing"] {--task-color:#A9AAB1;}
 #task[data-state="downloading"] {--task-color:#3DDC97;}
-#task[data-state="processing"] {--task-color:#A1A1A8;}
+#task[data-state="processing"] {--task-color:#A9AAB1;}
 #task[data-state="finishing"] {--task-color:#3DDC97;}
 #task[data-state="completed"] {--task-color:#3DDC97;}
 #task[data-state="failed"] {--task-color:#FF6B6B;}
-#task[data-state="cancelled"] {--task-color:#5E5E66;}
-#task[data-state="pending_analysis"],#task[data-state="starting"],#task[data-state="interrupted"] {--task-color:#A1A1A8;}
+#task[data-state="cancelled"] {--task-color:#5E5F66;}
+#task[data-state="pending_analysis"],#task[data-state="starting"],#task[data-state="interrupted"] {--task-color:#A9AAB1;}
 @media (prefers-color-scheme:light){
-  #task[data-state="waiting"] {--task-color:#5E5E66;}
-  #task[data-state="analyzing"] {--task-color:#5E5E66;}
-  #task[data-state="downloading"] {--task-color:#0A7F52;}
-  #task[data-state="processing"] {--task-color:#5E5E66;}
-  #task[data-state="finishing"] {--task-color:#0A7F52;}
-  #task[data-state="completed"] {--task-color:#0A7F52;}
+  #task[data-state="waiting"] {--task-color:#55565E;}
+  #task[data-state="analyzing"] {--task-color:#55565E;}
+  #task[data-state="downloading"] {--task-color:#0B7D55;}
+  #task[data-state="processing"] {--task-color:#55565E;}
+  #task[data-state="finishing"] {--task-color:#0B7D55;}
+  #task[data-state="completed"] {--task-color:#0B7D55;}
   #task[data-state="failed"] {--task-color:#C62828;}
   #task[data-state="cancelled"] {--task-color:#A8A8B0;}
-  #task[data-state="pending_analysis"],#task[data-state="starting"],#task[data-state="interrupted"] {--task-color:#5E5E66;}
+  #task[data-state="pending_analysis"],#task[data-state="starting"],#task[data-state="interrupted"] {--task-color:#55565E;}
 }
 
 *{box-sizing:border-box}
@@ -212,16 +212,16 @@ body[data-compact="mix"] #resolution-trigger>svg:first-child{display:none}
    Without data-theme the browser's appearance still decides (the rules above). */
 :root[data-theme="dark"]{
   color-scheme:dark;
-  --bg:#141416;--surface:#1A1A1D;--raised:#232327;--line:#2E2E33;--line-strong:#3A3A40;
-  --ink:#F2F2F4;--muted:#A1A1A8;--faint:#7A7A82;
-  --accent:#5FE6AB;--accent-ink:#06261A;--accent-soft:#173B2C;--focus:#5FE6AB;
+  --bg:#111214;--surface:#18191C;--raised:#26282D;--line:#2A2C31;--line-strong:#3A3D44;
+  --ink:#ECEDEF;--muted:#A9AAB1;--faint:#8E9098;
+  --accent:#3DDC97;--accent-ink:#05261A;--accent-soft:#1A3329;--focus:#3DDC97;
   --danger:#FF6B6B;--shadow:0 8px 24px #0009;
 }
 :root[data-theme="light"]{
   color-scheme:light;
-  --bg:#F7F7F9;--surface:#FFFFFF;--raised:#FFFFFF;--line:#E3E3E8;--line-strong:#D0D0D6;
-  --ink:#1D1D1F;--muted:#5E5E66;--faint:#8A8A92;
-  --accent:#086B45;--accent-ink:#FFFFFF;--accent-soft:#E3F4EC;--focus:#086B45;
+  --bg:#F5F5F6;--surface:#FFFFFF;--raised:#FFFFFF;--line:#E1E1E5;--line-strong:#C9C9D0;
+  --ink:#16171A;--muted:#55565E;--faint:#686A72;
+  --accent:#0B7D55;--accent-ink:#FFFFFF;--accent-soft:#DDF1E8;--focus:#0B7D55;
   --danger:#C62828;--shadow:0 8px 24px #0002;
 }
 :root[data-theme="pink"]{
@@ -232,10 +232,10 @@ body[data-compact="mix"] #resolution-trigger>svg:first-child{display:none}
   --danger:#B3261E;--shadow:0 8px 24px #7A2F5733;
 }
 :root[data-theme="dark"] #task[data-state="waiting"],:root[data-theme="dark"] #task[data-state="analyzing"],:root[data-theme="dark"] #task[data-state="processing"],
-:root[data-theme="dark"] #task[data-state="pending_analysis"],:root[data-theme="dark"] #task[data-state="starting"],:root[data-theme="dark"] #task[data-state="interrupted"]{--task-color:#A1A1A8}
+:root[data-theme="dark"] #task[data-state="pending_analysis"],:root[data-theme="dark"] #task[data-state="starting"],:root[data-theme="dark"] #task[data-state="interrupted"]{--task-color:#A9AAB1}
 :root[data-theme="dark"] #task[data-state="downloading"],:root[data-theme="dark"] #task[data-state="finishing"],:root[data-theme="dark"] #task[data-state="completed"]{--task-color:#3DDC97}
 :root[data-theme="dark"] #task[data-state="failed"]{--task-color:#FF6B6B}
-:root[data-theme="dark"] #task[data-state="cancelled"]{--task-color:#5E5E66}
+:root[data-theme="dark"] #task[data-state="cancelled"]{--task-color:#5E5F66}
 :root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="waiting"],:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="analyzing"],
 :root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="processing"],:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="pending_analysis"],
 :root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="starting"],:root:is([data-theme="light"],[data-theme="pink"]) #task[data-state="interrupted"]{--task-color:var(--muted)}
@@ -281,3 +281,23 @@ button.now[aria-pressed="true"]:before{content:"✓ "}
 
 /* v1.0.5: Baixar imagens (Instagram) */
 #images-box{display:flex;flex-direction:column;gap:6px;margin-top:8px}#images-box[hidden]{display:none}#images-actions{display:flex;gap:6px}#images-actions button{flex:1}#images-reveal{width:100%}#images-count{color:var(--muted)}#images-count:empty{display:none}#images-note{margin:0;font-size:12px;color:var(--muted)}#images-note.error{color:var(--danger,#d36b6b)}#images-note:empty{display:none}
+
+/* v1.0.6: Companion v2 — same look as the app's single window (canvas "Companion (estilo novo)").
+   Sections as a pill switcher (Baixar · Imagens · Transcrever) whose pill slides; rounder controls;
+   the Baixar button becomes the progress of the download sent from this page. */
+.main-actions{position:relative;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:999px;margin:2px 0 12px}
+.main-actions:before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:999px;
+  background:var(--raised);box-shadow:0 1px 3px #0003,inset 0 0 0 1px var(--line-strong);transition:transform .5s cubic-bezier(.32,.72,0,1)}
+.main-actions[data-selected="images"]:before{transform:translateX(100%)}
+.main-actions[data-selected="transcription"]:before{transform:translateX(200%)}
+.main-actions button,.main-actions button.secondary,.main-actions button[aria-pressed="true"]{position:relative;z-index:1;min-height:30px;border-radius:999px;background:transparent;box-shadow:none}
+.main-actions button[aria-pressed="true"]{color:var(--ink);font-weight:650}
+#enqueue,#start-transcription,#images-actions button{min-height:40px;border-radius:999px;font-weight:650}
+#enqueue{position:relative;overflow:hidden;isolation:isolate}
+#enqueue.running{color:var(--ink);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 55%,transparent);opacity:1;cursor:default}
+#enqueue.running:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--accent),#5CC8FF);
+  opacity:.35;transform-origin:left;transform:scaleX(var(--fill,0));transition:transform .3s cubic-bezier(.33,1,.68,1)}
+#url,select,#format-trigger,#resolution-trigger{border-radius:10px}
+#task,#transcription-options,#clip-box{border-radius:16px}
+#images-box{padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+@media (prefers-reduced-motion:reduce){.main-actions:before,#enqueue.running:before{transition:none}}

@@ -204,6 +204,15 @@ def _draw_icon(name, color, size):
     elif name=='subtitles':
         rect(2,4,20,15,2); line(6,9,9,9); line(13,9,18,9)
         line(6,14,13,14); line(16,14,18,14); line(8,19,8,22)
+    elif name=='list':  # v1.0.6: "Fila · N"
+        line(4,6,20,6); line(4,12,20,12); line(4,18,14,18)
+    elif name=='edit':  # v1.0.6: new conversation (pencil)
+        line(12,20,21,20); path=QPainterPath(); path.moveTo(16.5,3.5); path.lineTo(20.5,7.5); path.lineTo(7,21); path.lineTo(3,22)
+        path.lineTo(4,18); path.closeSubpath(); p.drawPath(path)
+    elif name=='send':  # v1.0.6: arrow up (send link)
+        line(12,19,12,5); line(5,12,12,5); line(19,12,12,5)
+    elif name=='grid':
+        for x,y in ((3,3),(14,3),(3,14),(14,14)): p.drawRoundedRect(QRectF(x,y,7,7),1.5,1.5)
     elif name=='plus':  # v1.0.5: Novo download / Nova transcrição
         line(12,5,12,19); line(5,12,19,12)
     elif name=='copy':  # v1.0.5: Copiar imagem

@@ -654,6 +654,7 @@ class DownloadQueueView(QFrame):
         self.active_bar=None;self.active_badge=None;self.active_metrics=None
         self.heading.setText(tr('Downloads')+f' ({len(all_items)})')
         counts={status:sum(item['status']==status for item in all_items) for status in ('running','pending','completed','failed','cancelled')}
+        if hasattr(self.window,'topbar'):self.window.topbar.set_queue(counts['running']+counts['pending'])  # v1.0.6
         for key,title in (('all','Todos'),('active','Em andamento'),('completed','Concluídos')):
             number=len(all_items) if key=='all' else counts['pending']+counts['running'] if key=='active' else counts['completed']
             self.filter_buttons[key].setText(tr(title)+f' ({number})')
@@ -781,6 +782,10 @@ class DownloadQueueView(QFrame):
         if not self.table.isVisible() and self.table.rowCount()==0:
             return
         minimum=getattr(self,'_rows_min',0) or 2
+        if getattr(self,'in_sheet',None) is not None:  # v1.0.6: inside the "Fila" panel
+            height=self.in_sheet.table_room(self)
+            if self.table.height()!=height or self.table.minimumHeight()!=height:self.table.setFixedHeight(height)
+            return
         try:
             scroll=self.window.download_scroll;body=self.window.download_body
             top=self.mapTo(body,self.rect().topLeft()).y()

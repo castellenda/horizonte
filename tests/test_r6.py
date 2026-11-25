@@ -25,9 +25,9 @@ class Base(unittest.TestCase):
 
 class Version(unittest.TestCase):
     def test_version_is_r6(self):
-        self.assertEqual(MACOS_VERSION, '1.0.5')
+        self.assertEqual(MACOS_VERSION, '1.0.6')
         manifest = json.loads((EXT / 'manifest.json').read_text(encoding='utf-8'))
-        self.assertEqual(manifest['version'], '1.0.5')
+        self.assertEqual(manifest['version'], '1.0.6')
 
 
 @unittest.skipUnless(FFMPEG and FFPROBE, 'needs ffmpeg/ffprobe')
@@ -253,7 +253,7 @@ class CompletionGlowRow(Base):
         os.environ['HORIZON_REDUCE_MOTION'] = '0'
         from app.ui import Window
         self.w = Window(); self.q = self.w.download_queue; self.q.auto_run = False; self.q.user_paused = True
-        self.w.resize(1200, 800); self.w.show(); self.w.navigate('download'); self.app.processEvents()
+        self.w.resize(1200, 800); self.w.show(); self.w.navigate('classic'); self.app.processEvents()
 
     def tearDown(self):
         os.environ.pop('HORIZON_REDUCE_MOTION', None)
@@ -330,7 +330,7 @@ class CompletionGlowRow(Base):
     def test_failed_rows_loaded_later_are_marked_without_animation(self):
         self.run_item('failed'); self.wait(1300)
         from app.ui import Window
-        other = Window(); other.resize(1200, 800); other.show(); other.navigate('download'); self.app.processEvents()
+        other = Window(); other.resize(1200, 800); other.show(); other.navigate('classic'); self.app.processEvents()
         self.addCleanup(lambda: (setattr(other, '_closing', True), other.close(), self.app.processEvents()))
         marks = list(other.download_queue.glows.values())
         self.assertEqual(len(marks), 1); self.assertTrue(marks[0].resting); self.assertIsNone(marks[0].animation)

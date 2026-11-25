@@ -48,7 +48,7 @@ class UX097(unittest.TestCase):
 
     def test_layout_has_compact_breakpoints_and_no_horizontal_clipping(self):
         self.w.show();self.w.navigate('transcribe');p=self.load();p.advanced_fold.setChecked(True)
-        for width,height,mode in ((1672,1040,'two'),(1448,900,'two'),(1100,760,'two'),(850,600,'stack')):  # r3+: settings | text, stacked when narrow
+        for width,height,mode in ((1672,1040,'two'),(1448,900,'two'),(1100,760,'two'),(850,600,'two')):  # r3+: settings | text; v1.0.6: no sidebar, 850 px now fits both
             self.w.resize(width,height);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             self.assertEqual(p.layout_mode,mode);self.assertEqual(p.horizontalScrollBar().maximum(),0)

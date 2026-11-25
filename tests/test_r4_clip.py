@@ -138,7 +138,7 @@ class ClipTests(unittest.TestCase):
         with patch.object(self.w, 'analyze') as analyze:
             self.p.clip_action.click(); QTest.qWait(20)
             analyze.assert_not_called()
-        self.assertEqual(self.w.pages.currentIndex(), 0)
+        self.assertEqual(self.w.pages.currentIndex(), 6)
         c = self.w.partial_controls; self.assertEqual(c.mode.currentIndex(), 1)
         start, end = interval(self.p)
         self.assertLessEqual(clip.parse_clock(c.start.text()), start); self.assertGreaterEqual(clip.parse_clock(c.end.text()), end)

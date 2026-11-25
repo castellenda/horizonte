@@ -50,7 +50,7 @@ class CompanionQueue(unittest.TestCase):
         with patch('app.companion_bridge.focus_window'),patch.object(self.w,'start_job') as start:
             result=self.bridge.handle(request('open'))
         self.assertEqual(result['code'],'OPENED');self.assertEqual(self.w.url.text(),request()['url'])
-        self.assertEqual(self.w.pages.currentIndex(),0);self.assertFalse(self.w.auto_timer.isActive())
+        self.assertEqual(self.w.pages.currentIndex(),6);self.assertFalse(self.w.auto_timer.isActive())
         self.assertFalse(self.w.download_queue.model.items);start.assert_not_called()
     def test_mixed_video_playlist_requires_explicit_choice(self):
         result=self.bridge.handle(request(url='https://www.youtube.com/watch?v=test&list=PLtest'))

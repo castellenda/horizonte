@@ -231,6 +231,9 @@ class ImagesPage(QWidget):
         note.setToolTip(tr('Posts privados ou que pedem login: abra o post no navegador e use “Baixar imagens” no Horizonte Companion.'))
         box.addWidget(note)
         self.stack.addWidget(insta); self.page_changed(0); self.stack.hide()
+        self.chat = None
+        from . import images_chat   # v1.0.6: the page as a conversation
+        images_chat.attach(self)
 
     # ------------------------------------------------------------ options (gear)
     def fill_menu(self):
@@ -270,6 +273,7 @@ class ImagesPage(QWidget):
         super().resizeEvent(event); self.layout_content()
 
     def content_width(self):
+        if getattr(self, 'chat', None) is not None: return self.chat.reply_width() - 34   # v1.0.6: inside the reply
         return max(320, self.scroll.viewport().width() - 48 - 34)
 
     def bar_width(self, hero):
@@ -285,6 +289,7 @@ class ImagesPage(QWidget):
         from PySide6.QtCore import QVariantAnimation, QEasingCurve
         if hero == self.hero and not getattr(self, '_moving', None): return
         self.hero = hero
+        if getattr(self, 'chat', None) is not None: return   # v1.0.6: the conversation moves the box
         start = (self.hero_space.height(), self.bar.width() or self.bar_width(not hero))
         end = (self.hero_height() if hero else 0, self.bar_width(hero)); self._hero_end = end
         if hero: self.stack.hide(); self.headline_box.show(); self.hero_hint.show()
@@ -322,6 +327,7 @@ class ImagesPage(QWidget):
         from PySide6.QtCore import QVariantAnimation, QEasingCurve
         from PySide6.QtWidgets import QGraphicsOpacityEffect
         if not getattr(self, '_moving', None): self.stack.show()
+        if getattr(self, 'chat', None) is not None: return   # v1.0.6: the reply has its own entrance
         if reduce_motion() or not self.isVisible(): self.stack.setGraphicsEffect(None); return
         effect = QGraphicsOpacityEffect(self.stack); effect.setOpacity(0.0); self.stack.setGraphicsEffect(effect)
         animation = QVariantAnimation(self); animation.setDuration(360); animation.setEasingCurve(QEasingCurve.Type.OutCubic)
@@ -398,11 +404,16 @@ class ImagesPage(QWidget):
     def analyze(self):
         url = self.url.text().strip()
         if not images.detect(url):
-            self.set_status(tr('Cole um link de vídeo do YouTube ou de um post do Instagram.'), True); return
+            self.set_status(tr('Cole um link de vídeo do YouTube ou de um post do Instagram.'), True)
+            if getattr(self, 'chat', None) is not None and self.chat.state == 'hero': self.chat.warn(tr('Cole um link de vídeo do YouTube ou de um post do Instagram.'))
+            return
         if self.busy(): return
         self.analyze_button.setEnabled(False); self.set_status(''); self.activity.set_state('processing')
         self.set_hero(False)
         token = self.jobs.run(images.analyze, url); self.pending[token] = ('analyze', url)
+        if getattr(self, 'chat', None) is not None:
+            from . import images_chat
+            images_chat.started(self, url)
 
     def show_analysis(self, analysis):
         self.analysis = analysis
@@ -415,13 +426,17 @@ class ImagesPage(QWidget):
                 action = self.size_menu.addAction('{} · {}×{}'.format(tr(size['label']), size['width'], size['height']))
                 action.setCheckable(True); group.addAction(action); action.setData(size['key'])
                 action.triggered.connect(lambda checked=False, key=size['key']: self.pick_size(key))
-            self.pick_size(analysis['sizes'][0]['key'])
+            preferred = self.window.store.get('images_default_size', 'maxresdefault')   # v1.0.6: Configurações › Imagens
+            keys = [size['key'] for size in analysis['sizes']]
+            order = ('maxresdefault', 'sddefault', 'hqdefault', 'mqdefault'); start = order.index(preferred) if preferred in order else 0
+            self.pick_size(next((key for key in order[start:] if key in keys), keys[0]))
             self.stack.setCurrentIndex(1); self.set_status('')
         else:
             for tile in self.tiles: tile.deleteLater()
             self.tiles = []; self._columns = None
             for item in analysis['images']:
-                tile = Tile(item['index'], pixmap_from(item['data'], 640), item.get('kind', 'image')); tile.setChecked(True)
+                tile = Tile(item['index'], pixmap_from(item['data'], 640), item.get('kind', 'image'))
+                tile.setChecked(self.window.store.get('images_select_all', '1') == '1' or len(analysis['images']) == 1)   # v1.0.6 setting
                 tile.toggled.connect(self.selection_changed); self.tiles.append(tile)
             photos = sum(item.get('kind', 'image') == 'image' for item in analysis['images']); videos = len(analysis['images']) - photos
             parts = []
@@ -432,6 +447,9 @@ class ImagesPage(QWidget):
             self.pick_buttons['all'].setVisible(many); self.pick_buttons['none'].setVisible(many)
             self.pick_buttons['image'].setVisible(bool(photos and videos)); self.pick_buttons['video'].setVisible(bool(photos and videos))
             self.stack.setCurrentIndex(2); self.layout_content(); self.selection_changed(); self.set_status('')
+        if getattr(self, 'chat', None) is not None:
+            from . import images_chat
+            images_chat.answered(self, analysis)
 
     def pick_size(self, key):
         size = self.current_size(key)
@@ -517,6 +535,9 @@ class ImagesPage(QWidget):
                 text = str(error) if isinstance(error, images.ImageError) else tr('Não foi possível analisar este link.')
                 if self.analysis is None: self.stack.setCurrentIndex(0); self.set_hero(True)
                 self.set_status(tr(text), True)
+                if getattr(self, 'chat', None) is not None:
+                    from . import images_chat
+                    images_chat.failed(self, tr(text))
                 return
             self.show_analysis(result); self.reveal(); return
         _, source_url, title, author, batch = job
@@ -526,6 +547,7 @@ class ImagesPage(QWidget):
         for item, thumb in saved:
             try: images.record(self.window.store, item, source_url, title, author, thumb)
             except Exception: pass
+        if saved and hasattr(self.window, 'mark_history_new'): self.window.mark_history_new()  # v1.0.6
         photos = [item for item, _ in saved if not item.get('video')]; videos = [item for item, _ in saved if item.get('video')]
         folder = result.get('folder') if photos else result.get('videos_folder') if videos else None
         if batch and batch in self.batches:
@@ -556,6 +578,10 @@ class ImagesPage(QWidget):
                       stem=images.instagram_stem(analysis, index)) for index, address in enumerate(addresses, 1)]
         self.start_save(items, post_url, '{} – post {}'.format(author or 'instagram', code), author, batch)
         return batch
+
+    def new_conversation(self):
+        from . import images_chat
+        if getattr(self, 'chat', None) is not None: images_chat.new_conversation(self)
 
     def closeEvent(self, event):
         self.jobs.close(); super().closeEvent(event)
