@@ -69,5 +69,5 @@ anteriores preservadas, toda diferença entre Mac e Windows registrada em `docs/
 
 ## Histórico
 
-A linha Windows (0.2 → 1.0.0 RC6) e o port para o Mac estão no histórico do Git — tags `v1.0.0-rc4` a `v1.0.0-rc6`
+A linha Windows (0.2 → 1.0.0 RC6) e o port para o Mac estão no histórico do Git — marcos `v1.0.0-rc4` a `v1.0.0-rc6` (lista em `docs/historico/TAGS.md`)
 e a branch `macos/rc6-port`.
