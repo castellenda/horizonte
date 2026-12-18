@@ -18,7 +18,8 @@ $ErrorActionPreference = 'Continue'
 python -m unittest discover -s tests -t . *> relatorio/testes-windows.txt
 "saída $LASTEXITCODE" | Out-File -Append -Encoding utf8 relatorio/testes-windows.txt
 $ErrorActionPreference = 'Stop'
-Get-Content relatorio/testes-windows.txt -Tail 30
+Select-String -Path relatorio/testes-windows.txt -Pattern '^(FAIL|ERROR):' | Select-Object -First 60 | ForEach-Object { $_.Line }
+Get-Content relatorio/testes-windows.txt -Tail 5
 
 Write-Host '== FFmpeg e Node'
 New-Item -ItemType Directory -Force bin | Out-Null
