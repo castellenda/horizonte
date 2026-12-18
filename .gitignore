@@ -108,3 +108,8 @@ Thumbs.db
 
 # Managed shared environment link in candidate worktrees.
 /.venv
+
+# 18/12: saídas do build Windows compartilhado
+/instalador/
+/relatorio/
+/smoke-data/

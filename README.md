@@ -1,23 +1,73 @@
-# Horizonte Downloader 0.8
+# Horizonte Downloader
 
-Atualização incremental da 0.7: Transcrever com origem segmentada compacta, Configurações com idioma proporcional e fila sequencial de links independentes dentro de Baixar. Tema, sidebar, modelo e dependências preservados.
+Baixa vídeos, músicas, playlists e imagens, cria figurinhas para o WhatsApp e transcreve áudio e vídeo — tudo no
+seu computador, numa conversa simples: cole o link e escolha o que fazer.
 
-## Usar a fila
+**Versão atual em teste: 1.0.6.1** — macOS e Windows saem do mesmo código.
 
-Após analisar um vídeo e escolher as opções, use Adicionar à fila. Para vários vídeos, abra Adicionar links no painel da fila e cole um por linha. As opções atuais são copiadas para cada item; links ainda não analisados usam a melhor resolução compatível até o limite escolhido, sem aumentar a resolução da fonte. Formatos específicos selecionados no modo avançado são preservados ao enfileirar o vídeo analisado.
+## O que o app faz
 
-Você pode acrescentar links durante uma transferência. Remover aguardando tira somente o item ainda não iniciado. Cancelar interrompe o atual e a fila segue. Pausar fila impede o próximo início; cancele também o atual se quiser encerrar a operação imediatamente. Limpar finalizados remove registros da fila, sem apagar downloads ou histórico. Pendentes/interrompidos ficam salvos e exigem Iniciar fila ao reabrir. Até 100 links por inclusão e 500 registros. Para playlists, use a análise de playlist existente.
+| Ferramenta | Em uma frase |
+|---|---|
+| **Baixar** | Cole o link (YouTube, Instagram, TikTok, X, Vimeo…) e baixe vídeo, áudio ou só um trecho, na hora ou pela fila. |
+| **Figurinha** | Escolha até 5 s do vídeo, enquadre o quadrado e saia com a figurinha pronta para o WhatsApp. |
+| **Imagens** | Cole o link de um post e salve as fotos que marcar. |
+| **Transcrever** | Link ou arquivo do computador → texto com tempos, locutores, busca, correção e exportação (TXT/SRT…). |
+| **Histórico** | Tudo o que foi baixado ou transcrito, com prévia ao passar o mouse. |
+| **Companion** | Extensão do navegador que manda o link da aba para o app. |
 
-## Executar e instalar
+Primeira vez? Cada ferramenta vazia mostra um tutorial curto; depois, todos ficam no **?** do alto.
 
-EXE: dist/HorizonteDownloader-0.8/HorizonteDownloader-0.8.exe, mantendo toda a pasta _internal ao lado.
+## Baixar e instalar
 
-Setup: distribuicao-0.8/HorizonteDownloader_Setup_0.8.exe e os DOIS .bin da mesma pasta. Não misture partes de outra compilação. Inclui Python, Qt, yt-dlp, FFmpeg/FFprobe, modelo Whisper Turbo e bibliotecas GPU. CPU é alternativa; GPU requer driver NVIDIA compatível.
+- **Windows:** aba **Releases** → "Horizonte para Windows 1.0.6.1 — teste". Baixe todos os arquivos para a mesma pasta e
+  abra o `…-Setup.exe`. Instala por usuário, sem administrador, e não mexe no RC6 que já estiver instalado.
+- **macOS:** a versão estável é distribuída em DMG (ver `docs/MACOS_V1_BUILD.md`).
 
-Transcrição continua por URL/arquivo local, com TXT/SRT, cancelamento/retomada, GPU/CPU e arquivos originais preservados. Idiomas PT-BR/EN/ES/DE aplicados imediatamente. Dados mantêm o nome legado AppData/Horizonte Downloader 0.6 para compatibilidade. O repositório mantém o nome físico 4k-downloader-0.7, com branch update/0.8; a distribuição 0.7 permanece preservada.
+## Como o projeto está organizado
 
-Consulte RELEASE-0.8.md para resultados e limitações reais. Pacote candidato, sem assinatura digital; ciclo completo do instalador em Windows limpo e revisão de fontes para redistribuição pública pendentes.
+```
+app/                   o aplicativo (interface, downloads, transcrição) — compartilhado
+companion/             ponte com a extensão do navegador — compartilhado
+main.py                ponto de entrada
+tests/                 testes automáticos (unittest)
+assets/ translations/  ícones e traduções
+vendor/                yt-dlp atualizado usado pelo app
+plataformas/
+  mac/                 o que é só do macOS (MLX, .app/DMG, modo dev)
+  windows/             o que é só do Windows (dependências, PyInstaller, instalador Inno Setup)
+docs/                  documentação; MACOS_WINDOWS_PARITY.md registra o que muda entre os sistemas
+docs/historico/        notas das versões antigas (0.x → RC6, era Windows)
+.github/workflows/     o GitHub gera o instalador do Windows sozinho
+```
 
-## Desenvolvimento
+Código de um sistema só fica atrás de `sys.platform == 'darwin'` / `os.name == 'nt'`; o resto vale para os dois.
+Uma mudança feita uma vez chega às duas versões.
 
-Antes de alterar: ler AGENTS.md, PROJECT_STATE.md, BUILD.md e TESTS.md; verificar Git e tools/check_checkpoint.py. Checkpoint atual v0.8-candidate, base aprovada v0.7-approved preservada. Use testes proporcionais e commits; não copie novamente modelos/venv ou redescubra toda a arquitetura por rotina. Procedimento e recuperação nos documentos.
+## Rodar a partir do código
+
+```bash
+python3.12 -m venv .venv
+# macOS
+.venv/bin/pip install -r requirements-macos.txt
+# Windows
+.venv\Scripts\pip install -r plataformas\windows\requirements-windows.txt
+
+python main.py
+```
+
+O FFmpeg (e o Node, usado pelo YouTube) precisam estar em `bin/` ou no PATH. Testes:
+
+```bash
+QT_QPA_PLATFORM=offscreen python -m unittest discover -s tests -t .
+```
+
+## Regras do projeto
+
+Leia `AGENTS.md` antes de mudar algo. Em resumo: nada de mudança na interface sem mockup aprovado, versões
+anteriores preservadas, toda diferença entre Mac e Windows registrada em `docs/MACOS_WINDOWS_PARITY.md`.
+
+## Histórico
+
+A linha Windows (0.2 → 1.0.0 RC6) e o port para o Mac estão no histórico do Git — tags `v1.0.0-rc4` a `v1.0.0-rc6`
+e a branch `macos/rc6-port`.

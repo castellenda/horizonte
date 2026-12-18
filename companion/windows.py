@@ -33,7 +33,8 @@ def user_sid():
 
 def pipe_name():
     # An optional test namespace follows the application's isolated data folder.
-    if sys.platform == 'darwin':
+    # 18/12: the shared 1.0.6.1 build scopes its pipe by its own data folder too (never RC6's pipe).
+    if sys.platform == 'darwin' or os.environ.get('HORIZONTE_SHARED_BUILD') != '0':
         from app.paths import data_dir
         scope = user_sid() + '|' + str(data_dir().resolve())
     else:

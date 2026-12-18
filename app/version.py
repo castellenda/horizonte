@@ -9,11 +9,14 @@ import sys
 RELEASE = None
 
 MACOS_VERSION = RELEASE or '1.0.6'
-WINDOWS_VERSION = '1.0.0 RC6'
+# 18/12: the Windows build now comes from this same code (plataformas/windows); RC6 stays in the history (tag v1.0.0-rc6).
+WINDOWS_VERSION = '1.0.6.1'
 VERSION = MACOS_VERSION if sys.platform == 'darwin' else WINDOWS_VERSION
 # Protocol-facing identifier (no spaces), e.g. 1.0.1-r5 or 1.0.0-rc6.
 APP_ID_VERSION = VERSION.replace(' ', '-').lower()
 DATA_NAMESPACE = 'Horizonte Downloader' if RELEASE else 'Horizonte Downloader Candidates/v' + MACOS_VERSION
+# Windows test builds keep their own folder: the installed RC6 uses 'Horizonte Downloader 0.9' and must stay untouched.
+WINDOWS_DATA_NAMESPACE = 'Horizonte Downloader Candidates/v' + WINDOWS_VERSION
 
 
 def window_title():

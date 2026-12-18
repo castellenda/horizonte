@@ -16,6 +16,10 @@ def data_dir():
     if sys.platform == 'darwin':
         from .version import DATA_NAMESPACE
         default = known_folder('localappdata') / DATA_NAMESPACE
+    elif os.name == 'nt' and getattr(sys, 'frozen', False) and os.environ.get('HORIZONTE_SHARED_BUILD') != '0':
+        # 1.0.6.1 for Windows (shared code): its own folder, never the RC6 one ('Horizonte Downloader 0.9').
+        from .version import WINDOWS_DATA_NAMESPACE
+        default = known_folder('localappdata') / WINDOWS_DATA_NAMESPACE
     path = Path(os.environ.get('DOWNLOADER_DATA', default))
     path.mkdir(parents=True, exist_ok=True)
     return path

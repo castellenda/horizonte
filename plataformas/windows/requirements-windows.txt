@@ -1,0 +1,15 @@
+# Horizonte 1.0.6.1 para Windows — dependências do app (código compartilhado com o macOS).
+# Versões iguais às do RC6 (requirements.lock.txt) e às do Mac; atualizar só com teste.
+PySide6-Essentials==6.12.0
+PySide6-Addons==6.12.0
+yt-dlp[default,curl-cffi]==2026.8.19
+yt-dlp-ejs==0.8.0
+curl_cffi==0.16.3
+# Transcrição local (Whisper Turbo via CTranslate2; GPU NVIDIA opcional, CPU sempre)
+faster-whisper==1.2.1
+ctranslate2==4.8.3
+av==17.1.0
+huggingface-hub==0.36.0
+numpy==2.5.4
+# Empacotamento
+pyinstaller==6.22.3

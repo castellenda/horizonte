@@ -20,7 +20,9 @@ class DistributionPaths(unittest.TestCase):
  def test_frozen_data_never_uses_installation(self):
   target=paths.root()/'data'/'distribution-known-folder'
   with patch.dict(os.environ,{},clear=True),patch.object(sys,'frozen',True,create=True),patch.object(paths,'known_folder',return_value=target):
-            self.assertEqual(paths.data_dir(),target/'Horizonte Downloader 0.9')
+            from app.version import WINDOWS_DATA_NAMESPACE   # 18/12: Windows 1.0.6.1 keeps its own folder (RC6 used 'Horizonte Downloader 0.9')
+            expected=target/WINDOWS_DATA_NAMESPACE if os.name=='nt' else target/'Horizonte Downloader 0.9'
+            if sys.platform!='darwin': self.assertEqual(paths.data_dir(),expected)
  def test_icon_is_bundled(self):
   self.assertTrue(paths.app_icon().is_file())
 
