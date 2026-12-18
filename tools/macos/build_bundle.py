@@ -10,8 +10,16 @@ if not any(APP.resolve().is_relative_to((ROOT/p).resolve()) for p in ['builds','
 sys.path.insert(0,str(HERE))
 from manage_environment import clone_file
 C=APP/'Contents';RES=C/'Resources';PAYLOAD=RES/'app';RUNTIME=RES/'runtime';FW=C/'Frameworks'
-LGPL7=ROOT/'builds/ffmpeg7-lgpl/install/lib'
-ORIGINAL=Path('/opt/homebrew/opt/python@3.12/Frameworks/Python.framework').resolve()
+# v1.0.1 (03/11): HORIZONTE_DIST=<dir> builds the distribution for macOS 14+ from the base made by
+# tools/macos/dist14/*.sh (python.org framework, wheel runtimes, static FFmpeg, official Node) instead
+# of the build machine's Homebrew, whose binaries require the build machine's macOS (27).
+DIST=Path(os.environ['HORIZONTE_DIST']).resolve() if os.environ.get('HORIZONTE_DIST') else None
+RELEASE=os.environ.get('HORIZONTE_RELEASE','1.0.1') if DIST else None
+MIN_OS='14.0' if DIST else '27.0.1'
+LGPL7=DIST/'ffmpeg7-lgpl/lib' if DIST else ROOT/'builds/ffmpeg7-lgpl/install/lib'
+ORIGINAL=(DIST/'python/Python.framework' if DIST else Path('/opt/homebrew/opt/python@3.12/Frameworks/Python.framework')).resolve()
+FRAMEWORK_INSTALL='/Library/Frameworks/Python.framework/'   # python.org install names
+RUNTIMES=[(role,(DIST/'sites'/role) if DIST else env) for role,env in [('main',SOURCE/'.venv'),('mlx',SOURCE/'data/mlx-whisper/env'),('advanced',SOURCE/'data/diarization-095/env')]]
 MAP={};MACHOS={};DEPENDENCIES={};EXTERNAL={}
 MAGIC={b'\xcf\xfa\xed\xfe',b'\xfe\xed\xfa\xcf',b'\xca\xfe\xba\xbe',b'\xbe\xba\xfe\xca',b'\xca\xfe\xba\xbf'}
 def run(args,**kw):return subprocess.check_output(list(map(str,args)),text=True,stderr=subprocess.STDOUT,**kw)
@@ -34,6 +42,8 @@ def tree(src,dest,ignore=None):
   if ignore and ignore(rel):continue
   t=dest/rel
   if p.is_symlink():
+   shared=[ROOT/'source/RC6-macos/models',ROOT/'source/RC6-macos/data/diarization-095/models']
+   if p.is_dir() and any(p.resolve().is_relative_to(x) for x in shared):tree(p.resolve(),t,ignore);continue
    t.parent.mkdir(parents=True,exist_ok=True);t.symlink_to(os.readlink(p))
   elif p.is_file():copy(p,t)
   elif p.is_dir():t.mkdir(parents=True,exist_ok=True)
@@ -45,8 +55,26 @@ def code():
    if package=='companion' and p.stem in ['packaging','repair','host_check']:continue
    target=PAYLOAD/p.relative_to(SOURCE).with_suffix('.pyc');target.parent.mkdir(parents=True,exist_ok=True)
    py_compile.compile(str(p),cfile=str(target),dfile=p.relative_to(SOURCE).as_posix(),doraise=True)
+ # c043: app/personality (a package of its own) with its message banks (JSON, read at run time)
+ for p in sorted((SOURCE/'app/personality').rglob('*')) if (SOURCE/'app/personality').is_dir() else []:
+  if '__pycache__' in p.parts or not p.is_file():continue
+  target=PAYLOAD/p.relative_to(SOURCE);target.parent.mkdir(parents=True,exist_ok=True)
+  if p.suffix=='.py':py_compile.compile(str(p),cfile=str(target.with_suffix('.pyc')),dfile=p.relative_to(SOURCE).as_posix(),doraise=True)
+  elif p.suffix=='.json':shutil.copy2(p,target)
  (PAYLOAD/'experiments').mkdir(exist_ok=True);(PAYLOAD/'experiments/__init__.pyc').write_bytes(__import__('importlib.util',fromlist=['MAGIC_NUMBER']).MAGIC_NUMBER) if False else None
- py_compile.compile(str(HERE/'bootstrap.py'),cfile=str(RES/'bootstrap.pyc'),dfile='bootstrap.py',doraise=True)
+ boot=HERE/'bootstrap.py'
+ if RELEASE:
+  # The released app is not a candidate: v1.0 data/log folders and product name (checked strings).
+  text=(SOURCE/'app/version.py').read_text()
+  assert text.count('RELEASE = None')==1;release=PAYLOAD/'_release';release.mkdir(exist_ok=True)
+  (release/'version.py').write_text(text.replace('RELEASE = None',"RELEASE = '"+RELEASE+"'"))
+  py_compile.compile(str(release/'version.py'),cfile=str(PAYLOAD/'app/version.pyc'),dfile='app/version.py',doraise=True)
+  text=boot.read_text()
+  for old,new in [('Horizonte Downloader Candidates/v1.0.5','Horizonte Downloader'),('Horizon Downloader macOS v1.0.5 experimental start','Horizon Downloader macOS v'+RELEASE+' start')]:
+   assert old in text,old;text=text.replace(old,new)
+  (release/'bootstrap.py').write_text(text);boot=release/'bootstrap.py'
+ py_compile.compile(str(boot),cfile=str(RES/'bootstrap.pyc'),dfile='bootstrap.py',doraise=True)
+ if RELEASE:shutil.rmtree(PAYLOAD/'_release')
 qt_modules={'QtCore','QtGui','QtWidgets','QtNetwork','QtSvg','QtMultimedia','QtMultimediaWidgets','QtOpenGL','QtOpenGLWidgets','QtTest'}
 qt_frameworks={'QtCore.framework','QtGui.framework','QtWidgets.framework','QtNetwork.framework','QtSvg.framework','QtMultimedia.framework','QtOpenGL.framework','QtDBus.framework','QtTest.framework'}
 def ignore_main(rel):
@@ -71,6 +99,9 @@ def expand(value,original):return value.replace('@loader_path',str(original.pare
 def resolve(dep,original):
  if 'libpython3.12' in dep:return ORIGINAL/'Versions/3.12/Python'
  if dep.startswith(('/System/','/usr/lib/')):return None
+ if DIST and dep.startswith(FRAMEWORK_INSTALL):
+  p=ORIGINAL/dep[len(FRAMEWORK_INSTALL):]
+  if p.exists():return p.resolve()
  if dep.startswith('/'):
   p=Path(dep)
   if p.exists():return p.resolve()
@@ -103,6 +134,9 @@ def resolve(dep,original):
 def external(source):
  if source.is_relative_to(APP):return source
  if str(source) in MAP:return MAP[str(source)]
+ if DIST and source.is_relative_to(ORIGINAL):
+  # python.org libraries (libssl/libcrypto...) keep their place inside the bundled framework.
+  target=FW/'Python.framework'/source.relative_to(ORIGINAL);copy(source,target);EXTERNAL[str(source)]=str(target.relative_to(APP));return target
  # Qt frameworks keep their resource layout and version links.
  if '.framework' in str(source):
   parts=source.parts;idx=next(i for i,x in enumerate(parts) if x.endswith('.framework'))
@@ -164,36 +198,41 @@ def build():
  # CPython standard library + framework. No external interpreter or symlink is retained.
  version=FW/'Python.framework/Versions/3.12'
  copy(ORIGINAL/'Versions/3.12/Python',version/'Python')
- tree(ORIGINAL/'Versions/3.12/lib/python3.12',version/'lib/python3.12',lambda rel:rel.parts[0] in ['site-packages','test','ensurepip','idlelib','tkinter','config-3.12-darwin'])
+ tree(ORIGINAL/'Versions/3.12/lib/python3.12',version/'lib/python3.12',lambda rel:rel.parts[0] in ['site-packages','test','ensurepip','idlelib','tkinter','turtledemo','config-3.12-darwin'] or rel.name.startswith('_tkinter'))
  copy(ORIGINAL/'Versions/3.12/Resources/Info.plist',version/'Resources/Info.plist')
  (FW/'Python.framework/Versions/Current').symlink_to('3.12');(FW/'Python.framework/Python').symlink_to('Versions/Current/Python');(FW/'Python.framework/Resources').symlink_to('Versions/Current/Resources')
- for role,env in [('main',SOURCE/'.venv'),('mlx',SOURCE/'data/mlx-whisper/env'),('advanced',SOURCE/'data/diarization-095/env')]:
+ for role,env in RUNTIMES:
   print('Copy runtime',role,flush=True)
   tree(env/'lib/python3.12/site-packages',RUNTIME/('site-'+role),ignore_main if role=='main' else lambda rel:any(x in {'__pycache__','include','tests','test'} for x in rel.parts) or rel.parts[0] in {'pip','setuptools','wheel','_distutils_hack','pkg_resources'} or rel.parts[0].startswith(('pip-','setuptools-','wheel-')) or rel.name in {'direct_url.json','distutils-precedence.pth'} or rel.suffix=='.pyc')
  code();tree(SOURCE/'assets',PAYLOAD/'assets');tree(SOURCE/'translations',PAYLOAD/'translations',lambda rel:rel.suffix!='.qm');tree(SOURCE/'companion/extension',PAYLOAD/'companion/extension')
  tree(SOURCE/'models',PAYLOAD/'models',lambda rel:'.cache' in rel.parts)
  for model in ['alignment','community-1']:tree(SOURCE/'data/diarization-095/models'/model,PAYLOAD/'data/diarization-095/models'/model,lambda rel:'.cache' in rel.parts)
  tree(SOURCE/'data/diarization-095/cache/nltk',PAYLOAD/'data/diarization-095/cache/nltk')
- for name in ['ffmpeg','ffprobe']:copy(Path('/opt/homebrew/opt/ffmpeg/bin')/name,PAYLOAD/'bin'/name)
- copy('/opt/homebrew/opt/node@24/bin/node',PAYLOAD/'bin/node')
+ for name in ['ffmpeg','ffprobe']:copy((DIST/'ffmpeg9/bin' if DIST else Path('/opt/homebrew/opt/ffmpeg/bin'))/name,PAYLOAD/'bin'/name)
+ if DIST:
+  node=DIST/'work/node';node.mkdir(parents=True,exist_ok=True)
+  run(['/usr/bin/tar','-xzf',DIST/'downloads/node-v24.22.1-darwin-arm64.tar.gz','-C',node,'--strip-components','1'])
+  copy(node/'bin/node',PAYLOAD/'bin/node')
+ else:copy('/opt/homebrew/opt/node@24/bin/node',PAYLOAD/'bin/node')
  if not (LGPL7/'libavutil.59.dylib').is_file():raise RuntimeError('Build the documented LGPL FFmpeg 7.1.5 first')
  for p in LGPL7.glob('*.dylib'):
   if p.is_file():copy(p,PAYLOAD/'lib/ffmpeg7'/p.name)
  (PAYLOAD/'openssl.cnf').write_text("# Use OpenSSL built-in defaults; no machine-specific configuration.\n")
- (PAYLOAD/'installation.json').write_text(json.dumps(dict(schema=1,data_namespace='Horizonte Downloader',distribution='Horizon Downloader macOS v1.0')))
+ (PAYLOAD/'installation.json').write_text(json.dumps(dict(schema=1,data_namespace='Horizonte Downloader',distribution='Horizon Downloader macOS v'+(RELEASE or '1.0'))))
  (PAYLOAD/'advanced-runtime.json').write_text(json.dumps(dict(runtime_root='.',python='data/diarization-095/env/bin/python',asr_python='.venv/bin/python')))
  # Preserve the RC6 interpreter invocation contracts using in-bundle native launchers.
  for location,role in [('data/mlx-whisper/env/bin/python','Horizon-MLX'),('data/diarization-095/env/bin/python','Horizon-Advanced'),('.venv/bin/python','Horizon Downloader')]:
   p=PAYLOAD/location;p.parent.mkdir(parents=True,exist_ok=True);p.symlink_to(os.path.relpath(C/'MacOS'/role,p.parent))
  main=C/'MacOS/Horizon Downloader'
- run(['/usr/bin/clang','-arch','arm64','-mmacosx-version-min=27.0','-I'+str(ORIGINAL/'Versions/3.12/include/python3.12'),HERE/'launcher.c','-F'+str(FW),'-framework','Python','-Wl,-rpath,@executable_path/../Frameworks','-o',main])
+ run(['/usr/bin/clang','-arch','arm64','-mmacosx-version-min='+MIN_OS,'-I'+str(ORIGINAL/'Versions/3.12/include/python3.12'),HERE/'launcher.c','-F'+str(FW),'-framework','Python','-Wl,-rpath,@executable_path/../Frameworks','-o',main])
  MACHOS[main]=main;MAP[str(main)]=main
  for name in ['Horizon-MLX','Horizon-Advanced','Horizon-NativeHost']:copy(main,C/'MacOS'/name);MACHOS[C/'MacOS'/name]=main
  iconset=ROOT/'builds/Horizon-v1.0-icon.iconset';iconset.mkdir(exist_ok=True)
  for size in [16,32,128,256,512]:
-  for scale in [1,2]:run(['/usr/bin/sips','-z',size*scale,size*scale,SOURCE/'assets/horizonte.png','--out',iconset/('icon_'+str(size)+'x'+str(size)+('@2x' if scale==2 else '')+'.png')])
+  # v1.0.3: from the 1024 px icon on Apple's grid (was the 256 px PNG upscaled, drawn edge to edge)
+  for scale in [1,2]:run(['/usr/bin/sips','-z',size*scale,size*scale,SOURCE/'assets/horizonte-macos.png','--out',iconset/('icon_'+str(size)+'x'+str(size)+('@2x' if scale==2 else '')+'.png')])
  run(['/usr/bin/iconutil','-c','icns',iconset,'-o',RES/'Horizon.icns'])
- info=dict(CFBundleName='Horizon Downloader',CFBundleDisplayName='Horizon Downloader',CFBundleIdentifier='com.horizonte.downloader',CFBundleExecutable='Horizon Downloader',CFBundlePackageType='APPL',CFBundleShortVersionString='1.0.0',CFBundleVersion='1.0.0',CFBundleIconFile='Horizon',LSMinimumSystemVersion='27.0.1',NSHighResolutionCapable=True,NSPrincipalClass='NSApplication',LSApplicationCategoryType='public.app-category.utilities',NSSupportsAutomaticGraphicsSwitching=True)
+ info=dict(CFBundleName='Horizon Downloader',CFBundleDisplayName='Horizon Downloader',CFBundleIdentifier='com.horizonte.downloader',CFBundleExecutable='Horizon Downloader',CFBundlePackageType='APPL',CFBundleShortVersionString=RELEASE or '1.0.0',CFBundleVersion=RELEASE or '1.0.0',CFBundleIconFile='Horizon',LSMinimumSystemVersion=MIN_OS,NSHighResolutionCapable=True,NSPrincipalClass='NSApplication',LSApplicationCategoryType='public.app-category.utilities',NSSupportsAutomaticGraphicsSwitching=True)
  (C/'Info.plist').write_bytes(plistlib.dumps(info));(C/'PkgInfo').write_bytes(b'APPL????')
  (ROOT/'logs'/('BUNDLE_MAP-'+APP.parent.name+'.json')).write_text(json.dumps({'map':{k:str(v) for k,v in MAP.items()},'machos':{str(k):str(v) for k,v in MACHOS.items()}},indent=2))
  objects=relocate()

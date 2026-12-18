@@ -52,6 +52,20 @@ def configure_runtime():
     return bundle/'models'/'whisper-turbo'
 
 
+def terms_prompt(terms):
+    """v1.0.6.1 "Nomes e termos": the words the user wants spelled right, as Whisper's initial prompt
+    (it nudges the spelling of names, brands and jargon; it never adds text). None when empty."""
+    if not terms: return None
+    if isinstance(terms, str): terms = [t for t in terms.replace(';', ',').split(',')]
+    clean = []
+    for term in terms:
+        term = ' '.join(str(term).split()).strip(' ,.')
+        if term and term.lower() not in [c.lower() for c in clean]: clean.append(term[:60])
+    if not clean: return None
+    text = ', '.join(clean)
+    return (text[:400].rsplit(',', 1)[0] if len(text) > 400 else text) + '.'
+
+
 def timestamp(seconds):
     value=max(0,round(seconds*1000)); hours,value=divmod(value,3600000); minutes,value=divmod(value,60000); secs,millis=divmod(value,1000)
     return f'{hours:02}:{minutes:02}:{secs:02},{millis:03}'
@@ -255,7 +269,7 @@ def execute(job,emit):
             retained=review/(uuid.uuid4().hex+audio.suffix)
             audio=audio.replace(retained)
         model_path=configure_runtime()
-        if not (model_path/'model.bin').is_file(): raise RuntimeError('Modelo Whisper Turbo ausente. Reinstale a distribuição completa da versão 0.7.')
+        if not (model_path/'model.bin').is_file(): raise RuntimeError('Modelo Whisper Turbo ausente. Reinstale o Horizon Downloader.' if sys.platform=='darwin' else 'Modelo Whisper Turbo ausente. Reinstale a distribuição completa da versão 0.7.')
         import ctranslate2
         from faster_whisper import WhisperModel
         requested=job.get('device','auto')
@@ -322,17 +336,23 @@ def execute(job,emit):
             emit('stage',message=f'Transcrevendo bloco {index+1}/{total}…')
             run_process([ffmpeg,'-nostdin','-hide_banner','-loglevel','error','-y','-ss',str(begin),'-i',str(audio),
                          '-t',str(stop-begin),'-vn','-ac','1','-ar','16000','-c:a','pcm_s16le',str(chunk)],check)
+            # r6: songs - VAD discards most of the singing; such blocks are transcribed without it.
+            from .speech_activity import policy,drop_low_confidence_repeats
+            use_vad,activity=policy(chunk)
+            state.setdefault('activity',{})[str(index)]=activity
+            if not use_vad:emit('log',message='Bloco '+str(index+1)+': música detectada (VAD manteria '+str(round(activity['vad_speech']*100))+'% de um áudio '+str(round(activity['active']*100))+'% ativo); transcrevendo sem filtro de voz.')
             while True:
                 accepted=[]
                 try:
                     segments,info=model.transcribe(str(chunk),language=language,beam_size=5,
-                                                   vad_filter=True,condition_on_previous_text=False)
+                                                   vad_filter=use_vad,condition_on_previous_text=False,
+                                                   initial_prompt=terms_prompt(job.get('terms')))
                     # The speech-based decision stays consistent across blocks.
                     for segment in segments:
                         check(); a=max(0,begin+segment.start); b=min(duration,begin+segment.end)
                         midpoint=(a+b)/2
                         if segment.text.strip() and core<=midpoint<end:
-                            accepted.append(dict(start=a,end=max(a,b),text=segment.text.strip()))
+                            accepted.append(dict(start=a,end=max(a,b),text=segment.text.strip(),avg_logprob=getattr(segment,'avg_logprob',0)))
                         elapsed=time.monotonic()-started; progress=min(end,begin+segment.end)
                         # ETA only after actual transcription progress, never during model load.
                         emit('transcription_progress',percent=min(99,progress/duration*100),elapsed=elapsed,
@@ -341,6 +361,10 @@ def execute(job,emit):
                 except RuntimeError as exc:
                     if device=='cpu': raise
                     load_next(exc)  # Retry this whole uncommitted block; never duplicate segments.
+            if not use_vad:
+                accepted,dropped=drop_low_confidence_repeats(accepted)
+                if dropped:activity['dropped_repeats']=dropped
+            for row in accepted:row.pop('avg_logprob',None)  # the saved segments keep their original shape
             state['segments'].extend(accepted); state['segments'].sort(key=lambda s:s['start'])
             state['blocks'].append(index); atomic_json(checkpoint,state)
             chunk.unlink(missing_ok=True)
@@ -348,9 +372,12 @@ def execute(job,emit):
         check(); emit('stage',message='Exportando e verificando a transcrição…')
         outputs=export_outputs(job['destination'],metadata['title'],identifier,state['segments'],job['output'])
         review_result=(dict(review_segments=state['segments'],review_source=dict(kind=job.get('source','url'),file=str(audio),title=metadata['title'])) if job.get('review_audio') else {})
+        if review_result and job.get('source','url')=='local':
+            # r4: keep the ORIGINAL file (not the temporary review audio) for "Gerar corte".
+            review_result['review_source'].update(original_file=job.get('file'),original_identity=job.get('file_identity'))
         if review_result and job.get('source','url')=='url':review_result['review_source']['url']=job['url']
         emit('complete',paths=outputs,title=metadata['title'],duration=duration,device=device,compute_type=compute,
-             elapsed=time.monotonic()-started,segments=len(state['segments']),
+             elapsed=time.monotonic()-started,segments=len(state['segments']),language=language,terms=list(job.get('terms') or []),
              preview='\n'.join(s['text'] for s in state['segments'])[:250000],**review_result)
         (task/'done').write_text('verified',encoding='ascii')
     finally:

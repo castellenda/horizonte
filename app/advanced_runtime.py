@@ -45,10 +45,13 @@ def configuration(require_diarization=True):
 
 
 def parse_time(text):
+    """HH:MM:SS, MM:SS or SS (r3: same input style as the download clip)."""
     if not text.strip():return None
     parts=text.strip().split(':')
-    if len(parts)!=3:raise ValueError('Use o formato HH:MM:SS no trecho.')
-    try:hours,minutes,seconds=map(int,parts)
-    except ValueError:raise ValueError('Use o formato HH:MM:SS no trecho.')
-    if hours<0 or not 0<=minutes<60 or not 0<=seconds<60:raise ValueError('Intervalo do trecho inválido.')
+    if not 1<=len(parts)<=3:raise ValueError('Use MM:SS ou HH:MM:SS no trecho.')
+    try:values=[int(part) for part in parts]
+    except ValueError:raise ValueError('Use MM:SS ou HH:MM:SS no trecho.')
+    hours,minutes,seconds=([0,0]+values)[-3:]
+    if hours<0 or (len(parts)>1 and not 0<=seconds<60) or (len(parts)==3 and not 0<=minutes<60) or minutes<0 or seconds<0:
+        raise ValueError('Intervalo do trecho inválido.')
     return hours*3600+minutes*60+seconds

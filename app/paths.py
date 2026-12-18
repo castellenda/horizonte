@@ -14,7 +14,8 @@ def data_dir():
     default = (known_folder('localappdata') / 'Horizonte Downloader 0.9'
                if getattr(sys, 'frozen', False) else root() / 'data')
     if sys.platform == 'darwin':
-        default = known_folder('localappdata') / 'Horizonte Downloader'
+        from .version import DATA_NAMESPACE
+        default = known_folder('localappdata') / DATA_NAMESPACE
     path = Path(os.environ.get('DOWNLOADER_DATA', default))
     path.mkdir(parents=True, exist_ok=True)
     return path
@@ -51,7 +52,13 @@ def default_download_dir():
 
 
 def app_icon():
-    return Path(getattr(sys, '_MEIPASS', root())) / 'assets' / 'horizonte.ico'
+    # v1.0.3: on macOS Qt turns the window icon into the Dock icon while the app runs; the Windows .ico
+    # (256 px, edge to edge) looked blurry and larger than other apps. Use the 1024 px icon drawn on
+    # Apple's grid (tools/macos/make_macos_icon.py), the same one the bundle's .icns is made from.
+    assets = Path(getattr(sys, '_MEIPASS', root())) / 'assets'
+    if sys.platform == 'darwin' and (assets / 'horizonte-macos.png').is_file():
+        return assets / 'horizonte-macos.png'
+    return assets / 'horizonte.ico'
 
 
 def media_tools():

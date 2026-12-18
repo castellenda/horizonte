@@ -19,12 +19,12 @@ def selection(project,spans,start,end):
         row=rows[span['id']];text=data.text_for(project,row)
         left,right=index(text,a-span['start']),index(text,b-span['start'])
         parts.append(dict(id=row['id'],start=left,end=right,before=text,text=text[left:right]))
-        hits=[];position=0;covered=set();reliable=set()
+        hits=[];position=0;covered=set();reliable=set();tokens=set()
         for word in row.get('words',[]):
             value=word.get('text',word.get('word','')).strip()
             found=text.find(value,position) if value else -1
             if found<0:precise=False;continue
-            position=found+len(value)
+            position=found+len(value);tokens.update(range(found,position))
             if position<=left or found>=right:continue
             covered.update(range(max(left,found),min(right,position)))
             a,b=word.get('start'),word.get('end')
@@ -34,7 +34,9 @@ def selection(project,spans,start,end):
             if not valid:partial=True
             else:
                 hits.append((a,b));reliable.update(range(max(left,found),min(right,position)))
-        selected=[i for i in range(left,right) if not text[i].isspace()]
+        # r6: characters of word tokens and letters/digits count; loose punctuation and spaces
+        # between words are not words (they used to flag whole phrases as "partially aligned").
+        selected=[i for i in range(left,right) if not text[i].isspace() and (i in tokens or text[i].isalnum())]
         if selected:
             edges.append((selected[0] in reliable,selected[-1] in reliable))
             if any(i not in covered for i in selected):partial=True
@@ -55,7 +57,12 @@ def selection(project,spans,start,end):
             current=by_id[part['id']]
             content+=' ' if previous['group_ids']==current['group_ids'] else '\n\n'
         content+=part['text']
-    return dict(parts=parts,text=content,ids=identifiers,precise=precise,partial=bool(precise and partial),
+    # r6: without reliable word timings the interval is the touched segments (never invented);
+    # it is exact when whole segments are selected, approximate when only part of one is.
+    def rest(part):
+        text=data.text_for(project,rows[part['id']]);return text[:part['start']]+text[part['end']:]
+    whole=all(not any(c.isalnum() for c in rest(p)) for p in parts)
+    return dict(parts=parts,text=content,ids=identifiers,precise=precise,partial=bool(precise and partial),approximate=bool(not precise and not whole),
         start=min(a for a,b in words) if precise and words else min(rows[i]['start'] for i in identifiers),
         end=max(b for a,b in words) if precise and words else max(rows[i]['end'] for i in identifiers))
 

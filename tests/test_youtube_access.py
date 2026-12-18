@@ -39,6 +39,7 @@ class YouTubeAccess(unittest.TestCase):
             self.assertEqual(events[-1][1]['message'], YOUTUBE_AUTH_MESSAGE)
             self.assertNotIn('secret', str(events))
 
+    @unittest.skipUnless(__import__('importlib.util').util.find_spec('yt_dlp_ejs'),'r6: needs the packaged yt-dlp-ejs runtime')
     def test_installed_runtime_scripts_and_node_are_compatible_offline(self):
         report = diagnostics()
         self.assertEqual(report['ejs_code_version'], report['ejs_expected_version'])

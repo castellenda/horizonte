@@ -84,8 +84,9 @@ class CompanionTranscriptions(QObject):
             try:
                 from .advanced_runtime import configuration
                 job.update(advanced=True,advanced_runtime=configuration(require_diarization=request['speakers']),data_directory=str(data_dir()),
-                    advanced_options=dict(speakers=request['speakers'],timecodes=request['timecodes'],
-                        speakers_expected=self.page.expected_speakers.value(),start=0,end=None))
+                    advanced_options=dict(speakers=request['speakers'],timecodes=True,  # r6: timestamps always kept
+                        speakers_expected=(request['speakers_expected'] if 'speakers_expected' in request else self.page.expected_speakers.value()) if request['speakers'] else 0,
+                        start=0,end=None))
             except (OSError,ValueError):return response(request,False,'ADVANCED_UNAVAILABLE',**common)
         task=dict(id=identifier,kind='transcription',job=job,speakers=request['speakers'],timecodes=request['timecodes'],
             state='starting',stage='preparing',percent=None,created=time.time(),title='',error=None,paths=[],complete_received=False)

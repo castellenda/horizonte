@@ -1,7 +1,8 @@
 """Contextual review over one text document; original data stays immutable."""
+from .theme import C, qss
 from pathlib import Path
 from PySide6.QtCore import Qt,QSignalBlocker
-from PySide6.QtGui import QColor,QTextCursor,QTextCharFormat,QSyntaxHighlighter
+from PySide6.QtGui import QFont,QColor,QTextCursor,QTextCharFormat,QSyntaxHighlighter
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QPlainTextEdit,QTextEdit,QLineEdit,QSizePolicy,QBoxLayout
 from .interface import label,button,compact
 from .selectors import ComboBox
@@ -11,43 +12,66 @@ from . import review_selection as ranges
 from .review_player import ReviewPlayer
 from .paths import data_dir
 
-COLORS=('#E98ACF','#E6B65E','#70D2B4','#B9A1E8','#F49B80')
+COLORS=(C('#E98ACF'),C('#E6B65E'),C('#70D2B4'),C('#B9A1E8'),C('#F49B80'))
 
+
+
+def phrase_color():
+    """The selected line: the accent, transparent enough to keep the text easy to read."""
+    from .theme import T
+    color=QColor(T('accent'));color.setAlpha(58);return color
+
+
+def word_color():
+    """The word being heard, inside the selected line."""
+    from .theme import T
+    color=QColor(T('accent'));color.setAlpha(125);return color
 
 class SpeakerHighlighter(QSyntaxHighlighter):
-    def __init__(self,document):super().__init__(document);self.headers={}
+    def __init__(self,document):super().__init__(document);self.headers={};self.gutter=False
     def highlightBlock(self,text):
         for start,length,color,kind in self.headers.get(self.currentBlock().blockNumber(),[]):
-            style=QTextCharFormat();style.setForeground(QColor(color));style.setFontWeight(500 if kind=='timecode' else 600);style.setFontItalic(kind=='timecode');self.setFormat(start,length,style)
+            style=QTextCharFormat();style.setFontWeight(500 if kind=='timecode' else 600);style.setFontItalic(kind=='timecode')
+            if self.gutter:
+                # v1.0.4 (redesign): time and speaker are drawn in the gutter; the inline header stays
+                # in the text (copy/export/offsets unchanged) but is rendered tiny and transparent.
+                style.setForeground(QColor(0,0,0,0));style.setFontPointSize(7 if kind=='timecode' else 1)
+                if kind!='timecode':style.setFontLetterSpacingType(QFont.SpacingType.AbsoluteSpacing);style.setFontLetterSpacing(-0.6)  # the hidden time line doubles as spacing
+            else:style.setForeground(QColor(color))
+            self.setFormat(start,length,style)
 
 
 def build_review(p,box):
     p.review_player=ReviewPlayer();box.addWidget(p.review_player)
     p.listen_button=p.review_player.play_button
     box.addWidget(label(tr('Fala selecionada'),'title'))
-    p.selection_timecode=label('—','muted');p.selection_timecode.setProperty('i18n_verbatim',True);p.selection_timecode.setStyleSheet('font-size:12px;font-style:italic;color:#62C5E8;');p.selection_timecode.setTextFormat(Qt.TextFormat.PlainText);box.addWidget(p.selection_timecode)
+    p.selection_timecode=label('—','muted');p.selection_timecode.setProperty('i18n_verbatim',True);p.selection_timecode.setStyleSheet(qss('font-size:12px;font-style:italic;color:#62C5E8;'));p.selection_timecode.setTextFormat(Qt.TextFormat.PlainText);box.addWidget(p.selection_timecode)
     p.review_mode=ComboBox();p.review_mode.addItem(tr('Timecode completo'),'full');p.review_mode.addItem(tr('Trecho selecionado'),'selection')
     p.review_mode.setMinimumWidth(0);p.review_mode.setFixedHeight(34);box.addWidget(p.review_mode)
     p.review_mode.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed)
-    p.review_mode.setStyleSheet('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}')
+    p.review_mode.setStyleSheet(qss('QComboBox{padding:4px 24px 4px 8px;font-size:12px;}'))
     p.review_mode.hide() # The text selection is the mode; no redundant selector.
     p.selection_kind=label(tr('Timecode completo'),'muted');p.selection_kind.hide() # Internal selection state, never an extra visible row.
     # Internal utterance data/choice API remains; the redundant button is gone.
     p.utterance_select=ComboBox();p.utterance_select.setProperty('i18n_native_names',True);p.utterance_select.setMinimumWidth(0)
     p.utterance_select.setSizePolicy(QSizePolicy.Policy.Ignored,QSizePolicy.Policy.Fixed);p.utterance_select.setFixedHeight(36);box.addWidget(p.utterance_select)
-    p.utterance_select.setStyleSheet('QComboBox{padding:5px 24px 5px 8px;font-size:12px;}');p.utterance_select.hide()
+    p.utterance_select.setStyleSheet(qss('QComboBox{padding:5px 24px 5px 8px;font-size:12px;}'));p.utterance_select.hide()
     p.selection_info=label(tr('Clique no texto para localizar uma fala.'),'muted');p.selection_info.setWordWrap(True);p.selection_info.hide()
     p.selection_info.setTextFormat(Qt.TextFormat.PlainText)
     p.selection_speaker=label('','muted');p.selection_speaker.setProperty('i18n_verbatim',True);p.selection_speaker.setTextFormat(Qt.TextFormat.PlainText);box.addWidget(p.selection_speaker)
     p.revision_text=QPlainTextEdit();p.revision_text.setMinimumWidth(0);p.revision_text.setMinimumHeight(80);p.revision_text.setMaximumHeight(150)
     p.revision_text.setPlaceholderText(tr('Texto da fala selecionada'));box.addWidget(p.revision_text)
-    p.revision_text.setStyleSheet('QPlainTextEdit{padding:8px;font-size:13px;background:#0D1620;border:1px solid #30465B;}QPlainTextEdit:focus{border-color:#30465B;}')
+    p.revision_text.setStyleSheet(qss('QPlainTextEdit{padding:8px;font-size:13px;background:#0D1620;border:1px solid #30465B;}QPlainTextEdit:focus{border-color:#30465B;}'))
     p.apply_text_button=compact(button(tr('Corrigir fala'),'file',p.apply_review_text),34);box.addWidget(p.apply_text_button)
-    p.review_hint=label(tr('Selecione palavras para corrigir. Os tempos originais são preservados.'),'muted');p.review_hint.setWordWrap(True);p.review_hint.setStyleSheet('font-size:11px;');box.addWidget(p.review_hint);box.addWidget(p.selection_info)
+    p.apply_text_button.setToolTip(tr('Selecione palavras para corrigir. Os tempos originais são preservados.'))
+    # r6: the permanent hint under "Corrigir fala" was removed (the button's tooltip keeps it).
+    box.addWidget(p.selection_info)
     p.revision_text.setMinimumHeight(64);p.revision_text.setMaximumHeight(100)
-    p.selection_info.setStyleSheet('font-size:12px;')
+    p.selection_info.setStyleSheet(qss('font-size:12px;'))
     from .speaker_assignment import build as build_assignment
     build_assignment(p,box)
+    from .transcript_clip_ui import build as build_clip
+    build_clip(p,box)
     p.utterance_select.currentIndexChanged.connect(p.review_choice)
     p.review_player.positionChanged.connect(p.playback_position)
     p.preview.cursorPositionChanged.connect(p.review_cursor)
@@ -83,10 +107,12 @@ class ReviewControls:
         with QSignalBlocker(self.preview):self.preview.setPlainText(text)
         headers={}
         for item in self.review_headers:
-            block=self.preview.document().findBlock(item['start']);number=block.blockNumber();color='#62C5E8' if item['kind']=='timecode' else '#A8BDD0'
+            block=self.preview.document().findBlock(item['start']);number=block.blockNumber();color=C('#62C5E8') if item['kind']=='timecode' else C('#A8BDD0')
             if item['speaker_id']:color=COLORS[(int(item['speaker_id'].rsplit('_',1)[1])-1)%len(COLORS)]
             headers.setdefault(number,[]).append((item['start']-block.position(),item['end']-item['start'],color,item['kind']))
+        self.highlighter.gutter=hasattr(self.preview,'set_rows')
         self.highlighter.headers=headers;self.highlighter.rehighlight();self.setting_review=False
+        if self.highlighter.gutter:self.preview.set_rows(self.gutter_rows())
         self.active_range=None
         if selected:self.focus_identifiers(selected,scroll=False)
         elif self.review_spans:self.focus_identifiers(self.review_spans[0]['group_ids'],scroll=False)
@@ -94,9 +120,46 @@ class ReviewControls:
         rebuild(self)
         self.preview.setToolTip(tr('Clique em uma fala para revisar e ouvir o trecho correspondente.'))
 
+    def gutter_rows(self):
+        """v1.0.4: one gutter entry per displayed speech - start time and speaker (if identified)."""
+        from .theme import T
+        rows=[];seen=set();speakers=bool(self.project['document'].get('speakers'))
+        starts={}
+        for span in self.review_spans:
+            key=tuple(span['group_ids'])
+            if key not in starts:starts[key]=span['start']
+        for group in data.groups(self.project):
+            key=tuple(group['ids'])
+            if key not in starts or key in seen:continue
+            seen.add(key);seconds=max(0,group['start'])
+            hours,rest=divmod(int(seconds),3600);minutes,secs=divmod(rest,60)
+            time=f'{hours}:{minutes:02}:{secs:02}' if hours else f'{minutes}:{secs:02}'   # c036: 0:21 - no leading zeros, no tenths
+            name=color=None
+            if speakers:
+                speaker=None if group['ambiguous'] else group['speaker_id']
+                name=data.name(self.project,speaker,tr)
+                color=COLORS[(int(speaker.rsplit('_',1)[1])-1)%len(COLORS)] if speaker else T('text_sec')
+                if group['overlap']:name+=' ·  '+tr('Sobreposição')
+            rows.append(dict(position=starts[key],time=time,name=name,color=color,group_ids=list(group['ids'])))
+        return rows
+
+    def copy_prefix(self,cursor):
+        """Header text (per the toggles) for a selection that starts inside a speech, after its header."""
+        if not cursor.hasSelection():return ''
+        start=cursor.selectionStart()
+        span=next((s for s in self.review_spans if s['start']<=start<=s['end']),None)
+        if span is None:return ''
+        heads=[h for h in self.review_headers if h['group_ids']==span['group_ids']]
+        if not heads or start<=heads[0]['start']:return ''
+        def text(h):
+            c=QTextCursor(self.preview.document());c.setPosition(h['start']);c.setPosition(h['end'],QTextCursor.MoveMode.KeepAnchor);return c.selectedText()
+        parts=[text(h)+('\n' if h['kind']=='timecode' else ' ') for h in heads]
+        return ''.join(parts)
+
     def reset_review(self):
         self.review_player.close_player();self.review_spans=[];self.review_headers=[];self.review_ids=[];self.review_group=[];self.review_drafts={};self.active_range=None;self.full_edit_range=None;self.range_drafts={}
         self.setting_review=True;self.utterance_select.clear();self.revision_text.clear();self.setting_review=False
+        if hasattr(self.preview,'set_rows'):self.preview.set_rows([])
         self.highlighter.headers={};self.search_hits=[];self.search_active=-1;self.review_highlights=[];self.preview.setExtraSelections([]);self.selection_info.setText(tr('Clique no texto para localizar uma fala.'))
         from .transcript_search import present
         present(self)
@@ -108,9 +171,11 @@ class ReviewControls:
             self.assignment_grid.removeWidget(control);self.assignment_group.removeButton(control);control.hide();control.deleteLater()
         self.assignment_buttons={};self.assignment_pending=None
         self.selection_kind.setText(tr('Timecode completo'))
+        if hasattr(self,'clip_box') and self.clip_process is None:
+            self.clip_start.clear();self.clip_end.clear();self.clip_status.clear();self.clip_box.hide()
 
     def show_selection_time(self,start,end,precise=True):
-        self.selection_timecode.setText('['+data.timestamp(start,True)+' → '+data.timestamp(end,True)+']' if precise else tr('Timecode indisponível para esta seleção.'))
+        self.selection_timecode.setText(short_time(start)+' → '+short_time(end) if precise else tr('Timecode indisponível para esta seleção.'))   # c036: 0:21 → 0:30
 
     def edit_selection(self):
         return self.active_range or self.full_edit_range
@@ -152,11 +217,19 @@ class ReviewControls:
         key=tuple((part['id'],part['start'],part['end']) for part in value['parts'])
         self.revision_text.setPlainText(self.range_drafts.get(key,(None,value['text']))[1])
         self.setting_review=False
-        note=(tr('Limites alinhados; há palavras intermediárias sem alinhamento confiável.') if value.get('partial') else tr('Tempos alinhados das palavras.')) if value['precise'] else tr('Sem alinhamento confiável. Para ouvir o intervalo completo, clique no timecode no texto transcrito.')
+        # r6 fix: a selection without word timings no longer blocks playback - it uses the
+        # touched segments' real limits and says so when that is approximate.
+        if value['precise']:
+            # the first and last words are reliable, so the interval is exact; low-confidence
+            # words in the middle do not change it (that warning confused whole-phrase selections)
+            note=tr('Tempos alinhados das palavras.')
+        elif value.get('approximate'):
+            note=tr('Aproximado: sem tempo por palavra, o trecho usa os limites das frases selecionadas.')
+        else:note=tr('Tempos das frases selecionadas.')
         self.selection_info.setText(note);self.selection_info.show();self.selection_kind.setText(tr('Trecho selecionado'))
-        self.show_selection_time(value['start'],value['end'],value['precise'])
+        self.show_selection_time(value['start'],value['end'],not value.get('approximate'))
         self.review_player.set_context(self.project['source'],value['start'],value['end'])
-        self.review_player.allow_playback(value['precise']);self.update_correction_state()
+        self.review_player.allow_playback(True);self.update_correction_state()
         self.set_review_highlights([]) # Keep the user's native text selection intact.
 
     def review_cursor(self):
@@ -202,7 +275,7 @@ class ReviewControls:
             if unresolved:name=tr('Locutor indefinido')
             labels.append(name);colors.append(color(None if unresolved else sid))
         self.selection_speaker.setText(' / '.join(dict.fromkeys(labels))+(' ['+tr('Sobreposição')+']' if any(r.get('overlap') for r in rows) else ''))
-        self.selection_speaker.setStyleSheet('font-size:12px;color:'+(colors[0] if len(set(colors))==1 else '#A8BDD0')+';')
+        self.selection_speaker.setStyleSheet(qss('font-size:12px;color:'+(colors[0] if len(set(colors))==1 else C('#A8BDD0'))+';'))
         self.selection_info.setText('')
         self.selection_info.setVisible(bool(self.selection_info.text()))
         self.show_selection_time(start,end)
@@ -225,7 +298,8 @@ class ReviewControls:
         for span in self.review_spans:
             if span['id'] not in identifiers:continue
             choice=QTextEdit.ExtraSelection();cursor=QTextCursor(self.preview.document());cursor.setPosition(span['start']);cursor.setPosition(span['end'],QTextCursor.MoveMode.KeepAnchor)
-            choice.cursor=cursor;choice.format.setBackground(QColor('#28434E'));selected.append(choice)
+            choice.cursor=cursor;choice.format.setBackground(phrase_color());selected.append(choice)  # v1.0.6.1: clearer selected line (accent tint)
+        self._phrase_highlights=selected;self._follow_word=None
         self.set_review_highlights(selected)
 
     def focus_identifiers(self,identifiers,scroll=True):
@@ -237,7 +311,27 @@ class ReviewControls:
         if not scroll:cursor.clearSelection()
         self.preview.setTextCursor(cursor);self.setting_review=False
         self.select_review(list(identifiers),spans[0]['group_ids'],force=True);self.highlight_identifiers(identifiers)
-        if scroll:self.preview.ensureCursorVisible();self.ensureWidgetVisible(self.preview)
+        if scroll:
+            self.preview.ensureCursorVisible();self.ensureWidgetVisible(self.preview)
+            start=min(s['start'] for s in spans)
+            self.keep_reading_start(start)
+            # r6 (M7): the right-hand panel can change height right after a selection;
+            # re-check once the layout settles so the start of the speech stays in view.
+            from PySide6.QtCore import QTimer
+            QTimer.singleShot(0,lambda start=start:self.keep_reading_start(start))
+
+    def keep_reading_start(self,start):
+        """Scroll so the first line of the selected speech is visible (top third)."""
+        try:
+            cursor=QTextCursor(self.preview.document());cursor.setPosition(start)
+            bar=self.preview.verticalScrollBar();height=self.preview.viewport().height()
+            # QPlainTextEdit scrolls by lines, so step until the start sits in the upper part.
+            for _ in range(200):
+                top=self.preview.cursorRect(cursor).top()
+                if top<0 and bar.value()>bar.minimum():bar.setValue(bar.value()-1);continue
+                if top>height*2//3 and bar.value()<bar.maximum():bar.setValue(bar.value()+1);continue
+                break
+        except (RuntimeError,ValueError,AttributeError):pass
 
     def apply_review_text(self):
         self.update_correction_state()
@@ -266,11 +360,87 @@ class ReviewControls:
         self.project=candidate;self.review_drafts={};self.range_drafts={}
         if changed:self.render_project()
 
+    # ---- r6 revisão: the text follows the audio ----
+    MANUAL_PAUSE=4.0  # seconds the follow waits after the user scrolls the text himself
+
     def playback_position(self,seconds):
         if not self.project:return
-        if self.active_range:return # Playback must not destroy free selection.
+        player=self.review_player;context=player.context or {}
+        inside=context and context.get('start',0)-.05<=seconds<=context.get('end',0)+.05
+        if self.active_range and inside:return  # a free selection stays untouched while its own audio plays
         rows=[r for r in self.project['document']['segments'] if r['start']<=seconds<r['end']]
-        if rows:self.highlight_identifiers([r['id'] for r in rows])
+        if not rows:return
+        ids=[r['id'] for r in rows]
+        if ids!=getattr(self,'_follow_ids',None):
+            self._follow_ids=ids;self.highlight_identifiers(ids)
+            if player.playing or not inside:self.follow_scroll(ids)
+        self.highlight_word(rows,seconds)
+
+    def follow_scroll(self,identifiers):
+        """Keep the spoken phrase near the vertical centre, smoothly; never fight the user."""
+        import time
+        if time.monotonic()<getattr(self,'_manual_scroll_until',0):return
+        spans=[s for s in self.review_spans if s['id'] in identifiers]
+        if not spans:return
+        cursor=QTextCursor(self.preview.document());cursor.setPosition(min(s['start'] for s in spans))
+        bar=self.preview.verticalScrollBar();height=self.preview.viewport().height()
+        line=max(1,self.preview.fontMetrics().lineSpacing())
+        # QPlainTextEdit scrolls by blocks: put the phrase's block about half a page below the top
+        target=max(bar.minimum(),min(bar.maximum(),cursor.blockNumber()-int(height/line/2)))
+        if abs(target-bar.value())<1:return
+        from PySide6.QtCore import QPropertyAnimation,QEasingCurve
+        animation=getattr(self,'_follow_animation',None)
+        if animation is None:
+            animation=self._follow_animation=QPropertyAnimation(bar,b'value',self.preview)
+            from .motion import FAST,smooth;animation.setDuration(FAST);animation.setEasingCurve(smooth())   # c037
+            bar.valueChanged.connect(self._scroll_moved);bar.sliderPressed.connect(self._manual_scroll)
+            from PySide6.QtCore import QObject
+            class WheelWatch(QObject):
+                def __init__(self,owner):super().__init__(owner.preview);self.owner=owner
+                def eventFilter(self,watched,event):
+                    from PySide6.QtCore import QEvent
+                    if event.type()==QEvent.Type.Wheel:self.owner._manual_scroll()
+                    return False
+            self._wheel_watch=WheelWatch(self);self.preview.viewport().installEventFilter(self._wheel_watch)
+        self._auto_scroll=True;animation.stop();animation.setStartValue(bar.value());animation.setEndValue(target)
+        animation.finished.connect(self._auto_scroll_done) if not getattr(self,'_follow_connected',False) else None
+        self._follow_connected=True;animation.start()
+
+    def _auto_scroll_done(self):self._auto_scroll=False
+
+    def _scroll_moved(self,*unused):
+        animation=getattr(self,'_follow_animation',None)
+        if not getattr(self,'_auto_scroll',False) and not (animation and animation.state()==animation.State.Running):self._manual_scroll()
+
+    def _manual_scroll(self):
+        import time
+        self._manual_scroll_until=time.monotonic()+self.MANUAL_PAUSE
+
+    def highlight_word(self,rows,seconds):
+        """With real word timings, mark the spoken word too (no new processing)."""
+        words=[w for r in rows for w in (r.get('words') or []) if w.get('start') is not None and w.get('end') is not None]
+        current=next((w for w in words if w['start']<=seconds<w['end']),None)
+        if current is None:return
+        key=(current['start'],current.get('word'))
+        if key==getattr(self,'_follow_word',None):return
+        self._follow_word=key
+        row=next(r for r in rows if current in (r.get('words') or []))
+        span=next((s for s in self.review_spans if s['id']==row['id']),None)
+        if not span:return
+        text=self.preview.document().toPlainText()[span['start']:span['end']]
+        position=0;target=None
+        for word in row['words']:
+            token=str(word.get('word','')).strip()
+            if not token:continue
+            found=text.find(token,position)
+            if found<0:return  # edited text no longer matches the timings: phrase highlight only
+            if word is current:target=(found,found+len(token));break
+            position=found+len(token)
+        if not target:return
+        selection=QTextEdit.ExtraSelection();cursor=QTextCursor(self.preview.document())
+        cursor.setPosition(span['start']+target[0]);cursor.setPosition(span['start']+target[1],QTextCursor.MoveMode.KeepAnchor)
+        selection.cursor=cursor;selection.format.setBackground(word_color())
+        self.set_review_highlights(list(getattr(self,'_phrase_highlights',[]))+[selection])
 
     def listen_selected(self):
         if not self.project:return
@@ -286,3 +456,10 @@ class ReviewControls:
     def find_in_text(self,direction=1):
         from .transcript_search import navigate
         navigate(self,direction)
+
+
+
+def short_time(seconds):
+    """c036 (canvas "Transcrição v2"): minutes and seconds (0:21; 1:02:03 past an hour) - no zeros in front, no tenths."""
+    seconds = max(0, int(seconds or 0)); hours, rest = divmod(seconds, 3600); minutes, secs = divmod(rest, 60)
+    return f'{hours}:{minutes:02}:{secs:02}' if hours else f'{minutes}:{secs:02}'

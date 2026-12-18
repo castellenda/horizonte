@@ -11,6 +11,7 @@ import test_companion_queue as base
 class UX097(unittest.TestCase):
     setUpClass=classmethod(base.CompanionQueue.setUpClass.__func__)
     def setUp(self):
+        import os; from unittest.mock import patch; classic=patch.dict(os.environ,HORIZON_TRANSCRIBE_CLASSIC='1'); classic.start(); self.addCleanup(classic.stop)   # classic Transcrever screen
         base.CompanionQueue.setUp(self)
         from app.ui import STYLE
         self.w.setStyleSheet(STYLE)
@@ -32,8 +33,12 @@ class UX097(unittest.TestCase):
     def test_uncertain_selection_cannot_silently_play_another_interval(self):
         p=self.load();p.project['document']['segments'][0]['words']=[];p.render_project();span=p.review_spans[0]
         cursor=p.preview.textCursor();cursor.setPosition(span['start']);cursor.setPosition(span['start']+2,QTextCursor.MoveMode.KeepAnchor);p.preview.setTextCursor(cursor)
-        self.assertFalse(p.active_range['precise']);self.assertFalse(p.listen_button.isEnabled());self.assertFalse(p.review_player.selection_playable)
-        p.listen_selected();self.assertFalse(p.review_player.playing)
+        # r6 (03/11): without word timings the selection plays the touched phrase's real limits
+        # and says it is approximate (it used to be blocked) - never an invented interval.
+        self.assertFalse(p.active_range['precise']);self.assertTrue(p.active_range['approximate'])
+        self.assertTrue(p.review_player.selection_playable);self.assertIn('Aproximado',p.selection_info.text())
+        row=p.project['document']['segments'][0]
+        self.assertEqual((p.review_player.context['start'],p.review_player.context['end']),(row['start'],row['end']))
         cursor=p.preview.textCursor();cursor.clearSelection();cursor.setPosition(p.review_headers[0]['start']+1);p.preview.setTextCursor(cursor);self.assertTrue(p.review_player.selection_playable);self.assertTrue(p.listen_button.isEnabled())
         self.assertIsNone(p.active_range)
 
@@ -44,12 +49,12 @@ class UX097(unittest.TestCase):
 
     def test_layout_has_compact_breakpoints_and_no_horizontal_clipping(self):
         self.w.show();self.w.navigate('transcribe');p=self.load();p.advanced_fold.setChecked(True)
-        for width,height,mode in ((1672,1040,'three'),(1448,900,'three'),(1100,760,'two'),(850,600,'stack')):
+        for width,height,mode in ((1672,1040,'two'),(1448,900,'two'),(1100,760,'two'),(850,600,'two')):  # r3+: settings | text; v1.0.6: no sidebar, 850 px now fits both
             self.w.resize(width,height);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.input_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             self.assertEqual(p.layout_mode,mode);self.assertEqual(p.horizontalScrollBar().maximum(),0)
-            self.assertLessEqual(p.input_panel.width(),p.input_scroller.viewport().width())
-            self.assertLessEqual(p.operation.height(),140)
+            self.assertLessEqual(p.input_scroller.widget().width(),p.input_scroller.viewport().width())  # r3+: inspector content fits its scroller
+            self.assertGreater(p.preview.height(),100)  # r3+: progress and text share the right panel; the text keeps room
             self.assertTrue(p.review_mode.isHidden());self.assertFalse(hasattr(p.review_player,'image'))
             self.assertLessEqual(p.preview.width(),p.text_card.width())
             for control in (p.source,p.start_button,p.speaker_select,p.merge_button):

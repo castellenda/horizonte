@@ -17,6 +17,7 @@ class HostIdentity(unittest.TestCase):
                 self.assertEqual(exchange.call_count,1)
                 self.assertEqual(exchange.call_args.args[0]['command'],'ping')
 
+    @__import__('unittest').skipUnless(__import__('sys').platform=='win32','r6: Windows-only (ctypes.windll)')
     def test_verified_application_acknowledgement_only(self):
         with patch('ctypes.windll.user32.AllowSetForegroundWindow'),patch('companion.native_host.exchange',side_effect=[self.identity,dict(ok=True,code='ACCEPTED',application=str(self.path))]) as exchange:
             result=verified_exchange(self.request,self.path)

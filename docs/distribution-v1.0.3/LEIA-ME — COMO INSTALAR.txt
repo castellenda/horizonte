@@ -1,0 +1,55 @@
+Horizon Downloader para Mac — v1.0.3
+
+REQUISITOS
+• Mac com chip Apple (M1, M2, M3, M4 ou mais novo). Macs com processador Intel não são compatíveis.
+• macOS 14 (Sonoma) ou mais recente.
+• Cerca de 8 GB livres no disco. Os modelos de transcrição já vêm incluídos; não é preciso baixar mais nada.
+
+INSTALAR (1 minuto)
+1. Abra este DMG e arraste "Horizon Downloader" para a pasta "Applications" (Aplicativos).
+2. Abra a pasta Aplicativos e dê dois cliques em "Horizon Downloader".
+
+NA PRIMEIRA ABERTURA O MACOS VAI AVISAR — ISSO É ESPERADO
+O aplicativo é gratuito e não passou pelo cadastro pago da Apple, então o macOS mostra uma mensagem como
+"A Apple não pôde verificar se 'Horizon Downloader' está livre de malware". Para liberar, uma única vez:
+
+3. Na mensagem, clique em "Concluído" (ou "OK"). NÃO clique em "Mover para o Lixo".
+4. Abra Ajustes do Sistema > Privacidade e Segurança.
+5. Role até o fim da página. Aparece "Horizon Downloader foi bloqueado...". Clique em "Abrir Mesmo Assim".
+6. Digite a senha do Mac (ou use o Touch ID) e clique em "Abrir".
+
+Pronto: a partir daí ele abre normalmente, como qualquer outro aplicativo.
+
+SE APARECER "O ARQUIVO ESTÁ DANIFICADO"
+Isso acontece quando o download foi interrompido ou o arquivo foi recompactado no caminho (por exemplo,
+baixado pelo Google Drive como .zip). Apague o aplicativo, baixe o DMG de novo e repita os passos.
+Se continuar, abra o Terminal (Aplicativos > Utilitários > Terminal), cole a linha abaixo e tecle Enter:
+
+    xattr -dr com.apple.quarantine "/Applications/Horizon Downloader.app"
+
+Depois abra o aplicativo normalmente.
+
+NOVIDADES DA v1.0.3
+• Nova marca: logo e ícone renovados no aplicativo, no Dock e no Companion.
+• Animações mais simples e iguais em todo lugar (fila, transcrição e Companion): uma linha fina na borda de
+  baixo do card. Ela enche com o percentual real; sem percentual, uma luz verde corre por ela; ao concluir,
+  a linha pisca uma vez; em caso de erro, fica vermelha.
+• Depois que o download começa, a finalização (junção, conversão, verificação) acontece em silêncio, sem
+  "Processando" no meio do caminho.
+• "Somente áudio": as opções ficam no mesmo lugar das de vídeo, ao lado da miniatura.
+• Recorte de Shorts e Reels (vídeos verticais) verificado.
+
+USO
+• Fechar a janela mantém o Horizon na barra de menus (ícone no topo da tela). Para sair de vez, use
+  "Sair completamente" nesse ícone.
+• Para baixar direto do navegador (Brave, Chrome ou Edge), veja COMPANION.txt.
+• Seus dados e preferências ficam em ~/Library/Application Support/Horizonte Downloader/
+• Registro de diagnóstico: ~/Library/Logs/Horizonte Downloader/application.log
+
+ATUALIZANDO DE UMA VERSÃO ANTERIOR (v1.0 a v1.0.2)
+Feche o Horizon ("Sair completamente" no ícone da barra de menus), arraste a nova versão para Aplicativos
+e escolha "Substituir". Histórico, configurações e o
+Companion continuam funcionando (no navegador, clique em "Recarregar" na extensão).
+
+Downloads e transcrição de links precisam de internet e dependem das regras de cada site.
+Licenças e créditos de terceiros: DEPENDENCIES.md e a pasta Contents/Resources/Licenses do aplicativo.

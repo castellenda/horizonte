@@ -153,7 +153,7 @@ class HistoryInterface(unittest.TestCase):
             self.window.redownload_history(item)
         self.assertEqual(start.call_args.args[0]['action'],'analyze')
         self.assertEqual(start.call_args.args[0]['url'],METADATA['source_url'])
-        self.assertEqual(self.window.pages.currentIndex(),0)
+        self.assertEqual(self.window.pages.currentIndex(),6)
 
     def test_audio_card_reuses_existing_controls_and_future_cards_are_disabled(self):
         with patch.object(self.window,'start_job') as start:

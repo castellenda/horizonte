@@ -44,7 +44,7 @@ class PlaybackSpeed0985(base.SelectionUI):
         v=self.player();self.w.show();self.w.navigate('transcribe');QTest.qWait(30)
         v.rate=2;v.device_scale=2;v.rate_ready=(v.clip,2);v.play_clip=v.clip;v.playing=True;v.timeline.setEnabled(True)
         v.wave_seek(.7);self.assertEqual(v.device.plays[-1],(3500,5000))
-        v.tick();self.assertAlmostEqual(v.waveform.position,.7);self.assertTrue(v.clock.text().startswith('00:05:07.000'))
+        v.tick();self.assertAlmostEqual(v.waveform.position,.7);self.assertTrue(v.clock.text().startswith('5:07'))
 
     def test_speed_label_follows_language_without_resizing(self):
         p=self.load();v=p.review_player;v.preview_delay.stop();v.set_rate(1.5)

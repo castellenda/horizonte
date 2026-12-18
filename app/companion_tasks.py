@@ -1,5 +1,6 @@
 """Read the existing queue/worker and perform identifier-only media actions."""
 import base64
+import os
 import math
 from pathlib import Path
 from PySide6.QtCore import QUrl,QBuffer,QByteArray,QIODevice
@@ -14,7 +15,7 @@ def available_file(window,item):
     try:
         path=Path(item['path']).resolve()
         if path.is_dir() and item.get('manifest'):
-            prefix=str(path)+'\\'
+            prefix=str(path)+os.sep  # r5: was a hard-coded Windows backslash; never matched on macOS
             escaped=prefix.replace('\\','\\\\').replace('%','\\%').replace('_','\\_')+'%'
             row=window.store.db.execute("SELECT path,size_bytes FROM history WHERE path LIKE ? ESCAPE '\\' LIMIT 1",(escaped,)).fetchone()
             if row:
@@ -32,9 +33,11 @@ def task_snapshot(window,item):
     state=item['status'];percent=None
     if state=='pending':state='waiting' if item.get('resolution') or item.get('job',{}).get('action')!='queued_download' else 'pending_analysis'
     elif state=='running':
-        state={'analyzing':'analyzing','prepared':'waiting','starting':'waiting','downloading':'downloading','processing':'processing'}.get(q.phase,'waiting')
+        state={'analyzing':'analyzing','prepared':'waiting','starting':'waiting','downloading':'downloading','processing':'processing','finishing':'finishing'}.get(q.phase,'waiting')
         value=item.get('percent')
         if active and state=='downloading' and isinstance(value,(int,float)) and math.isfinite(value):percent=max(0,min(99,float(value)))
+        # v1.0.3: the work after the transfer is hidden; the card stays full until the green pass
+        if active and state=='downloading' and getattr(q,'tail',False):percent=100.0
     file=available_file(window,item)
     # No paths, signed URLs, raw extractor messages or credentials leave the GUI.
     title=item.get('title') or ''
@@ -46,6 +49,8 @@ def task_snapshot(window,item):
         actions=(['reveal','play','retry','task_open'] if file else ['retry','task_open'] if state in ('completed','failed','cancelled') else ['cancel','task_open']))
     if file and file.is_dir():result['actions']=['reveal','retry','task_open']
     if state=='completed':result['percent']=100
+    # r6 (03/11): the card stays full while the finished file is checked
+    if active and state=='finishing':result['filled']=True
     if state=='failed':result['error']='DOWNLOAD_FAILED'
     image=window.thumbnails.cached(item.get('thumbnail'))
     if not image.isNull():
@@ -69,8 +74,8 @@ def handle_task(window,request,common):
         if item['job'].get('scope'):job['scope']=item['job']['scope']
         if item['job'].get('mix_limit'):job['mix_limit']=item['job']['mix_limit']
         if item['job'].get('audio_language'):job['audio_language']=item['job']['audio_language']
-        auto=window.store.get('companion_auto_start','1')=='1' and not q.user_paused
-        ids=q.add([item['url']],job,external_request=(request['id'],digest),start=None,hold=not auto)
+        auto=not q.user_paused  # r6: always automatic
+        ids=q.add([item['url']],job,external_request=(request['id'],digest),start=None,hold=False)  # r6: the queue always starts by itself
         if auto:q.auto_run=True;q.refresh();q.schedule()
         common['pending']=sum(i['status']=='pending' for i in q.model.items)
         return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,**common)

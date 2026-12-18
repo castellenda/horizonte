@@ -46,10 +46,10 @@ def dispatch(request):
     os.environ['DOWNLOADER_DATA'] = config['data_directory']
     try: return verified(request, config)
     except (OSError, TimeoutError):
-        if request['command'] not in ('enqueue','open','retry','task_open','transcribe','transcript_text','transcript_open','transcript_reveal'):
+        if request['command'] not in ('enqueue','open','retry','task_open','transcribe','transcript_text','transcript_open','transcript_reveal','save_images'):
             return response(request, True, 'APP_CLOSED', connected=False, host_version='1.0.0-rc6')
     command = [config['python'], config['application']] if config['mode']=='source' else [config['application']]
-    if request['command'] in ('enqueue','retry','transcribe','transcript_text','transcript_reveal'):
+    if request['command'] in ('enqueue','retry','transcribe','transcript_text','transcript_reveal','save_images'):
         command.append('--background')
     # Never inherit browser stdio: a Qt/ML diagnostic must not corrupt the native frame.
     subprocess.Popen(command, cwd=config.get('source_root') or str(Path(config['application']).parent),

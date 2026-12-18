@@ -1,3 +1,4 @@
+from app.theme import C as _C  # r6: compare with the themed palette, not the pre-r3 literals
 import copy,tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -46,7 +47,7 @@ class Refinements0983(base.SelectionUI):
             target=Path(self.temp.name)/('assigned.'+kind);data.export(p.project,target,kind);self.assertIn('João',target.read_text(encoding='utf-8'))
         p.undo_review();self.assertNotIn('4',p.project['edits']['assignments']);self.assertEqual(p.project['document'],original)
         p.focus_identifiers(['4']);p.assignment_buttons['speaker_02'].click();self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})
-        self.assertNotIn(None,p.assignment_buttons);p.undo_review()
+        self.assertEqual(p.assignment_buttons[None].toolTip(),'Sem locutor identificado');p.undo_review()  # v1.0.6.1: explicit option
         self.assertNotIn('4',p.project['edits']['assignments']);self.assertNotIn('6',p.project['edits']['assignments']);self.assertTrue(rows[3]['overlap'])
 
     def test_partial_words_never_relabel_unselected_remainder(self):
@@ -55,13 +56,13 @@ class Refinements0983(base.SelectionUI):
         self.assertIsNone(p.assignment_state)
         for control in p.assignment_buttons.values():control.click()
         self.assertEqual(p.project,before)
-        self.assertIn('00:05:',p.selection_timecode.text());self.assertIn('#62C5E8',p.selection_timecode.styleSheet());self.assertIn('italic',p.selection_timecode.styleSheet())
+        self.assertIn(' → ',p.selection_timecode.text());self.assertIn(_C('#62C5E8'),p.selection_timecode.styleSheet());self.assertIn('italic',p.selection_timecode.styleSheet())
         cursor=p.preview.textCursor();cursor.clearSelection();cursor.setPosition(p.review_headers[0]['start']+1);p.preview.setTextCursor(cursor);self.assertIsNotNone(p.assignment_state)
         self.assertFalse(hasattr(p,'internal_button'));self.assertTrue(p.utterance_select.isHidden())
 
     def test_stale_assignment_choice_does_not_leak_to_another_utterance(self):
         p=self.load();p.focus_identifiers(['4']);p.assignment_buttons['speaker_02'].click()
-        p.focus_identifiers(['1']);self.assertTrue(p.assignment_box.isHidden());self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})
+        p.focus_identifiers(['1']);self.assertEqual(p.project['edits']['assignments'],{'4':'speaker_02'})  # r3+: 'Definir locutor' stays visible by design; nothing leaks
 
     def prepared(self,playing=False):
         p=self.load();self.w.resize(1672,1000);self.w.show();self.w.navigate('transcribe');QTest.qWait(40)
@@ -73,7 +74,7 @@ class Refinements0983(base.SelectionUI):
     def test_slider_click_drag_preview_and_one_real_seek_on_release(self):
         player=self.prepared(True);slider=player.timeline;width=slider.width();y=slider.height()//2
         QTest.mousePress(slider,Qt.MouseButton.LeftButton,pos=QPoint(round(width*.25),y));self.assertTrue(slider.isSliderDown());self.assertEqual(player.device.pauses,1)
-        initial=player.waveform.position;self.assertIn('00:05:0',player.clock.text())
+        initial=player.waveform.position;self.assertIn('5:0',player.clock.text())
         QTest.mouseMove(slider,QPoint(round(width*.65),y));self.assertGreater(player.waveform.position,initial);self.assertEqual(player.device.plays,[])
         preview=slider.sliderPosition();player.tick();self.assertEqual(slider.sliderPosition(),preview)
         QTest.mouseRelease(slider,Qt.MouseButton.LeftButton,pos=QPoint(round(width*.65),y))
@@ -84,7 +85,7 @@ class Refinements0983(base.SelectionUI):
     def test_paused_drag_clamps_bounds_and_does_not_autoplay(self):
         player=self.prepared(False);slider=player.timeline;y=slider.height()//2
         QTest.mousePress(slider,Qt.MouseButton.LeftButton,pos=QPoint(slider.width()//2,y));QTest.mouseMove(slider,QPoint(slider.width()+200,y))
-        self.assertTrue(player.clock.text().startswith('00:05:12.000'))
+        self.assertTrue(player.clock.text().startswith('5:12'))
         QTest.mouseRelease(slider,Qt.MouseButton.LeftButton,pos=QPoint(slider.width()+200,y));self.assertEqual(slider.value(),12000);self.assertEqual(player.device.plays,[])
         player.wave_seek(-1);self.assertEqual(slider.value(),0);player.wave_seek(2);self.assertEqual(slider.value(),12000)
         player.stop();self.assertEqual(player.play_button.property('playback_icon'),'play')

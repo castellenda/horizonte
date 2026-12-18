@@ -1,7 +1,11 @@
 """Bounded PCM playback through Qt's native CoreAudio sink; no wall-clock model."""
 import os, wave
 from PySide6.QtCore import QIODevice
-from PySide6.QtMultimedia import QtAudio as QAudio, QAudioFormat, QAudioSink, QMediaDevices
+try:
+    from PySide6.QtMultimedia import QtAudio as QAudio   # Qt 6.10+ name
+except ImportError:                                      # Qt 6.9 (macOS 14 build): same enums
+    from PySide6.QtMultimedia import QAudio
+from PySide6.QtMultimedia import QAudioFormat, QAudioSink, QMediaDevices
 
 class PCMStream(QIODevice):
     def __init__(self, path, start_frame, end_frame, frame_bytes):

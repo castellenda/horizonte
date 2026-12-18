@@ -1,4 +1,5 @@
 """Local Qt checks: logical desktop coordinates, real copy callback, timing and focus."""
+from app.theme import C as _C  # r6: compare with the themed palette, not the pre-r3 literals
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -24,7 +25,7 @@ class CopyFeedbackCursor(unittest.TestCase):
             screen_at.assert_called_once_with(QPoint(-900,-400))
             self.assertIs(QApplication.focusWidget(),focus)
             QTest.qWait(850);self.assertEqual(self.notice.effect.opacity(),1)
-            QTest.qWait(350);self.assertGreater(self.notice.effect.opacity(),0);self.assertLess(self.notice.effect.opacity(),1)
+            QTest.qWait(270);self.assertGreater(self.notice.effect.opacity(),0);self.assertLess(self.notice.effect.opacity(),1)
             self.notice.present(self.button,'Copiado!',global_pos=QPoint(-500,-200))
             self.assertEqual(self.notice.pos(),QPoint(-500-self.notice.width()//2,-206-self.notice.height()))
             self.assertEqual(self.notice.effect.opacity(),1)
@@ -49,18 +50,18 @@ class CopyFeedbackCursor(unittest.TestCase):
         self.assertLess(self.notice.width(),old.width());self.assertLess(self.notice.height(),old.height())
         self.assertTrue(.80<self.notice.width()/old.width()<.98)
         self.assertTrue(.80<self.notice.height()/old.height()<.98)
-        self.assertEqual(self.notice.timer.interval(),1000);self.assertEqual(self.notice.fade.duration(),700)
+        self.assertEqual(self.notice.timer.interval(),1000);self.assertEqual(self.notice.fade.duration(),250)   # c037: motion.FAST
         self.assertEqual(self.notice.effect.opacity(),1)
         self.assertEqual(self.notice.focusPolicy(),Qt.FocusPolicy.NoFocus)
         self.assertTrue(self.notice.testAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating))
         self.assertTrue(self.notice.testAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents))
         self.assertTrue(self.notice.windowFlags() & Qt.WindowType.WindowTransparentForInput)
         self.assertTrue(self.notice.windowFlags() & Qt.WindowType.WindowDoesNotAcceptFocus)
-        self.assertIn('#55E2AB',self.notice.styleSheet());self.assertIn('#0D2021',self.notice.styleSheet())
+        self.assertIn(_C('#55E2AB'),self.notice.styleSheet());self.assertIn(_C('#0D2021'),self.notice.styleSheet())
         self.assertEqual(self.notice.alignment(),Qt.AlignmentFlag.AlignCenter)
         self.app.processEvents()
         pixel=self.notice.grab().toImage().pixelColor(2,self.notice.height()//2)
-        self.assertEqual(pixel.name().upper(),'#55E2AB');self.assertEqual(pixel.alpha(),255)
+        self.assertEqual(pixel.name().upper(),_C('#55E2AB'));self.assertEqual(pixel.alpha(),255)
 
     def test_real_copy_click_uses_captured_global_cursor_and_rejects_failed_copy(self):
         from app.transcription_view import TranscriptionPage
@@ -83,5 +84,5 @@ class CopyFeedbackCursor(unittest.TestCase):
             failed=SimpleNamespace(setText=lambda text:None,text=lambda:'not copied')
             with patch('app.transcription_view.QApplication.clipboard',return_value=failed):
                 self.assertFalse(TranscriptionPage.copy_text(page))
-            self.assertNotEqual(self.notice.text(),'Copiado!');self.assertIn('#ED707A',self.notice.styleSheet())
+            self.assertNotEqual(self.notice.text(),'Copiado!');self.assertIn(_C('#ED707A'),self.notice.styleSheet())
         finally:clipboard.setMimeData(saved)

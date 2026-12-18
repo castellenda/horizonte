@@ -1,0 +1,1509 @@
+{
+ "schema": 1,
+ "bank": "sticker_success",
+ "language": "pt-BR",
+ "about": "Frases de sucesso da criação de figurinhas. Cada frase tem um id permanente (não é a posição na lista): para editar o texto mantendo o histórico, mantenha o id; frases novas ganham ids novos.",
+ "fallback": "Figurinha criada.",
+ "messages": [
+  {
+   "id": "internet-d8a0f0af55",
+   "category": "internet",
+   "text": "Mais uma para o acervo de utilidade pública."
+  },
+  {
+   "id": "internet-159fd421a8",
+   "category": "internet",
+   "text": "A internet acaba de ganhar mais uma contribuição."
+  },
+  {
+   "id": "internet-5687acc7e8",
+   "category": "internet",
+   "text": "Figurinha criada. Use com sabedoria. Ou não."
+  },
+  {
+   "id": "internet-f11f6f4e46",
+   "category": "internet",
+   "text": "O grupo de WhatsApp que lute."
+  },
+  {
+   "id": "internet-a4a63066d5",
+   "category": "internet",
+   "text": "Absolutamente ninguém pediu, mas agora existe."
+  },
+  {
+   "id": "internet-766b3979bb",
+   "category": "internet",
+   "text": "Pronto. O entretenimento está garantido."
+  },
+  {
+   "id": "internet-4355c78979",
+   "category": "internet",
+   "text": "Mais uma arma de argumentação."
+  },
+  {
+   "id": "internet-4ddba678a7",
+   "category": "internet",
+   "text": "Patrimônio cultural da internet."
+  },
+  {
+   "id": "internet-d9b77ddc69",
+   "category": "internet",
+   "text": "Isso aqui é investimento em comunicação."
+  },
+  {
+   "id": "internet-5cfd8c0237",
+   "category": "internet",
+   "text": "Uma imagem vale mil palavras. Uma figurinha, umas duas mil."
+  },
+  {
+   "id": "internet-760fe9c67b",
+   "category": "internet",
+   "text": "Pode aposentar o teclado."
+  },
+  {
+   "id": "internet-4a804d940b",
+   "category": "internet",
+   "text": "O próximo debate já tem resposta."
+  },
+  {
+   "id": "internet-f1f7b7bf05",
+   "category": "internet",
+   "text": "Produzindo conteúdo de extrema necessidade nacional."
+  },
+  {
+   "id": "internet-5c3529a6d1",
+   "category": "internet",
+   "text": "Mais uma para o arsenal."
+  },
+  {
+   "id": "internet-936e33e0cb",
+   "category": "internet",
+   "text": "O zap não está preparado."
+  },
+  {
+   "id": "internet-62dfbc6b81",
+   "category": "internet",
+   "text": "A sociedade agradece sua contribuição."
+  },
+  {
+   "id": "internet-a6aac560b2",
+   "category": "internet",
+   "text": "O departamento de memes aprovou. ✅"
+  },
+  {
+   "id": "internet-69dd3a4be7",
+   "category": "internet",
+   "text": "Arquivo oficialmente incorporado à resenha."
+  },
+  {
+   "id": "internet-3c5dca9867",
+   "category": "internet",
+   "text": "A produtividade de hoje foi garantida."
+  },
+  {
+   "id": "internet-d6928af7b5",
+   "category": "internet",
+   "text": "Tudo pelo avanço da comunicação humana."
+  },
+  {
+   "id": "internet-35136881ed",
+   "category": "internet",
+   "text": "O silêncio nunca mais será sua única opção."
+  },
+  {
+   "id": "internet-8bbeea89d2",
+   "category": "internet",
+   "text": "A figurinha veio aí."
+  },
+  {
+   "id": "internet-e0ae61350d",
+   "category": "internet",
+   "text": "O seu repertório acaba de receber um upgrade."
+  },
+  {
+   "id": "internet-c606c874c9",
+   "category": "internet",
+   "text": "Mais uma obra para o museu da internet."
+  },
+  {
+   "id": "internet-daed6fc6c4",
+   "category": "internet",
+   "text": "O importante é ter repertório."
+  },
+  {
+   "id": "internet-bbd529b944",
+   "category": "internet",
+   "text": "Comunicação de alto nível desbloqueada."
+  },
+  {
+   "id": "internet-92ccbe7cf0",
+   "category": "internet",
+   "text": "A diplomacia ganhou um novo recurso."
+  },
+  {
+   "id": "internet-2130ff0f25",
+   "category": "internet",
+   "text": "Mais uma para usar fora de contexto."
+  },
+  {
+   "id": "internet-74873f01a1",
+   "category": "internet",
+   "text": "Agora sim, temos material."
+  },
+  {
+   "id": "internet-df4d4f6f8d",
+   "category": "internet",
+   "text": "O mundo precisava disso. Talvez."
+  },
+  {
+   "id": "internet-2a92d02404",
+   "category": "internet",
+   "text": "A resenha foi oficialmente abastecida."
+  },
+  {
+   "id": "internet-938140be7b",
+   "category": "internet",
+   "text": "Figurinha criada com sucesso e zero burocracia."
+  },
+  {
+   "id": "internet-81dff508e5",
+   "category": "internet",
+   "text": "É sobre isso. E está tudo salvo."
+  },
+  {
+   "id": "internet-af0b7b0de4",
+   "category": "internet",
+   "text": "Mais um motivo para não digitar."
+  },
+  {
+   "id": "internet-76f395d0c0",
+   "category": "internet",
+   "text": "O teclado perdeu mais uma batalha."
+  },
+  {
+   "id": "internet-66130d37b0",
+   "category": "internet",
+   "text": "Isso que eu chamo de evolução tecnológica."
+  },
+  {
+   "id": "internet-de85db6002",
+   "category": "internet",
+   "text": "O acervo cresce. A maturidade é opcional."
+  },
+  {
+   "id": "internet-df417fd789",
+   "category": "internet",
+   "text": "A humanidade avançou mais um pixel."
+  },
+  {
+   "id": "internet-b07cebea6e",
+   "category": "internet",
+   "text": "O entretenimento venceu novamente."
+  },
+  {
+   "id": "internet-603be0dd2a",
+   "category": "internet",
+   "text": "Uma pequena figurinha, um grande passo para o zap."
+  },
+  {
+   "id": "internet-cfda420eb3",
+   "category": "internet",
+   "text": "Reforços chegaram."
+  },
+  {
+   "id": "internet-bad0e6e09a",
+   "category": "internet",
+   "text": "O universo das figurinhas está em expansão."
+  },
+  {
+   "id": "internet-eab33e3ef5",
+   "category": "internet",
+   "text": "Seu estoque de respostas foi atualizado."
+  },
+  {
+   "id": "internet-b926809e0a",
+   "category": "internet",
+   "text": "Agora é só esperar a oportunidade perfeita."
+  },
+  {
+   "id": "internet-95a2711e30",
+   "category": "internet",
+   "text": "Mais uma pérola devidamente armazenada."
+  },
+  {
+   "id": "internet-a82cee8107",
+   "category": "internet",
+   "text": "Seu poder de reação aumentou."
+  },
+  {
+   "id": "internet-f3d0dcddcc",
+   "category": "internet",
+   "text": "Fabricando argumentos desde agora."
+  },
+  {
+   "id": "internet-404fb90e9a",
+   "category": "internet",
+   "text": "A internet permanece invicta."
+  },
+  {
+   "id": "internet-bc3ffdbfa0",
+   "category": "internet",
+   "text": "A missão era simples. A entrega, impecável."
+  },
+  {
+   "id": "internet-10f1d227cb",
+   "category": "internet",
+   "text": "Não é só uma figurinha. É uma ferramenta social."
+  },
+  {
+   "id": "sarcasmo-8b567d6d9c",
+   "category": "sarcasmo",
+   "text": "Finalmente, tecnologia sendo usada para algo importante."
+  },
+  {
+   "id": "sarcasmo-5e6051caf9",
+   "category": "sarcasmo",
+   "text": "Anos de evolução tecnológica para chegarmos até aqui."
+  },
+  {
+   "id": "sarcasmo-40ff533f82",
+   "category": "sarcasmo",
+   "text": "Nenhum doutorado foi necessário."
+  },
+  {
+   "id": "sarcasmo-d261d64a56",
+   "category": "sarcasmo",
+   "text": "A ciência foi longe demais. Ainda bem."
+  },
+  {
+   "id": "sarcasmo-3ec9d40812",
+   "category": "sarcasmo",
+   "text": "Mais uma decisão financeira de custo zero."
+  },
+  {
+   "id": "sarcasmo-7ee7a28089",
+   "category": "sarcasmo",
+   "text": "Definitivamente uma das figurinhas já criadas."
+  },
+  {
+   "id": "sarcasmo-4a365cc8f1",
+   "category": "sarcasmo",
+   "text": "Não resolveu seus problemas, mas criou uma figurinha."
+  },
+  {
+   "id": "sarcasmo-960818cbc3",
+   "category": "sarcasmo",
+   "text": "O PIB permanece inalterado."
+  },
+  {
+   "id": "sarcasmo-3030ac83d4",
+   "category": "sarcasmo",
+   "text": "A operação foi um sucesso. Contra todas as expectativas."
+  },
+  {
+   "id": "sarcasmo-628451d5c7",
+   "category": "sarcasmo",
+   "text": "Nenhuma reunião precisou ser realizada."
+  },
+  {
+   "id": "sarcasmo-49ca83b818",
+   "category": "sarcasmo",
+   "text": "Surpreendentemente, deu certo."
+  },
+  {
+   "id": "sarcasmo-7f9efd11ca",
+   "category": "sarcasmo",
+   "text": "Mais eficiente que muita reunião de trabalho."
+  },
+  {
+   "id": "sarcasmo-aa1d15f336",
+   "category": "sarcasmo",
+   "text": "Trabalho concluído. Não conte para o RH."
+  },
+  {
+   "id": "sarcasmo-435d916b98",
+   "category": "sarcasmo",
+   "text": "Tecnicamente, isso também é produtividade."
+  },
+  {
+   "id": "sarcasmo-165faa456d",
+   "category": "sarcasmo",
+   "text": "Nenhuma planilha foi aberta durante o processo."
+  },
+  {
+   "id": "sarcasmo-877c1ac285",
+   "category": "sarcasmo",
+   "text": "Uma prioridade absolutamente questionável, mas concluída."
+  },
+  {
+   "id": "sarcasmo-5d06a758e0",
+   "category": "sarcasmo",
+   "text": "Entrega realizada antes do prazo imaginário."
+  },
+  {
+   "id": "sarcasmo-2d3f90d224",
+   "category": "sarcasmo",
+   "text": "Hoje rendemos."
+  },
+  {
+   "id": "sarcasmo-251ff721ed",
+   "category": "sarcasmo",
+   "text": "Sem reuniões, sem alinhamentos, sem sofrimento."
+  },
+  {
+   "id": "sarcasmo-1bdb955d90",
+   "category": "sarcasmo",
+   "text": "O comitê imaginário aprovou."
+  },
+  {
+   "id": "sarcasmo-1f2d813a82",
+   "category": "sarcasmo",
+   "text": "Nenhuma autorização governamental foi necessária."
+  },
+  {
+   "id": "sarcasmo-c3dbd92f31",
+   "category": "sarcasmo",
+   "text": "Mais um problema que ninguém tinha foi resolvido."
+  },
+  {
+   "id": "sarcasmo-c05c90577c",
+   "category": "sarcasmo",
+   "text": "O investimento em tecnologia finalmente se pagou."
+  },
+  {
+   "id": "sarcasmo-e5939af985",
+   "category": "sarcasmo",
+   "text": "Isso provavelmente não vai entrar no currículo."
+  },
+  {
+   "id": "sarcasmo-12e76e050a",
+   "category": "sarcasmo",
+   "text": "A inteligência artificial tem dessas."
+  },
+  {
+   "id": "sarcasmo-30a8e7e9dd",
+   "category": "sarcasmo",
+   "text": "Não precisei nem reclamar."
+  },
+  {
+   "id": "sarcasmo-5aa26d37df",
+   "category": "sarcasmo",
+   "text": "Uma tarefa a menos na lista de coisas desnecessárias."
+  },
+  {
+   "id": "sarcasmo-62ce6e7432",
+   "category": "sarcasmo",
+   "text": "A humanidade pode dormir tranquila."
+  },
+  {
+   "id": "sarcasmo-a6f7ddc0a5",
+   "category": "sarcasmo",
+   "text": "Nenhum estagiário foi sobrecarregado."
+  },
+  {
+   "id": "sarcasmo-772f0925ea",
+   "category": "sarcasmo",
+   "text": "Foi mais fácil do que deveria."
+  },
+  {
+   "id": "sarcasmo-f6c80b5e1e",
+   "category": "sarcasmo",
+   "text": "Não agradeça. É literalmente meu trabalho."
+  },
+  {
+   "id": "sarcasmo-57797e7b04",
+   "category": "sarcasmo",
+   "text": "Serviço realizado sem café."
+  },
+  {
+   "id": "sarcasmo-ccb347f4e5",
+   "category": "sarcasmo",
+   "text": "O resultado está aí. As consequências são suas."
+  },
+  {
+   "id": "sarcasmo-775b8a6282",
+   "category": "sarcasmo",
+   "text": "A máquina trabalhou. Você pode descansar."
+  },
+  {
+   "id": "sarcasmo-e4ed4925fd",
+   "category": "sarcasmo",
+   "text": "Nenhuma apresentação de PowerPoint foi necessária."
+  },
+  {
+   "id": "sarcasmo-bb90348f00",
+   "category": "sarcasmo",
+   "text": "Tudo isso sem precisar mandar um e-mail."
+  },
+  {
+   "id": "sarcasmo-63e59aef29",
+   "category": "sarcasmo",
+   "text": "Mais uma entrega de relevância questionável."
+  },
+  {
+   "id": "sarcasmo-4a24f17873",
+   "category": "sarcasmo",
+   "text": "Nem eu esperava tanta eficiência."
+  },
+  {
+   "id": "sarcasmo-f9034df601",
+   "category": "sarcasmo",
+   "text": "Zero papelada. Cem por cento figurinha."
+  },
+  {
+   "id": "sarcasmo-26cc6b1e31",
+   "category": "sarcasmo",
+   "text": "A burocracia foi devidamente ignorada."
+  },
+  {
+   "id": "sarcasmo-eff78b8217",
+   "category": "sarcasmo",
+   "text": "O departamento financeiro não foi consultado."
+  },
+  {
+   "id": "sarcasmo-58494a2146",
+   "category": "sarcasmo",
+   "text": "Um uso questionável e maravilhoso do processamento digital."
+  },
+  {
+   "id": "sarcasmo-4bc2d5355e",
+   "category": "sarcasmo",
+   "text": "Parabéns à indústria da figurinha."
+  },
+  {
+   "id": "sarcasmo-95b99c0148",
+   "category": "sarcasmo",
+   "text": "O arquivo existe. Esse é o comunicado oficial."
+  },
+  {
+   "id": "sarcasmo-4c99afcaf2",
+   "category": "sarcasmo",
+   "text": "Pode incluir nas conquistas do dia."
+  },
+  {
+   "id": "sarcasmo-4f5c6f5844",
+   "category": "sarcasmo",
+   "text": "Fizemos história. Em 512 pixels."
+  },
+  {
+   "id": "sarcasmo-aa0bd81fc8",
+   "category": "sarcasmo",
+   "text": "A entrega foi realizada sem reunião de retrospectiva."
+  },
+  {
+   "id": "sarcasmo-16b05440e6",
+   "category": "sarcasmo",
+   "text": "Isso deveria contar como atividade extracurricular."
+  },
+  {
+   "id": "sarcasmo-77d2a20b64",
+   "category": "sarcasmo",
+   "text": "Missão cumprida. Impacto econômico desconhecido."
+  },
+  {
+   "id": "sarcasmo-d72d10c0b5",
+   "category": "sarcasmo",
+   "text": "E dizem que a tecnologia não serve para nada."
+  },
+  {
+   "id": "personalidade-b846754c1b",
+   "category": "personalidade",
+   "text": "Tá na mão, chefia. 🫡"
+  },
+  {
+   "id": "personalidade-3d98120daf",
+   "category": "personalidade",
+   "text": "Pode deixar comigo. Aliás, já deixei pronto."
+  },
+  {
+   "id": "personalidade-c2a47ead4f",
+   "category": "personalidade",
+   "text": "Saiu quentinha do servidor."
+  },
+  {
+   "id": "personalidade-b27862d40c",
+   "category": "personalidade",
+   "text": "Pedido entregue, patrão."
+  },
+  {
+   "id": "personalidade-83f35d5484",
+   "category": "personalidade",
+   "text": "Aqui o trabalho não para."
+  },
+  {
+   "id": "personalidade-defe03f4fa",
+   "category": "personalidade",
+   "text": "Fiz meu corre. Agora é contigo."
+  },
+  {
+   "id": "personalidade-36b57a0adf",
+   "category": "personalidade",
+   "text": "Uma figurinha saindo no capricho."
+  },
+  {
+   "id": "personalidade-6b17767428",
+   "category": "personalidade",
+   "text": "Pode pegar, tá pronta."
+  },
+  {
+   "id": "personalidade-73a7306274",
+   "category": "personalidade",
+   "text": "Eu trabalho, você manda figurinha. Justo."
+  },
+  {
+   "id": "personalidade-9da125d871",
+   "category": "personalidade",
+   "text": "Nem suei. Até porque não consigo."
+  },
+  {
+   "id": "personalidade-fc69758a6f",
+   "category": "personalidade",
+   "text": "O serviço foi prestado."
+  },
+  {
+   "id": "personalidade-0aa05fa771",
+   "category": "personalidade",
+   "text": "Tá feito, meu consagrado."
+  },
+  {
+   "id": "personalidade-e6a7fac8ae",
+   "category": "personalidade",
+   "text": "Mais uma encomenda entregue."
+  },
+  {
+   "id": "personalidade-c6b67e051d",
+   "category": "personalidade",
+   "text": "Pode confiar no pai dos pixels."
+  },
+  {
+   "id": "personalidade-69e8040628",
+   "category": "personalidade",
+   "text": "O trabalho foi executado com requintes de eficiência."
+  },
+  {
+   "id": "personalidade-ce296ed8fd",
+   "category": "personalidade",
+   "text": "Toma aí sua encomenda digital."
+  },
+  {
+   "id": "personalidade-455a9dbd6c",
+   "category": "personalidade",
+   "text": "Figurinha na mão, responsabilidade no coração."
+  },
+  {
+   "id": "personalidade-be3b8c6288",
+   "category": "personalidade",
+   "text": "Deixa que eu desenrolo."
+  },
+  {
+   "id": "personalidade-5cbac90b6f",
+   "category": "personalidade",
+   "text": "Foi de vídeo a figurinha num piscar de olhos."
+  },
+  {
+   "id": "personalidade-43e7120359",
+   "category": "personalidade",
+   "text": "Entreguei tudo. Literalmente um arquivo."
+  },
+  {
+   "id": "personalidade-ccfc28b24b",
+   "category": "personalidade",
+   "text": "O expediente segue firme."
+  },
+  {
+   "id": "personalidade-129fdf1960",
+   "category": "personalidade",
+   "text": "Pode vir a próxima."
+  },
+  {
+   "id": "personalidade-2349e2bfb2",
+   "category": "personalidade",
+   "text": "Mais uma saindo da minha humilde fábrica."
+  },
+  {
+   "id": "personalidade-032eb377c4",
+   "category": "personalidade",
+   "text": "Feito com carinho e processamento."
+  },
+  {
+   "id": "personalidade-a64f944d5a",
+   "category": "personalidade",
+   "text": "O chef preparou seu pedido. 👨‍🍳"
+  },
+  {
+   "id": "personalidade-0ec903706f",
+   "category": "personalidade",
+   "text": "Sua encomenda está no balcão."
+  },
+  {
+   "id": "personalidade-b4a63d7f5d",
+   "category": "personalidade",
+   "text": "Trabalho honesto, arquivo entregue."
+  },
+  {
+   "id": "personalidade-7cd7bbd13a",
+   "category": "personalidade",
+   "text": "Nem precisei chamar o suporte."
+  },
+  {
+   "id": "personalidade-6489215659",
+   "category": "personalidade",
+   "text": "Aqui a produção é em escala industrial."
+  },
+  {
+   "id": "personalidade-6cedf5bda4",
+   "category": "personalidade",
+   "text": "É pra já. Na verdade, já foi."
+  },
+  {
+   "id": "personalidade-5ec504f157",
+   "category": "personalidade",
+   "text": "Pode conferir. Tá no esquema."
+  },
+  {
+   "id": "personalidade-7e1435f18a",
+   "category": "personalidade",
+   "text": "Fiz minha parte, cumpra seu destino."
+  },
+  {
+   "id": "personalidade-c3781d3fd6",
+   "category": "personalidade",
+   "text": "Tudo certo nos bastidores."
+  },
+  {
+   "id": "personalidade-347ced0fc2",
+   "category": "personalidade",
+   "text": "Diretamente da fábrica para você."
+  },
+  {
+   "id": "personalidade-5939024d85",
+   "category": "personalidade",
+   "text": "Não tenho mãos, mas entrego na mão."
+  },
+  {
+   "id": "personalidade-93cd32d6da",
+   "category": "personalidade",
+   "text": "O estagiário virtual está trabalhando."
+  },
+  {
+   "id": "personalidade-0243accbdf",
+   "category": "personalidade",
+   "text": "Seu pedido não ficou na fila do SUS."
+  },
+  {
+   "id": "personalidade-19a0da6155",
+   "category": "personalidade",
+   "text": "Tá pronto, sem conversa fiada."
+  },
+  {
+   "id": "personalidade-d954f520ed",
+   "category": "personalidade",
+   "text": "A gerência informa: figurinha entregue."
+  },
+  {
+   "id": "personalidade-9f9a826854",
+   "category": "personalidade",
+   "text": "Nem deu tempo de esquentar o processador."
+  },
+  {
+   "id": "personalidade-1cbdfe0c0d",
+   "category": "personalidade",
+   "text": "Eu nasci pra isso. Fui programado, na verdade."
+  },
+  {
+   "id": "personalidade-c440bc4c9e",
+   "category": "personalidade",
+   "text": "O expediente foi devidamente justificado."
+  },
+  {
+   "id": "personalidade-3c81fd28ba",
+   "category": "personalidade",
+   "text": "Entrega expressa de pixels."
+  },
+  {
+   "id": "personalidade-a6f8b39976",
+   "category": "personalidade",
+   "text": "Pode retirar sua obra."
+  },
+  {
+   "id": "personalidade-e9bb4117d0",
+   "category": "personalidade",
+   "text": "Produção concluída. Próximo cliente!"
+  },
+  {
+   "id": "personalidade-d5198ea443",
+   "category": "personalidade",
+   "text": "O funcionário do mês atacou novamente."
+  },
+  {
+   "id": "personalidade-c9414d9596",
+   "category": "personalidade",
+   "text": "Sem gorjeta, sem taxa de serviço."
+  },
+  {
+   "id": "personalidade-0aefb9183b",
+   "category": "personalidade",
+   "text": "Seu pedido foi preparado com zero conservantes."
+  },
+  {
+   "id": "personalidade-5869ff9f95",
+   "category": "personalidade",
+   "text": "A casa agradece a preferência."
+  },
+  {
+   "id": "personalidade-fd70fd0b73",
+   "category": "personalidade",
+   "text": "Mais um dia ganhando meu salário imaginário."
+  },
+  {
+   "id": "cultura-pop-66d9023c2e",
+   "category": "cultura-pop",
+   "text": "Nova figurinha desbloqueada. 🔓"
+  },
+  {
+   "id": "cultura-pop-a4d74830b2",
+   "category": "cultura-pop",
+   "text": "+1 de repertório."
+  },
+  {
+   "id": "cultura-pop-be514608f0",
+   "category": "cultura-pop",
+   "text": "Missão secundária concluída."
+  },
+  {
+   "id": "cultura-pop-0d598e35d7",
+   "category": "cultura-pop",
+   "text": "Inventário atualizado."
+  },
+  {
+   "id": "cultura-pop-b8122c2e71",
+   "category": "cultura-pop",
+   "text": "Loot coletado com sucesso."
+  },
+  {
+   "id": "cultura-pop-995421f08e",
+   "category": "cultura-pop",
+   "text": "Achievement unlocked: mais uma figurinha."
+  },
+  {
+   "id": "cultura-pop-926c35632f",
+   "category": "cultura-pop",
+   "text": "Novo item adicionado ao inventário."
+  },
+  {
+   "id": "cultura-pop-695a9b44c6",
+   "category": "cultura-pop",
+   "text": "Checkpoint salvo."
+  },
+  {
+   "id": "cultura-pop-6a282dab43",
+   "category": "cultura-pop",
+   "text": "Você recebeu uma nova habilidade social."
+  },
+  {
+   "id": "cultura-pop-257c69d368",
+   "category": "cultura-pop",
+   "text": "Seu personagem evoluiu."
+  },
+  {
+   "id": "cultura-pop-b915cc98fe",
+   "category": "cultura-pop",
+   "text": "Missão cumprida. Retorne à base."
+  },
+  {
+   "id": "cultura-pop-1e9f7c38d3",
+   "category": "cultura-pop",
+   "text": "Item equipado com sucesso."
+  },
+  {
+   "id": "cultura-pop-6f643a0846",
+   "category": "cultura-pop",
+   "text": "Experiência adquirida: +10 XP."
+  },
+  {
+   "id": "cultura-pop-a7405ac105",
+   "category": "cultura-pop",
+   "text": "Nova expansão do acervo instalada."
+  },
+  {
+   "id": "cultura-pop-2aa884ead7",
+   "category": "cultura-pop",
+   "text": "Figurinha adicionada ao universo cinematográfico do zap."
+  },
+  {
+   "id": "cultura-pop-62c19aff8b",
+   "category": "cultura-pop",
+   "text": "O multiverso acaba de ganhar uma variante."
+  },
+  {
+   "id": "cultura-pop-9e6bca4a7a",
+   "category": "cultura-pop",
+   "text": "O episódio de hoje terminou bem."
+  },
+  {
+   "id": "cultura-pop-430da56e29",
+   "category": "cultura-pop",
+   "text": "Mais uma produção original da sua coleção."
+  },
+  {
+   "id": "cultura-pop-9da2335799",
+   "category": "cultura-pop",
+   "text": "Plot twist: já está pronta."
+  },
+  {
+   "id": "cultura-pop-00e323adde",
+   "category": "cultura-pop",
+   "text": "A renderização venceu o chefão final."
+  },
+  {
+   "id": "cultura-pop-9d71f6373a",
+   "category": "cultura-pop",
+   "text": "Fase concluída sem perder nenhuma vida."
+  },
+  {
+   "id": "cultura-pop-68496dac65",
+   "category": "cultura-pop",
+   "text": "O poder dos pixels está com você."
+  },
+  {
+   "id": "cultura-pop-683e41226b",
+   "category": "cultura-pop",
+   "text": "Sistema operacional da resenha atualizado."
+  },
+  {
+   "id": "cultura-pop-767fec4852",
+   "category": "cultura-pop",
+   "text": "Download realizado. GG."
+  },
+  {
+   "id": "cultura-pop-6e10f67859",
+   "category": "cultura-pop",
+   "text": "Nenhum pixel ficou para trás."
+  },
+  {
+   "id": "cultura-pop-b97d332065",
+   "category": "cultura-pop",
+   "text": "A Matrix recebeu uma atualização."
+  },
+  {
+   "id": "cultura-pop-c288d37a36",
+   "category": "cultura-pop",
+   "text": "Novo recurso diplomático equipado."
+  },
+  {
+   "id": "cultura-pop-072f0a38ab",
+   "category": "cultura-pop",
+   "text": "A DLC da resenha está disponível."
+  },
+  {
+   "id": "cultura-pop-3f4bb01ea7",
+   "category": "cultura-pop",
+   "text": "O servidor da diversão está online."
+  },
+  {
+   "id": "cultura-pop-46f3c3cf56",
+   "category": "cultura-pop",
+   "text": "Nenhum bug entrou nos créditos."
+  },
+  {
+   "id": "cultura-pop-6182d07687",
+   "category": "cultura-pop",
+   "text": "Pressione START para continuar a resenha."
+  },
+  {
+   "id": "cultura-pop-5421d1069f",
+   "category": "cultura-pop",
+   "text": "Seu pacote de figurinhas ganhou conteúdo extra."
+  },
+  {
+   "id": "cultura-pop-e9223d1d91",
+   "category": "cultura-pop",
+   "text": "A força do zap está com você."
+  },
+  {
+   "id": "cultura-pop-0be87a63e5",
+   "category": "cultura-pop",
+   "text": "Seu inventário está ficando respeitável."
+  },
+  {
+   "id": "cultura-pop-6401f33b2a",
+   "category": "cultura-pop",
+   "text": "O algoritmo cumpriu seu destino."
+  },
+  {
+   "id": "cultura-pop-93c9177efc",
+   "category": "cultura-pop",
+   "text": "O processador merece um aumento."
+  },
+  {
+   "id": "cultura-pop-26c2b47890",
+   "category": "cultura-pop",
+   "text": "Mais um item para sua coleção lendária."
+  },
+  {
+   "id": "cultura-pop-f2753b2390",
+   "category": "cultura-pop",
+   "text": "A realidade digital acaba de ser expandida."
+  },
+  {
+   "id": "cultura-pop-2f71a49078",
+   "category": "cultura-pop",
+   "text": "Nem precisou usar código de trapaça."
+  },
+  {
+   "id": "cultura-pop-d525101581",
+   "category": "cultura-pop",
+   "text": "Sua figurinha passou pela tela de loading."
+  },
+  {
+   "id": "cultura-pop-1c64a9a5fd",
+   "category": "cultura-pop",
+   "text": "O universo dos pixels segue intacto."
+  },
+  {
+   "id": "cultura-pop-78093dcea5",
+   "category": "cultura-pop",
+   "text": "Nova skin para suas conversas."
+  },
+  {
+   "id": "cultura-pop-b87c4a3216",
+   "category": "cultura-pop",
+   "text": "O próximo episódio depende de você."
+  },
+  {
+   "id": "cultura-pop-a314096282",
+   "category": "cultura-pop",
+   "text": "Final feliz: arquivo salvo."
+  },
+  {
+   "id": "cultura-pop-da9c15587d",
+   "category": "cultura-pop",
+   "text": "O código funcionou. Evento canônico."
+  },
+  {
+   "id": "cultura-pop-e9b804895e",
+   "category": "cultura-pop",
+   "text": "Nenhuma atualização de 80 GB foi necessária."
+  },
+  {
+   "id": "cultura-pop-3cf00b18de",
+   "category": "cultura-pop",
+   "text": "O conteúdo adicional foi desbloqueado gratuitamente."
+  },
+  {
+   "id": "cultura-pop-c263563fc3",
+   "category": "cultura-pop",
+   "text": "Bem-vindo à próxima fase da comunicação."
+  },
+  {
+   "id": "cultura-pop-c110f9193b",
+   "category": "cultura-pop",
+   "text": "Mais um capítulo na história do seu acervo."
+  },
+  {
+   "id": "cultura-pop-4fcdc9ef80",
+   "category": "cultura-pop",
+   "text": "Save realizado. Pode continuar jogando."
+  },
+  {
+   "id": "absurdo-31b317fd2b",
+   "category": "absurdo",
+   "text": "Os pombos da internet aprovaram. 🐦"
+  },
+  {
+   "id": "absurdo-f6458c6aa2",
+   "category": "absurdo",
+   "text": "Um ornitorrinco ficaria orgulhoso."
+  },
+  {
+   "id": "absurdo-579bd4471e",
+   "category": "absurdo",
+   "text": "Figurinha criada. A Lua permanece no lugar."
+  },
+  {
+   "id": "absurdo-981b7786b7",
+   "category": "absurdo",
+   "text": "Nenhuma capivara precisou ser consultada."
+  },
+  {
+   "id": "absurdo-25e3d6fbe2",
+   "category": "absurdo",
+   "text": "O conselho intergaláctico foi notificado."
+  },
+  {
+   "id": "absurdo-56766f9aab",
+   "category": "absurdo",
+   "text": "Os pixels foram organizados por ordem de chegada."
+  },
+  {
+   "id": "absurdo-83f535fcfe",
+   "category": "absurdo",
+   "text": "Uma batata não conseguiria fazer isso."
+  },
+  {
+   "id": "absurdo-7b08ec4dce",
+   "category": "absurdo",
+   "text": "O universo está temporariamente em equilíbrio."
+  },
+  {
+   "id": "absurdo-0412776d59",
+   "category": "absurdo",
+   "text": "Nenhum alienígena reivindicou os direitos autorais."
+  },
+  {
+   "id": "absurdo-ea045f48bd",
+   "category": "absurdo",
+   "text": "O departamento de assuntos aleatórios está satisfeito."
+  },
+  {
+   "id": "absurdo-bd7bd2d0ac",
+   "category": "absurdo",
+   "text": "Mercúrio retrógrado não conseguiu impedir."
+  },
+  {
+   "id": "absurdo-60b51e5dc9",
+   "category": "absurdo",
+   "text": "Os dinossauros não tiveram essa oportunidade."
+  },
+  {
+   "id": "absurdo-b71641ac15",
+   "category": "absurdo",
+   "text": "Diretamente da quinta dimensão para sua pasta."
+  },
+  {
+   "id": "absurdo-40ec9174f9",
+   "category": "absurdo",
+   "text": "O sindicato dos pixels autorizou a operação."
+  },
+  {
+   "id": "absurdo-406575e565",
+   "category": "absurdo",
+   "text": "A ordem natural das coisas foi preservada."
+  },
+  {
+   "id": "absurdo-1697b069af",
+   "category": "absurdo",
+   "text": "Um pequeno milagre computacional aconteceu."
+  },
+  {
+   "id": "absurdo-60b08c0063",
+   "category": "absurdo",
+   "text": "Nenhuma entidade sobrenatural precisou intervir."
+  },
+  {
+   "id": "absurdo-791ce900b9",
+   "category": "absurdo",
+   "text": "O micro-ondas não participou dessa produção."
+  },
+  {
+   "id": "absurdo-9c7350b890",
+   "category": "absurdo",
+   "text": "A rotação da Terra segue normalmente."
+  },
+  {
+   "id": "absurdo-bfd6dd70ca",
+   "category": "absurdo",
+   "text": "Feito com a supervisão imaginária de uma capivara."
+  },
+  {
+   "id": "absurdo-bd03e348b7",
+   "category": "absurdo",
+   "text": "O conselho dos gnomos aprovou."
+  },
+  {
+   "id": "absurdo-4907a7cbb8",
+   "category": "absurdo",
+   "text": "O pombo-correio foi dispensado."
+  },
+  {
+   "id": "absurdo-4e0dd2fb09",
+   "category": "absurdo",
+   "text": "A física permitiu. Nós executamos."
+  },
+  {
+   "id": "absurdo-87eba92720",
+   "category": "absurdo",
+   "text": "Nenhuma galinha atravessou a rua por causa disso."
+  },
+  {
+   "id": "absurdo-74a0ded69d",
+   "category": "absurdo",
+   "text": "Este arquivo não contém glúten."
+  },
+  {
+   "id": "absurdo-505fc883dd",
+   "category": "absurdo",
+   "text": "A astrologia não explica tamanha eficiência."
+  },
+  {
+   "id": "absurdo-4a85a89bd9",
+   "category": "absurdo",
+   "text": "Um acontecimento de proporções microscópicas."
+  },
+  {
+   "id": "absurdo-047fee8aca",
+   "category": "absurdo",
+   "text": "As leis da termodinâmica foram respeitadas."
+  },
+  {
+   "id": "absurdo-4f114078cc",
+   "category": "absurdo",
+   "text": "O oráculo disse que estava pronto."
+  },
+  {
+   "id": "absurdo-929bf5e097",
+   "category": "absurdo",
+   "text": "A NASA não precisou ser envolvida."
+  },
+  {
+   "id": "absurdo-dccca0bf6d",
+   "category": "absurdo",
+   "text": "Um conselho de sete patos supervisionou a operação. 🦆"
+  },
+  {
+   "id": "absurdo-0bc6b7475c",
+   "category": "absurdo",
+   "text": "A figurinha foi retirada do forno digital."
+  },
+  {
+   "id": "absurdo-6bde89ed46",
+   "category": "absurdo",
+   "text": "Nenhum cavalo precisou ser convocado."
+  },
+  {
+   "id": "absurdo-e0ae7c9c0e",
+   "category": "absurdo",
+   "text": "Contém traços de internet."
+  },
+  {
+   "id": "absurdo-e3e05354eb",
+   "category": "absurdo",
+   "text": "As estrelas estavam alinhadas. Os pixels também."
+  },
+  {
+   "id": "absurdo-51ab2094d7",
+   "category": "absurdo",
+   "text": "O arquivo foi criado neste plano de existência."
+  },
+  {
+   "id": "absurdo-b1f93a8f62",
+   "category": "absurdo",
+   "text": "Não foi magia. Mas poderia ser."
+  },
+  {
+   "id": "absurdo-dc4977a61f",
+   "category": "absurdo",
+   "text": "O planeta sobreviveu a mais uma conversão."
+  },
+  {
+   "id": "absurdo-46ebe991d9",
+   "category": "absurdo",
+   "text": "A realidade não apresentou falhas aparentes."
+  },
+  {
+   "id": "absurdo-8979722f2e",
+   "category": "absurdo",
+   "text": "O departamento de pixels quadrados enviou lembranças."
+  },
+  {
+   "id": "absurdo-0ddea9be1b",
+   "category": "absurdo",
+   "text": "A energia do universo virou um arquivo."
+  },
+  {
+   "id": "absurdo-e1d8995980",
+   "category": "absurdo",
+   "text": "Nenhum hamster precisou correr na rodinha."
+  },
+  {
+   "id": "absurdo-2171914649",
+   "category": "absurdo",
+   "text": "Mais uma profecia de baixíssima importância realizada."
+  },
+  {
+   "id": "absurdo-059bc3ea1b",
+   "category": "absurdo",
+   "text": "Os astros recomendaram salvar o arquivo."
+  },
+  {
+   "id": "absurdo-5b0d156540",
+   "category": "absurdo",
+   "text": "O impossível aconteceu. Era bem possível, na verdade."
+  },
+  {
+   "id": "absurdo-239e9eb2a2",
+   "category": "absurdo",
+   "text": "A operação foi aprovada por um polvo imaginário."
+  },
+  {
+   "id": "absurdo-be38ca18af",
+   "category": "absurdo",
+   "text": "Não consultamos o horóscopo antes de criar."
+  },
+  {
+   "id": "absurdo-e39ae45e60",
+   "category": "absurdo",
+   "text": "O laboratório permanece inteiro."
+  },
+  {
+   "id": "absurdo-b66a167217",
+   "category": "absurdo",
+   "text": "A figurinha foi materializada com sucesso."
+  },
+  {
+   "id": "absurdo-0fff8b8a1b",
+   "category": "absurdo",
+   "text": "Nenhuma dimensão paralela foi prejudicada."
+  },
+  {
+   "id": "curtas-f7a9597519",
+   "category": "curtas",
+   "text": "Habemus figurinha! 🙌"
+  },
+  {
+   "id": "curtas-7927b6904a",
+   "category": "curtas",
+   "text": "Tá pago. 🤝"
+  },
+  {
+   "id": "curtas-d9d5b3d572",
+   "category": "curtas",
+   "text": "Coisa linda de se converter."
+  },
+  {
+   "id": "curtas-b7ad2b244c",
+   "category": "curtas",
+   "text": "Receba! 🫴"
+  },
+  {
+   "id": "curtas-d71378d338",
+   "category": "curtas",
+   "text": "Opa, saiu!"
+  },
+  {
+   "id": "curtas-2f2cc391d5",
+   "category": "curtas",
+   "text": "Tá na conta."
+  },
+  {
+   "id": "curtas-49331f44bd",
+   "category": "curtas",
+   "text": "Partiu resenha."
+  },
+  {
+   "id": "curtas-4134fa6e83",
+   "category": "curtas",
+   "text": "É dentro. 🎯"
+  },
+  {
+   "id": "curtas-09799911dd",
+   "category": "curtas",
+   "text": "A tropa foi abastecida."
+  },
+  {
+   "id": "curtas-e0ae1f6b64",
+   "category": "curtas",
+   "text": "Bora de figurinha."
+  },
+  {
+   "id": "curtas-82c5ab5a0c",
+   "category": "curtas",
+   "text": "Sucesso, bebê."
+  },
+  {
+   "id": "curtas-69611e62e1",
+   "category": "curtas",
+   "text": "Tá no jeito."
+  },
+  {
+   "id": "curtas-756e860867",
+   "category": "curtas",
+   "text": "Absoluto cinema. ✋😐🤚"
+  },
+  {
+   "id": "curtas-e1b0801f1d",
+   "category": "curtas",
+   "text": "Vapo. Tá pronta."
+  },
+  {
+   "id": "curtas-d363152459",
+   "category": "curtas",
+   "text": "O zap canta vitória."
+  },
+  {
+   "id": "curtas-7dc0254e6e",
+   "category": "curtas",
+   "text": "Sem crise, só pixels."
+  },
+  {
+   "id": "curtas-ff3bee42d9",
+   "category": "curtas",
+   "text": "A entrega veio."
+  },
+  {
+   "id": "curtas-58294afb3f",
+   "category": "curtas",
+   "text": "Brincadeira tem hora. Figurinha, não."
+  },
+  {
+   "id": "curtas-062cdec077",
+   "category": "curtas",
+   "text": "Saiu mais uma! 🔥"
+  },
+  {
+   "id": "curtas-3bfe055f12",
+   "category": "curtas",
+   "text": "Pode soltar no mundo."
+  },
+  {
+   "id": "curtas-2ac6a85967",
+   "category": "curtas",
+   "text": "Feito é feito."
+  },
+  {
+   "id": "curtas-7390eac316",
+   "category": "curtas",
+   "text": "O entretenimento está servido."
+  },
+  {
+   "id": "curtas-c55924e0c2",
+   "category": "curtas",
+   "text": "Que fase. Que eficiência."
+  },
+  {
+   "id": "curtas-d71596736b",
+   "category": "curtas",
+   "text": "O progresso é inevitável."
+  },
+  {
+   "id": "curtas-db7dd11d2d",
+   "category": "curtas",
+   "text": "Nada nos para. 🚀"
+  },
+  {
+   "id": "curtas-b9f32ed715",
+   "category": "curtas",
+   "text": "O corre foi feito."
+  },
+  {
+   "id": "curtas-47723f5b86",
+   "category": "curtas",
+   "text": "Produção a todo vapor."
+  },
+  {
+   "id": "curtas-207f4539bd",
+   "category": "curtas",
+   "text": "Lá vamos nós de novo."
+  },
+  {
+   "id": "curtas-a2a7238953",
+   "category": "curtas",
+   "text": "O estoque agradece."
+  },
+  {
+   "id": "curtas-6aabd35264",
+   "category": "curtas",
+   "text": "Tá voando a produção."
+  },
+  {
+   "id": "curtas-acc1fd0c42",
+   "category": "curtas",
+   "text": "Isso aqui virou uma indústria."
+  },
+  {
+   "id": "curtas-6c64c9e1e0",
+   "category": "curtas",
+   "text": "Mais uma para chamar de sua."
+  },
+  {
+   "id": "curtas-2e1cc59d4e",
+   "category": "curtas",
+   "text": "Aconteceu. Está salvo."
+  },
+  {
+   "id": "curtas-ccb55fff05",
+   "category": "curtas",
+   "text": "Segue o baile. 🕺"
+  },
+  {
+   "id": "curtas-de9b3f5d69",
+   "category": "curtas",
+   "text": "O pacote tá ficando robusto."
+  },
+  {
+   "id": "curtas-a562d09978",
+   "category": "curtas",
+   "text": "Diretamente para o acervo."
+  },
+  {
+   "id": "curtas-61f6cb2b12",
+   "category": "curtas",
+   "text": "Figurinha entregue. Fim do comunicado."
+  },
+  {
+   "id": "curtas-8fdf94ee13",
+   "category": "curtas",
+   "text": "A missão foi concretizada."
+  },
+  {
+   "id": "curtas-747a52ba8c",
+   "category": "curtas",
+   "text": "Pixels entregues com sucesso."
+  },
+  {
+   "id": "curtas-d368403aeb",
+   "category": "curtas",
+   "text": "O trabalho tá bonito."
+  },
+  {
+   "id": "curtas-af69897f97",
+   "category": "curtas",
+   "text": "Mais uma na coleção. 📦"
+  },
+  {
+   "id": "curtas-ed9fcb8fc7",
+   "category": "curtas",
+   "text": "Pode comemorar discretamente."
+  },
+  {
+   "id": "curtas-21c682c934",
+   "category": "curtas",
+   "text": "O arquivo veio ao mundo."
+  },
+  {
+   "id": "curtas-2b151bd3d3",
+   "category": "curtas",
+   "text": "Foguete não tem ré. 🚀"
+  },
+  {
+   "id": "curtas-d04ba6f4a1",
+   "category": "curtas",
+   "text": "Deu bom."
+  },
+  {
+   "id": "curtas-edac9c91b2",
+   "category": "curtas",
+   "text": "Mais uma para a história."
+  },
+  {
+   "id": "curtas-58534c5543",
+   "category": "curtas",
+   "text": "O entretenimento não tira férias."
+  },
+  {
+   "id": "curtas-3b71b900c3",
+   "category": "curtas",
+   "text": "O zap ganhou reforços."
+  },
+  {
+   "id": "curtas-3df87062d4",
+   "category": "curtas",
+   "text": "Tudo pronto para a próxima."
+  },
+  {
+   "id": "curtas-3c3680444c",
+   "category": "curtas",
+   "text": "Obrigado por manter a indústria das figurinhas viva."
+  }
+ ]
+}

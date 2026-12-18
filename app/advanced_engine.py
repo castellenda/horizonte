@@ -79,7 +79,11 @@ def execute(job):
             alignment_model=settings['alignment_model'],diarization_model=settings['diarization_model'],
             experimental_python=settings['python'],asr_python=settings['asr_python'],capture_language=True,
             clip_start=source_info['source_offset'],clip_end=options.get('end'),
-            num_speakers=options.get('speakers_expected') or None)
+            num_speakers=options.get('speakers_expected') or None,terms=job.get('terms'))
+        # r3: on macOS the speech-recognition stage uses the same Apple GPU (MLX)
+        # path as the simple mode; alignment/diarization keep their torch device.
+        import sys as _sys
+        if _sys.platform=='darwin' and job.get('device','auto') in ('auto','mlx'):config['asr_device']=job.get('device','auto')
         identity=dict(schema=1,source={k:job.get(k) for k in ('source','file','url','file_identity')},
             options=options,language=job.get('language'),
             models={key:sha(Path(settings[key])/'provenance.json') if (Path(settings[key])/'provenance.json').exists()
@@ -97,7 +101,16 @@ def execute(job):
         config['language']=recognized.get('language') or job.get('language')
         if config['language']!='pt':raise ValueError('O alinhamento avançado validado está disponível para áudio em português. A transcrição simples continua disponível.')
         aligned=stage('alignment')
-        diarization=stage('diarization') if options['speakers'] else dict(turns=[],exclusive_turns=[],backend='disabled',limitations=[])
+        speakers_failed=None
+        if options['speakers']:
+            # v1.0.6.1: if separating the voices fails, the text is still delivered (without speakers)
+            try:diarization=stage('diarization')
+            except (InterruptedError,KeyboardInterrupt):raise
+            except Exception as exc:
+                speakers_failed=str(exc)[:300];emit('log',message='Diarization failed, text kept: '+speakers_failed)
+                emit('speakers_failed',message=speakers_failed)
+                diarization=dict(turns=[],exclusive_turns=[],backend='failed',limitations=['speaker separation failed'])
+        else:diarization=dict(turns=[],exclusive_turns=[],backend='disabled',limitations=[])
         check();emit('advanced_progress',stage='association',percent=None)
         doc=assemble(dict(duration=prepared['duration'],language=config['language'],metrics=metrics,
             models=dict(whisper=read(ROOT/'models/model-manifest.json'),community1=read(Path(settings['diarization_model'])/'provenance.json'))),aligned,diarization)
@@ -126,7 +139,8 @@ def execute(job):
             if target.exists():target=destination/(stem+'-'+os.urandom(4).hex()+'.'+kind)
             export(project,target,kind,options['speakers'],options['timecodes']);paths.append(str(target))
         complete=dict(paths=paths,project_path=str(project_path),preview=render(project,options['speakers'],options['timecodes'])[0],
-            title=source_info['metadata']['title'],duration=prepared['duration'],device=device,segments=len(doc['segments']))
+            title=source_info['metadata']['title'],duration=prepared['duration'],device=device,segments=len(doc['segments']),
+            speakers_failed=speakers_failed,terms=job.get('terms') or [],language=config['language'])
         check();atomic(done,complete);(task/'done').write_text('verified',encoding='ascii');emit('complete',**complete)
     finally:stop.set();monitor.join(timeout=1)
 

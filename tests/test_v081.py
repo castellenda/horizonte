@@ -139,7 +139,7 @@ class UnifiedQueue(unittest.TestCase):
         self.assertEqual(q.filter,'active');self.assertIn('1 completed',q.summary.text())
         self.assertEqual(q.table.item(0,0).text(),'Configurações')
         q.clear_button.click()
-        self.assertEqual([item['id'] for item in q.model.items],[ids[0],ids[2]]) # Only completed records are cleared.
+        self.assertEqual([item['id'] for item in q.model.items],[ids[0]]) # r6 revisão: completed AND failed records are cleared.
 
     def test_transcription_percent_labels_follow_unknown_and_known_progress(self):
         p=self.window.transcription_page

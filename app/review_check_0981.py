@@ -30,7 +30,7 @@ def correction_checks(w,p,base,report,settle):
     assert [p.expected_speakers.itemData(i) for i in range(p.expected_speakers.count())]==list(range(5))
     for count in range(5):p.expected_speakers.setValue(count);assert p.advanced_settings()['speakers_expected']==count
     p.ring.present(100,'completed');settle();p.ring.grab().save(str(Path(base)/'ring-100.png'))
-    assert p.ring.width()==72
+    assert p.ring.width()>=40  # r3+ compact ring
     assert abs(p.source_card.mapTo(p.widget(),QPoint()).y()-p.operation.mapTo(p.widget(),QPoint()).y())<=2
     report['full_timecode_edit_save_reopen_export_originals_preserved']=True
     report['folder_actions_share_target']=True;report['manual_speaker_choices']=[0,1,2,3,4]

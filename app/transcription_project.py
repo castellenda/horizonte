@@ -121,6 +121,24 @@ def edit_text(project,identifier,text):
     project['edits'].setdefault('texts',{})[identifier]=text.strip()
 
 
+def replace_text(project,find,replacement,identifiers=None):
+    """v1.0.6.1 "Corrigir em todas": replaces `find` (any case) in the edited text of every utterance, or only
+    in `identifiers` (one occurrence each: "Nesta ocorrência"). The original recognition stays untouched;
+    one undo step. Returns how many were replaced."""
+    import re
+    find=(find or '').strip();replacement=(replacement or '').strip()
+    if not find or not replacement:raise ValueError('Informe o texto e a correção.')
+    pattern=re.compile(re.escape(find),re.IGNORECASE)
+    targets=[s for s in project['document']['segments'] if (identifiers is None or s['id'] in identifiers) and pattern.search(text_for(project,s))]
+    if not targets:return 0
+    snapshot(project,'replace',find=find,replacement=replacement,segment_ids=[s['id'] for s in targets])
+    total=0
+    for segment in targets:
+        value,count=pattern.subn(lambda match:replacement,text_for(project,segment),count=1 if identifiers is not None else 0)
+        project['edits'].setdefault('texts',{})[segment['id']]=value;total+=count
+    return total
+
+
 def text_for(project,segment):return project['edits'].get('texts',{}).get(segment['id'],segment['text'])
 
 
@@ -153,7 +171,11 @@ def groups(project):
             overlap=bool(segment.get('overlap')),ambiguous=ambiguous,reviewed=reviewed,
             candidates=segment.get('candidates',[]),ids=[segment['id']])
         previous=result[-1] if result else None
-        if (previous and not (reviewed or previous['reviewed']) and (label is not None or not project['options'].get('speakers')) and previous['speaker_id']==label and not (row['overlap'] or row['ambiguous'] or
+        # r6 fix: only a RELIABLE speaker joins consecutive segments into one paragraph.
+        # Without diarization every Whisper segment keeps its own block and timestamps (simple
+        # transcripts used to be glued into 45-second blocks; advanced ones escaped only
+        # because their segments are flagged "ambiguous").
+        if (previous and not (reviewed or previous['reviewed']) and label is not None and project['options'].get('speakers') and previous['speaker_id']==label and not (row['overlap'] or row['ambiguous'] or
                 previous['overlap'] or previous['ambiguous']) and 0<=row['start']-previous['end']<=1.5 and
                 row['end']-previous['start']<=45 and len(previous['text'])+len(row['text'])<1000):
             previous['text']+=' '+row['text'];previous['end']=row['end'];previous['ids']+=row['ids']

@@ -1,6 +1,15 @@
 from urllib.parse import urlparse
 
 
+def resolution(width, height):
+    """The "p" of a picture is its SHORT side: a vertical Short of 1080x1920 is 1080p, like a
+    1920x1080 video. v1.0.2 (05/11): heights were compared raw, so "360p" on a Short picked 144x256
+    and "1080p" picked 608x1080. Unknown width keeps the reported height."""
+    if width and height:
+        return min(int(width), int(height))
+    return height
+
+
 def unknown_codec(value):
     return value in (None, '', 'unknown')
 
@@ -45,6 +54,7 @@ def summarize(info, audio_language=None):
         if f.get('has_drm') or not f.get('url') or f.get('vcodec') == 'images':
             continue
         item = {key: f.get(key) for key in fields}
+        item['frame_height'] = f.get('height'); item['height'] = resolution(f.get('width'), f.get('height'))
         item['format_id'] = str(f.get('format_id') or info.get('format_id') or '0')
         item['selection_rank'] = rank
         # Missing codec information is kept unknown rather than inventing an audio track.
@@ -77,7 +87,17 @@ def available_formats(catalog, kind, container, height=None):
         values = [f for f in values if mp4_video(f) and (not f['has_audio'] or mp4_audio(f))]
     if height is not None:
         values = [f for f in values if f.get('height') == height]
-    return sorted(values, key=lambda f: (f.get('height') or 0, f.get('selection_rank', 0), f.get('fps') or 0, f.get('tbr') or 0), reverse=True)
+    return sorted(values, key=lambda f: (f.get('height') or 0, f.get('fps') or 0, codec_comfort(f), f.get('selection_rank', 0), f.get('tbr') or 0), reverse=True)
+
+
+def codec_comfort(format):
+    """v1.0.6.1 c028: at the same size and frame rate, H.264 first (plays in the built-in player, QuickTime,
+    Premiere and Resolve), then HEVC/VP9, and AV1 last - Macs without an AV1 decoder played those as sound only."""
+    codec = (format.get('vcodec') or '').lower()
+    if codec.startswith(('avc', 'h264')): return 3
+    if codec.startswith(('av01', 'av1')): return 0
+    if unknown_codec(codec): return 1
+    return 2
 
 
 def download_plan(catalog, selected, kind, container):

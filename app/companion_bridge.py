@@ -70,9 +70,9 @@ class CompanionServer(QObject):
         if q.model is None:return response(request,False,'QUEUE_UNAVAILABLE')
         pending=sum(item['status']=='pending' for item in q.model.items)
         command=request['command']
-        common=dict(connected=True,pending=pending,app_version='1.0.0-rc6',protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks'],
+        common=dict(connected=True,pending=pending,app_version=__import__('app.version',fromlist=['APP_ID_VERSION']).APP_ID_VERSION,protocol=1,capabilities=['task_status','task_actions','auto_start','background','transcription','parallel_activities','transcript_chunks','theme','clip','images'],
                     application=str(Path(sys.executable).resolve()),pid=os.getpid(),
-                    main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible())
+                    main_application=bool(getattr(sys,'frozen',False)),visible=window.isVisible(),theme=__import__('app.theme',fromlist=['mode']).mode())
         if sys.platform == 'darwin' and not getattr(sys, 'frozen', False):
             entry = Path(sys.argv[0]).resolve()
             if entry == (root()/'main.py').resolve():
@@ -82,6 +82,14 @@ class CompanionServer(QObject):
             if hasattr(window,'companion_assistant'):window.companion_assistant.confirm_connection()
             return response(request,True,'CONNECTED',**common)
         if getattr(getattr(window,'lifecycle',None),'exiting',False):return response(request,False,'APP_EXITING',**common)
+        if command=='set_theme':
+            # v1.0.4: the Companion's logo changes the app too (same reveal; pink = the hidden mode)
+            from . import theme
+            if theme.mode()!=request['theme']:
+                if request['theme']=='pink' and hasattr(window,'hold_theme'):window.hold_theme()
+                elif hasattr(window,'toggle_theme'):window.toggle_theme(request['theme'])
+            common['theme']=theme.mode()
+            return response(request,True,'THEME_SET',**common)
         if command=='transcribe' or command.startswith('transcript_'):
             if not getattr(window,'companion_transcriptions',None):
                 from .companion_transcription import CompanionTranscriptions
@@ -97,7 +105,7 @@ class CompanionServer(QObject):
             # an internal addition. No extractor runs in the IPC handler.
             # False preserves scheduler state, including an intentional pause;
             # it must not stop an active queue when auto-start is disabled.
-            auto=window.store.get('companion_auto_start','1')=='1' and not q.user_paused
+            auto=not q.user_paused  # r6: always automatic
             job=q.policy()
             if request.get('format'):
                 job.update(kind='audio' if request['format'] in ('mp3','m4a') else 'video',container=request['format'])
@@ -111,10 +119,22 @@ class CompanionServer(QObject):
                 job.update(scope='mix',mix_limit=request['mix_limit'])
             elif request.get('download_type')=='playlist':job['scope']='playlist'
             elif request.get('download_type')=='video':job['scope']='video'
-            ids=q.add([request['url']],job,external_request=(request['id'],digest),start=None,hold=not auto)
+            if 'clip_start' in request:
+                # v1.0.4: interval marked in the Companion ("Agora" on the playing video); same clip
+                # record as a clip chosen in the app, so the worker cuts exactly the same way
+                from .transcript_clip_ui import youtube_id
+                from .partial_download import create,timestamp
+                video=youtube_id(request['url'])
+                if not video:return response(request,False,'CLIP_YOUTUBE_ONLY',**common)
+                try:job['clip']=create(request['url'],video,request['clip_duration'],timestamp(request['clip_start']),timestamp(request['clip_end']))
+                except ValueError:return response(request,False,'INVALID_MESSAGE',**common)
+                job['scope']='video'
+            ids=q.add([request['url']],job,external_request=(request['id'],digest),start=None,hold=False)  # r6: the queue always starts by itself
             if auto:q.auto_run=True;q.refresh();q.schedule()
             common['pending']=sum(item['status']=='pending' for item in q.model.items)
             return response(request,True,'ACCEPTED',duplicate=False,task_ids=ids,persisted=True,queue_state='paused' if q.user_paused else 'waiting',**common)
+        if command in ('save_images','images_status','images_reveal'):
+            return companion_images(window,request,common)
         if command in ('status','cancel','retry','reveal','play','task_open'):
             from .companion_tasks import handle_task
             return handle_task(window,request,common)
@@ -125,7 +145,39 @@ class CompanionServer(QObject):
             window.navigate('download');window.url.setText(request['url']);window.auto_timer.stop()
             window.download_scroll.ensureWidgetVisible(window.url,0,20)
             window.url.setFocus()
+            if hasattr(window,'chat_download'):window.chat_download.offer(request['url'])  # v1.0.6: the link waits in the box
         return response(request,True,'OPENED',**common)
+
+
+def companion_images(window,request,common):
+    """v1.0.5: 'Baixar imagens' in the Companion. The app fetches only allow-listed CDN addresses
+    in the background and answers at once; the popup follows the batch with images_status."""
+    page=getattr(window,'images_page',None)
+    if page is None:return response(request,False,'IMAGES_UNAVAILABLE',**common)
+    command=request['command']
+    if command=='save_images':
+        from .images import instagram_code
+        code=instagram_code(request['url'])
+        if not code:return response(request,False,'INSTAGRAM_POST_REQUIRED',**common)
+        receipts=page.__dict__.setdefault('companion_receipts',{})
+        batch=receipts.get(request['id'])
+        if batch is None:
+            batch=receipts[request['id']]=page.companion_save(request['images'],request.get('author') or '','https://www.instagram.com/p/%s/'%code,code,request.get('video_indexes') or [])
+        return response(request,True,'ACCEPTED',task_id=batch,total=len(request['images']),persisted=True,**common)
+    state=page.batches.get(request['task_id'])
+    if not state:return response(request,False,'TASK_NOT_FOUND',**common)
+    if command=='images_status':
+        return response(request,True,'IMAGES_STATUS',done=state['done'],saved=state['saved'],failed=state['failed'],total=state['total'],**common)
+    paths=[p for p in state.get('paths',[]) if Path(p).is_file()]
+    try:
+        if paths:
+            from .desktop import reveal_file
+            result=reveal_file(paths[0])
+        else:
+            from .explorer import reveal
+            Path(state['folder']).mkdir(parents=True,exist_ok=True);result=reveal(Path(state['folder']))
+    except OSError:return response(request,False,'FILE_UNAVAILABLE',**common)
+    return response(request,True,'FILE_OPENED',focused=isinstance(result,dict) and result.get('focused',False),**common)
 
 
 def launch_single(app,window_factory):

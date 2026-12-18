@@ -1,4 +1,5 @@
 """Native combo boxes with a bounded list popup, shared by all pages."""
+from .theme import C, qss
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QComboBox, QListView, QStyledItemDelegate, QAbstractItemView
 
@@ -22,5 +23,5 @@ class ComboBox(QComboBox):
         self.setMaxVisibleItems(12)
         # Disable the menu-style popup which centers the selected item with
         # scroll arrows and can collapse to one visible entry under this QSS.
-        self.setStyleSheet('QComboBox { combobox-popup: 0; }')
+        self.setStyleSheet(qss('QComboBox { combobox-popup: 0; }'))
 

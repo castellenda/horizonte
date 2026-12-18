@@ -6,13 +6,17 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch,MagicMock
-import winreg
-from companion.install import register,PREFIXES
+import sys
+WINDOWS=sys.platform=='win32'  # r6: the installer registers through winreg (Windows only)
+if WINDOWS:
+    import winreg
+    from companion.install import register,PREFIXES
 from companion.identity import EXTENSION_ID
 from companion.protocol import HOST_NAME
 
 ROOT=Path(__file__).resolve().parents[1]
 
+@unittest.skipUnless(WINDOWS,'Windows installer only (winreg)')
 class Installer093(unittest.TestCase):
     def test_extension_key_preserves_identity(self):
         manifest=json.loads((ROOT/'companion/extension/manifest.json').read_text(encoding='utf-8'))

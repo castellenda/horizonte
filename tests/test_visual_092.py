@@ -18,7 +18,7 @@ class Visual092(unittest.TestCase):
         css=Path('companion/extension/popup.css').read_text(encoding='utf-8')
         q=self.w.download_queue
         identity=self.bridge.handle(base.request())['task_ids'][0];item=q.model.get(identity)
-        for status,phase,state in [('pending',None,'waiting'),('running','analyzing','analyzing'),('running','downloading','downloading'),('running','processing','processing'),('completed',None,'completed'),('failed',None,'failed'),('cancelled',None,'cancelled')]:
+        for status,phase,state in [('pending',None,'waiting'),('running','analyzing','analyzing'),('running','downloading','downloading'),('running','processing','processing'),('running','finishing','finishing'),('completed',None,'completed'),('failed',None,'failed'),('cancelled',None,'cancelled')]:
             q.active_id=identity if status=='running' else None;q.phase=phase
             q.model.update(identity,status=status,percent=37);q.refresh()
             item=q.model.get(identity)
@@ -28,7 +28,7 @@ class Visual092(unittest.TestCase):
             self.assertEqual(badge.property('taskState'),state)
             if q.active_bar:
                 self.assertEqual(q.active_bar.property('taskState'),state)
-                self.assertEqual(q.active_bar.maximum(),100 if state=='downloading' else 0)
+                self.assertEqual(q.active_bar.maximum(),100 if state in ('downloading','processing','finishing') else 0)  # r6 (03/11): still bars
 
     def test_copy_success_languages_failure_and_restart_fade(self):
         page=self.w.transcription_page;self.w.show();self.w.navigate('transcribe')
@@ -45,7 +45,7 @@ class Visual092(unittest.TestCase):
             notice=page.copy_feedback
             self.assertEqual(notice.alignment(),Qt.AlignmentFlag.AlignCenter)
             self.assertEqual(notice.effect.opacity(),1.0);self.assertFalse(notice.isHidden())
-            QTest.qWait(1200);self.assertGreater(notice.effect.opacity(),0);self.assertLess(notice.effect.opacity(),1)
+            QTest.qWait(1100);self.assertGreater(notice.effect.opacity(),0);self.assertLess(notice.effect.opacity(),1)   # c037: the fade is 250 ms (motion.FAST)
             page.copy_text();self.assertEqual(notice.effect.opacity(),1.0)
             QTest.qWait(800);self.assertEqual(notice.effect.opacity(),1.0)
             QTest.qWait(1050);self.assertTrue(notice.isHidden())

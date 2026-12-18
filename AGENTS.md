@@ -1,6 +1,3 @@
-> **macOS (desde 01/11/2026):** antes de qualquer trabalho, leia `../../AGENTS.md` (raiz do workspace) e `../../docs/collaboration/PROJECT_STATUS.md`.
-> O conteúdo abaixo é o histórico da era Windows: caminhos `E:\`/`C:\`, hosts QA e builds `.exe` não se aplicam ao Mac.
-
 # Migração C: → E: — 2026-10-22
 
 Diretório principal de desenvolvimento: `E:\Automações\Horizonte Downloader\Projeto-Atual`.

@@ -24,7 +24,19 @@ def fingerprint(path):
     digest = hashlib.sha256()
     with path.open('rb') as stream:
         for block in iter(lambda: stream.read(4 * 1024 * 1024), b''): digest.update(block)
-    return {'bytes': path.stat().st_size, 'sha256': digest.hexdigest()}
+    stat = path.stat()
+    return {'bytes': stat.st_size, 'sha256': digest.hexdigest(), 'mtime_ns': stat.st_mtime_ns}
+
+
+def unchanged(path, expected):
+    """r6: an untouched file (same size and modification time) is accepted without
+    re-reading it; only a file whose size/time changed is hashed again."""
+    path = Path(path)
+    stat = path.stat()
+    if expected.get('mtime_ns') == stat.st_mtime_ns and expected.get('bytes') == stat.st_size:
+        return True
+    current = fingerprint(path)
+    return current['bytes'] == expected.get('bytes') and current['sha256'] == expected.get('sha256')
 
 
 def process_alive(pid):
@@ -104,16 +116,37 @@ class QueueFile:
         try: yield
         finally: lock.unlink(missing_ok=True)
 
+    _pending_cache = None
+
+    @staticmethod
+    def resumable(state):
+        """r5: a queue that ran to its end ('complete' or 'complete_with_errors') is
+        resolved; items that failed for good (private/removed videos) no longer keep
+        "Retomar playlist" on screen forever. Interrupted or cancelled queues resume."""
+        if state.get('status') in ('complete', 'complete_with_errors'): return False
+        return any(item['status'] != 'verified' for item in state['items'])
+
     @classmethod
     def latest_pending(cls):
         directory = data_dir() / 'playlist-queues'
-        paths = sorted(directory.glob('*.json'), key=lambda p: p.stat().st_mtime, reverse=True)
-        for path in paths:
+        try:
+            entries = sorted(((p.stat().st_mtime_ns, p) for p in directory.glob('*.json')), reverse=True)
+        except OSError:
+            entries = []
+        # r5: the UI asks several times per operation; re-read manifests only when
+        # a manifest was added, removed or rewritten.
+        key = (str(directory), tuple((m, p.name) for m, p in entries))
+        if cls._pending_cache and cls._pending_cache[0] == key:
+            path = cls._pending_cache[1]
+            return cls.load(path) if path else None
+        found = None
+        for _, path in entries:
             try:
                 queue = cls.load(path)
-                if any(item['status'] != 'verified' for item in queue.state['items']): return queue
+                if cls.resumable(queue.state): found = queue; break
             except (OSError, ValueError, KeyError): continue
-        return None
+        cls._pending_cache = (key, found.path if found else None)
+        return found
 
 
 def run_queue(queue, metadata, download, emit, cancelled=None):
@@ -133,7 +166,7 @@ def run_queue(queue, metadata, download, emit, cancelled=None):
                 result = item.get('result')
                 if result and item.get('fingerprint'):
                     path = Path(result['path'])
-                    if path.is_file() and fingerprint(path) == item.get('fingerprint'):
+                    if path.is_file() and unchanged(path, item['fingerprint']):
                         item.update(status='verified', error=''); queue.save()
                         done += 1; last_path = str(path)
                         emit('queue_item', **context, status='verified', skipped=True, path=str(path))

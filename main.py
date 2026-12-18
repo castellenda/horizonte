@@ -1,4 +1,7 @@
 import sys
+import sys as _sys, os as _os
+if _sys.platform == 'darwin':   # v1.0.6.1: the system's video engine (AVFoundation) decodes AV1/HEVC in hardware; Qt's own FFmpeg build has no AV1 decoder
+    _os.environ.setdefault('QT_MEDIA_BACKEND', 'darwin')
 
 # Production uses the existing per-user 0.9 family store/IPC. Only an
 # explicitly QA-installed payload selects its own local namespace.
@@ -61,6 +64,9 @@ if __name__ == '__main__':
         restore_worker_streams()
         from app.transcription import main
         raise SystemExit(main(sys.argv[2]))
+    if len(sys.argv) == 3 and sys.argv[1] == '--cut-worker':
+        from app.transcript_clip import main as cut_main
+        raise SystemExit(cut_main(sys.argv[2]))
     if len(sys.argv) == 3 and sys.argv[1] == '--worker':
         from app.worker_stdio import restore_worker_streams
         restore_worker_streams()

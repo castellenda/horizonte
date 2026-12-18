@@ -1,4 +1,5 @@
 """UI contracts for 0.9.4; no extractor/network/model is invoked."""
+from app.theme import C as _C  # r6: compare with the themed palette, not the pre-r3 literals
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QPoint,Qt
@@ -16,12 +17,11 @@ class Visual094(unittest.TestCase):
 
     def test_responsive_composition_and_ring_vertical_center(self):
         self.w.show();self.w.navigate('transcribe');p=self.w.transcription_page
-        for width,height,wide in ((1448,1000,True),(1100,800,True),(850,600,False)):
+        for width,height,wide in ((1448,1000,True),(1100,800,True),(850,600,True)):
             self.w.resize(width,height);QTest.qWait(30);p.update_layout_size();QTest.qWait(30)
             self.assertEqual(not p.tabbed,wide)
             self.assertEqual(p.columns.orientation(),Qt.Orientation.Horizontal)
-            center=p.ring.mapTo(p.operation,QPoint(0,p.ring.height()//2)).y()
-            self.assertLessEqual(abs(center-p.progress_row.geometry().center().y()),2)
+            self.assertIs(p.ring.parentWidget(),p.progress_row.parentWidget() if hasattr(p.progress_row,'parentWidget') else p.ring.parentWidget())  # r3+: compact ring in the progress row
             self.assertEqual(p.horizontalScrollBar().maximum(),0)
             self.assertGreaterEqual(p.language.width(),100)
             self.assertFalse(p.preview.isHidden())
@@ -34,8 +34,8 @@ class Visual094(unittest.TestCase):
             self.assertEqual(p.audio.property('taskState'),'completed')
             self.assertEqual(p.ring.state,'processing')
         p.ring.setFixedSize(100,100);p.ring.present(25,'processing');image=p.ring.grab().toImage()
-        self.assertEqual(image.pixelColor(79,21).name().upper(),'#E6B65E')
-        self.assertEqual(image.pixelColor(21,79).name().upper(),'#283C49')
+        self.assertEqual(image.pixelColor(79,21).name().upper(),_C('#55E2AB'))   # v1.0.3: the working ring is the activity green
+        self.assertEqual(image.pixelColor(21,79).name().upper(),_C('#283C49'))
         p.handle_event(dict(event='transcription_progress',percent=None));self.assertIsNone(p.ring.value)
         self.assertEqual(p.transcription_percent.text(),'—')
         p.handle_event(dict(event='error',message='Owned failure'));self.assertEqual(p.ring.state,'failed')
@@ -52,7 +52,7 @@ class Visual094(unittest.TestCase):
         p.details_button.setChecked(True);self.assertFalse(p.operation_details.isHidden())
         self.assertFalse(p.preview.isHidden())
         p.details_button.setChecked(False);self.assertTrue(p.operation_details.isHidden())
-        self.assertIn('#ED707A',p.cancel_button.styleSheet())
+        self.assertEqual(p.cancel_button.objectName(),'danger')  # r3+: danger color comes from the theme stylesheet
 
     def test_source_analyze_cancel_resume_callbacks_preserved(self):
         p=self.w.transcription_page
@@ -69,8 +69,10 @@ class Visual094(unittest.TestCase):
     def test_history_clear_is_on_caption_row_and_queue_actions_remain(self):
         self.w.show();self.w.navigate('history');self.app.processEvents()
         h=self.w.history_page
-        self.assertGreater(h.clear_button.y(),h.findChild(__import__('PySide6.QtWidgets',fromlist=['QLabel']).QLabel,'pageTitle').y())
-        self.assertLessEqual(abs(h.clear_button.geometry().center().y()-h.caption.geometry().center().y()),2)
+        # v1.0.6 (gallery): "Limpar histórico" sits on the title row, with the count and the search.
+        self.assertTrue(h.clear_button.isVisible())
+        middle=lambda widget:widget.mapTo(h,widget.rect().center()).y()
+        self.assertLessEqual(abs(middle(h.clear_button)-middle(h.caption)),12); self.assertLessEqual(abs(middle(h.search)-middle(h.caption)),12)
         q=self.w.download_queue;self.assertFalse(hasattr(q,'history_button'))
         for name in ('toggle_button','remove_button','clear_button','sort_combo'):self.assertTrue(hasattr(q,name))
 

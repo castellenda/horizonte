@@ -27,6 +27,14 @@ class ManagementSafety(unittest.TestCase):
                         recovery=dict(owner='legacy-protected-r4',path=str(self.root/'backups-rotativos/protected')))
         m.atomic(self.root/'management/state.json',self.state)
 
+    def test_source_only_successor_preserves_validated_parent(self):
+        parent,app=self.ready();before=m.identity(app)
+        result=self.manager.prepare_revision('revision-r2','test-update','1.0.1')
+        new=self.manager.candidate('revision-r2')
+        self.assertFalse((new/'build').exists());self.assertFalse(result['app_copied'])
+        self.assertEqual(m.identity(app),before);self.assertEqual(m.load(parent/'candidate.json')['status'],'retained-checkpoint')
+        self.assertTrue((new/'source/.venv').is_symlink());self.assertEqual(m.load(new/'candidate.json')['base'],m.load(parent/'candidate.json')['head'])
+
     def tearDown(self):self.temp.cleanup()
 
     def ready(self):
@@ -183,3 +191,15 @@ class ManagementSafety(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+class SharedTrackedManifest(unittest.TestCase):
+    def test_manifest_preserved_models_linked_and_mismatch_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d);source=p/'original';target=p/'candidate';source.mkdir();target.mkdir()
+            (source/'manifest.json').write_text('same');(target/'manifest.json').write_text('same')
+            (source/'weights').mkdir();(source/'weights/model').write_bytes(b'owned')
+            m.share_resource(source,target)
+            self.assertFalse((target/'manifest.json').is_symlink());self.assertTrue((target/'weights').is_symlink())
+            self.assertEqual((target/'weights/model').read_bytes(),b'owned')
+            (target/'manifest.json').write_text('changed')
+            with self.assertRaises(ValueError):m.share_resource(source,target)

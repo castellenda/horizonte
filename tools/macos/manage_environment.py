@@ -136,6 +136,20 @@ def environment_fingerprint(source):
     return result
 
 
+def share_resource(source,target):
+    """Reuse resources while retaining tracked manifest files in placeholder directories."""
+    source,target=Path(source),Path(target)
+    if target.is_symlink():
+        if target.resolve()!=source.resolve():raise ValueError('Unexpected shared resource target')
+        return
+    if not target.exists():
+        target.parent.mkdir(parents=True,exist_ok=True);target.symlink_to(source,target_is_directory=source.is_dir());return
+    if source.is_dir() and target.is_dir():
+        for child in source.iterdir():share_resource(child,target/child.name)
+    elif not source.is_file() or not target.is_file() or sha(source)!=sha(target):
+        raise ValueError('Existing tracked resource differs; preserve and review: '+str(target))
+
+
 class Manager:
     def __init__(self, root=ROOT, installation=INSTALLATION):
         self.root = Path(root)
@@ -188,7 +202,7 @@ class Manager:
         if p.exists():
             raise FileExistsError('One existing candidate must be reused, never overwritten')
         pending = [x for x in (self.root/'candidates').glob('*/candidate.json')
-                   if load(x).get('status') != 'approved']
+                   if load(x).get('status') not in ('approved','retained-checkpoint')]
         if pending:
             raise ValueError('An unfinished candidate already exists: ' + str(pending[0].parent))
         if self.git('diff', 'HEAD', '--').strip():
@@ -209,15 +223,41 @@ class Manager:
             self.git('worktree', 'add', '--detach', p/'source', head)
             for resource in RESOURCE_NAMES:
                 target = p/'source'/resource
-                if target.exists() or target.is_symlink():
-                    raise ValueError('Unexpected tracked resource collision: ' + str(target))
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.symlink_to(self.source/resource, target_is_directory=True)
+                share_resource(self.source/resource,target)
             value['status']='prepared';atomic(p/'candidate.json',value)
         except BaseException:
             value['status']='failed';atomic(p/'candidate.json',value);raise
         return dict(candidate=str(p), status='prepared', dependencies_copied=False,
                     next='Commit code changes in candidate/source; then preparar-atualizacao ID --compilar, --validar')
+
+    def prepare_revision(self,name,parent,version):
+        """Retain a tested checkpoint, create source-only successor with shared resources."""
+        previous=self.candidate(parent);p=self.candidate(name);old=load(previous/'candidate.json')
+        if p.exists():raise FileExistsError('Revision already exists; preserve it')
+        if old.get('status') not in ('validated','development-tested'):
+            raise ValueError('Finish testing the previous candidate before revising it')
+        pending=[x for x in (self.root/'candidates').glob('*/candidate.json')
+                 if x.parent!=previous and load(x).get('status') not in ('approved','retained-checkpoint')]
+        if pending:raise ValueError('Another unfinished candidate must be reviewed first')
+        if not re.fullmatch(r'\d+\.\d+\.\d+',str(version)) or tuple(map(int,version.split('.')))<=tuple(map(int,load(self.home/'state.json')['active']['version'].split('.'))):
+            raise ValueError('Revision version must be greater than the active version')
+        self.check_resources(previous,old)
+        head=self.git('rev-parse','HEAD',source=previous/'source').strip()
+        if self.git('status','--porcelain',source=previous/'source').strip() or head!=old.get('head'):
+            raise ValueError('Previous checkpoint source differs; preserve for review')
+        if identity(self.installation)!=old['active_identity']:raise ValueError('Active installation changed')
+        p.mkdir();record=dict(owner='Horizon-managed-candidate-v1',id=name,version=version,
+            status='preparing',base=head,active_identity=old['active_identity'],resources=old['resources'],
+            previous_candidate=parent,development_only=True,created=datetime.datetime.now(datetime.timezone.utc).isoformat())
+        atomic(p/'candidate.json',record)
+        try:
+            self.git('worktree','add','--detach',p/'source',head)
+            for resource in RESOURCE_NAMES:share_resource(self.source/resource,p/'source'/resource)
+            record['status']='prepared';atomic(p/'candidate.json',record);atomic(p/'previous-candidate.json',old)
+            retained=dict(old,status='retained-checkpoint',superseded_by=name);atomic(previous/'candidate.json',retained)
+        except BaseException:
+            record['status']='failed';atomic(p/'candidate.json',record);raise
+        return dict(candidate=str(p),status='prepared',dependencies_copied=False,app_copied=False)
 
     def check_resources(self, p, record):
         if environment_fingerprint(self.source) != record['resources']:
@@ -225,7 +265,16 @@ class Manager:
         if {x.name: sha(x) for x in sorted((p/'source').glob('requirements*')) if x.is_file()} != record['resources']['locks']:
             raise ValueError('Dependency changes need a separately versioned environment and full rebuild; reuse refused')
 
-    def build(self, name):
+    def resume_prepare(self,name):
+        p=self.candidate(name);record=load(p/'candidate.json')
+        if record.get('owner')!='Horizon-managed-candidate-v1' or record.get('status')!='failed':raise ValueError('Only an owned failed preparation can resume')
+        if (p/'build').exists() or self.git('rev-parse','HEAD',source=p/'source').strip()!=record['base']:raise ValueError('Candidate already built/advanced; preserve for review')
+        self.check_resources(p,record)
+        if identity(self.installation)!=record['active_identity']:raise ValueError('Active version changed')
+        for resource in RESOURCE_NAMES:share_resource(self.source/resource,p/'source'/resource)
+        record['status']='prepared';atomic(p/'candidate.json',record);return dict(candidate=str(p),status='prepared',dependencies_copied=False)
+
+    def build(self, name, reuse=False):
         p = self.candidate(name); record = load(p/'candidate.json')
         self.check_resources(p, record)
         if self.git('status', '--porcelain', source=p/'source').strip():
@@ -234,7 +283,13 @@ class Manager:
         if identity(self.installation) != record['active_identity']:
             raise ValueError('Active application changed')
         app = p/'build/Horizon Downloader.app'
-        method = clone_bundle(self.installation, app)
+        if reuse:
+            if record.get('status')!='validated' or identity(app)!=record.get('validated_identity'):
+                raise ValueError('Only the previously validated owned candidate can be rebuilt in place')
+            if self.git('merge-base','--is-ancestor',record['head'],build_head,source=p/'source').strip():
+                raise ValueError('Rebuild must extend the validated checkpoint')
+            method={'existing-validated-candidate':1}
+        else:method = clone_bundle(self.installation, app)
         env = dict(os.environ, HORIZONTE_PROJECT_ROOT=str(self.root), HORIZONTE_APP_BUNDLE=str(app), PYTHONDONTWRITEBYTECODE='1')
         builder = p/'source/tools/macos/build_bundle.py'
         command = ('import importlib.util,os;spec=importlib.util.spec_from_file_location("builder",'+repr(str(builder))+');'
@@ -415,14 +470,14 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     sub=parser.add_subparsers(dest='operation', required=True)
     sub.add_parser('diagnosticar')
-    p=sub.add_parser('preparar-atualizacao');p.add_argument('id');p.add_argument('--versao');g=p.add_mutually_exclusive_group();g.add_argument('--compilar', action='store_true');g.add_argument('--validar', action='store_true');g.add_argument('--empacotar',action='store_true')
+    p=sub.add_parser('preparar-atualizacao');p.add_argument('id');p.add_argument('--versao');p.add_argument('--a-partir');g=p.add_mutually_exclusive_group();g.add_argument('--compilar', action='store_true');g.add_argument('--validar', action='store_true');g.add_argument('--empacotar',action='store_true');g.add_argument('--retomar',action='store_true');g.add_argument('--recompilar',action='store_true')
     p=sub.add_parser('aprovar-atualizacao');p.add_argument('id');p.add_argument('--confirmar');p.add_argument('--autorizacao')
     args=parser.parse_args();m=Manager()
     if args.operation=='diagnosticar':result=m.diagnose()
     elif args.operation=='aprovar-atualizacao' and not args.confirmar and not args.autorizacao:result=m.approve(args.id)
     else:
         with operation_lock(m.home):
-            if args.operation=='preparar-atualizacao':result=m.build(args.id) if args.compilar else m.validate(args.id) if args.validar else m.package(args.id) if args.empacotar else m.prepare(args.id,args.versao)
+            if args.operation=='preparar-atualizacao':result=m.build(args.id,reuse=True) if args.recompilar else m.build(args.id) if args.compilar else m.validate(args.id) if args.validar else m.package(args.id) if args.empacotar else m.resume_prepare(args.id) if args.retomar else m.prepare_revision(args.id,args.a_partir,args.versao) if args.a_partir else m.prepare(args.id,args.versao)
             else:result=m.approve(args.id,args.confirmar,args.autorizacao)
     print(json.dumps(result, ensure_ascii=False, indent=2))
 

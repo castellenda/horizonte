@@ -28,6 +28,10 @@ class TranscriptionCompanion(unittest.TestCase):
 
     def start(self,speakers=False,timecodes=False):
         page=self.w.transcription_page
+        if speakers or timecodes:
+            try:
+                from app.advanced_runtime import configuration;configuration(require_diarization=speakers)
+            except (ValueError,OSError,KeyError) as exc:self.skipTest('r6: advanced runtime not installed here: '+str(exc)[:80])
         def launch(**kwargs):page.process=object()
         with patch.object(page,'start',side_effect=launch) as start:
             result=self.bridge.handle(request(url='https://example.invalid/media.mp4',speakers=speakers,timecodes=timecodes))
@@ -38,7 +42,7 @@ class TranscriptionCompanion(unittest.TestCase):
         for speakers,timecodes in ((False,False),(False,True),(True,False),(True,True)):
             result,start=self.start(speakers,timecodes);self.assertTrue(result['ok']);kwargs=start.call_args.kwargs
             self.assertTrue(kwargs['external']);job=kwargs['job'];self.assertEqual(bool(job.get('advanced')),speakers or timecodes)
-            if speakers or timecodes:self.assertEqual((job['advanced_options']['speakers'],job['advanced_options']['timecodes']),(speakers,timecodes))
+            if speakers or timecodes:self.assertEqual((job['advanced_options']['speakers'],job['advanced_options']['timecodes']),(speakers,True))  # r6: timestamps always kept
             self.assertEqual(before,(page.identify_speakers.isChecked(),page.include_timecodes.isChecked(),page.destination.text(),self.w.store.get('transcription_destination')))
     def test_busy_manual_or_companion_cannot_be_replaced(self):
         page=self.w.transcription_page;page.process=object()

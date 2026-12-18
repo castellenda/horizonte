@@ -24,7 +24,8 @@ def package(app, destination):
         for p in destination.iterdir():
             if p.is_file():shutil.copy2(p,stage/p.name)
         run(['/usr/bin/hdiutil','create','-srcfolder',stage,'-volname',name,'-format','UDZO','-imagekey','zlib-level=6',destination/(name+'.dmg')])
-    run(['/usr/bin/ditto','-c','-k','--sequesterRsrc','--keepParent',app,destination/(name+'.zip')])
+    if not os.environ.get('HORIZONTE_NO_ZIP'):  # v1.0.2: the DMG is the distributed file; the ZIP is optional
+        run(['/usr/bin/ditto','-c','-k','--sequesterRsrc','--keepParent',app,destination/(name+'.zip')])
     records=[dict(name=p.name,bytes=p.stat().st_size,sha256=sha(p)) for p in sorted(destination.iterdir()) if p.suffix in ['.dmg','.zip']]
     (destination/'SHA256SUMS.txt').write_text(''.join(r['sha256']+'  '+r['name']+'\n' for r in records))
     (destination/'PACKAGES.json').write_text(json.dumps(records,indent=2));return records

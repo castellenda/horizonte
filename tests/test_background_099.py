@@ -42,6 +42,7 @@ class Background099(base.CompanionQueue):
         result=self.bridge.handle(base.request(identity='c'*32));self.assertEqual(result['queue_state'],'paused')
         self.assertFalse(self.w.isVisible());self.assertEqual(len(DownloadQueue(self.w.download_queue.model.path).items),2)
 
+    @__import__('unittest').skipUnless(__import__('sys').platform=='win32','r6: Windows-only (ctypes.windll)')
     def test_background_identity_accepted_only_for_real_application_capability(self):
         path=Path('HorizonteDownloader-0.9.9.exe').resolve()
         identity=dict(ok=True,connected=True,main_application=True,visible=False,application=str(path),pid=123,capabilities=['background'])

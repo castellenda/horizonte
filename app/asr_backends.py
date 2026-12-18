@@ -67,7 +67,7 @@ class MLXBackend:
             spans=get_speech_timestamps(samples,VadOptions())
             if not spans:return iter([]),SimpleNamespace(language=language)
             samples=collect_chunks(samples,spans)[0][0];mapping=SpeechTimestampsMap(spans,16000)
-        value=self.invoke_audio('transcribe',samples,language=language)
+        value=self.invoke_audio('transcribe',samples,language=language,initial_prompt=options.get('initial_prompt'))
         segments=[]
         for row in value['segments']:
             self.check();row=dict(row)

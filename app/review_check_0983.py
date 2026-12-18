@@ -30,7 +30,7 @@ def refinement_checks(w,p,base,report,settle,wait):
     for ratio in (.1,.5,.85):
         click(ratio);expected=round(player.timeline.maximum()*ratio)
         assert abs(player.timeline.value()-expected)<50
-        assert player.clock.text().startswith(data.timestamp(player.begin+player.timeline.value()/1000,True))
+        from .transcription_review import short_time;assert player.clock.text().startswith(short_time(player.begin+player.timeline.value()/1000))
         assert abs(player.waveform.position-ratio)<.01
     click(.2);player.play_loaded();settle(90);player.tick()
     assert player.playing and player.play_button.property('playback_icon')=='pause' and player.play_button.text()==tr('Pausar')
@@ -83,7 +83,8 @@ def refinement_checks(w,p,base,report,settle,wait):
     assert None not in p.assignment_buttons
     p.undo_review();assert row['id'] not in p.project['edits']['assignments']
     assert another['id'] not in p.project['edits']['assignments'] and p.project['document']==original
-    assert p.selection_timecode.text()=='['+data.timestamp(row['start'],True)+' → '+data.timestamp(row['end'],True)+']'
+    from .transcription_review import short_time
+    assert p.selection_timecode.text()==short_time(row['start'])+' → '+short_time(row['end'])   # c036
     assert '#62C5E8' in p.selection_timecode.styleSheet() and 'italic' in p.selection_timecode.styleSheet()
     assert p.preview.extraSelections() and not hasattr(p,'internal_button') and p.utterance_select.isHidden()
     assert p.advanced_group.findChildren(QCheckBox)==[]

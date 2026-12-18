@@ -1,0 +1,65 @@
+Horizon Downloader para Mac — v1.0.6
+
+REQUISITOS
+• Mac com chip Apple (M1, M2, M3, M4 ou mais novo). Macs com processador Intel não são compatíveis.
+• macOS 14 (Sonoma) ou mais recente.
+• Cerca de 8 GB livres no disco. Os modelos de transcrição já vêm incluídos; não é preciso baixar mais nada.
+
+INSTALAR (1 minuto)
+1. Abra este DMG e arraste "Horizon Downloader" para a pasta "Applications" (Aplicativos).
+2. Abra a pasta Aplicativos e dê dois cliques em "Horizon Downloader".
+
+NA PRIMEIRA ABERTURA O MACOS VAI AVISAR — ISSO É ESPERADO
+O aplicativo é gratuito e não passou pelo cadastro pago da Apple, então o macOS mostra uma mensagem como
+"A Apple não pôde verificar se 'Horizon Downloader' está livre de malware". Para liberar, uma única vez:
+
+3. Na mensagem, clique em "Concluído" (ou "OK"). NÃO clique em "Mover para o Lixo".
+4. Abra Ajustes do Sistema > Privacidade e Segurança.
+5. Role até o fim da página. Aparece "Horizon Downloader foi bloqueado...". Clique em "Abrir Mesmo Assim".
+6. Digite a senha do Mac (ou use o Touch ID) e clique em "Abrir".
+
+Pronto: a partir daí ele abre normalmente, como qualquer outro aplicativo.
+
+SE APARECER "O ARQUIVO ESTÁ DANIFICADO"
+Isso acontece quando o download foi interrompido ou o arquivo foi recompactado no caminho (por exemplo,
+baixado pelo Google Drive como .zip). Apague o aplicativo, baixe o DMG de novo e repita os passos.
+Se continuar, abra o Terminal (Aplicativos > Utilitários > Terminal), cole a linha abaixo e tecle Enter:
+
+    xattr -dr com.apple.quarantine "/Applications/Horizon Downloader.app"
+
+Depois abra o aplicativo normalmente.
+
+NOVIDADES DA v1.0.6 — visual novo
+• Janela única: Baixar · Imagens · Transcrever · Histórico viram abas no topo. À direita, "Fila · N" abre a lista
+  de downloads num painel lateral, o lápis começa uma conversa nova e a engrenagem abre as Configurações.
+• Baixar em formato de conversa: cole o link na caixa do centro; ela desce para o rodapé, o link vira uma mensagem
+  e o Horizonte responde com o vídeo, as opções (Baixar como → Qualidade → Formato) e a parte do vídeo. "Só um
+  trecho" abre o editor com a faixa de quadros, alças, Início/Fim com −/+ e "Assistir trecho"; o corte é exato.
+  O progresso aparece dentro da própria resposta, com Reproduzir, Mostrar na pasta e Ver todos os downloads.
+  Atalhos no início: "Vídeo em 4K", "Só o áudio em MP3" e "Cortar um trecho". Embaixo, os baixados recentemente.
+• Imagens também em conversa (thumbnail do YouTube ou fotos do post do Instagram na resposta).
+• Histórico em galeria: cartões agrupados por dia (Hoje, Ontem…), busca por título ou canal, filtros Tudo · Vídeos
+  · Imagens · Áudios · Transcrições e o selo "novo" no que chegou desde a última visita (bolinha verde na aba).
+  Transcrições concluídas passam a aparecer no Histórico.
+• Configurações novas, por categorias: Geral, Baixar, Imagens, Transcrever, Sons, Navegador e Companion,
+  Armazenamento e Sobre. Novidades: qualidade e formatos padrão, "Baixar direto com os padrões" (desligado),
+  "Ao abrir, mostrar", "Reduzir animações", tamanho padrão da thumbnail e marcar todas as fotos de um post.
+• Cores novas (tema escuro e claro) e animações suaves; tudo fica simples com "Reduzir animações" ligado ou com
+  "Reduzir movimento" do macOS.
+• Companion 1.0.6: seções Baixar · Imagens · Transcrever com a mesma pílula do app, e o botão Baixar vira a barra de
+  progresso do download enviado daquela página.
+
+USO
+• Fechar a janela mantém o Horizon na barra de menus (ícone no topo da tela). Para sair de vez, use
+  "Sair completamente" nesse ícone.
+• Para baixar direto do navegador (Brave, Chrome ou Edge), veja COMPANION.txt.
+• Seus dados e preferências ficam em ~/Library/Application Support/Horizonte Downloader/
+• Registro de diagnóstico: ~/Library/Logs/Horizonte Downloader/application.log
+
+ATUALIZANDO DE UMA VERSÃO ANTERIOR (v1.0 a v1.0.5)
+Feche o Horizon ("Sair completamente" no ícone da barra de menus), arraste a nova versão para Aplicativos
+e escolha "Substituir". Histórico, configurações e o
+Companion continuam funcionando (no navegador, clique em "Recarregar" na extensão).
+
+Downloads e transcrição de links precisam de internet e dependem das regras de cada site.
+Licenças e créditos de terceiros: DEPENDENCIES.md e a pasta Contents/Resources/Licenses do aplicativo.

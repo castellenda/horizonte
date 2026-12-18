@@ -1,3 +1,4 @@
+from app.theme import C as _C  # r6: compare with the themed palette, not the pre-r3 literals
 import copy,tempfile,unittest
 from pathlib import Path
 from PySide6.QtGui import QTextCursor
@@ -112,8 +113,8 @@ class SelectionUI(unittest.TestCase):
         self.assertEqual(p.review_player.context_options.currentData(),0)
         for entries in p.highlighter.headers.values():
             for a,b,color,kind in entries:
-                if kind=='timecode':self.assertEqual(color,'#62C5E8')
-                elif color!='#A8BDD0':self.assertIn(color,('#E98ACF','#E6B65E','#70D2B4'))
+                if kind=='timecode':self.assertEqual(color,_C('#62C5E8'))
+                elif color!=_C('#A8BDD0'):self.assertIn(color,(_C('#E98ACF'),_C('#E6B65E'),_C('#70D2B4')))
 
     def test_return_to_full_mode_restores_whole_visual_range(self):
         p=self.load();s=p.review_spans[0];a=s['start']+ranges.units('🙂 café, ')

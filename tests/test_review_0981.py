@@ -65,9 +65,8 @@ class Corrections0981(base.SelectionUI):
         p=self.load();self.w.show();self.w.navigate('transcribe')
         for width in (1672,1100,850,1672):
             self.w.resize(width,1000);QTest.qWait(50);p.update_layout_size();QTest.qWait(50)
-            if not p.tabbed:
-                self.assertLessEqual(abs(p.operation.mapTo(p.widget(),QPoint()).y()-p.source_card.mapTo(p.widget(),QPoint()).y()),2)
-            self.assertGreaterEqual(p.ring.width(),72)
+            # r3+: settings on the left, progress/text on the right - no shared top edge any more.
+            self.assertGreaterEqual(p.ring.width(),40)  # r3+ compact ring
             if p.tabbed:p.compact_tabs.setCurrentWidget(p.review_scroller);QTest.qWait(40);p.update_layout_size();QTest.qWait(40)
             self.assertFalse(hasattr(p,'full_range_button'))
             self.assertEqual(p.review_player.context_options.layout().spacing(),p.review_player.layout().spacing()+1)
@@ -76,7 +75,7 @@ class Corrections0981(base.SelectionUI):
         for y in range(img.height()):
             for x in range(img.width()):
                 c=img.pixelColor(x,y)
-                if c.alpha()>200 and c.red()>220 and c.green()>240 and c.blue()>245:points.append((x,y))
+                if c.alpha()>200 and min(c.red(),c.green(),c.blue())>=225 and ((x-img.width()/2)**2+(y-img.height()/2)**2)**.5<img.width()/2-4:points.append((x,y))  # r3+: neutral ink inside the 40 px ring
         self.assertTrue(points)
         self.assertLessEqual(abs((min(x for x,y in points)+max(x for x,y in points))/2-img.width()/2),1)
         self.assertLessEqual(abs((min(y for x,y in points)+max(y for x,y in points))/2-img.height()/2),1)

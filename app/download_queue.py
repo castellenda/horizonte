@@ -22,7 +22,7 @@ class DownloadQueue:
                 raise ValueError('Arquivo da fila inválido. O original foi preservado.')
             if len(state['items']) > self.LIMIT:
                 raise ValueError('A fila salva excede o limite de itens.')
-            ids = set()
+            ids = set();clip_ids=set()
             receipts=state.get('external_receipts',{})
             if not isinstance(receipts,dict) or len(receipts)>10000:
                 raise ValueError('Registro de solicitações externas inválido; original preservado.')
@@ -39,6 +39,10 @@ class DownloadQueue:
                 if item['id'] in ids:
                     raise ValueError('Identificador duplicado na fila salva.')
                 ids.add(item['id'])
+                clip_id=item['job'].get('clip',{}).get('task_id')
+                if clip_id:
+                    if clip_id in clip_ids:raise ValueError('Identificador de trecho duplicado na fila salva.')
+                    clip_ids.add(clip_id)
                 if item['status'] == 'running':
                     item.update(status='pending', percent=None)
             self.items = state['items']
@@ -56,6 +60,16 @@ class DownloadQueue:
         if (not isinstance(job, dict) or job.get('action') not in ('download', 'queued_download', 'playlist_download') or job.get('url') != item['url']
                 or job.get('kind') not in ('video', 'audio') or not job.get('destination')):
             raise ValueError('Configuração inválida na fila salva.')
+
+        if job.get('clip'):
+            from .partial_download import validate
+            clip=validate(job['clip'])
+            if clip['source_url']!=job['url'] or job['action']=='playlist_download':raise ValueError('Trecho incompatível com a tarefa.')
+
+    def retry(self, identity):
+        item=self.get(identity)
+        if not item or item['status'] not in ('failed','cancelled'):raise ValueError('Somente tarefas falhas/canceladas podem ser retomadas.')
+        self.update(identity,status='pending',error='',percent=None)
 
     @staticmethod
     def links(text):
@@ -93,6 +107,9 @@ class DownloadQueue:
         for index,url in enumerate(urls):
             settings = copy.deepcopy(job)
             settings['url'] = url
+            if settings.get('clip'):
+                from .partial_download import repeat
+                settings=repeat(settings)
             if scopes is not None:settings['scope']=scopes[index]
             item = dict(id=uuid.uuid4().hex, url=url, title=title or url, job=settings,
                         status='pending', percent=None, error='', path=None)
@@ -120,8 +137,10 @@ class DownloadQueue:
     def begin(self):
         if self.active:
             return None
+        # r6: held Companion items no longer exist (automatic start); an old held item never blocks the queue.
         item = next((item for item in self.items if item['status'] == 'pending'), None)
-        if item and not item.get('companion_hold'):
+        if item:
+            item.pop('companion_hold', None)
             self.update(item['id'], status='running', percent=None, error='')
             return self.get(item['id'])
 

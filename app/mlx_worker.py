@@ -30,7 +30,7 @@ def main():
                     result={'language':language,'probability':float(probabilities[language]),'probabilities':probabilities}
                 elif operation=='transcribe':
                     value=module.transcribe(audio,path_or_hf_repo=path,verbose=None,language=request.get('language'),
-                        temperature=0.,condition_on_previous_text=False,fp16=True)
+                        temperature=0.,condition_on_previous_text=False,fp16=True,initial_prompt=request.get('initial_prompt'))
                     result={'segments':[{k:segment[k] for k in ('start','end','text','avg_logprob','no_speech_prob') if k in segment} for segment in value['segments']],
                             'language':value.get('language'),'text':value.get('text')}
                 else:raise ValueError('Unknown MLX operation')

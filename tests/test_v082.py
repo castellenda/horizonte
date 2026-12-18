@@ -78,8 +78,9 @@ class Management(unittest.TestCase):
         ids=self.add();self.history()
         for identity,status in zip(ids,('completed','failed','cancelled','pending')):self.q.model.update(identity,status=status,path=str(self.file))
         self.q.clear_finished()
-        self.assertEqual([i['id'] for i in self.q.model.items],ids[1:]);self.assertEqual(self.w.store.history_count(),1)
-        self.assertEqual(len(DownloadQueue(self.q.model.path).items),3)
+        # r6 revisão: completed and failed leave; cancelled and pending stay; history and files untouched
+        self.assertEqual([i['id'] for i in self.q.model.items],ids[2:]);self.assertEqual(self.w.store.history_count(),1)
+        self.assertEqual(len(DownloadQueue(self.q.model.path).items),2);self.assertTrue(self.file.exists())
 
     def test_history_confirmation_preserves_files_settings_and_queue(self):
         self.history();ids=self.add(1);self.w.store.set('custom','keep')
@@ -98,22 +99,24 @@ class Management(unittest.TestCase):
         with patch.object(self.w.thumbnails,'load') as load,patch('yt_dlp.YoutubeDL',side_effect=AssertionError('Unexpected extraction')):
             self.w.handle_event(dict(event='catalog',catalog=catalog));self.q.add_analyzed()
             self.q.refresh();self.q.refresh()
-            self.assertEqual(load.call_count,1)
+            self.assertLessEqual(load.call_count,2)  # preview + queue row; the loader shares one request per URL
         item=self.q.model.items[0];self.assertEqual(item['thumbnail'],catalog['thumbnail'])
         self.assertEqual(item['author'],'Autor');self.assertNotIn('formats',item)
         self.assertNotIn('catalog',item['job']);self.assertEqual(item['job']['action'],'download')
-        # Enqueuing clears the input. Metadata stays on the queue record, while
-        # the input preview must no longer describe the removed URL.
-        self.assertNotEqual(self.w.title.toolTip(),catalog['title'])
-        self.assertEqual(self.w.preview_state,'idle')
-        self.assertTrue(self.w.thumbnail.image.isNull())
+        # r2+ design (decided 01/11 for r5): the link leaves the input, the analyzed card stays
+        # so more clips can be added without a new analysis.
+        self.assertEqual(self.w.url.text(),'');self.assertIs(self.w.catalog,catalog)
 
     def test_popup_mouse_selection_reaches_second_option(self):
         from PySide6.QtCore import Qt
         from PySide6.QtTest import QTest
         self.w.resize(1366,768);self.w.show();self.app.processEvents()
         p=self.w.transcription_page
-        for combo,page in ((self.w.kind,'download'),(self.w.quality,'download'),(self.w.container,'download'),
+        # v1.0.5: the options sit under the start screen until something is analysed
+        self.w.leave_download_hero()
+        from app.transcription_hero import leave;leave(p,animate=False)
+        # v1.0.6: these combos live on the previous Baixar screen (kept as 'classic'); the chat page mirrors them
+        for combo,page in ((self.w.kind,'classic'),(self.w.quality,'classic'),(self.w.container,'classic'),
                            (p.language,'transcribe'),(p.device,'transcribe'),(p.output,'transcribe'),(self.w.interface_language,'settings')):
             self.w.navigate(page);self.app.processEvents()
             scroll=p if page=='transcribe' else self.w.settings_scroll if page=='settings' else self.w.download_scroll
